@@ -140,10 +140,12 @@ class StaffDetailsPage extends StatelessWidget {
                       final isMultiRegion = [
                         "head cashier",
                         "branch manager",
+                        "fleet manager",
                       ].contains(staffJobRole.toLowerCase()) ||
                       [
                         "head cashier",
                         "branch manager",
+                        "fleet manager",
                       ].contains(staffValue.selectedJobRole.toLowerCase());
                       final isAdmin = staffJobRole.toLowerCase() == "admin" || staffValue.selectedJobRole.toLowerCase() == "admin";
                       return Column(

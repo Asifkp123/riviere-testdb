@@ -584,6 +584,7 @@ class PendingTasksProvider with ChangeNotifier {
     selectedCallTypeNotifier.value = mappedType;
     // Apply the filter and fetch data
     applyInitialPendingFilter(mappedType, context);
+    fetchStatusCountsForCategory(type);
   }
 
   int totalCallBackCount = 0;
@@ -835,11 +836,30 @@ class PendingTasksProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
 
+      String? startDateStr;
+      String? endDateStr;
+      if (fromDate != null) {
+        DateTime startOfDay = DateTime(
+            fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0, 0);
+        startDateStr = startOfDay.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(
+            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
+      } else if (fromDate != null) {
+        DateTime endOfDay = DateTime(
+            fromDate!.year, fromDate!.month, fromDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
+      }
+
       // Construct backend API endpoint URL matching selectAllCustomersIdApi pattern
       final uri = Uri.parse('$backendUrl/api/pending-tasks-header-count');
 
       final body = {
         'userID': userID,
+        'startDate': startDateStr,
+        'endDate': endDateStr,
       };
 
       // Execute HTTP POST request to BigQuery backend service
@@ -1079,7 +1099,71 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
-  int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
+  int getCountForCallType(String type) {
+    if ((callTypeCounts[type] ?? 0) > 0) {
+      return callTypeCounts[type]!;
+    }
+    switch (type) {
+      case 'SHIFT_LOCATION':
+        return locationShiftedCount > 0
+            ? locationShiftedCount
+            : (locationShifted_PendingCount +
+                locationShifted_AttentingCount +
+                locationShifted_VerifiedCount);
+      case 'PRODUCT RETURN':
+        return productReturnCount > 0
+            ? productReturnCount
+            : (returnProduct_PendingCount + returnProduct_AttentingCount);
+      case 'TICKET':
+        return ticketRaisedCount > 0
+            ? ticketRaisedCount
+            : (ticketRaised_PendingCount +
+                ticketRaised_AttendingCount +
+                ticketRaised_ResolvedCount);
+      case 'PHONEORDER':
+        return phoneOrdersCount > 0
+            ? phoneOrdersCount
+            : (phoneOrders_PendingCount + phoneOrders_AttendingCount);
+      case 'SERVICE_REQUEST':
+        return serviceRequestCount > 0
+            ? serviceRequestCount
+            : (serviceRequest_PendingCount +
+                serviceRequest_AttendingCount +
+                serviceRequest_ResolvedCount);
+      case 'NEW CUSTOMER':
+        return newCustomer_PendingCount +
+            newCustomer_AttendingCount +
+            newCustomer_ActiveCount;
+      case 'EXISTING CUSTOMER':
+        return existingCustomer_PendingCount +
+            existingCustomer_AttendingCount +
+            existingCustomer_ActiveCount;
+      case 'NEW_CONNECTION':
+        return newConnection_PendingCount + newConnection_AttentingCount;
+      case 'OTHERCALL':
+        return otherCallCount > 0
+            ? otherCallCount
+            : (otherCall_PendingCount +
+                otherCall_AttentingCount +
+                otherCall_CompletedCount);
+      case 'CALL_BACK':
+        return callBack_TotalCount > 0
+            ? callBack_TotalCount
+            : (callBack_PendingCount +
+                callBack_AttendinglCount +
+                callBack_ResolvedCount);
+      case 'Cancelled':
+        return cancelledOrders_TotalCount > 0
+            ? cancelledOrders_TotalCount
+            : (callTypeCounts['Cancelled'] ?? 0);
+      case 'Rescheduled':
+        return rescheduledOrders_TotalCount > 0
+            ? rescheduledOrders_TotalCount
+            : (callTypeCounts['Rescheduled'] ?? 0);
+      default:
+        return callTypeCounts[type] ?? 0;
+    }
+  }
 
   int getCancelledAndRescheduledCount() =>
       callTypeCounts['Cancelled & Rescheduled Phone Orders'] ?? 0;
@@ -1088,6 +1172,7 @@ class PendingTasksProvider with ChangeNotifier {
   Future<void> fetchAllStatusCounts() async {
     try {
       await Future.wait([
+        getPendingTasksHeaderCount(),
         fetchAllPendingCallBackCount(),
         fetchAllPendingTaskTicketRaisedCount(),
         fetchAllPendingTaskPhoneOrderCount(),
@@ -1537,6 +1622,98 @@ class PendingTasksProvider with ChangeNotifier {
 
   CustomerCareWebMainProvider? _webMainProviderRef;
 
+  int currentCategoryPendingCount = 0;
+  int currentCategoryAttendingCount = 0;
+  int currentCategoryCompletedCount = 0;
+
+  void _syncCurrentCategoryStatusCounts(String callType) {
+    callTypeCounts[callType] = pendingTaskDocCount;
+    switch (callType.toUpperCase()) {
+      case 'SHIFT_LOCATION':
+        locationShifted_PendingCount = currentCategoryPendingCount;
+        locationShifted_AttentingCount = currentCategoryAttendingCount;
+        locationShifted_VerifiedCount = currentCategoryCompletedCount;
+        locationShiftedCount = pendingTaskDocCount;
+        callTypeCounts['SHIFT_LOCATION'] = pendingTaskDocCount;
+        break;
+      case 'PRODUCT RETURN':
+        returnProduct_PendingCount = currentCategoryPendingCount;
+        returnProduct_AttentingCount = currentCategoryAttendingCount;
+        productReturnCount = pendingTaskDocCount;
+        callTypeCounts['PRODUCT RETURN'] = pendingTaskDocCount;
+        break;
+      case 'TICKET':
+        ticketRaised_PendingCount = currentCategoryPendingCount;
+        ticketRaised_AttendingCount = currentCategoryAttendingCount;
+        ticketRaised_ResolvedCount = currentCategoryCompletedCount;
+        ticketRaisedCount = pendingTaskDocCount;
+        callTypeCounts['TICKET'] = pendingTaskDocCount;
+        break;
+      case 'PHONEORDER':
+        phoneOrders_PendingCount = currentCategoryPendingCount;
+        phoneOrders_AttendingCount = currentCategoryAttendingCount;
+        phoneOrdersCount = pendingTaskDocCount;
+        callTypeCounts['PHONEORDER'] = pendingTaskDocCount;
+        break;
+      case 'SERVICE_REQUEST':
+        serviceRequest_PendingCount = currentCategoryPendingCount;
+        serviceRequest_AttendingCount = currentCategoryAttendingCount;
+        serviceRequest_ResolvedCount = currentCategoryCompletedCount;
+        serviceRequestCount = pendingTaskDocCount;
+        callTypeCounts['SERVICE_REQUEST'] = pendingTaskDocCount;
+        break;
+      case 'NEW CUSTOMER':
+        newCustomer_PendingCount = currentCategoryPendingCount;
+        newCustomer_AttendingCount = currentCategoryAttendingCount;
+        newCustomer_ActiveCount = currentCategoryCompletedCount;
+        callTypeCounts['NEW CUSTOMER'] = pendingTaskDocCount;
+        break;
+      case 'EXISTING CUSTOMER':
+        existingCustomer_PendingCount = currentCategoryPendingCount;
+        existingCustomer_AttendingCount = currentCategoryAttendingCount;
+        existingCustomer_ActiveCount = currentCategoryCompletedCount;
+        existingCustomerCount = pendingTaskDocCount;
+        callTypeCounts['EXISTING CUSTOMER'] = pendingTaskDocCount;
+        break;
+      case 'NEW_CONNECTION':
+        newConnection_PendingCount = currentCategoryPendingCount;
+        newConnection_AttentingCount = currentCategoryAttendingCount;
+        callTypeCounts['NEW_CONNECTION'] = pendingTaskDocCount;
+        break;
+      case 'OTHERCALL':
+        otherCall_PendingCount = currentCategoryPendingCount;
+        otherCall_AttentingCount = currentCategoryAttendingCount;
+        otherCall_CompletedCount = currentCategoryCompletedCount;
+        otherCallCount = pendingTaskDocCount;
+        callTypeCounts['OTHERCALL'] = pendingTaskDocCount;
+        break;
+      case 'CALL_BACK':
+        callBack_PendingCount = currentCategoryPendingCount;
+        callBack_AttendinglCount = currentCategoryAttendingCount;
+        callBack_ResolvedCount = currentCategoryCompletedCount;
+        callBack_TotalCount = pendingTaskDocCount;
+        callTypeCounts['CALL_BACK'] = pendingTaskDocCount;
+        break;
+      case 'CANCELLED':
+        cancelledOrders_PendingCount = currentCategoryPendingCount;
+        cancelledOrders_AttendingCount = currentCategoryAttendingCount;
+        cancelledOrders_CompletedCount = currentCategoryCompletedCount;
+        cancelledOrders_TotalCount = pendingTaskDocCount;
+        callTypeCounts['Cancelled'] = pendingTaskDocCount;
+        break;
+      case 'RESCHEDULED':
+        rescheduledOrders_PendingCount = currentCategoryPendingCount;
+        rescheduledOrders_AttendingCount = currentCategoryAttendingCount;
+        rescheduledOrders_CompletedCount = currentCategoryCompletedCount;
+        rescheduledOrders_TotalCount = pendingTaskDocCount;
+        callTypeCounts['Rescheduled'] = pendingTaskDocCount;
+        break;
+      case 'ALL':
+        totalallCount = pendingTaskDocCount;
+        break;
+    }
+  }
+
   int _parseToInt(dynamic value) {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? 0;
@@ -1641,6 +1818,10 @@ class PendingTasksProvider with ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
           pendingTaskDocCount = _parseToInt(decoded['count']);
+          currentCategoryPendingCount = _parseToInt(decoded['pendingCount']);
+          currentCategoryAttendingCount = _parseToInt(decoded['attendingCount']);
+          currentCategoryCompletedCount = _parseToInt(decoded['completedCount']);
+          _syncCurrentCategoryStatusCounts(callType);
           final rawDocs = (decoded['data'] as List<dynamic>?) ?? [];
           final docs = rawDocs.map((item) {
             final mapData = _normalizeDocDataForMockSnapshot(
@@ -5552,6 +5733,67 @@ class PendingTasksProvider with ChangeNotifier {
     'SERVICE_REQUEST', // → serviceRequestCount
   ];
 
+  Query<Map<String, dynamic>> _applyDateFilterToCountQuery(
+      Query<Map<String, dynamic>> query) {
+    if (fromDate != null || toDate != null) {
+      DateTime start = fromDate != null
+          ? DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0, 0)
+          : DateTime(toDate!.year, toDate!.month, toDate!.day, 0, 0, 0, 0);
+      DateTime end = toDate != null
+          ? DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999)
+          : DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 23, 59, 59, 999);
+      return query
+          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+    return query;
+  }
+
+  Future<void> fetchStatusCountsForCategory(String category) async {
+    switch (category) {
+      case 'Tickets Raised':
+        await fetchAllPendingTaskTicketRaisedCount();
+        break;
+      case 'Phone Orders':
+        await fetchAllPendingTaskPhoneOrderCount();
+        break;
+      case 'Location Shifted':
+        await fetchAllPendingTaskLocationShiftedCount();
+        break;
+      case 'Return Product':
+        await fetchAllPendingReturnProductCount();
+        break;
+      case 'Service Request':
+        await fetchAllPendingServiceRequestCount();
+        break;
+      case 'New Customer':
+        await fetchAllPendingTaskNewCustomerCount();
+        break;
+      case 'Existing Customer':
+        await fetchAllPendingTaskExistingCustomerCount();
+        break;
+      case 'New Connection':
+        await fetchAllPendingNewConnectionCount();
+        break;
+      case 'Call Back':
+        await fetchAllPendingCallBackCount();
+        break;
+      case 'Other':
+        await fetchAllPendingOtherCallCount();
+        break;
+      case 'Cancelled Orders':
+        await fetchCancelledOrdersStatusCounts();
+        break;
+      case 'Rescheduled Orders':
+        await fetchRescheduledOrdersStatusCounts();
+        break;
+      case 'All':
+      default:
+        await fetchAllStatusCounts();
+        break;
+    }
+  }
+
   Future<void> fetchAllPendingCallBackCount() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllPendingCallBackCount',
@@ -5567,30 +5809,55 @@ class PendingTasksProvider with ChangeNotifier {
     final collection =
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
-    final completedCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
-        .where("CALLED_STATUS", isEqualTo: 'Completed')
-        .count()
-        .get();
-    final pendingCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
-        .where("CALLED_STATUS", isEqualTo: 'Pending')
-        .count()
-        .get();
+    final completedCountFuture = (fromDate != null || toDate != null)
+        ? _applyDateFilterToCountQuery(collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("CALLED_STATUS", isEqualTo: 'Completed'))
+            .count()
+            .get()
+        : collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
+            .where("CALLED_STATUS", isEqualTo: 'Completed')
+            .count()
+            .get();
 
-    final totalCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
-        .count()
-        .get();
-    final attendinCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
-        .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
-        .where("CALLED_STATUS", isEqualTo: 'Attending')
-        .count()
-        .get();
+    final pendingCountFuture = (fromDate != null || toDate != null)
+        ? _applyDateFilterToCountQuery(collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("CALLED_STATUS", isEqualTo: 'Pending'))
+            .count()
+            .get()
+        : collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
+            .where("CALLED_STATUS", isEqualTo: 'Pending')
+            .count()
+            .get();
+
+    final totalCountFuture = (fromDate != null || toDate != null)
+        ? _applyDateFilterToCountQuery(collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK'))
+            .count()
+            .get()
+        : collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
+            .count()
+            .get();
+
+    final attendinCountFuture = (fromDate != null || toDate != null)
+        ? _applyDateFilterToCountQuery(collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("CALLED_STATUS", isEqualTo: 'Attending'))
+            .count()
+            .get()
+        : collection
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .where("SPECIFIED_ASSIGNED_ID", arrayContains: userID)
+            .where("CALLED_STATUS", isEqualTo: 'Attending')
+            .count()
+            .get();
 
     final results = await Future.wait([
       completedCountFuture,
@@ -5629,24 +5896,26 @@ class PendingTasksProvider with ChangeNotifier {
     final collection =
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
-    final completedCountFuture = collection
+    final completedCountFuture = _applyDateFilterToCountQuery(collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("CALLED_STATUS", isEqualTo: 'Completed')
+        .where("CALLED_STATUS", isEqualTo: 'Completed'))
         .count()
         .get();
 
-    final pendingCountFuture = collection
+    final pendingCountFuture = _applyDateFilterToCountQuery(collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("CALLED_STATUS", isEqualTo: 'Pending')
+        .where("CALLED_STATUS", isEqualTo: 'Pending'))
         .count()
         .get();
 
-    final totalCountFuture =
-        collection.where("CALL_TYPE", isEqualTo: 'TICKET').count().get();
+    final totalCountFuture = _applyDateFilterToCountQuery(
+        collection.where("CALL_TYPE", isEqualTo: 'TICKET'))
+        .count()
+        .get();
 
-    final attendingCountFuture = collection
+    final attendingCountFuture = _applyDateFilterToCountQuery(collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .where("CALLED_STATUS", isEqualTo: 'Attending')
+        .where("CALLED_STATUS", isEqualTo: 'Attending'))
         .count()
         .get();
 
@@ -5688,26 +5957,24 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
-          .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
           .count()
           .get(),
     ]);
@@ -5741,20 +6008,26 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
+          .count()
+          .get(),
+      _applyDateFilterToCountQuery(collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
 
     locationShifted_AttentingCount = results[0].count ?? 0;
     locationShifted_PendingCount = results[1].count ?? 0;
+    locationShifted_VerifiedCount = results[2].count ?? 0;
 
     session.trackRead(
         'CUSTOMER_CARE_PENDING_TASKS', 'count', locationShifted_AttentingCount);
@@ -5776,20 +6049,26 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
+          .count()
+          .get(),
+      _applyDateFilterToCountQuery(collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
 
     newCustomer_PendingCount = results[0].count ?? 0;
     newCustomer_AttendingCount = results[1].count ?? 0;
+    newCustomer_ActiveCount = results[2].count ?? 0;
 
     session.trackRead(
         'CUSTOMER_CARE_PENDING_TASKS', 'count', newCustomer_PendingCount);
@@ -5811,20 +6090,26 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
+          .count()
+          .get(),
+      _applyDateFilterToCountQuery(collection
+          .where("CALL_TYPE", isEqualTo: 'EXISTING CUSTOMER')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
 
     existingCustomer_PendingCount = results[0].count ?? 0;
     existingCustomer_AttendingCount = results[1].count ?? 0;
+    existingCustomer_ActiveCount = results[2].count ?? 0;
     session.trackRead(
         'CUSTOMER_CARE_PENDING_TASKS', 'count', existingCustomer_PendingCount);
     session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'count',
@@ -5845,20 +6130,26 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
+          .count()
+          .get(),
+      _applyDateFilterToCountQuery(collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
 
     serviceRequest_PendingCount = results[0].count ?? 0;
     serviceRequest_AttendingCount = results[1].count ?? 0;
+    serviceRequest_ResolvedCount = results[2].count ?? 0;
     session.trackRead(
         'CUSTOMER_CARE_PENDING_TASKS', 'count', serviceRequest_PendingCount);
     session.trackRead(
@@ -5882,19 +6173,19 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
@@ -5923,19 +6214,19 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("CALLED_STATUS", isEqualTo: 'Completed')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
@@ -5971,14 +6262,19 @@ class PendingTasksProvider with ChangeNotifier {
         FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
 
     final results = await Future.wait([
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CALLED_STATUS", isEqualTo: 'Pending')
+          .where("CALLED_STATUS", isEqualTo: 'Pending'))
           .count()
           .get(),
-      collection
+      _applyDateFilterToCountQuery(collection
           .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CALLED_STATUS", isEqualTo: 'Attending')
+          .where("CALLED_STATUS", isEqualTo: 'Attending'))
+          .count()
+          .get(),
+      _applyDateFilterToCountQuery(collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CALLED_STATUS", isEqualTo: 'Completed'))
           .count()
           .get(),
     ]);
@@ -5998,7 +6294,20 @@ class PendingTasksProvider with ChangeNotifier {
       functionName: 'fetchCancelledOrdersStatusCounts',
     );
     try {
-      final uri = Uri.parse('$backendUrl/api/admin/cancelled-orders-status-counts');
+      String queryParams = "";
+      if (fromDate != null || toDate != null) {
+        String? startStr = fromDate != null
+            ? DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0, 0).toUtc().toIso8601String()
+            : null;
+        String? endStr = toDate != null
+            ? DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999).toUtc().toIso8601String()
+            : null;
+        List<String> params = [];
+        if (startStr != null) params.add("startDate=$startStr");
+        if (endStr != null) params.add("endDate=$endStr");
+        if (params.isNotEmpty) queryParams = "?${params.join('&')}";
+      }
+      final uri = Uri.parse('$backendUrl/api/admin/cancelled-orders-status-counts$queryParams');
       final response = await http.get(uri);
       if (response.statusCode != 200) {
         debugPrint(
@@ -6011,10 +6320,23 @@ class PendingTasksProvider with ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true && decoded['data'] != null) {
           final data = decoded['data'] as Map<String, dynamic>;
-          cancelledOrders_PendingCount = (data['cancelledOrders_PendingCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_AttendingCount = (data['cancelledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_CompletedCount = (data['cancelledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_TotalCount = (data['cancelledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+          final int fetchedPending = (data['cancelledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedAttending = (data['cancelledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedCompleted = (data['cancelledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          final int fetchedTotal = (data['cancelledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+
+          if (selectedCallTypeNotifier.value != 'Cancelled' || pendingTaskDocCount == 0) {
+            cancelledOrders_PendingCount = fetchedPending;
+            cancelledOrders_AttendingCount = fetchedAttending;
+            cancelledOrders_CompletedCount = fetchedCompleted;
+            cancelledOrders_TotalCount = fetchedTotal;
+            callTypeCounts['Cancelled'] = fetchedTotal;
+          } else {
+            cancelledOrders_TotalCount = pendingTaskDocCount;
+            cancelledOrders_PendingCount = currentCategoryPendingCount > 0
+                ? currentCategoryPendingCount
+                : pendingTaskDocCount;
+          }
         }
       }
       notifyListeners();
@@ -6030,7 +6352,20 @@ class PendingTasksProvider with ChangeNotifier {
       functionName: 'fetchRescheduledOrdersStatusCounts',
     );
     try {
-      final uri = Uri.parse('$backendUrl/api/admin/rescheduled-orders-status-counts');
+      String queryParams = "";
+      if (fromDate != null || toDate != null) {
+        String? startStr = fromDate != null
+            ? DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0, 0).toUtc().toIso8601String()
+            : null;
+        String? endStr = toDate != null
+            ? DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999).toUtc().toIso8601String()
+            : null;
+        List<String> params = [];
+        if (startStr != null) params.add("startDate=$startStr");
+        if (endStr != null) params.add("endDate=$endStr");
+        if (params.isNotEmpty) queryParams = "?${params.join('&')}";
+      }
+      final uri = Uri.parse('$backendUrl/api/admin/rescheduled-orders-status-counts$queryParams');
       final response = await http.get(uri);
       if (response.statusCode != 200) {
         debugPrint(
@@ -6043,10 +6378,23 @@ class PendingTasksProvider with ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true && decoded['data'] != null) {
           final data = decoded['data'] as Map<String, dynamic>;
-          rescheduledOrders_PendingCount = (data['rescheduledOrders_PendingCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_AttendingCount = (data['rescheduledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_CompletedCount = (data['rescheduledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_TotalCount = (data['rescheduledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+          final int fetchedPending = (data['rescheduledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedAttending = (data['rescheduledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedCompleted = (data['rescheduledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          final int fetchedTotal = (data['rescheduledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+
+          if (selectedCallTypeNotifier.value != 'Rescheduled' || pendingTaskDocCount == 0) {
+            rescheduledOrders_PendingCount = fetchedPending;
+            rescheduledOrders_AttendingCount = fetchedAttending;
+            rescheduledOrders_CompletedCount = fetchedCompleted;
+            rescheduledOrders_TotalCount = fetchedTotal;
+            callTypeCounts['Rescheduled'] = fetchedTotal;
+          } else {
+            rescheduledOrders_TotalCount = pendingTaskDocCount;
+            rescheduledOrders_PendingCount = currentCategoryPendingCount > 0
+                ? currentCategoryPendingCount
+                : pendingTaskDocCount;
+          }
         }
       }
       notifyListeners();

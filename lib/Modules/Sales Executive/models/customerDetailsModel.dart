@@ -106,6 +106,7 @@ class CustomerDetailsModel {
   final String referralByName;
   final String referralByStaffType;
   final bool isLandline;
+  final bool isNew;
   CustomerDetailsModel({
     required this.agreementID,
     required this.addedByName,
@@ -209,6 +210,7 @@ class CustomerDetailsModel {
     this.orderStatus = '',
     this.oneTimeCustomer = '',
     this.isNewCustomerEnquiry = '',
+    this.isNew = false,
 
   });
 
@@ -472,6 +474,7 @@ class CustomerDetailsModel {
     String? referralByName,
     String? referralByStaffType,
     bool? isLandline,
+    bool? isNew,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -578,6 +581,7 @@ class CustomerDetailsModel {
       referralByName: referralByName ?? this.referralByName,
       referralByStaffType: referralByStaffType ?? this.referralByStaffType,
       isLandline: isLandline ?? this.isLandline,
+      isNew: isNew ?? this.isNew,
     );
   }
 
@@ -1160,6 +1164,7 @@ class CustomerDetailsModel {
       referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
       referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),
       isLandline: map['IS_LANDLINE'] == true,
+      isNew: map['IS_NEW'] == true || map['IS_NEW']?.toString().toUpperCase() == 'TRUE',
     );
   }
 
@@ -1276,6 +1281,7 @@ class CustomerDetailsModel {
       'ORDER_STATUS': orderStatus,
       'ONE_TIME_CUSTOMER': oneTimeCustomer,
       'IS_NEW_CUSTOMER_ENQUIRY': isNewCustomerEnquiry,
+      'IS_NEW': isNew,
       'REFERRAL_CODE': referralCode,
     };
   }
