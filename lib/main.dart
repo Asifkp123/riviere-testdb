@@ -725,7 +725,7 @@ class _MyAppState extends State<MyApp> {
             // home: const RejectedPhoneOrderAutoFixPage(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
