@@ -19081,6 +19081,13 @@ class AdminProvider with ChangeNotifier {
       if (resDate is Timestamp) return resDate.toDate();
       if (resDate is DateTime) return resDate;
     }
+    final effective = data['EFFECTIVE_DATE'];
+    if (effective is Timestamp && effective.toDate().year > 1970) {
+      return effective.toDate();
+    }
+    if (effective is DateTime && effective.year > 1970) {
+      return effective;
+    }
     final addedDate =
         data['ADDED_DATE'] ?? data['CREATED_AT'] ?? data['ORDER_BY_DATE'];
     if (addedDate is Timestamp) return addedDate.toDate();
@@ -19302,11 +19309,11 @@ class AdminProvider with ChangeNotifier {
               whereIn: ["PENDING", "Pending", "pending"]);
         }
         addedQuery = addedQuery
-            .where("ADDED_DATE",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("ADDED_DATE",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("ADDED_DATE", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery =
             applyCommonFilters(db.collection("PHONE_ORDERS"));
@@ -19417,7 +19424,7 @@ class AdminProvider with ChangeNotifier {
 
         final dateField = isRescheduledOnly
             ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
-            : "ADDED_DATE";
+            : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -19508,7 +19515,7 @@ class AdminProvider with ChangeNotifier {
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
     final dateField = isRescheduledOnly
         ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
-        : "ADDED_DATE";
+        : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("PHONE_ORDERS")
@@ -19829,11 +19836,11 @@ class AdminProvider with ChangeNotifier {
               whereIn: ["PENDING", "Pending", "pending"]);
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery =
             applyCommonFilters(db.collection("TICKETS"));
@@ -19981,7 +19988,7 @@ class AdminProvider with ChangeNotifier {
               baseQuery.where("COMPLAINT_STATUS", whereIn: statusVariants);
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -20081,13 +20088,13 @@ class AdminProvider with ChangeNotifier {
         debugPrint("⚠️ Fallback CUSTOMER_CARE_LOGS query: $e");
       }
 
-      // 2. Fetch from TICKETS by CREATED_AT
+      // 2. Fetch from TICKETS by EFFECTIVE_DATE
       try {
         final fallbackQ = db
             .collection("TICKETS")
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
             .limit(ticketPageSize * 4);
         final rawSnapshot = await fallbackQ.get();
@@ -20133,7 +20140,7 @@ class AdminProvider with ChangeNotifier {
       try {
         final rawSnapshot = await db
             .collection("TICKETS")
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(ticketPageSize * 4)
             .get();
         session.trackRead('TICKETS', 'fallback_nodate', rawSnapshot.docs.length);
@@ -20528,7 +20535,7 @@ class AdminProvider with ChangeNotifier {
     final isCareDoc = ticketLastDocument?.reference.parent.id == "CUSTOMER_CARE_LOGS";
     final dateField = isCareDoc
         ? "EFFECTIVE_DATE"
-        : (isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT");
+        : (isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE");
     final targetColl = isCareDoc ? "CUSTOMER_CARE_LOGS" : "TICKETS";
 
     dynamic query = db
@@ -21057,11 +21064,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -21185,7 +21192,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -21283,14 +21290,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(newCustomerPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -21736,7 +21743,7 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -22263,11 +22270,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -22391,7 +22398,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -22489,14 +22496,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(existingCustomerPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -22954,7 +22961,7 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_LOGS")
@@ -23485,11 +23492,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -23613,7 +23620,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -23713,14 +23720,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(locationShiftedPageSize * 4);
       }
 
@@ -24176,7 +24183,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedLocationShiftedStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_LOGS")
@@ -24695,11 +24702,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -24823,7 +24830,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -24924,14 +24931,14 @@ class AdminProvider with ChangeNotifier {
         final end =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQuery = fallbackQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(end))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQuery = fallbackQuery
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(returnProductPageSize * 4);
       }
 
@@ -25346,7 +25353,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedReturnProductStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -25864,11 +25871,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -25992,7 +25999,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -26090,14 +26097,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(newConnectionPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -26551,7 +26558,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedNewConnectionStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -27085,11 +27092,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -27217,7 +27224,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -27316,14 +27323,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(otherTaskPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -27841,7 +27848,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedOtherTaskStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -28392,11 +28399,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -28529,7 +28536,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -28630,14 +28637,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(serviceRequestTaskPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -29115,7 +29122,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedServiceRequestTaskStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_LOGS")
