@@ -56727,6 +56727,17 @@ $st
   List<CustomerModel> enquiryList = [];
   List<CustomerModel> filterEnquiryList = [];
   String selectedSameCustomerStatus = 'ALL';
+  bool isSameCustomerSidebarDismissed = false;
+
+  bool get isSameCustomerSidebarNew {
+    if (isSameCustomerSidebarDismissed) return false;
+    return filterEnquiryList.any((c) => c.isNew);
+  }
+
+  void setSameCustomerSidebarRead() {
+    isSameCustomerSidebarDismissed = true;
+    notifyListeners();
+  }
   void sameCusRefresh(AdminWebProvider adminController) {
     debugPrint("🔄 SAME CUSTOMER REFRESH START");
 
@@ -57998,6 +58009,27 @@ $st
         ),
       );
       rethrow;
+    }
+  }
+
+  Future<void> markSameCustomerAsRead(String sameCustomerDocId, int index) async {
+    try {
+      if (index >= 0 && index < filterEnquiryList.length) {
+        if (!filterEnquiryList[index].isNew) return;
+        filterEnquiryList[index] = filterEnquiryList[index].copyWith(isNew: false);
+      }
+      final eqIndex = enquiryList.indexWhere((e) => e.enquiryId == sameCustomerDocId);
+      if (eqIndex != -1) {
+        enquiryList[eqIndex] = enquiryList[eqIndex].copyWith(isNew: false);
+      }
+      notifyListeners();
+
+      await FirebaseFirestore.instance
+          .collection('SAME_CUSTOMERS')
+          .doc(sameCustomerDocId)
+          .set({'IS_NEW': false}, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint("Error marking same customer as read: $e");
     }
   }
 

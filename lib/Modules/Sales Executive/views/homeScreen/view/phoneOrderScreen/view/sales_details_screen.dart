@@ -514,7 +514,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         children: [
                                           InkWell(
                                             onTap: () async {
-                                              final productId = salesManPro
+                                              if (salesManPro.isCancelAgreement == "YES") {
+                                          showWarningSnackBar(context,
+                                              '⚠️ Agreement is cancelled. Cannot modify bottles');
+                                          return;
+                                        }final productId = salesManPro
                                                   .fiveGallonProductId;
                                               if (productId == null ||
                                                   productId.isEmpty) {
@@ -547,46 +551,63 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 context,
                                               );
 
-                                              // salesManPro.salesDetailsGrandTotalSum(customerData);
-                                            },
-                                            borderRadius:
-                                                BorderRadius.circular(15),
-                                            child: const CircleAvatar(
-                                              radius: 15,
-                                              backgroundColor: blueF3FF,
-                                              child: Icon(CupertinoIcons.minus,
-                                                  color: blue3F9D, size: 18),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Container(
-                                            width: 80,
-                                            height: 30,
-                                            alignment: Alignment.center,
-                                            decoration: BoxDecoration(
-                                              border: Border.all(
-                                                  color: Colors.grey.shade300),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                            child: TextFormField(
-                                              controller:
-                                                  salesManPro.sumOfDsrAndFOC(
-                                                      widget.customerData),
-                                              // controller: salesManPro.returnDsrCt,
-                                              textAlign: TextAlign.center,
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              focusNode: salesManPro
-                                                  .fiveGallonFocusNode,
-                                              key: const ValueKey(
-                                                  'five_gallon_return_field'),
-                                              onChanged: (value) async {
-                                                if (salesManPro
-                                                        .isIncrementSaleLoading ||
-                                                    salesManPro
-                                                        .isDecrementSaleLoading)
-                                                  return;
+                                        // salesManPro.salesDetailsGrandTotalSum(customerData);
+                                      },
+                                      borderRadius: BorderRadius.circular(15),
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(CupertinoIcons.minus,
+                                            color: blue3F9D, size: 18),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      width: 80,
+                                      height: 30,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                            color: Colors.grey.shade300),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: TextFormField(
+                                        controller: salesManPro.sumOfDsrAndFOC(
+                                            widget.customerData),
+                                        // controller: salesManPro.returnDsrCt,
+                                        textAlign: TextAlign.center,
+                                        readOnly: salesManPro.isCancelAgreement == "YES",
+                                        keyboardType: TextInputType.number,
+                                        focusNode:
+                                        salesManPro.fiveGallonFocusNode,
+                                        key: const ValueKey(
+                                            'five_gallon_return_field'),
+                                        onChanged: (value) async {
+                                          if (salesManPro.isCancelAgreement == "YES") {
+                                            showWarningSnackBar(context,
+                                                '⚠️ Agreement is cancelled. Cannot modify bottles');
+                                            salesManPro
+                                                .sumOfDsrAndFOC(widget.customerData)
+                                                .text = '0';
+                                            return;
+                                          }
+
+                                          if (salesManPro
+                                              .isIncrementSaleLoading ||
+                                              salesManPro
+                                                  .isDecrementSaleLoading)
+                                            return;
+                                        // keyboardType: TextInputType.number,
+                                        // focusNode:
+                                        //     salesManPro.fiveGallonFocusNode,
+                                        // key: const ValueKey(
+                                        //     'five_gallon_return_field'),
+                                        // onChanged: (value) async {
+                                        //   if (salesManPro
+                                        //           .isIncrementSaleLoading ||
+                                        //       salesManPro
+                                        //           .isDecrementSaleLoading)
+                                        //     return;
 
                                                 final productId = salesManPro
                                                     .fiveGallonProductId;
@@ -819,7 +840,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           InkWell(
                                             onTap: () async {
                                               print("hiii");
-
+                                        if (salesManPro.isCancelAgreement == "YES") {
+                                          showWarningSnackBar(context,
+                                              '⚠️ Agreement is cancelled. Cannot add bottles');
+                                          return;
+                                        }
                                               // 🔒 Prevent multiple simultaneous taps
                                               if (salesManPro
                                                   .isIncrementSaleLoading) {
@@ -3427,6 +3452,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearReturnControllers();
                                 salesmanPro.clearLostControllers();
                                 salesmanPro.clearCancelAgreement();
+                                salesmanPro.isCancelAgreement = "";
                                 salesmanPro
                                     .clearAgreements(widget.customerData);
                                 salesmanPro.clearInHandControllers();
@@ -5792,42 +5818,60 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           return salesmanPro.isCancelAgreement == "YES"
                               ? Column(
                                   children: [
-                                    Consumer<SalesManProvider>(builder:
-                                        (context33, salesmanPro, child) {
-                                      return salesmanPro
-                                                      .fiveGallonLostDeposit !=
-                                                  0 ||
-                                              salesmanPro
-                                                      .fiveGallonLostFacility !=
-                                                  0 ||
-                                              salesmanPro
-                                                  .getSelectedLostAgreementItems()
-                                                  .any((e) => e.salesCount != 0)
-                                          ? Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 8, top: 8),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 4),
-                                                    decoration: BoxDecoration(
-                                                        color: blueF3FF,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(26)),
-                                                    child: Text_Widget(
-                                                      text: 'Cancel Agreement',
-                                                      fontSize: font10,
-                                                      color: blue3F9D,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            )
-                                          : const SizedBox();
-                                    }),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8, top: 8),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius: BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: 'Cancel Agreement',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Consumer<SalesManProvider>(builder:
+                                    //     (context33, salesmanPro, child) {
+                                    //   return salesmanPro
+                                    //                   .fiveGallonLostDeposit !=
+                                    //               0 ||
+                                    //           salesmanPro
+                                    //                   .fiveGallonLostFacility !=
+                                    //               0 ||
+                                    //           salesmanPro
+                                    //               .getSelectedLostAgreementItems()
+                                    //               .any((e) => e.salesCount != 0)
+                                    //       ? Padding(
+                                    //           padding: const EdgeInsets.only(
+                                    //               bottom: 8, top: 8),
+                                    //           child: Row(
+                                    //             children: [
+                                    //               Container(
+                                    //                 padding: const EdgeInsets
+                                    //                     .symmetric(
+                                    //                     horizontal: 4),
+                                    //                 decoration: BoxDecoration(
+                                    //                     color: blueF3FF,
+                                    //                     borderRadius:
+                                    //                         BorderRadius
+                                    //                             .circular(26)),
+                                    //                 child: Text_Widget(
+                                    //                   text: 'Cancel Agreement',
+                                    //                   fontSize: font10,
+                                    //                   color: blue3F9D,
+                                    //                 ),
+                                    //               ),
+                                    //             ],
+                                    //           ),
+                                    //         )
+                                    //       : const SizedBox();
+                                    // }),
                                     Consumer<SalesManProvider>(builder:
                                         (context34, salesmanPro, child) {
                                       return Row(
@@ -5959,9 +6003,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 .vatValue; // VAT amount (5% on taxable items)
                             double totalDepositAmount =
                                 saleManPro.depositTotal; // Deposit amount
-                            double finalTotal = saleManPro
-                                .salesDetailsGrandTotal; // Grand total
-
+                            double finalTotal = (saleManPro.isCancelAgreement == "YES" && saleManPro.salesDetailsGrandTotal == 0)
+                                ? saleManPro.cancelAgreementGrandTotal
+                                : saleManPro.salesDetailsGrandTotal; // Grand total
                             // For display: show absolute values for subtotal and VAT (always positive)
                             // But keep deposit and total with their actual sign
                             double displaySubtotal = subtotal.abs();
@@ -7326,125 +7370,157 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                 }),
                 Consumer<SalesManProvider>(
                     builder: (context32, salesmanPro, child) {
-                  return salesmanPro.isCancelAgreement == "YES"
-                      ? Column(
-                          children: [
-                            Consumer<SalesManProvider>(
-                                builder: (context33, salesmanPro, child) {
-                              return salesmanPro.fiveGallonLostDeposit != 0 ||
-                                      salesmanPro.fiveGallonLostFacility != 0 ||
-                                      salesmanPro
-                                          .getSelectedLostAgreementItems()
-                                          .any((e) => e.salesCount != 0)
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(
-                                          bottom: 8, top: 8),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 4),
-                                            decoration: BoxDecoration(
-                                                color: blueF3FF,
-                                                borderRadius:
-                                                    BorderRadius.circular(26)),
-                                            child: Text_Widget(
-                                              text: 'Cancel Agreement',
-                                              fontSize: font10,
-                                              color: blue3F9D,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  : const SizedBox();
-                            }),
-                            Consumer<SalesManProvider>(
-                                builder: (context34, salesmanPro, child) {
-                              return Row(
+                      return salesmanPro.isCancelAgreement == "YES"
+                          ? Column(
+                        children: [
+                          // Consumer<SalesManProvider>(builder:
+                          //     (context33, salesmanPro, child) {
+                          //   return salesmanPro
+                          //       .fiveGallonLostDeposit !=
+                          //       0 ||
+                          //       salesmanPro
+                          //           .fiveGallonLostFacility !=
+                          //           0 ||
+                          //       salesmanPro
+                          //           .getSelectedLostAgreementItems()
+                          //           .any((e) => e.salesCount != 0)
+                          //       ? Padding(
+                          //     padding: const EdgeInsets.only(
+                          //         bottom: 8, top: 8),
+                          //     child: Row(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets
+                          //               .symmetric(
+                          //               horizontal: 4),
+                          //           decoration: BoxDecoration(
+                          //               color: blueF3FF,
+                          //               borderRadius:
+                          //               BorderRadius
+                          //                   .circular(26)),
+                          //           child: Text_Widget(
+                          //             text: 'Cancel Agreement',
+                          //             fontSize: font10,
+                          //             color: blue3F9D,
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   )
+                          //       : const SizedBox();
+                          // }),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                bottom: 8, top: 8),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets
+                                      .symmetric(
+                                      horizontal: 4),
+                                  decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius:
+                                      BorderRadius
+                                          .circular(26)),
+                                  child: Text_Widget(
+                                    text: 'Cancel Agreement',
+                                    fontSize: font10,
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Consumer<SalesManProvider>(builder:
+                              (context34, salesmanPro, child) {
+                            return Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text:
+                                  'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
+                                  fontSize: font13,
+                                  fontweight: wt400,
+                                  color: Colors.black,
+                                ),
+                                Text_Widget(
+                                  text:
+                                  '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                  fontSize: font13,
+                                  fontweight: wt400,
+                                  color: Colors.black,
+                                ),
+                              ],
+                            );
+                          }),
+                          Consumer<SalesManProvider>(builder:
+                              (context34, salesmanPro, child) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
                                 mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text:
-                                        'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
+                                    'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
                                     fontSize: font13,
                                     fontweight: wt400,
                                     color: Colors.black,
                                   ),
                                   Text_Widget(
-                                    text:
-                                        '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                    text: '0 AED',
                                     fontSize: font13,
                                     fontweight: wt400,
                                     color: Colors.black,
                                   ),
                                 ],
-                              );
-                            }),
-                            Consumer<SalesManProvider>(
-                                builder: (context34, salesmanPro, child) {
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text:
-                                          'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
-                                      fontSize: font13,
-                                      fontweight: wt400,
-                                      color: Colors.black,
-                                    ),
-                                    Text_Widget(
-                                      text: '0 AED',
-                                      fontSize: font13,
-                                      fontweight: wt400,
-                                      color: Colors.black,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }),
-                            Consumer<SalesManProvider>(
-                                builder: (context53, salesmanPro, child) {
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: ListView.builder(
-                                    itemCount: salesmanPro
-                                        .cancelledAccessoriesList.length,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    shrinkWrap: true,
-                                    itemBuilder:
-                                        (BuildContext context5, int index) {
-                                      var item = salesmanPro
-                                          .cancelledAccessoriesList[index];
-                                      return Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: Text_Widget(
-                                              text:
-                                                  '${item.productName} - Facility(${item.quantity})',
-                                              fontSize: font13,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: '0 AED',
+                              ),
+                            );
+                          }),
+                          Consumer<SalesManProvider>(builder:
+                              (context53, salesmanPro, child) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: ListView.builder(
+                                  itemCount: salesmanPro
+                                      .cancelledAccessoriesList
+                                      .length,
+                                  physics:
+                                  const NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemBuilder: (BuildContext context5,
+                                      int index) {
+                                    var item = salesmanPro
+                                        .cancelledAccessoriesList[
+                                    index];
+                                    return Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment
+                                          .spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text:
+                                            '${item.productName} - Facility(${item.quantity})',
                                             fontSize: font13,
-                                          )
-                                        ],
-                                      );
-                                    }),
-                              );
-                            }),
-                          ],
-                        )
-                      : emptySizedBox;
-                }),
+                                          ),
+                                        ),
+                                        Text_Widget(
+                                          text: '0 AED',
+                                          fontSize: font13,
+                                        )
+                                      ],
+                                    );
+                                  }),
+                            );
+                          }),
+                        ],
+                      )
+                          : emptySizedBox;
+                    }),
                 // Consumer<SalesManProvider>(
                 //     builder: (context12, salesManPro, child) {
                 //       return salesManPro.bankTransferAmount > 0
@@ -7487,8 +7563,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         saleManPro.vatValue; // VAT amount (5% on taxable items)
                     double totalDepositAmount =
                         saleManPro.depositTotal; // Deposit amount
-                    double finalTotal =
-                        saleManPro.salesDetailsGrandTotal; // Grand total
+                    double finalTotal = (saleManPro.isCancelAgreement == "YES" && saleManPro.salesDetailsGrandTotal == 0)
+                        ? saleManPro.cancelAgreementGrandTotal
+                        : saleManPro.salesDetailsGrandTotal; // Grand totall
 
                     // For display: show absolute values for subtotal and VAT (always positive)
                     // But keep deposit and total with their actual sign

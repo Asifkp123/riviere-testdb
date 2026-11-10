@@ -524,11 +524,25 @@ class PendingTaskProviderNew extends ChangeNotifier {
         borderColor =Color(0xFF7986CB) ;
         icon = Icons.person;
         break;
-        case 'completed':
+                case 'completed':
         backgroundColor = Color(0xFF4CAF50);
         textColor = Colors.white;
         borderColor = Color(0xFF4CAF50);
         icon = Icons.check_circle;
+        break;
+      case 'cancelled':
+      case 'cancel':
+        backgroundColor = const Color(0xFFEF5350);
+        textColor = Colors.white;
+        borderColor = const Color(0xFFEF5350);
+        icon = Icons.cancel;
+        break;
+      case 'rescheduled':
+      case 'reschedule':
+        backgroundColor = const Color(0xFF78909C);
+        textColor = Colors.white;
+        borderColor = const Color(0xFF78909C);
+        icon = Icons.update;
         break;
         default:
         backgroundColor = Colors.grey[50]!;
