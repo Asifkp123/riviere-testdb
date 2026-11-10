@@ -534,7 +534,7 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                         : const SizedBox(),
                     const SizedBox(width: 16),
                     Text_Widget(
-                      text: "Coupon Redemption Report",
+                      text: "Coupon Redemption Reports",
                       fontSize: 18,
                       fontweight: wt500,
                     ),
@@ -664,10 +664,12 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
                   padding: const EdgeInsets.all(16),
                   child: va.isLoadingCouponRedemptionReport
                       ? const SizedBox(
-                          width: 24,
+                          width: 28,
                           height: 24,
-                          child: CircularProgressIndicator(
-                            color: blue0DED,
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: blue0DED,
+                            ),
                           ),
                         )
                       : PaginationCrWidget(

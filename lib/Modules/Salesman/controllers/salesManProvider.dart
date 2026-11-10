@@ -9697,12 +9697,21 @@ class SalesManProvider extends ChangeNotifier {
               shiftedRegionId = taskData['SHIFTED_REGION_ID'].toString();
             }
             if (taskData['SHIFTED_ROUTE'] != null &&
-                taskData['SHIFTED_ROUTE'].toString().isNotEmpty) {
-              shiftedRoute = taskData['SHIFTED_ROUTE'].toString();
+                taskData['SHIFTED_ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['SHIFTED_ROUTE'].toString().trim();
+            } else if (taskData['ASSIGNED_ROUTE'] != null &&
+                taskData['ASSIGNED_ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ASSIGNED_ROUTE'].toString().trim();
+            } else if (taskData['ROUTE_NUMBER'] != null &&
+                taskData['ROUTE_NUMBER'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ROUTE_NUMBER'].toString().trim();
+            } else if (taskData['ROUTE'] != null &&
+                taskData['ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ROUTE'].toString().trim();
             }
             if (taskData['SHIFTED_ROUTE_ID'] != null &&
-                taskData['SHIFTED_ROUTE_ID'].toString().isNotEmpty) {
-              shiftedRouteId = taskData['SHIFTED_ROUTE_ID'].toString();
+                taskData['SHIFTED_ROUTE_ID'].toString().trim().isNotEmpty) {
+              shiftedRouteId = taskData['SHIFTED_ROUTE_ID'].toString().trim();
             }
             if (taskData['SHIFTED_LAND_MARK'] != null) {
               shiftedLandMark = taskData['SHIFTED_LAND_MARK'].toString();
@@ -9772,23 +9781,22 @@ class SalesManProvider extends ChangeNotifier {
         updateData['ROOM_NUMBER'] = shiftedRoomNumber;
       }
 
-      if (shiftedRegion != null) {
-        updateData['REGION'] = shiftedRegion;
-        updateData['REGION_LOWERCASE'] =
-            shiftedRegion.isEmpty ? '' : shiftedRegion.toLowerCase();
+      if (shiftedRegion != null && shiftedRegion.trim().isNotEmpty) {
+        updateData['REGION'] = shiftedRegion.trim();
+        updateData['REGION_LOWERCASE'] = shiftedRegion.trim().toLowerCase();
       }
 
-      if (shiftedRegionId != null) {
-        updateData['REGION_ID'] = shiftedRegionId;
+      if (shiftedRegionId != null && shiftedRegionId.trim().isNotEmpty) {
+        updateData['REGION_ID'] = shiftedRegionId.trim();
       }
 
-      if (shiftedRoute != null) {
-        updateData['ROUTE_NUMBER'] = shiftedRoute;
-        updateData['ROUTE'] = shiftedRoute; // Also update ROUTE field
+      if (shiftedRoute != null && shiftedRoute.trim().isNotEmpty) {
+        updateData['ROUTE_NUMBER'] = shiftedRoute.trim();
+        updateData['ROUTE'] = shiftedRoute.trim(); // Also update ROUTE field
       }
 
-      if (shiftedRouteId != null) {
-        updateData['ROUTE_ID'] = shiftedRouteId;
+      if (shiftedRouteId != null && shiftedRouteId.trim().isNotEmpty) {
+        updateData['ROUTE_ID'] = shiftedRouteId.trim();
       }
 
       if (shiftedLandMark != null) {
@@ -10844,28 +10852,31 @@ class SalesManProvider extends ChangeNotifier {
       } else if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
           print("--- Entering SHIFT_LOCATION route override block ---");
-          if (ticketData.shiftedRoute != null) {
-            routeNumberForBill = ticketData.shiftedRoute!;
+          if (ticketData.shiftedRoute != null &&
+              ticketData.shiftedRoute!.trim().isNotEmpty) {
+            routeNumberForBill = ticketData.shiftedRoute!.trim();
             print(
                 "Using SHIFT_LOCATION shifted route for bill: $routeNumberForBill");
           } else {
             print(
-                "⚠️ shiftedRoute is NULL — using customerData.route: $routeNumberForBill");
+                "⚠️ shiftedRoute is EMPTY — using customerData.route: $routeNumberForBill");
           }
-          if (ticketData.shiftedRegionId != null) {
-            regionIdForBill = ticketData.shiftedRegionId!;
+          if (ticketData.shiftedRegionId != null &&
+              ticketData.shiftedRegionId!.trim().isNotEmpty) {
+            regionIdForBill = ticketData.shiftedRegionId!.trim();
             print("Using SHIFT_LOCATION shifted region ID: $regionIdForBill");
           } else {
             print(
-                "⚠️ shiftedRegionId is NULL — using customerData.regionId: $regionIdForBill");
+                "⚠️ shiftedRegionId is EMPTY — using customerData.regionId: $regionIdForBill");
           }
-          if (ticketData.shiftedRegion != null) {
-            regionNameForBill = ticketData.shiftedRegion!;
+          if (ticketData.shiftedRegion != null &&
+              ticketData.shiftedRegion!.trim().isNotEmpty) {
+            regionNameForBill = ticketData.shiftedRegion!.trim();
             print(
                 "Using SHIFT_LOCATION shifted region name: $regionNameForBill");
           } else {
             print(
-                "⚠️ shiftedRegion is NULL — using customerData.region: $regionNameForBill");
+                "⚠️ shiftedRegion is EMPTY — using customerData.region: $regionNameForBill");
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           routeNumberForBill = ticketData.routeNumber;
@@ -11279,11 +11290,12 @@ class SalesManProvider extends ChangeNotifier {
       }
       if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
-          if (ticketData.shiftedRoute != null) {
+          if (ticketData.shiftedRoute != null &&
+              ticketData.shiftedRoute!.trim().isNotEmpty) {
             print("11111");
             print(ticketData.shiftedRoute);
             print(ticketData.callType);
-            routeForStockCalculation = ticketData.shiftedRoute!;
+            routeForStockCalculation = ticketData.shiftedRoute!.trim();
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           print("2222222222");

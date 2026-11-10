@@ -3531,6 +3531,9 @@ void showRouteSelectionAlertForShiftCustomer(
                                           : null,
                                       onTap: () {
                                         provider.changeRoutId(routeNumber);
+                                        if (provider.routeController.text.trim().isEmpty) {
+                                          provider.routeController.text = routeNumber;
+                                        }
                                         Navigator.pop(context);
                                       },
                                     ),

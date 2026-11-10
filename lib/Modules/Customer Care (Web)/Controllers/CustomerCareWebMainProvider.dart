@@ -23086,18 +23086,28 @@ pageSize        : $pageSize
     // Get customer snapshot and find route ID in parallel
     final customerFuture =
         db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
-    final resolvedRouteNo = routeNo?.trim() ?? "";
+
+    final routeFromController = routeController.text.trim();
+    final routeFromNo = routeNo.trim();
+    final candidateRouteNo = routeFromController.isNotEmpty
+        ? routeFromController
+        : (routeFromNo.isNotEmpty
+            ? routeFromNo
+            : (routeId.trim().isNotEmpty
+                ? routeId.trim()
+                : (selectedPhoneOrderRouteId?.trim() ?? "")));
+
     Future<String> routeIdFuture;
-    if (resolvedRouteNo.isNotEmpty) {
+    if (candidateRouteNo.isNotEmpty) {
       routeIdFuture = () async {
         try {
           var routeDoc = await db
               .collection("ROUTES")
-              .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
+              .where("ROUTE_NO", isEqualTo: candidateRouteNo)
               .limit(1)
               .get();
           if (routeDoc.docs.isEmpty) {
-            final parsedInt = int.tryParse(resolvedRouteNo);
+            final parsedInt = int.tryParse(candidateRouteNo);
             if (parsedInt != null) {
               routeDoc = await db
                   .collection("ROUTES")
@@ -23119,12 +23129,57 @@ pageSize        : $pageSize
     }
     final results = await Future.wait([customerFuture, routeIdFuture]);
     final customerDoc = results[0] as DocumentSnapshot;
-    final routeIdValue = results[1] as String;
+    String routeIdValue = results[1] as String;
     if (!customerDoc.exists) {
       isShiftLocationLoading = false;
       return TicketResult(success: false, message: 'Customer not found');
     }
     final customerData = customerDoc.data() as Map<String, dynamic>;
+
+    String resolvedRouteNo = candidateRouteNo;
+    if (resolvedRouteNo.isEmpty) {
+      resolvedRouteNo = (customerData['ROUTE_NUMBER'] ??
+              customerData['ROUTE'] ??
+              '')
+          .toString()
+          .trim();
+    }
+
+    if (routeIdValue.isEmpty && resolvedRouteNo.isNotEmpty) {
+      final existingRoute = (customerData['ROUTE_NUMBER'] ??
+              customerData['ROUTE'] ??
+              '')
+          .toString()
+          .trim();
+      final existingRouteId =
+          (customerData['ROUTE_ID'] ?? '').toString().trim();
+      if (resolvedRouteNo == existingRoute && existingRouteId.isNotEmpty) {
+        routeIdValue = existingRouteId;
+      } else {
+        try {
+          var routeDoc = await db
+              .collection("ROUTES")
+              .where("ROUTE_NO", isEqualTo: resolvedRouteNo)
+              .limit(1)
+              .get();
+          if (routeDoc.docs.isEmpty) {
+            final parsedInt = int.tryParse(resolvedRouteNo);
+            if (parsedInt != null) {
+              routeDoc = await db
+                  .collection("ROUTES")
+                  .where("ROUTE_NO", isEqualTo: parsedInt)
+                  .limit(1)
+                  .get();
+            }
+          }
+          if (routeDoc.docs.isNotEmpty) {
+            routeIdValue = routeDoc.docs.first.id;
+          }
+        } catch (e) {
+          print("Error resolving fallback ROUTE_ID: $e");
+        }
+      }
+    }
 
     final prefs = await SharedPreferences.getInstance();
     final forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -23277,7 +23332,7 @@ pageSize        : $pageSize
         int.tryParse(bottlesNeededShiftCustomerController.text.trim()) ?? 0;
     ticketData['REQUIRED_BOTTLES'] = requiredBottles;
 
-    ticketData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
+    ticketData['SHIFTED_ROUTE'] = resolvedRouteNo;
     ticketData['SHIFTED_ROUTE_ID'] = routeIdValue;
 
     final selectedShiftedRegion = regionName.isNotEmpty
