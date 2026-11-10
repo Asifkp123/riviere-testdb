@@ -1572,6 +1572,192 @@ class DriverProvider with ChangeNotifier {
       session.end();
     }
   }
+  // -------------------------------------------------------------
+  // 🔍 CHECK PENDING STOCK TRANSFER (1. LOGGED-IN DRIVER'S ROUTE & 2. TARGET)
+  // -------------------------------------------------------------
+  // -------------------------------------------------------------
+  // 🔍 CHECK PENDING STOCK TRANSFER (1. LOGGED-IN DRIVER'S ROUTE & 2. TARGET)
+  // -------------------------------------------------------------
+  String pendingTransferTargetName = '';
+  String pendingTransferMessage = '';
+
+  Future<bool> checkTodayPendingStockTransferExists() async {
+    try {
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String todayDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')}";
+      String todayStart = "$todayDate 00:00:00";
+      String todayEnd = "$todayDate 23:59:59";
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      // ============================================================
+      // 🛑 STEP 1: CHECK LOGGED-IN DRIVER'S OWN ROUTE FOR PENDING
+      // ============================================================
+
+      String myDriverRouteId = prefs.getString('driverrouteId') ?? '';
+      if (myDriverRouteId.isEmpty) {
+        List<String>? rList = prefs.getStringList('routeId');
+        if (rList != null && rList.isNotEmpty) {
+          myDriverRouteId = rList.first;
+        }
+      }
+      if (myDriverRouteId.isEmpty &&
+          currentStaffDetails?.staffRouteId != null &&
+          currentStaffDetails!.staffRouteId!.isNotEmpty) {
+        myDriverRouteId = currentStaffDetails!.staffRouteId!.first;
+      }
+
+      String myDriverRouteNumber = prefs.getString('route') ??
+          (currentStaffDetails?.staffRoute?.isNotEmpty == true
+              ? currentStaffDetails!.staffRoute!.first
+              : '');
+
+
+      if (myDriverRouteId.isNotEmpty) {
+        QuerySnapshot myRouteSnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_ROUTE_ID", isEqualTo: myDriverRouteId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+
+        bool myRoutePending = myRouteSnapshot.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+        });
+
+        if (myRoutePending) {
+          String displayName = myDriverRouteNumber.isNotEmpty
+              ? "Route $myDriverRouteNumber"
+              : "Your Route";
+          pendingTransferTargetName = displayName;
+          pendingTransferMessage =
+          "A stock transfer for $displayName is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+          return true;
+        }
+      } else if (myDriverRouteNumber.isNotEmpty) {
+
+        QuerySnapshot myRouteSnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: myDriverRouteNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+
+        bool myRoutePending = myRouteSnapshot.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+        });
+
+        if (myRoutePending) {
+          pendingTransferTargetName = "Route $myDriverRouteNumber";
+          pendingTransferMessage =
+          "A stock transfer for Route $myDriverRouteNumber is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+          return true;
+        }
+      }
+
+      // ============================================================
+      // 🛑 STEP 2: CHECK SELECTED TARGET (ROUTE / EXECUTIVE) FOR PENDING
+      // ============================================================
+      if (staffType == 'Sales Executive') {
+        String effectiveExecId = _selectedExecutiveDetails?.staffId ?? '';
+        if (effectiveExecId.isNotEmpty) {
+          QuerySnapshot targetSnapshot = await db
+              .collection("STOCK_TRANSFER")
+              .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: effectiveExecId)
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+              .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+              .get();
+
+          bool targetPending = targetSnapshot.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+          });
+
+          if (targetPending) {
+            String targetName = selectedExecutive.isNotEmpty
+                ? selectedExecutive
+                : "Sales Executive";
+            pendingTransferTargetName = targetName;
+            pendingTransferMessage =
+            "A stock transfer for Sales Executive '$targetName' is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+            return true;
+          }
+        }
+      } else {
+
+        if (selectedRouteId.isNotEmpty) {
+          QuerySnapshot targetSnapshot = await db
+              .collection("STOCK_TRANSFER")
+              .where("TRANSFER_TO_ROUTE_ID", isEqualTo: selectedRouteId)
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+              .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+              .get();
+
+          bool targetPending = targetSnapshot.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+          });
+
+          if (targetPending) {
+            String targetName = selectedRoute.isNotEmpty
+                ? "Route $selectedRoute"
+                : "Route";
+            pendingTransferTargetName = targetName;
+            pendingTransferMessage =
+            "A stock transfer for $targetName is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+            return true;
+          }
+        } else if (selectedRoute.isNotEmpty) {
+          QuerySnapshot targetSnapshot = await db
+              .collection("STOCK_TRANSFER")
+              .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: selectedRoute)
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+              .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+              .get();
+
+          bool targetPending = targetSnapshot.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+          });
+
+          if (targetPending) {
+            pendingTransferTargetName = "Route $selectedRoute";
+            pendingTransferMessage =
+            "A stock transfer for Route $selectedRoute is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+            return true;
+          }
+        }
+      }
+
+      return false; // All Clear! No Pending Transfer
+    } catch (e) {
+      print("Error checking pending stock transfer in Driver: $e");
+      return false;
+    }
+  }
   Future<void> pendingStatusAdd({
     String? exeId,
     String? exeName,
