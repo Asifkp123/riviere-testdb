@@ -2033,19 +2033,35 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'Cancelled Orders':
+        int cancelTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : provider.cancelledOrders_TotalCount;
+        int cancelPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (cancelTotal - provider.cancelledOrders_AttendingCount - provider.cancelledOrders_CompletedCount).clamp(0, cancelTotal))
+            : provider.cancelledOrders_PendingCount;
         return {
-          'total': provider.cancelledOrders_TotalCount,
+          'total': cancelTotal,
           'completed': provider.cancelledOrders_CompletedCount,
           'attending': provider.cancelledOrders_AttendingCount,
-          'pending': provider.cancelledOrders_PendingCount,
+          'pending': cancelPending,
         };
 
       case 'Rescheduled Orders':
+        int reschedTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : provider.rescheduledOrders_TotalCount;
+        int reschedPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (reschedTotal - provider.rescheduledOrders_AttendingCount - provider.rescheduledOrders_CompletedCount).clamp(0, reschedTotal))
+            : provider.rescheduledOrders_PendingCount;
         return {
-          'total': provider.rescheduledOrders_TotalCount,
+          'total': reschedTotal,
           'completed': provider.rescheduledOrders_CompletedCount,
           'attending': provider.rescheduledOrders_AttendingCount,
-          'pending': provider.rescheduledOrders_PendingCount,
+          'pending': reschedPending,
         };
 
       case 'All':
@@ -2562,14 +2578,20 @@ class TasksListPanel extends StatelessWidget {
                             Builder(
                               builder: (context) {
                                 final bool isCancelled = (taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED ORDERS' ||
-                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED') ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED' ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELED') ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELED' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED_ORDER' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELED_ORDER' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED ORDERS' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED_ORDERS' ||
                                     task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELED' ||
                                     task.calledStatus.trim().toUpperCase() == 'CANCELLED' ||
-                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
+                                    task.calledStatus.trim().toUpperCase() == 'CANCELED' ||
+                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELED';
 
                                 final bool isRescheduled = (taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED ORDERS' ||
                                         taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED') ||
@@ -2582,28 +2604,25 @@ class TasksListPanel extends StatelessWidget {
                                 String? targetDateStr;
                                 bool isRescheduledDate = false;
 
-                                final rawResched = (task.phoneOrderRescheduledDate.isNotEmpty && task.phoneOrderRescheduledDate != '-')
-                                    ? task.phoneOrderRescheduledDate
-                                    : task.rescheduledDate;
-                                final hasRescheduled = rawResched.isNotEmpty && rawResched != '-' && rawResched != 'null';
+                                if (isCancelled) {
+                                  targetDateStr = getCancelledDateString(task);
+                                } else {
+                                  final rawResched = (task.phoneOrderRescheduledDate.isNotEmpty && task.phoneOrderRescheduledDate != '-')
+                                      ? task.phoneOrderRescheduledDate
+                                      : task.rescheduledDate;
+                                  final hasRescheduled = rawResched.isNotEmpty && rawResched != '-' && rawResched != 'null';
 
-                                if (isRescheduled || (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) || hasRescheduled) {
-                                  final formatted = formatToCompleteMonthDate(rawResched);
-                                  if (formatted.isNotEmpty) {
-                                    targetDateStr = formatted;
-                                    isRescheduledDate = true;
+                                  if (isRescheduled || (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) || hasRescheduled) {
+                                    final formatted = formatToCompleteMonthDate(rawResched);
+                                    if (formatted.isNotEmpty) {
+                                      targetDateStr = formatted;
+                                      isRescheduledDate = true;
+                                    }
                                   }
-                                }
 
-                                if (targetDateStr == null) {
-                                  if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-' && task.deliveryDate != 'null') {
-                                    targetDateStr = formatToCompleteMonthDate(task.deliveryDate);
-                                  } else if (isCancelled) {
-                                    if (task.cancelledDate != null &&
-                                        task.cancelledDate != '-' &&
-                                        task.cancelledDate.toString().trim().isNotEmpty &&
-                                        task.cancelledDate.toString().trim() != 'null') {
-                                      targetDateStr = formatToCompleteMonthDate(task.cancelledDate);
+                                  if (targetDateStr == null || targetDateStr.isEmpty) {
+                                    if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-' && task.deliveryDate != 'null') {
+                                      targetDateStr = formatToCompleteMonthDate(task.deliveryDate);
                                     }
                                   }
                                 }
@@ -2642,7 +2661,7 @@ class TasksListPanel extends StatelessWidget {
                                       ],
                                     ),
 
-                                    // 2. Operational Date (Target / Rescheduled Delivery)
+                                    // 2. Operational Date (Target / Rescheduled Delivery / Cancelled Date)
                                     if (targetDateStr != null && targetDateStr.isNotEmpty) ...[
                                       const SizedBox(height: 3),
                                       Row(
@@ -2652,9 +2671,9 @@ class TasksListPanel extends StatelessWidget {
                                           Icon(
                                             isRescheduledDate
                                                 ? Icons.update_outlined
-                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                : (isCancelled
                                                     ? Icons.cancel_outlined
-                                                    : Icons.event_outlined,
+                                                    : Icons.event_outlined),
                                             size: 13.5,
                                             color: isRescheduledDate
                                                 ? Colors.orange[800]
@@ -2664,9 +2683,9 @@ class TasksListPanel extends StatelessWidget {
                                           Text(
                                             isRescheduledDate
                                                 ? 'Rescheduled: $targetDateStr'
-                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                : (isCancelled
                                                     ? 'Cancelled: $targetDateStr'
-                                                    : 'Delivery: $targetDateStr',
+                                                    : 'Delivery: $targetDateStr'),
                                             style: GoogleFonts.poppins(
                                               color: isRescheduledDate
                                                   ? Colors.orange[900]
@@ -2675,7 +2694,7 @@ class TasksListPanel extends StatelessWidget {
                                               fontSize: 12.5,
                                             ),
                                           ),
-                                          if (expDel.isNotEmpty) ...[
+                                          if (expDel.isNotEmpty && !isCancelled) ...[
                                             const SizedBox(width: 6),
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -2952,6 +2971,53 @@ String getBookingDateTime(ActivityModel task) {
   } catch (e) {
     return '${task.date}  ${task.time}'.trim();
   }
+}
+
+/// Helper to resolve and format the cancellation date for cancelled orders
+String getCancelledDateString(ActivityModel task) {
+  // 1. Direct cancelledDate field
+  if (task.cancelledDate != null) {
+    final raw = task.cancelledDate.toString().trim();
+    if (raw.isNotEmpty && raw != '-' && raw.toLowerCase() != 'null' && raw.toLowerCase() != 'n/a') {
+      final formatted = formatToCompleteMonthDate(task.cancelledDate);
+      if (formatted.isNotEmpty && formatted != '-') {
+        return formatted;
+      }
+    }
+  }
+
+  // 2. Status action date time (often records the cancellation timestamp)
+  final actionDt = task.statusActionDateTime.trim();
+  if (actionDt.isNotEmpty && actionDt != '-' && actionDt.toLowerCase() != 'null') {
+    final formatted = formatToCompleteMonthDate(actionDt);
+    if (formatted.isNotEmpty && formatted != '-') {
+      return formatted;
+    }
+  }
+
+  // 3. Extracted cancelled DateTime from task fields
+  final extractedDt = _extractCancelledDateTime(task);
+  if (extractedDt != null) {
+    final uaeDt = extractedDt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('dd MMMM yyyy').format(uaeDt);
+  }
+
+  // 4. Fallback candidates (date, effectiveDate, createdDateTime)
+  final fallbacks = [
+    task.date,
+    task.effectiveDate,
+    task.createdDateTime,
+  ];
+  for (final fb in fallbacks) {
+    if (fb != null) {
+      final formatted = formatToCompleteMonthDate(fb);
+      if (formatted.isNotEmpty && formatted != '-') {
+        return formatted;
+      }
+    }
+  }
+
+  return '';
 }
 
 // Convert fetched and displayed time of cancelled data into UAE Timestamp and clean time format

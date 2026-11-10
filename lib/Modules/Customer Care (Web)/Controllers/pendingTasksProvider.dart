@@ -1153,9 +1153,13 @@ class PendingTasksProvider with ChangeNotifier {
                 callBack_AttendinglCount +
                 callBack_ResolvedCount);
       case 'Cancelled':
-        return cancelledOrders_TotalCount;
+        return cancelledOrders_TotalCount > 0
+            ? cancelledOrders_TotalCount
+            : (callTypeCounts['Cancelled'] ?? 0);
       case 'Rescheduled':
-        return rescheduledOrders_TotalCount;
+        return rescheduledOrders_TotalCount > 0
+            ? rescheduledOrders_TotalCount
+            : (callTypeCounts['Rescheduled'] ?? 0);
       default:
         return callTypeCounts[type] ?? 0;
     }
@@ -6316,10 +6320,23 @@ class PendingTasksProvider with ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true && decoded['data'] != null) {
           final data = decoded['data'] as Map<String, dynamic>;
-          cancelledOrders_PendingCount = (data['cancelledOrders_PendingCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_AttendingCount = (data['cancelledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_CompletedCount = (data['cancelledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
-          cancelledOrders_TotalCount = (data['cancelledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+          final int fetchedPending = (data['cancelledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedAttending = (data['cancelledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedCompleted = (data['cancelledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          final int fetchedTotal = (data['cancelledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+
+          if (selectedCallTypeNotifier.value != 'Cancelled' || pendingTaskDocCount == 0) {
+            cancelledOrders_PendingCount = fetchedPending;
+            cancelledOrders_AttendingCount = fetchedAttending;
+            cancelledOrders_CompletedCount = fetchedCompleted;
+            cancelledOrders_TotalCount = fetchedTotal;
+            callTypeCounts['Cancelled'] = fetchedTotal;
+          } else {
+            cancelledOrders_TotalCount = pendingTaskDocCount;
+            cancelledOrders_PendingCount = currentCategoryPendingCount > 0
+                ? currentCategoryPendingCount
+                : pendingTaskDocCount;
+          }
         }
       }
       notifyListeners();
@@ -6361,10 +6378,23 @@ class PendingTasksProvider with ChangeNotifier {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true && decoded['data'] != null) {
           final data = decoded['data'] as Map<String, dynamic>;
-          rescheduledOrders_PendingCount = (data['rescheduledOrders_PendingCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_AttendingCount = (data['rescheduledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_CompletedCount = (data['rescheduledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
-          rescheduledOrders_TotalCount = (data['rescheduledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+          final int fetchedPending = (data['rescheduledOrders_PendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedAttending = (data['rescheduledOrders_AttendingCount'] as num?)?.toInt() ?? 0;
+          final int fetchedCompleted = (data['rescheduledOrders_CompletedCount'] as num?)?.toInt() ?? 0;
+          final int fetchedTotal = (data['rescheduledOrders_TotalCount'] as num?)?.toInt() ?? 0;
+
+          if (selectedCallTypeNotifier.value != 'Rescheduled' || pendingTaskDocCount == 0) {
+            rescheduledOrders_PendingCount = fetchedPending;
+            rescheduledOrders_AttendingCount = fetchedAttending;
+            rescheduledOrders_CompletedCount = fetchedCompleted;
+            rescheduledOrders_TotalCount = fetchedTotal;
+            callTypeCounts['Rescheduled'] = fetchedTotal;
+          } else {
+            rescheduledOrders_TotalCount = pendingTaskDocCount;
+            rescheduledOrders_PendingCount = currentCategoryPendingCount > 0
+                ? currentCategoryPendingCount
+                : pendingTaskDocCount;
+          }
         }
       }
       notifyListeners();
