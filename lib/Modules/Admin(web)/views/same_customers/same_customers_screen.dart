@@ -346,37 +346,64 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
         String formattedDate = DateFormat("d/M/yyyy hh:mm a").format(customer.addedDate.toDate());
         return Padding(
           padding: const EdgeInsets.all(16),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: whiteEBEB),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/web/icons/personWithCircle.png',
-                            width: 25,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            customer.customerName,
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: black0000,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () {
+              if (customer.isNew) {
+                dbProvider.markSameCustomerAsRead(customer.enquiryId, index);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: whiteEBEB),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/web/icons/personWithCircle.png',
+                              width: 25,
                             ),
-                          ),
-                        ],
-                      ),
+                            const SizedBox(width: 10),
+                            Text(
+                              customer.customerName,
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: black0000,
+                              ),
+                            ),
+                            if (customer.isNew) ...[
+                              const SizedBox(width: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xffFF3B30),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'NEW',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       const SizedBox(height: 10),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -500,6 +527,9 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                           "View Existing Customer",
                           Colors.black,
                           onPressed: () async {
+                            if (customer.isNew) {
+                              ad.markSameCustomerAsRead(customer.enquiryId, index);
+                            }
                             mainPro.toggleDismiss();
                             mainPro.changeCustomerTabStatus(true);
                             salesExPro.clearPickUpControllers();
@@ -652,6 +682,7 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                 ),
               ],
             ),
+          ),
           ),
         );
       },

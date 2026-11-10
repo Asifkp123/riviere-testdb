@@ -198,6 +198,7 @@ class CustomerModel {
    String section;
    final String customerCode;
    final String existingCustomerId;
+   final bool isNew;
 
   CustomerModel({
     required this.addedAdminType,
@@ -267,6 +268,7 @@ class CustomerModel {
     required this.sameCustomerStatus,
     this.customerCode = '',
     this.existingCustomerId = '',
+    this.isNew = false,
   });
 
 
@@ -371,6 +373,84 @@ class CustomerModel {
       section: json['SECTION']?.toString() ?? '',
       customerCode: json['CUSTOMER_CODE']?.toString() ?? json['CUSTOMER_NUMBER']?.toString() ?? '',
       existingCustomerId: json['EXISTING_CUSTOMER_ID']?.toString() ?? '',
+      isNew: json['IS_NEW'] == true || json['IS_NEW']?.toString().toUpperCase() == 'TRUE',
+    );
+  }
+
+  CustomerModel copyWith({
+    bool? isNew,
+    String? sameCustomerStatus,
+    String? customerStatus,
+  }) {
+    return CustomerModel(
+      addedAdminType: addedAdminType,
+      customerPhoneNumbers: customerPhoneNumbers,
+      addedByDate: addedByDate,
+      addedByDateMillis: addedByDateMillis,
+      addedById: addedById,
+      addedByName: addedByName,
+      addedByPhone: addedByPhone,
+      addedDate: addedDate,
+      bachelor: bachelor,
+      buildingId: buildingId,
+      buildingLocation: buildingLocation,
+      buildingName: buildingName,
+      buildingNameSearch: buildingNameSearch,
+      buildingNumber: buildingNumber,
+      coupons: coupons,
+      couponAmount: couponAmount,
+      couponCount: couponCount,
+      couponPurchased: couponPurchased,
+      currentPrize: currentPrize,
+      currentSupplier: currentSupplier,
+      currentWeeklyConsumption: currentWeeklyConsumption,
+      customerCategory: customerCategory,
+      customerType: customerType,
+      customerId: customerId,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      customerPrice: customerPrice,
+      customerStatus: customerStatus ?? this.customerStatus,
+      deliveryDay: deliveryDay,
+      dndStatus: dndStatus,
+      dsrBottles: dsrBottles,
+      emailId: emailId,
+      enquiryDate: enquiryDate,
+      enquiryId: enquiryId,
+      enquiryStatus: enquiryStatus,
+      existingCustomer: existingCustomer,
+      fiveGallonBottle: fiveGallonBottle,
+      floor: floor,
+      followUpDate: followUpDate,
+      followUpDateMillis: followUpDateMillis,
+      landMark: landMark,
+      latitude: latitude,
+      location: location,
+      longitude: longitude,
+      mainRoad: mainRoad,
+      nameSearch: nameSearch,
+      numberOfDispenser: numberOfDispenser,
+      paymentType: paymentType,
+      products: products,
+      recentlyAdded: recentlyAdded,
+      region: region,
+      regionId: regionId,
+      remarks: remarks,
+      commonCustomerRemark: commonCustomerRemark,
+      requiredBottles: requiredBottles,
+      roomNumber: roomNumber,
+      routeNumber: routeNumber,
+      saleDate: saleDate,
+      saleDateMilli: saleDateMilli,
+      sameAsMobile: sameAsMobile,
+      streetName: streetName,
+      totalAmount: totalAmount,
+      whatsappNumber: whatsappNumber,
+      section: section,
+      sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
+      customerCode: customerCode,
+      existingCustomerId: existingCustomerId,
+      isNew: isNew ?? this.isNew,
     );
   }
   static bool _toBool(dynamic value) {

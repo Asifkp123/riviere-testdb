@@ -95,55 +95,6 @@ class SalesManProvider extends ChangeNotifier {
     return keywords;
   }
 
-  Future<void> updateCustomersByRegion() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'updateCustomersByRegion',
-    );
-    FirebaseFirestore firestore = FirebaseFirestore.instance;
-
-    DocumentSnapshot? lastDocument;
-    bool hasMore = true;
-
-    while (hasMore) {
-      var query = firestore
-          .collection("CUSTOMERS")
-          .where("REGION_ID", isEqualTo: "1756891204994000")
-          .limit(100);
-
-      if (lastDocument != null) {
-        query = query.startAfterDocument(lastDocument);
-      }
-
-      QuerySnapshot snapshot = await query.get();
-      session.trackRead('CUSTOMERS', 'query', snapshot.docs.length);
-
-      if (snapshot.docs.isEmpty) {
-        hasMore = false;
-        break;
-      }
-
-      WriteBatch batch = firestore.batch();
-
-      for (var doc in snapshot.docs) {
-        batch.update(
-          doc.reference,
-          {
-            "FIVE_GALLON_BOTTLE.DEPOSIT_PRICE": 20,
-          },
-        );
-        session.trackUpdate('CUSTOMERS', 'doc');
-      }
-
-      await batch.commit();
-
-      lastDocument = snapshot.docs.last;
-
-      print("Updated batch: ${snapshot.docs.length}");
-    }
-
-    print("All customers updated successfully");
-    session.end();
-  }
 
   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
@@ -8778,13 +8729,24 @@ class SalesManProvider extends ChangeNotifier {
     // 🧾 STEP 2 — BASE TOTAL (NO VAT)
     // ---------------------------------------------
     log("5.1.18: Starting STEP 2 - BASE TOTAL (NO VAT)");
+    double cancelAgreementAmount =
+    (isCancelAgreement == "YES") ? cancelAgreementGrandTotal : 0.0;
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         productTotal +
         couponProductsTotal +
         extraAgreementGrandTotal -
-        returnAgreementGrandTotal -
+        returnAgreementGrandTotal +
+        cancelAgreementAmount -
         couponDiscount;
     log("5.1.19: baseTotal = $baseTotal");
+    // log("5.1.18: Starting STEP 2 - BASE TOTAL (NO VAT)");
+    // double baseTotal = (customerData.customerPrice * dsrSaleCount) +
+    //     productTotal +
+    //     couponProductsTotal +
+    //     extraAgreementGrandTotal -
+    //     returnAgreementGrandTotal -
+    //     couponDiscount;
+    // log("5.1.19: baseTotal = $baseTotal");
 
     // ---------------------------------------------
     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
@@ -8829,15 +8791,26 @@ class SalesManProvider extends ChangeNotifier {
     double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
     log("5.1.33: lostAgreementTotalFacility = $lostAgreementTotalFacility");
 
+    // log("5.1.34: Calculating SUM OF ALL DEPOSITS");
+    // double totalDepositAmount = extraDeposit +
+    //     extraItemsDeposit +
+    //     returnDeposit +
+    //     returnItemsDeposit +
+    //     lostDeposit +
+    //     lostItemsDeposit;
+    // log("5.1.35: totalDepositAmount = $totalDepositAmount");
+    double cancelDeposit =
+    (isCancelAgreement == "YES") ? -cancelAgreementTotalAmount : 0.0;
+
     log("5.1.34: Calculating SUM OF ALL DEPOSITS");
     double totalDepositAmount = extraDeposit +
         extraItemsDeposit +
         returnDeposit +
         returnItemsDeposit +
         lostDeposit +
-        lostItemsDeposit;
+        lostItemsDeposit +
+        cancelDeposit;
     log("5.1.35: totalDepositAmount = $totalDepositAmount");
-
     log("5.1.36: Calculating VAT components");
     double extraDepositAmount = extraDeposit + extraItemsDeposit;
     log("5.1.37: extraDepositAmount = $extraDepositAmount");
@@ -8852,6 +8825,7 @@ class SalesManProvider extends ChangeNotifier {
     double taxableAmount = baseTotal -
         extraDepositAmount -
         returnDepositAmount -
+        cancelDeposit -
         extraAgreementIncludingAmount -
         productIncludingAmount;
     log("5.1.40: taxableAmount = $taxableAmount");
@@ -9424,6 +9398,14 @@ class SalesManProvider extends ChangeNotifier {
     final bool hasFiveGallon =
         extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
 
+    // return dsrSaleCount > 0 ||
+    //     focCount > 0 ||
+    //     mFocCount > 0 ||
+    //     hasPetBottle ||
+    //     hasCoupon ||
+    //     hasExtraAgreement ||
+    //     hasFiveGallon ||
+    //     selectedSaleAgreements.isNotEmpty;
     return dsrSaleCount > 0 ||
         focCount > 0 ||
         mFocCount > 0 ||
@@ -9431,7 +9413,8 @@ class SalesManProvider extends ChangeNotifier {
         hasCoupon ||
         hasExtraAgreement ||
         hasFiveGallon ||
-        selectedSaleAgreements.isNotEmpty;
+        selectedSaleAgreements.isNotEmpty ||
+        isCancelAgreement == "YES";
   }
 
   // bool itemSelectedOrNot() {
@@ -14967,6 +14950,14 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   clearCancelAgreement() {
+    isCancelAgreement = "";
+    fiveGallonCancelQuantity = 0;
+    cancelledDepositFiveGallon = 0;
+    cancelledFacilityFiveGallon = 0;
+    cancelledFocBottles = 0;
+    cancelFiveGallonTotalPrice = 0;
+    cancelledAccessoriesList.clear();
+
     lostFiveGallonTotalPrice = 0;
     lostDepositQuantity = 0;
     availableFocForCancel = 0;
@@ -15341,28 +15332,32 @@ class SalesManProvider extends ChangeNotifier {
     switch (agreementType) {
       case "Cancel":
         notifyCancelAgreement();
-        String key = DateTime.now().microsecondsSinceEpoch.toString();
-        if (fiveGallonLostDeposit != 0 ||
-            fiveGallonLostFacility != 0 ||
-            getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
-          selectedSaleAgreements.add(
-            AgreementType.lost,
-          );
-        }
-        try {
-          addDailySales(
-            context,
-            customerData,
-            key,
-            fromWhere,
-            phoneOrderId,
-            fromShiftLocation,
-            callType: callType,
-          );
-        } catch (e) {
-          print("DEBUG: addDailySales failed in verifyAgreementOtp: $e");
-          return;
-        }
+        cancelGrandTotal(customerData);
+        break;
+      // case "Cancel":
+      //   notifyCancelAgreement();
+      //   String key = DateTime.now().microsecondsSinceEpoch.toString();
+      //   if (fiveGallonLostDeposit != 0 ||
+      //       fiveGallonLostFacility != 0 ||
+      //       getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
+      //     selectedSaleAgreements.add(
+      //       AgreementType.lost,
+      //     );
+      //   }
+      //   try {
+      //     addDailySales(
+      //       context,
+      //       customerData,
+      //       key,
+      //       fromWhere,
+      //       phoneOrderId,
+      //       fromShiftLocation,
+      //       callType: callType,
+      //     );
+      //   } catch (e) {
+      //     print("DEBUG: addDailySales failed in verifyAgreementOtp: $e");
+      //     return;
+      //   }
 
         // cancelGrandTotal(customerData);
         break;
@@ -15389,27 +15384,34 @@ class SalesManProvider extends ChangeNotifier {
         break;
     }
 
+    // Future.delayed(const Duration(seconds: 2), () {
+    //   setAgreements(
+    //       customerData, customerData.dsrBottles, selectedSaleAgreements);
+    //   salesDetailsGrandTotalSum(customerData);
+    //   back(context);
+    //   back(context);
+    //   if (agreementType == "Cancel") {
+    //     // back(context);
+    //     updateAgreementSelection(1);
+    //     callNextReplacement(
+    //         CancelAndLostInvoiceScreen(
+    //           customerData: customerData,
+    //           billId: key,
+    //           userPhone: phone,
+    //           totalAmount: salesDetailsGrandTotal,
+    //           fromWhere: fromWhere,
+    //           userDesignation: '',
+    //           callType: callType,
+    //         ),
+    //         context);
+    //   }
+    // });
     Future.delayed(const Duration(seconds: 2), () {
       setAgreements(
           customerData, customerData.dsrBottles, selectedSaleAgreements);
       salesDetailsGrandTotalSum(customerData);
       back(context);
       back(context);
-      if (agreementType == "Cancel") {
-        // back(context);
-        updateAgreementSelection(1);
-        callNextReplacement(
-            CancelAndLostInvoiceScreen(
-              customerData: customerData,
-              billId: key,
-              userPhone: phone,
-              totalAmount: salesDetailsGrandTotal,
-              fromWhere: fromWhere,
-              userDesignation: '',
-              callType: callType,
-            ),
-            context);
-      }
     });
     // focClearing();
     notifyListeners();
@@ -15437,33 +15439,37 @@ class SalesManProvider extends ChangeNotifier {
         print("Error updating agreement category provider: $e");
       }
       switch (agreementType) {
-        case "Cancel":
-          notifyCancelAgreement();
-          String key = DateTime.now().microsecondsSinceEpoch.toString();
-          if (fiveGallonLostDeposit != 0 ||
-              fiveGallonLostFacility != 0 ||
-              getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
-            selectedSaleAgreements.add(
-              AgreementType.lost,
-            );
-          }
-          print("ffffffffffffffffffffffffff");
-          try {
-            addDailySales(
-              context,
-              customerData,
-              key,
-              fromWhere,
-              phoneOrderId,
-              fromShiftLocation,
-              callType: callType,
-            );
-          } catch (e) {
-            print("DEBUG: Sale failed: $e");
-            return;
-          }
+        // case "Cancel":
+        //   notifyCancelAgreement();
+        //   String key = DateTime.now().microsecondsSinceEpoch.toString();
+        //   if (fiveGallonLostDeposit != 0 ||
+        //       fiveGallonLostFacility != 0 ||
+        //       getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
+        //     selectedSaleAgreements.add(
+        //       AgreementType.lost,
+        //     );
+        //   }
+        //   print("ffffffffffffffffffffffffff");
+        //   try {
+        //     addDailySales(
+        //       context,
+        //       customerData,
+        //       key,
+        //       fromWhere,
+        //       phoneOrderId,
+        //       fromShiftLocation,
+        //       callType: callType,
+        //     );
+        //   } catch (e) {
+        //     print("DEBUG: Sale failed: $e");
+        //     return;
+        //   }
 
           // cancelGrandTotal(customerData);
+          // break;
+        case "Cancel":
+          notifyCancelAgreement();
+          cancelGrandTotal(customerData);
           break;
         case "Extra":
           selectedSaleAgreements.add(
@@ -15488,27 +15494,34 @@ class SalesManProvider extends ChangeNotifier {
           break;
       }
 
+      // Future.delayed(const Duration(seconds: 2), () {
+      //   setAgreements(
+      //       customerData, customerData.dsrBottles, selectedSaleAgreements);
+      //   salesDetailsGrandTotalSum(customerData);
+      //   back(context);
+      //   back(context);
+      //   if (agreementType == "Cancel") {
+      //     // back(context);
+      //     updateAgreementSelection(1);
+      //     callNextReplacement(
+      //         CancelAndLostInvoiceScreen(
+      //           customerData: customerData,
+      //           billId: key,
+      //           userPhone: phone,
+      //           totalAmount: salesDetailsGrandTotal,
+      //           fromWhere: fromWhere,
+      //           userDesignation: '',
+      //           callType: callType,
+      //         ),
+      //         context);
+      //   }
+      // });
       Future.delayed(const Duration(seconds: 2), () {
         setAgreements(
             customerData, customerData.dsrBottles, selectedSaleAgreements);
         salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
-        if (agreementType == "Cancel") {
-          // back(context);
-          updateAgreementSelection(1);
-          callNextReplacement(
-              CancelAndLostInvoiceScreen(
-                customerData: customerData,
-                billId: key,
-                userPhone: phone,
-                totalAmount: salesDetailsGrandTotal,
-                fromWhere: fromWhere,
-                userDesignation: '',
-                callType: callType,
-              ),
-              context);
-        }
       });
     }
     notifyListeners();
@@ -15535,30 +15548,34 @@ class SalesManProvider extends ChangeNotifier {
     }
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     switch (agreementType) {
+      // case "Cancel":
+      //   if (fiveGallonLostDeposit != 0 ||
+      //       fiveGallonLostFacility != 0 ||
+      //       getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
+      //     selectedSaleAgreements.add(
+      //       AgreementType.lost,
+      //     );
+      //   }
+      //   try {
+      //     addDailySales(
+      //       context,
+      //       customerData,
+      //       key,
+      //       fromWhere,
+      //       phoneOrderId,
+      //       fromShiftLocation,
+      //       callType: callType,
+      //     );
+      //   } catch (e) {
+      //     print("DEBUG: addDailySales failed in skipButtonFunction: $e");
+      //     return;
+      //   }
+      //   notifyCancelAgreement();
+      //   // cancelGrandTotal(customerData);
+      //   break;
       case "Cancel":
-        if (fiveGallonLostDeposit != 0 ||
-            fiveGallonLostFacility != 0 ||
-            getSelectedLostAgreementItems().any((e) => e.salesCount > 0)) {
-          selectedSaleAgreements.add(
-            AgreementType.lost,
-          );
-        }
-        try {
-          addDailySales(
-            context,
-            customerData,
-            key,
-            fromWhere,
-            phoneOrderId,
-            fromShiftLocation,
-            callType: callType,
-          );
-        } catch (e) {
-          print("DEBUG: addDailySales failed in skipButtonFunction: $e");
-          return;
-        }
         notifyCancelAgreement();
-        // cancelGrandTotal(customerData);
+        cancelGrandTotal(customerData);
         break;
       case "Extra":
         selectedSaleAgreements.add(
@@ -15584,28 +15601,35 @@ class SalesManProvider extends ChangeNotifier {
         break;
     }
 
+    // Future.delayed(const Duration(seconds: 2), () {
+    //   setAgreements(
+    //       customerData, customerData.dsrBottles, selectedSaleAgreements);
+    //   salesDetailsGrandTotalSum(customerData);
+    //   back(context);
+    //   back(context);
+    //   if (agreementType == "Cancel") {
+    //     print("navigating to cancel invoice");
+    //     // back(context);
+    //     updateAgreementSelection(1);
+    //     callNextReplacement(
+    //         CancelAndLostInvoiceScreen(
+    //           customerData: customerData,
+    //           billId: key,
+    //           userPhone: userPhone,
+    //           totalAmount: salesDetailsGrandTotal,
+    //           fromWhere: fromWhere,
+    //           userDesignation: '',
+    //           callType: callType,
+    //         ),
+    //         context);
+    //   }
+    // });
     Future.delayed(const Duration(seconds: 2), () {
       setAgreements(
           customerData, customerData.dsrBottles, selectedSaleAgreements);
       salesDetailsGrandTotalSum(customerData);
       back(context);
       back(context);
-      if (agreementType == "Cancel") {
-        print("navigating to cancel invoice");
-        // back(context);
-        updateAgreementSelection(1);
-        callNextReplacement(
-            CancelAndLostInvoiceScreen(
-              customerData: customerData,
-              billId: key,
-              userPhone: userPhone,
-              totalAmount: salesDetailsGrandTotal,
-              fromWhere: fromWhere,
-              userDesignation: '',
-              callType: callType,
-            ),
-            context);
-      }
     });
 
     notifyListeners();

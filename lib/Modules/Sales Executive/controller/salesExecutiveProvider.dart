@@ -3927,6 +3927,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+        enquiryMap["IS_NEW"] = true;
         if (matchedExistingCustomerId.isNotEmpty) {
           enquiryMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
         }
@@ -5748,6 +5749,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         );
         if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
           customerMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+          customerMap["IS_NEW"] = true;
           if (matchedExistingCustomerId.isNotEmpty) {
             customerMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
           }
@@ -7974,6 +7976,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
       if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+        enquiryMap["IS_NEW"] = true;
         if (matchedExistingCustomerId.isNotEmpty) {
           enquiryMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
         }

@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -214,29 +215,41 @@ class SidebarForAdmin extends StatelessWidget {
                 },
               ),
             if (adminProvider.canView('same_customer'))
-              SidebarItemForAdmin(
-                unselectedicon: "assets/web/adminImages/same_customer.png",
-                label: 'Same Customer',
-                selected: sidebarProvider.selectedIndex == 2,
-                onTap: () async {
-                  sidebarProvider.setSelectedIndex(2);
-                  adminProvider.sameCusRefresh(adminWebProvider);
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('SAME_CUSTOMERS')
+                    .where('IS_NEW', whereIn: [true, 'TRUE', 'true'])
+                    .limit(1)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final bool hasNew =
+                      snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+                  return SidebarItemForAdmin(
+                    unselectedicon: "assets/web/adminImages/same_customer.png",
+                    label: 'Same Customer',
+                    selected: sidebarProvider.selectedIndex == 2,
+                    showNewTag: hasNew,
+                    onTap: () async {
+                      sidebarProvider.setSelectedIndex(2);
+                      adminProvider.sameCusRefresh(adminWebProvider);
 
-                  adminProvider.changeClasses("SameCustomer");
-                  await adminProvider.fetchRegions();
-                  adminProvider.fetchSameCustomersPage(
-                    isInitial: true,
-                    page: 1,
-                    enquiryByQuery: adminWebProvider.selectedEnquiryBy,
-                    executiveQuery: adminWebProvider.selectedExecutive,
-                    toDate: adminWebProvider.toEnquiryDate,
-                    statusQuery: adminProvider.selectedSameCustomerStatus,
-                    queryText: adminProvider.searchSameCustomerController.text,
-                    regionQuery: adminProvider.selectedCity,
-                    fromDate: adminWebProvider.fromEnquiryDate,
-                    routeQuery: adminProvider.selectedRouteNoForReport != "Route"
-                        ? adminProvider.selectedRouteNoForReport
-                        : null,
+                      adminProvider.changeClasses("SameCustomer");
+                      await adminProvider.fetchRegions();
+                      adminProvider.fetchSameCustomersPage(
+                        isInitial: true,
+                        page: 1,
+                        enquiryByQuery: adminWebProvider.selectedEnquiryBy,
+                        executiveQuery: adminWebProvider.selectedExecutive,
+                        toDate: adminWebProvider.toEnquiryDate,
+                        statusQuery: adminProvider.selectedSameCustomerStatus,
+                        queryText: adminProvider.searchSameCustomerController.text,
+                        regionQuery: adminProvider.selectedCity,
+                        fromDate: adminWebProvider.fromEnquiryDate,
+                        routeQuery: adminProvider.selectedRouteNoForReport != "Route"
+                            ? adminProvider.selectedRouteNoForReport
+                            : null,
+                      );
+                    },
                   );
                 },
               ),
@@ -562,13 +575,25 @@ class IconSidebarForAdmin extends StatelessWidget {
                 },
               ),
             if (adminProvider.canView('same_customer'))
-              IconSidebarItemForAdmin(
-                unselectedicon: "assets/web/adminImages/same_customer.png",
-                selected: sidebarProvider.selectedIndex == 2,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(2);
-                  adminProvider.sameCusRefresh(adminWebProvider);
-                  adminProvider.changeClasses("SameCustomer");
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('SAME_CUSTOMERS')
+                    .where('IS_NEW', whereIn: [true, 'TRUE', 'true'])
+                    .limit(1)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final bool hasNew =
+                      snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+                  return IconSidebarItemForAdmin(
+                    unselectedicon: "assets/web/adminImages/same_customer.png",
+                    selected: sidebarProvider.selectedIndex == 2,
+                    showNewTag: hasNew,
+                    onTap: () {
+                      sidebarProvider.setSelectedIndex(2);
+                      adminProvider.sameCusRefresh(adminWebProvider);
+                      adminProvider.changeClasses("SameCustomer");
+                    },
+                  );
                 },
               ),
             if (adminProvider.canView('service_request'))
@@ -663,13 +688,25 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.refresh(context);
               },
             ),
-            IconSidebarItemForAdmin(
-              unselectedicon: "assets/web/adminImages/same_customer.png",
-              selected: sidebarProvider.selectedIndex == 2,
-              onTap: () {
-                sidebarProvider.setSelectedIndex(2);
-                adminProvider.sameCusRefresh(adminWebProvider);
-                adminProvider.changeClasses("SameCustomer");
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('SAME_CUSTOMERS')
+                  .where('IS_NEW', whereIn: [true, 'TRUE', 'true'])
+                  .limit(1)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                final bool hasNew =
+                    snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+                return IconSidebarItemForAdmin(
+                  unselectedicon: "assets/web/adminImages/same_customer.png",
+                  selected: sidebarProvider.selectedIndex == 2,
+                  showNewTag: hasNew,
+                  onTap: () {
+                    sidebarProvider.setSelectedIndex(2);
+                    adminProvider.sameCusRefresh(adminWebProvider);
+                    adminProvider.changeClasses("SameCustomer");
+                  },
+                );
               },
             ),
             IconSidebarItemForAdmin(

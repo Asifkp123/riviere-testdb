@@ -489,6 +489,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   children: [
                                     InkWell(
                                       onTap: () async {
+                                        if (salesManPro.isCancelAgreement == "YES") {
+                                          showWarningSnackBar(context,
+                                              '⚠️ Agreement is cancelled. Cannot modify bottles');
+                                          return;
+                                        }
                                         final productId =
                                             salesManPro.fiveGallonProductId;
                                         if (productId == null ||
@@ -545,17 +550,38 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             widget.customerData),
                                         // controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
+                                        readOnly: salesManPro.isCancelAgreement == "YES",
                                         keyboardType: TextInputType.number,
                                         focusNode:
-                                            salesManPro.fiveGallonFocusNode,
+                                        salesManPro.fiveGallonFocusNode,
                                         key: const ValueKey(
                                             'five_gallon_return_field'),
                                         onChanged: (value) async {
+                                          if (salesManPro.isCancelAgreement == "YES") {
+                                            showWarningSnackBar(context,
+                                                '⚠️ Agreement is cancelled. Cannot modify bottles');
+                                            salesManPro
+                                                .sumOfDsrAndFOC(widget.customerData)
+                                                .text = '0';
+                                            return;
+                                          }
+
                                           if (salesManPro
-                                                  .isIncrementSaleLoading ||
+                                              .isIncrementSaleLoading ||
                                               salesManPro
                                                   .isDecrementSaleLoading)
                                             return;
+                                        // keyboardType: TextInputType.number,
+                                        // focusNode:
+                                        //     salesManPro.fiveGallonFocusNode,
+                                        // key: const ValueKey(
+                                        //     'five_gallon_return_field'),
+                                        // onChanged: (value) async {
+                                        //   if (salesManPro
+                                        //           .isIncrementSaleLoading ||
+                                        //       salesManPro
+                                        //           .isDecrementSaleLoading)
+                                        //     return;
 
                                           final productId =
                                               salesManPro.fiveGallonProductId;
@@ -746,7 +772,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     InkWell(
                                       onTap: () async {
                                         print("hiii");
-
+                                        if (salesManPro.isCancelAgreement == "YES") {
+                                          showWarningSnackBar(context,
+                                              '⚠️ Agreement is cancelled. Cannot add bottles');
+                                          return;
+                                        }
                                         // 🔒 Prevent multiple simultaneous taps
                                         if (salesManPro
                                             .isIncrementSaleLoading) {
@@ -3127,6 +3157,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.clearReturnControllers();
                                 salesmanPro.clearLostControllers();
                                 salesmanPro.clearCancelAgreement();
+                                salesmanPro.isCancelAgreement = "";
                                 salesmanPro.clearAgreements(widget.customerData);
                                 salesmanPro.clearInHandControllers();
                                 salesmanPro.clearCouponSelection();
@@ -5240,42 +5271,60 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           return salesmanPro.isCancelAgreement == "YES"
                               ? Column(
                                   children: [
-                                    Consumer<SalesManProvider>(builder:
-                                        (context33, salesmanPro, child) {
-                                      return salesmanPro
-                                                      .fiveGallonLostDeposit !=
-                                                  0 ||
-                                              salesmanPro
-                                                      .fiveGallonLostFacility !=
-                                                  0 ||
-                                              salesmanPro
-                                                  .getSelectedLostAgreementItems()
-                                                  .any((e) => e.salesCount != 0)
-                                          ? Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 8, top: 8),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 4),
-                                                    decoration: BoxDecoration(
-                                                        color: blueF3FF,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(26)),
-                                                    child: Text_Widget(
-                                                      text: 'Cancel Agreement',
-                                                      fontSize: font10,
-                                                      color: blue3F9D,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            )
-                                          : const SizedBox();
-                                    }),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 8, top: 8),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                            decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius: BorderRadius.circular(26)),
+                                            child: Text_Widget(
+                                              text: 'Cancel Agreement',
+                                              fontSize: font10,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Consumer<SalesManProvider>(builder:
+                                    //     (context33, salesmanPro, child) {
+                                    //   return salesmanPro
+                                    //                   .fiveGallonLostDeposit !=
+                                    //               0 ||
+                                    //           salesmanPro
+                                    //                   .fiveGallonLostFacility !=
+                                    //               0 ||
+                                    //           salesmanPro
+                                    //               .getSelectedLostAgreementItems()
+                                    //               .any((e) => e.salesCount != 0)
+                                    //       ? Padding(
+                                    //           padding: const EdgeInsets.only(
+                                    //               bottom: 8, top: 8),
+                                    //           child: Row(
+                                    //             children: [
+                                    //               Container(
+                                    //                 padding: const EdgeInsets
+                                    //                     .symmetric(
+                                    //                     horizontal: 4),
+                                    //                 decoration: BoxDecoration(
+                                    //                     color: blueF3FF,
+                                    //                     borderRadius:
+                                    //                         BorderRadius
+                                    //                             .circular(26)),
+                                    //                 child: Text_Widget(
+                                    //                   text: 'Cancel Agreement',
+                                    //                   fontSize: font10,
+                                    //                   color: blue3F9D,
+                                    //                 ),
+                                    //               ),
+                                    //             ],
+                                    //           ),
+                                    //         )
+                                    //       : const SizedBox();
+                                    // }),
                                     Consumer<SalesManProvider>(builder:
                                         (context34, salesmanPro, child) {
                                       return Row(
@@ -5407,9 +5456,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 .vatValue; // VAT amount (5% on taxable items)
                             double totalDepositAmount =
                                 saleManPro.depositTotal; // Deposit amount
-                            double finalTotal = saleManPro
-                                .salesDetailsGrandTotal; // Grand total
-
+                            double finalTotal = (saleManPro.isCancelAgreement == "YES" && saleManPro.salesDetailsGrandTotal == 0)
+                                ? saleManPro.cancelAgreementGrandTotal
+                                : saleManPro.salesDetailsGrandTotal; // Grand total
                             // For display: show absolute values for subtotal and VAT (always positive)
                             // But keep deposit and total with their actual sign
                             double displaySubtotal = subtotal.abs();
@@ -6633,42 +6682,65 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       return salesmanPro.isCancelAgreement == "YES"
                           ? Column(
                         children: [
-                          Consumer<SalesManProvider>(builder:
-                              (context33, salesmanPro, child) {
-                            return salesmanPro
-                                .fiveGallonLostDeposit !=
-                                0 ||
-                                salesmanPro
-                                    .fiveGallonLostFacility !=
-                                    0 ||
-                                salesmanPro
-                                    .getSelectedLostAgreementItems()
-                                    .any((e) => e.salesCount != 0)
-                                ? Padding(
-                              padding: const EdgeInsets.only(
-                                  bottom: 8, top: 8),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets
-                                        .symmetric(
-                                        horizontal: 4),
-                                    decoration: BoxDecoration(
-                                        color: blueF3FF,
-                                        borderRadius:
-                                        BorderRadius
-                                            .circular(26)),
-                                    child: Text_Widget(
-                                      text: 'Cancel Agreement',
-                                      fontSize: font10,
-                                      color: blue3F9D,
-                                    ),
+                          // Consumer<SalesManProvider>(builder:
+                          //     (context33, salesmanPro, child) {
+                          //   return salesmanPro
+                          //       .fiveGallonLostDeposit !=
+                          //       0 ||
+                          //       salesmanPro
+                          //           .fiveGallonLostFacility !=
+                          //           0 ||
+                          //       salesmanPro
+                          //           .getSelectedLostAgreementItems()
+                          //           .any((e) => e.salesCount != 0)
+                          //       ? Padding(
+                          //     padding: const EdgeInsets.only(
+                          //         bottom: 8, top: 8),
+                          //     child: Row(
+                          //       children: [
+                          //         Container(
+                          //           padding: const EdgeInsets
+                          //               .symmetric(
+                          //               horizontal: 4),
+                          //           decoration: BoxDecoration(
+                          //               color: blueF3FF,
+                          //               borderRadius:
+                          //               BorderRadius
+                          //                   .circular(26)),
+                          //           child: Text_Widget(
+                          //             text: 'Cancel Agreement',
+                          //             fontSize: font10,
+                          //             color: blue3F9D,
+                          //           ),
+                          //         ),
+                          //       ],
+                          //     ),
+                          //   )
+                          //       : const SizedBox();
+                          // }),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                bottom: 8, top: 8),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets
+                                      .symmetric(
+                                      horizontal: 4),
+                                  decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius:
+                                      BorderRadius
+                                          .circular(26)),
+                                  child: Text_Widget(
+                                    text: 'Cancel Agreement',
+                                    fontSize: font10,
+                                    color: blue3F9D,
                                   ),
-                                ],
-                              ),
-                            )
-                                : const SizedBox();
-                          }),
+                                ),
+                              ],
+                            ),
+                          ),
                           Consumer<SalesManProvider>(builder:
                               (context34, salesmanPro, child) {
                             return Row(
@@ -6800,8 +6872,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         .vatValue; // VAT amount (5% on taxable items)
                     double totalDepositAmount =
                         saleManPro.depositTotal; // Deposit amount
-                    double finalTotal = saleManPro
-                        .salesDetailsGrandTotal; // Grand total
+                    double finalTotal = (saleManPro.isCancelAgreement == "YES" && saleManPro.salesDetailsGrandTotal == 0)
+                        ? saleManPro.cancelAgreementGrandTotal
+                        : saleManPro.salesDetailsGrandTotal; // Grand totall
 
                     // For display: show absolute values for subtotal and VAT (always positive)
                     // But keep deposit and total with their actual sign
