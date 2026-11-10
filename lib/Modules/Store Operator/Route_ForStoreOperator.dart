@@ -2123,13 +2123,37 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                       );
                       return;
                     }
+
+                    // -------------------------------------------------------------
+                    // 🛑 FIRST CHECK: PENDING STOCK TRANSFER CHECK
+                    // -------------------------------------------------------------
+                    bool hasPending = await provider.checkTodayPendingStockTransferExists(
+                      staffTypeParam: 'Sales Executive',
+                      executiveIdParam: widget.executiveId,
+                    );
+                    if (hasPending) {
+                      String targetName = widget.executivename?.isNotEmpty == true
+                          ? widget.executivename!
+                          : (value.selectedExecutive.isNotEmpty
+                          ? value.selectedExecutive
+                          : 'Sales Executive');
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertBox_PendingTransferExists(
+                            targetName: targetName,
+                            staffType: 'Sales Executive',
+                          );
+                        },
+                      );
+                      return; // ⛔ STOP HERE!
+                    }
                     print(widget.executiveId);
                     print("fdddddddddddddddddddddd");
                     bool yesterdayClosed = await provider.checkYesterdayStockClosedStaff(
                       context,
                       executiveId: widget.executiveId,
                     );
-
                     if (!yesterdayClosed) {
                       return;
                     }
@@ -4440,13 +4464,33 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         );
                         return;
                       }
+                      // -------------------------------------------------------------
+                      // 🛑 FIRST CHECK: PENDING STOCK TRANSFER CHECK
+                      // -------------------------------------------------------------
+                      bool hasPending = await provider.checkTodayPendingStockTransferExists(
+                        staffTypeParam: 'Route',
+                        routeIdParam: routeId,
+                      );
+                      if (hasPending) {
+                        String currentRoute = value.selectedRoute.isNotEmpty ? value.selectedRoute : '';
+                        String targetName = currentRoute.isNotEmpty ? "Route $currentRoute" : "Route";
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertBox_PendingTransferExists(
+                              targetName: targetName,
+                              staffType: 'Route',
+                            );
+                          },
+                        );
+                        return; // ⛔ STOP HERE!
+                      }
                       print(routeId);
                       print("ffffffffffffffffffff");
                       bool yesterdayClosed = await provider.checkYesterdayStockClosedStaff(
                         context,
                         routeId: routeId,
                       );
-
                       if (!yesterdayClosed) {
                         return;
                       }
@@ -4984,6 +5028,178 @@ class ProductsWidget extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+// -------------------------------------------------------------
+// ⚠️ ALERT BOX: PENDING STOCK TRANSFER EXISTS (STORE OPERATOR)
+// -------------------------------------------------------------
+class AlertBox_PendingTransferExists extends StatelessWidget {
+  final String targetName;
+  final String staffType;
+
+  const AlertBox_PendingTransferExists({
+    super.key,
+    required this.targetName,
+    required this.staffType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
+    return AlertDialog(
+      backgroundColor: whiteFFFF,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // 🔴 1. Red Warning Icon
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEE2E2),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFFFECACA),
+                  width: 3,
+                ),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  color: Color(0xFFDC2626),
+                  size: 42,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 🏷️ 2. Alert Title
+            const Text_Widget(
+              text: 'Transfer Already Pending!',
+              fontSize: 18,
+              fontweight: FontWeight.w700,
+              color: Color(0xFF1E293B),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 14),
+
+            // 🚨 3. Highlighted Card
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFFCA5A5),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        staffType == 'Sales Executive'
+                            ? Icons.person_rounded
+                            : Icons.local_shipping_rounded,
+                        size: 20,
+                        color: const Color(0xFFDC2626),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text_Widget(
+                          text: targetName,
+                          fontSize: 15,
+                          fontweight: FontWeight.w700,
+                          color: const Color(0xFF991B1B),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: const Color(0xFFEF4444),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: const Text_Widget(
+                          text: 'PENDING',
+                          fontSize: 10,
+                          fontweight: FontWeight.w800,
+                          color: Color(0xFFDC2626),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Text_Widget(
+                    text: 'A transfer is already pending for today',
+                    fontSize: 12,
+                    fontweight: FontWeight.w500,
+                    color: Color(0xFF991B1B),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // ℹ️ 4. Clear Instructions
+            const Text_Widget(
+              text:
+              'Please approve or complete the pending transfer before adding a new one.',
+              fontSize: 13,
+              fontweight: FontWeight.w500,
+              color: Color(0xFF475569),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+
+            // 🔴 5. Action Button
+            InkWell(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                height: 44,
+                width: width > 500 ? 160 : width / 3,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: const Color(0xFFDC2626),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFDC2626).withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Text_Widget(
+                    text: 'Got It',
+                    fontSize: 14,
+                    fontweight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

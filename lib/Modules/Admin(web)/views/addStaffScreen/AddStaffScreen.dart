@@ -291,6 +291,7 @@ class AddStaffPage extends StatelessWidget {
                                         final isMultiRegionRole = [
                                           "head cashier",
                                           "branch manager",
+                                          "fleet manager",
                                         ].contains(categoryProvider
                                             .selectedJobRole
                                             .toLowerCase());
@@ -1451,7 +1452,7 @@ class AddStaffPage extends StatelessWidget {
                                         (!isCustomerCare &&
                                             staffValue.staffWhatsappController.text.isEmpty) ||
                                         (!isRegionNotRequired &&
-                                            (["head cashier", "branch manager"]
+                                            (["head cashier", "branch manager", "fleet manager"]
                                                     .contains(staffValue.selectedJobRole.toLowerCase())
                                                 ? staffValue.selectedHeadCashierRegions.isEmpty
                                                 : staffValue.selectedRegion.isEmpty)) ||

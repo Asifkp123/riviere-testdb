@@ -1392,7 +1392,99 @@ class DbProviderForStoreOperator with ChangeNotifier {
       session.end();
     }
   }
+  // -------------------------------------------------------------
+  // 🔍 CHECK IF PENDING STOCK TRANSFER EXISTS TODAY (ROUTE / EXECUTIVE)
+  // -------------------------------------------------------------
+  Future<bool> checkTodayPendingStockTransferExists({
+    String? staffTypeParam,
+    String? routeIdParam,
+    String? executiveIdParam,
+  }) async {
+    try {
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
 
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String todayDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')}";
+      String todayStart = "$todayDate 00:00:00";
+      String todayEnd = "$todayDate 23:59:59";
+
+      String effectiveStaffType =
+      (staffTypeParam != null && staffTypeParam.isNotEmpty)
+          ? staffTypeParam
+          : staffType;
+
+      QuerySnapshot querySnapshot;
+
+      if (effectiveStaffType == 'Sales Executive') {
+        String effectiveExecId =
+        (executiveIdParam != null && executiveIdParam.isNotEmpty)
+            ? executiveIdParam
+            : (_selectedExecutiveDetails?.staffId ?? '');
+
+        if (effectiveExecId.isEmpty) return false;
+
+        querySnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: effectiveExecId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+      } else {
+        String effectiveRouteId =
+        (routeIdParam != null && routeIdParam.isNotEmpty)
+            ? routeIdParam
+            : selectedRouteId;
+
+        if (effectiveRouteId.isEmpty && selectedRoute.isEmpty) return false;
+
+        if (effectiveRouteId.isNotEmpty) {
+          querySnapshot = await db
+              .collection("STOCK_TRANSFER")
+              .where("TRANSFER_TO_ROUTE_ID", isEqualTo: effectiveRouteId)
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+              .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+              .get();
+        } else {
+          querySnapshot = await db
+              .collection("STOCK_TRANSFER")
+              .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: selectedRoute)
+              .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+              .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+              .get();
+        }
+      }
+
+      // Check if any transfer for today is still 'Pending'
+      bool hasPending = querySnapshot.docs.any((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+      });
+
+      return hasPending;
+    } catch (e) {
+      print("Error checking pending stock transfer in Store Operator: $e");
+      return false;
+    }
+  }
   Future<void> linkDamageItemsToTransfer({
     required String transferId,
     required String transferTo,

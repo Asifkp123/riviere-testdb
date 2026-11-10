@@ -16411,7 +16411,148 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  // -------------------------------------------------------------
+  // 🔍 CHECK IF PENDING STOCK TRANSFER EXISTS TODAY (ROUTE / EXECUTIVE)
+  // -------------------------------------------------------------
+  String pendingTransferTargetName = '';
+  String pendingTransferMessage = '';
 
+  Future<bool> checkTodayPendingStockTransferExists() async {
+    try {
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String todayDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')}";
+      String todayStart = "$todayDate 00:00:00";
+      String todayEnd = "$todayDate 23:59:59";
+
+      // ============================================================
+      // 🛑 STEP 1: CHECK LOGGED-IN EXECUTIVE'S OWN ID FOR PENDING
+      // ============================================================
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      Map<String, String?> userData = await getUserData();
+      String myExecutiveId = userData['userId'] ??
+          prefs.getString('userId') ??
+          prefs.getString('id') ??
+          '';
+
+      if (myExecutiveId.isNotEmpty) {
+        QuerySnapshot myPendingSnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: myExecutiveId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+
+        bool myPending = myPendingSnapshot.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+        });
+
+        if (myPending) {
+          String myName = userData['userName'] ?? prefs.getString('userName') ?? '';
+          pendingTransferTargetName = myName.isNotEmpty ? myName : "Your Account";
+          pendingTransferMessage =
+          "You have a stock transfer assigned to you that is still Pending today.\n\nPlease approve or complete your pending transfer before transferring stock.";
+          print("⛔ Logged-in executive has pending transfer!");
+          return true;
+        }
+      }
+
+      // ============================================================
+      // 🛑 STEP 2: CHECK SELECTED TARGET (ROUTE / EXECUTIVE) FOR PENDING
+      // ============================================================
+      String currentStaffType = staffType.trim();
+      String targetExecId = selectedExecutiveId.trim();
+
+      print("🔍 [CHECK STEP 2] staffType='$currentStaffType', selectedExecutiveId='$targetExecId'");
+
+      if (currentStaffType == 'Sales Executive' && targetExecId.isNotEmpty) {
+        QuerySnapshot targetSnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: targetExecId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+
+        print("🔍 Found ${targetSnapshot.docs.length} transfers for Executive $targetExecId");
+
+        bool targetPending = targetSnapshot.docs.any((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          print("👉 Doc ID: ${doc.id}, Status: ${data['TRANSFER_STATUS']}");
+          return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+        });
+
+        if (targetPending) {
+          String targetName = selectedExecutiveForSt.isNotEmpty ? selectedExecutiveForSt : "Sales Executive";
+          pendingTransferTargetName = targetName;
+          pendingTransferMessage =
+          "A stock transfer for Sales Executive '$targetName' is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+          print("⛔ BLOCKED: Executive $targetName is PENDING today!");
+          return true;
+        }
+      } else if (currentStaffType == 'Route') {
+        String targetRouteId = selectedRouteId.trim();
+        String targetRouteNumber = selectedRoute.trim();
+
+        if (targetRouteId.isNotEmpty || targetRouteNumber.isNotEmpty) {
+          QuerySnapshot targetSnapshot;
+          if (targetRouteId.isNotEmpty) {
+            targetSnapshot = await db
+                .collection("STOCK_TRANSFER")
+                .where("TRANSFER_TO_ROUTE_ID", isEqualTo: targetRouteId)
+                .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+                .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+                .get();
+          } else {
+            targetSnapshot = await db
+                .collection("STOCK_TRANSFER")
+                .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: targetRouteNumber)
+                .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+                .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+                .get();
+          }
+
+          bool targetPending = targetSnapshot.docs.any((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+          });
+
+          if (targetPending) {
+            String targetName = targetRouteNumber.isNotEmpty ? "Route $targetRouteNumber" : "Route";
+            pendingTransferTargetName = targetName;
+            pendingTransferMessage =
+            "A stock transfer for $targetName is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+            return true;
+          }
+        }
+      }
+
+      return false; // No pending transfers!
+    } catch (e) {
+      print("❌ Error checking pending stock transfer in Sales Executive: $e");
+      return false;
+    }
+  }
   Future<void> pendingStatusAdd({
     String? exeId,
     String? exeName,

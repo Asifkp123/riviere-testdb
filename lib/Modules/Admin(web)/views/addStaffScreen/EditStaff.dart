@@ -56,6 +56,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
       final isMultiRegionRole = [
         "head cashier",
         "branch manager",
+        "fleet manager",
       ].contains(widget.staffJobRole.toLowerCase());
       if (isMultiRegionRole && widget.staffRegion.isNotEmpty) {
         final regions = widget.staffRegion
@@ -457,6 +458,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                               final isMultiRegionRole = [
                                                 "head cashier",
                                                 "branch manager",
+                                                "fleet manager",
                                               ].contains(categoryProvider.selectedJobRole.toLowerCase());
                                               if (isMultiRegionRole) {
                                                 return HeadCashierRegionMultiSelect(
@@ -1472,7 +1474,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired &&
-                                              (["head cashier", "branch manager"]
+                                              (["head cashier", "branch manager", "fleet manager"]
                                                       .contains(staffValue.selectedJobRole.toLowerCase())
                                                   ? staffValue.selectedHeadCashierRegions.isEmpty
                                                   : staffValue.selectedRegion.isEmpty)) ||

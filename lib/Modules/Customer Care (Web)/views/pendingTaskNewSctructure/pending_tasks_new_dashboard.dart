@@ -78,6 +78,7 @@ class _PendingTasksDashboardState extends State<PendingTasksDashboard> {
         ),
       );
       pendPro.fetchInitalPendingTasks(pendProNew.selectedCategory, context);
+      pendPro.fetchAllStatusCounts();
     });
   }
 
@@ -1007,6 +1008,7 @@ class TopHeader extends StatelessWidget {
                                           TextButton(
                                             onPressed: () {
                                               pendPro.setActivityAllDateClear();
+                                              pendPro.fetchAllStatusCounts();
                                               Navigator.pop(context);
                                             },
                                             child: const Text("Clear",
@@ -1051,6 +1053,7 @@ class TopHeader extends StatelessWidget {
                                                   ),
                                                 );
                                               }
+                                              pendPro.fetchAllStatusCounts();
                                               Navigator.pop(context);
                                             },
                                             child: const Text("OK",
@@ -1576,6 +1579,7 @@ class TopHeader extends StatelessWidget {
                     onPressed: () {
                       care2.fetchInitalPendingTasks(
                           proNew.selectedCategory, context);
+                      care2.fetchAllStatusCounts();
                     },
                     child: Container(
                       width: 100,
@@ -1623,6 +1627,7 @@ class TopHeader extends StatelessWidget {
                         care2.resetAndFetchPendingTaskProvider(
                             proNew.selectedCategory, context,
                             resetDate: true);
+                        care2.fetchAllStatusCounts();
                       } catch (e, stack) {
                         print('Error in resetPendingFilters: $e\n$stack');
                       }
@@ -1683,6 +1688,7 @@ class TopHeader extends StatelessWidget {
       pendPro.setActivityAllDate(DateRangePickerSelectionChangedArgs(
         PickerDateRange(pickedRange.start, pickedRange.end),
       ));
+      pendPro.fetchAllStatusCounts();
     }
   }
 }
@@ -1933,22 +1939,38 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'Location Shifted':
+        int locationTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.locationShifted_VerifiedCount +
+                provider.locationShifted_AttentingCount +
+                provider.locationShifted_PendingCount);
+        int locationPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (locationTotal - provider.locationShifted_AttentingCount - provider.locationShifted_VerifiedCount).clamp(0, locationTotal))
+            : provider.locationShifted_PendingCount;
         return {
           'completed': provider.locationShifted_VerifiedCount,
           'attending': provider.locationShifted_AttentingCount,
-          'pending': provider.locationShifted_PendingCount,
-          'total': provider.locationShifted_VerifiedCount +
-              provider.locationShifted_AttentingCount +
-              provider.locationShifted_PendingCount,
+          'pending': locationPending,
+          'total': locationTotal,
         };
 
       case 'Return Product':
+        int returnTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.returnProduct_AttentingCount +
+                provider.returnProduct_PendingCount);
+        int returnPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (returnTotal - provider.returnProduct_AttentingCount).clamp(0, returnTotal))
+            : provider.returnProduct_PendingCount;
         return {
           'completed': 0, // No completed status for Return Product
           'attending': provider.returnProduct_AttentingCount,
-          'pending': provider.returnProduct_PendingCount,
-          'total': provider.returnProduct_AttentingCount +
-              provider.returnProduct_PendingCount,
+          'pending': returnPending,
+          'total': returnTotal,
         };
 
       case 'Service Request':
@@ -2011,80 +2033,108 @@ class StatusSummaryBar extends StatelessWidget {
         };
 
       case 'Cancelled Orders':
+        int cancelTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : provider.cancelledOrders_TotalCount;
+        int cancelPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (cancelTotal - provider.cancelledOrders_AttendingCount - provider.cancelledOrders_CompletedCount).clamp(0, cancelTotal))
+            : provider.cancelledOrders_PendingCount;
         return {
-          'total': provider.cancelledOrders_TotalCount,
+          'total': cancelTotal,
           'completed': provider.cancelledOrders_CompletedCount,
           'attending': provider.cancelledOrders_AttendingCount,
-          'pending': provider.cancelledOrders_PendingCount,
+          'pending': cancelPending,
         };
 
       case 'Rescheduled Orders':
+        int reschedTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : provider.rescheduledOrders_TotalCount;
+        int reschedPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (reschedTotal - provider.rescheduledOrders_AttendingCount - provider.rescheduledOrders_CompletedCount).clamp(0, reschedTotal))
+            : provider.rescheduledOrders_PendingCount;
         return {
-          'total': provider.rescheduledOrders_TotalCount,
+          'total': reschedTotal,
           'completed': provider.rescheduledOrders_CompletedCount,
           'attending': provider.rescheduledOrders_AttendingCount,
-          'pending': provider.rescheduledOrders_PendingCount,
+          'pending': reschedPending,
         };
 
       case 'All':
-        // For 'All', show totals across all call types (excluding Phone Orders and Return Product completed)
+        int sumTotal = (provider.ticketRaised_ResolvedCount +
+                provider.callBack_ResolvedCount +
+                provider.newCustomer_ActiveCount +
+                provider.existingCustomer_ActiveCount +
+                provider.locationShifted_VerifiedCount +
+                provider.serviceRequest_ResolvedCount) +
+            provider.otherCall_CompletedCount +
+            (provider.ticketRaised_AttendingCount +
+                provider.callBack_AttendinglCount +
+                provider.phoneOrders_AttendingCount +
+                provider.locationShifted_AttentingCount +
+                provider.newCustomer_AttendingCount +
+                provider.existingCustomer_AttendingCount +
+                provider.serviceRequest_AttendingCount +
+                provider.otherCall_AttentingCount +
+                provider.returnProduct_AttentingCount +
+                provider.newConnection_AttentingCount) +
+            (provider.ticketRaised_PendingCount +
+                provider.callBack_PendingCount +
+                provider.phoneOrders_PendingCount +
+                provider.locationShifted_PendingCount +
+                provider.newCustomer_PendingCount +
+                provider.existingCustomer_PendingCount +
+                provider.serviceRequest_PendingCount +
+                provider.otherCall_PendingCount +
+                provider.returnProduct_PendingCount +
+                provider.newConnection_PendingCount);
+        int allTotal = provider.pendingTaskDocCount > 0
+            ? provider.pendingTaskDocCount
+            : (provider.totalallCount > 0 ? provider.totalallCount : sumTotal);
+        int allAttending = provider.currentCategoryAttendingCount > 0
+            ? provider.currentCategoryAttendingCount
+            : (provider.ticketRaised_AttendingCount +
+                provider.callBack_AttendinglCount +
+                provider.phoneOrders_AttendingCount +
+                provider.locationShifted_AttentingCount +
+                provider.newCustomer_AttendingCount +
+                provider.existingCustomer_AttendingCount +
+                provider.serviceRequest_AttendingCount +
+                provider.otherCall_AttentingCount +
+                provider.returnProduct_AttentingCount +
+                provider.newConnection_AttentingCount);
+        int allCompleted = provider.currentCategoryCompletedCount > 0
+            ? provider.currentCategoryCompletedCount
+            : (provider.ticketRaised_ResolvedCount +
+                provider.callBack_ResolvedCount +
+                provider.newCustomer_ActiveCount +
+                provider.existingCustomer_ActiveCount +
+                provider.locationShifted_VerifiedCount +
+                provider.serviceRequest_ResolvedCount +
+                provider.otherCall_CompletedCount);
+        int allPending = provider.currentCategoryPendingCount > 0 || provider.pendingTaskDocCount > 0
+            ? (provider.currentCategoryPendingCount > 0
+                ? provider.currentCategoryPendingCount
+                : (allTotal - allAttending - allCompleted).clamp(0, allTotal))
+            : (provider.ticketRaised_PendingCount +
+                provider.callBack_PendingCount +
+                provider.phoneOrders_PendingCount +
+                provider.locationShifted_PendingCount +
+                provider.newCustomer_PendingCount +
+                provider.existingCustomer_PendingCount +
+                provider.serviceRequest_PendingCount +
+                provider.otherCall_PendingCount +
+                provider.returnProduct_PendingCount +
+                provider.newConnection_PendingCount);
         return {
-          'total': (provider.ticketRaised_ResolvedCount +
-                  provider.callBack_ResolvedCount +
-                  provider.newCustomer_ActiveCount +
-                  provider.existingCustomer_ActiveCount +
-                  provider.locationShifted_VerifiedCount +
-                  provider.serviceRequest_ResolvedCount) +
-              provider.otherCall_CompletedCount +
-              (provider.ticketRaised_AttendingCount +
-                  provider.callBack_AttendinglCount +
-                  provider.phoneOrders_AttendingCount +
-                  provider.locationShifted_AttentingCount +
-                  provider.newCustomer_AttendingCount +
-                  provider.existingCustomer_AttendingCount +
-                  provider.serviceRequest_AttendingCount +
-                  provider.otherCall_AttentingCount +
-                  provider.returnProduct_AttentingCount +
-                  provider.newConnection_AttentingCount) +
-              (provider.ticketRaised_PendingCount +
-                  provider.callBack_PendingCount +
-                  provider.phoneOrders_PendingCount +
-                  provider.locationShifted_PendingCount +
-                  provider.newCustomer_PendingCount +
-                  provider.existingCustomer_PendingCount +
-                  provider.serviceRequest_PendingCount +
-                  provider.otherCall_PendingCount +
-                  provider.returnProduct_PendingCount +
-                  provider.newConnection_PendingCount),
-
-          'completed': provider.ticketRaised_ResolvedCount +
-              provider.callBack_ResolvedCount +
-              provider.newCustomer_ActiveCount +
-              provider.existingCustomer_ActiveCount +
-              provider.locationShifted_VerifiedCount +
-              provider.serviceRequest_ResolvedCount +
-              provider.otherCall_CompletedCount,
-          // Removed returnProduct_CompletedCount - Return Product has no completed status
-          'attending': provider.ticketRaised_AttendingCount +
-              provider.callBack_AttendinglCount +
-              provider.phoneOrders_AttendingCount +
-              provider.locationShifted_AttentingCount +
-              provider.newCustomer_AttendingCount +
-              provider.existingCustomer_AttendingCount +
-              provider.serviceRequest_AttendingCount +
-              provider.otherCall_AttentingCount +
-              provider.returnProduct_AttentingCount +
-              provider.newConnection_AttentingCount,
-          'pending': provider.ticketRaised_PendingCount +
-              provider.callBack_PendingCount +
-              provider.phoneOrders_PendingCount +
-              provider.locationShifted_PendingCount +
-              provider.newCustomer_PendingCount +
-              provider.existingCustomer_PendingCount +
-              provider.serviceRequest_PendingCount +
-              provider.otherCall_PendingCount +
-              provider.returnProduct_PendingCount +
-              provider.newConnection_PendingCount,
+          'total': allTotal,
+          'completed': allCompleted,
+          'attending': allAttending,
+          'pending': allPending,
         };
 
       default:
@@ -2157,6 +2207,12 @@ class TasksListPanel extends StatelessWidget {
                 itemCount: pendingTasksProvider.pendingTaskList.length,
                 itemBuilder: (context, index) {
                   final task = pendingTasksProvider.pendingTaskList[index];
+                  final int pageIdx = pendingTasksProvider.pendingTaskCurrentPageIndex < 0
+                      ? 0
+                      : pendingTasksProvider.pendingTaskCurrentPageIndex;
+                  final int serialNumber =
+                      (pageIdx * pendingTasksProvider.pendingTaskPageSize) + index + 1;
+                  task.sl = serialNumber;
                   String routeStr = task.customerRoute.isNotEmpty && task.customerRoute != "-"
                       ? task.customerRoute
                       : task.assignedRoute;
@@ -2266,7 +2322,7 @@ class TasksListPanel extends StatelessWidget {
                                       children: [
                                         // Task ID
                                         Text(
-                                          "#${task.sl}",
+                                          "#$serialNumber",
                                           style: GoogleFonts.poppins(
                                             color: Colors.grey[600],
                                             fontWeight: FontWeight.w500,
@@ -2522,14 +2578,20 @@ class TasksListPanel extends StatelessWidget {
                             Builder(
                               builder: (context) {
                                 final bool isCancelled = (taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED ORDERS' ||
-                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED') ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELLED' ||
+                                        taskProvider.selectedCategory.trim().toUpperCase() == 'CANCELED') ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELED' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED_ORDER' ||
+                                    task.callType.trim().toUpperCase() == 'CANCELED_ORDER' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED ORDERS' ||
                                     task.callType.trim().toUpperCase() == 'CANCELLED_ORDERS' ||
                                     task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'CANCELED' ||
                                     task.calledStatus.trim().toUpperCase() == 'CANCELLED' ||
-                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED';
+                                    task.calledStatus.trim().toUpperCase() == 'CANCELED' ||
+                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELLED' ||
+                                    task.cancelledOrderStatus.trim().toUpperCase() == 'CANCELED';
 
                                 final bool isRescheduled = (taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED ORDERS' ||
                                         taskProvider.selectedCategory.trim().toUpperCase() == 'RESCHEDULED') ||
@@ -2542,28 +2604,25 @@ class TasksListPanel extends StatelessWidget {
                                 String? targetDateStr;
                                 bool isRescheduledDate = false;
 
-                                final rawResched = (task.phoneOrderRescheduledDate.isNotEmpty && task.phoneOrderRescheduledDate != '-')
-                                    ? task.phoneOrderRescheduledDate
-                                    : task.rescheduledDate;
-                                final hasRescheduled = rawResched.isNotEmpty && rawResched != '-' && rawResched != 'null';
+                                if (isCancelled) {
+                                  targetDateStr = getCancelledDateString(task);
+                                } else {
+                                  final rawResched = (task.phoneOrderRescheduledDate.isNotEmpty && task.phoneOrderRescheduledDate != '-')
+                                      ? task.phoneOrderRescheduledDate
+                                      : task.rescheduledDate;
+                                  final hasRescheduled = rawResched.isNotEmpty && rawResched != '-' && rawResched != 'null';
 
-                                if (isRescheduled || (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) || hasRescheduled) {
-                                  final formatted = formatToCompleteMonthDate(rawResched);
-                                  if (formatted.isNotEmpty) {
-                                    targetDateStr = formatted;
-                                    isRescheduledDate = true;
+                                  if (isRescheduled || (task.phoneOrderDeliveryStatus == "Rescheduled" && hasRescheduled) || hasRescheduled) {
+                                    final formatted = formatToCompleteMonthDate(rawResched);
+                                    if (formatted.isNotEmpty) {
+                                      targetDateStr = formatted;
+                                      isRescheduledDate = true;
+                                    }
                                   }
-                                }
 
-                                if (targetDateStr == null) {
-                                  if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-' && task.deliveryDate != 'null') {
-                                    targetDateStr = formatToCompleteMonthDate(task.deliveryDate);
-                                  } else if (isCancelled) {
-                                    if (task.cancelledDate != null &&
-                                        task.cancelledDate != '-' &&
-                                        task.cancelledDate.toString().trim().isNotEmpty &&
-                                        task.cancelledDate.toString().trim() != 'null') {
-                                      targetDateStr = formatToCompleteMonthDate(task.cancelledDate);
+                                  if (targetDateStr == null || targetDateStr.isEmpty) {
+                                    if (task.deliveryDate.isNotEmpty && task.deliveryDate != '-' && task.deliveryDate != 'null') {
+                                      targetDateStr = formatToCompleteMonthDate(task.deliveryDate);
                                     }
                                   }
                                 }
@@ -2602,7 +2661,7 @@ class TasksListPanel extends StatelessWidget {
                                       ],
                                     ),
 
-                                    // 2. Operational Date (Target / Rescheduled Delivery)
+                                    // 2. Operational Date (Target / Rescheduled Delivery / Cancelled Date)
                                     if (targetDateStr != null && targetDateStr.isNotEmpty) ...[
                                       const SizedBox(height: 3),
                                       Row(
@@ -2612,9 +2671,9 @@ class TasksListPanel extends StatelessWidget {
                                           Icon(
                                             isRescheduledDate
                                                 ? Icons.update_outlined
-                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                : (isCancelled
                                                     ? Icons.cancel_outlined
-                                                    : Icons.event_outlined,
+                                                    : Icons.event_outlined),
                                             size: 13.5,
                                             color: isRescheduledDate
                                                 ? Colors.orange[800]
@@ -2624,9 +2683,9 @@ class TasksListPanel extends StatelessWidget {
                                           Text(
                                             isRescheduledDate
                                                 ? 'Rescheduled: $targetDateStr'
-                                                : (isCancelled && (task.deliveryDate.isEmpty || task.deliveryDate == '-'))
+                                                : (isCancelled
                                                     ? 'Cancelled: $targetDateStr'
-                                                    : 'Delivery: $targetDateStr',
+                                                    : 'Delivery: $targetDateStr'),
                                             style: GoogleFonts.poppins(
                                               color: isRescheduledDate
                                                   ? Colors.orange[900]
@@ -2635,7 +2694,7 @@ class TasksListPanel extends StatelessWidget {
                                               fontSize: 12.5,
                                             ),
                                           ),
-                                          if (expDel.isNotEmpty) ...[
+                                          if (expDel.isNotEmpty && !isCancelled) ...[
                                             const SizedBox(width: 6),
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -2912,6 +2971,53 @@ String getBookingDateTime(ActivityModel task) {
   } catch (e) {
     return '${task.date}  ${task.time}'.trim();
   }
+}
+
+/// Helper to resolve and format the cancellation date for cancelled orders
+String getCancelledDateString(ActivityModel task) {
+  // 1. Direct cancelledDate field
+  if (task.cancelledDate != null) {
+    final raw = task.cancelledDate.toString().trim();
+    if (raw.isNotEmpty && raw != '-' && raw.toLowerCase() != 'null' && raw.toLowerCase() != 'n/a') {
+      final formatted = formatToCompleteMonthDate(task.cancelledDate);
+      if (formatted.isNotEmpty && formatted != '-') {
+        return formatted;
+      }
+    }
+  }
+
+  // 2. Status action date time (often records the cancellation timestamp)
+  final actionDt = task.statusActionDateTime.trim();
+  if (actionDt.isNotEmpty && actionDt != '-' && actionDt.toLowerCase() != 'null') {
+    final formatted = formatToCompleteMonthDate(actionDt);
+    if (formatted.isNotEmpty && formatted != '-') {
+      return formatted;
+    }
+  }
+
+  // 3. Extracted cancelled DateTime from task fields
+  final extractedDt = _extractCancelledDateTime(task);
+  if (extractedDt != null) {
+    final uaeDt = extractedDt.toUtc().add(const Duration(hours: 4));
+    return DateFormat('dd MMMM yyyy').format(uaeDt);
+  }
+
+  // 4. Fallback candidates (date, effectiveDate, createdDateTime)
+  final fallbacks = [
+    task.date,
+    task.effectiveDate,
+    task.createdDateTime,
+  ];
+  for (final fb in fallbacks) {
+    if (fb != null) {
+      final formatted = formatToCompleteMonthDate(fb);
+      if (formatted.isNotEmpty && formatted != '-') {
+        return formatted;
+      }
+    }
+  }
+
+  return '';
 }
 
 // Convert fetched and displayed time of cancelled data into UAE Timestamp and clean time format

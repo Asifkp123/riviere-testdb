@@ -6978,7 +6978,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         }
-        salesExecutiveNames.sort();
+        // salesExecutiveNames.sort();
       }
     } catch (e) {
       print("Error fetching sales executives: $e");
@@ -11787,7 +11787,75 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Unexpected error in stock transfer: $e");
     }
   }
+  // -------------------------------------------------------------
+  // 🔍 CHECK IF PENDING STOCK TRANSFER EXISTS TODAY (ROUTE / EXECUTIVE)
+  // -------------------------------------------------------------
+  Future<bool> checkTodayPendingStockTransferExists() async {
+    try {
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
 
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String todayDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')}";
+      String todayStart = "$todayDate 00:00:00";
+      String todayEnd = "$todayDate 23:59:59";
+
+      QuerySnapshot querySnapshot;
+
+      if (staffType == 'Sales Executive') {
+        if (selectedExecutiveId.isEmpty) return false;
+
+        querySnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_EXECUTIVE_ID", isEqualTo: selectedExecutiveId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+      } else {
+        String currentRouteId = selectedRouteIdSecond.isNotEmpty
+            ? selectedRouteIdSecond
+            : selectedRouteIdFirst;
+
+        if (currentRouteId.isEmpty) return false;
+
+        querySnapshot = await db
+            .collection("STOCK_TRANSFER")
+            .where("TRANSFER_TO_ROUTE_ID", isEqualTo: currentRouteId)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+      }
+
+      // Check if any transfer for today is still 'Pending'
+      bool hasPending = querySnapshot.docs.any((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return (data["TRANSFER_STATUS"] ?? "") == "Pending";
+      });
+
+      return hasPending;
+    } catch (e) {
+      print("Error checking pending stock transfer: $e");
+      return false;
+    }
+  }
   /// fetch current status..........
 
   String errorMessage = '';

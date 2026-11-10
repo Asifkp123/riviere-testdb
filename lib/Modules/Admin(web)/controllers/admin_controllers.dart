@@ -6297,6 +6297,7 @@ class AdminProvider with ChangeNotifier {
       final bool isMultiRegionRole = [
         "head cashier",
         "branch manager",
+        "fleet manager",
       ].contains(_selectedJobRole.toLowerCase());
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
       if (isMultiRegionRole) {
@@ -10177,6 +10178,7 @@ class AdminProvider with ChangeNotifier {
       final bool isMultiRegionRole = [
         "head cashier",
         "branch manager",
+        "fleet manager",
       ].contains(_selectedJobRole.toLowerCase());
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
       if (isMultiRegionRole) {
