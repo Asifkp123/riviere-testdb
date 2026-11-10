@@ -1170,7 +1170,9 @@ void selectStaffListShiftLocationSalesExecutive(
                 final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
                     ? provider.allSalesExecutiveList
                     : provider.salesExecutiveList;
-                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+                final sourceList = isSearching
+                    ? fullSearchList
+                    : provider.recommendedExecutiveList;
 
                 final query = searchQuery.trim().toLowerCase();
                 final filteredExecutives = sourceList.where((agent) {
@@ -1463,7 +1465,9 @@ void selectStaffListRaiseTicketSalesExecutive(
                 final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
                     ? provider.allSalesExecutiveList
                     : provider.salesExecutiveList;
-                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+                final sourceList = isSearching
+                    ? fullSearchList
+                    : provider.recommendedExecutiveList;
 
                 final query = searchQuery.trim().toLowerCase();
                 final filteredExecutives = sourceList.where((agent) {
@@ -1756,7 +1760,9 @@ void selectStaffListPhoneOrderSalesExecutive(
                 final fullSearchList = provider.allSalesExecutiveList.isNotEmpty
                     ? provider.allSalesExecutiveList
                     : provider.salesExecutiveList;
-                final sourceList = isSearching ? fullSearchList : provider.recommendedExecutiveList;
+                final sourceList = isSearching
+                    ? fullSearchList
+                    : provider.recommendedExecutiveList;
 
                 final query = searchQuery.trim().toLowerCase();
                 final filteredExecutives = sourceList.where((agent) {

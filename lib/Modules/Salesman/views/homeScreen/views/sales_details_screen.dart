@@ -1564,7 +1564,15 @@ class SalesDetailsScreen extends StatelessWidget {
                                 fontSize: font12,
                                 fontweight: wt400,
                                 width: width / 1.1,
-                                onPressed: () {}),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => ShowCouponLeafScanDialog(
+                                      customerData: CustomerDetailsModel.dummy(),
+                                      fromWhere: 'SALESMAN',
+                                    ),
+                                  );
+                                }),
                           ],
                         )
                       : SizedBox.shrink();

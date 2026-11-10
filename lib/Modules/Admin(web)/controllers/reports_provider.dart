@@ -946,6 +946,68 @@ return [];
     return finalList;
   }
 
+  /// Enriches any CouponCustomersModel rows that are missing couponNumber
+  /// by looking up the bookId from the COUPONBOOKS collection in Firestore.
+  Future<void> _enrichCouponCustomerListWithBookNumbers(
+      List<CouponCustomersModel> list) async {
+    final needsEnrichment = list
+        .where((m) => m.couponNumber == '-' || m.couponNumber.trim().isEmpty)
+        .toList();
+    if (needsEnrichment.isEmpty) return;
+
+    final billIds = needsEnrichment
+        .map((m) => m.billId)
+        .where((b) => b.isNotEmpty && b != '-')
+        .toSet()
+        .toList();
+    if (billIds.isEmpty) return;
+
+    try {
+      final db = FirebaseFirestore.instance;
+      final Set<String> allSearchBillIds = {};
+      for (final b in billIds) {
+        allSearchBillIds.add(b);
+        if (b.contains('_')) {
+          allSearchBillIds.add(b.split('_').last);
+        }
+      }
+
+      final Map<String, String> billToBookId = {};
+      final List<String> searchList = allSearchBillIds.toList();
+      for (int i = 0; i < searchList.length; i += 30) {
+        final chunk = searchList.sublist(
+            i, i + 30 > searchList.length ? searchList.length : i + 30);
+        final snap = await db
+            .collection('COUPONBOOKS')
+            .where('billId', whereIn: chunk)
+            .get();
+        for (final doc in snap.docs) {
+          final data = doc.data();
+          final bId = data['billId']?.toString() ?? '';
+          final bookId =
+              (data['bookId'] ?? data['bookNumber'] ?? doc.id).toString();
+          if (bId.isNotEmpty && bookId.isNotEmpty) {
+            billToBookId[bId] = bookId;
+          }
+        }
+      }
+
+      if (billToBookId.isNotEmpty) {
+        for (final model in needsEnrichment) {
+          final resolved = billToBookId[model.billId] ??
+              (model.billId.contains('_')
+                  ? billToBookId[model.billId.split('_').last]
+                  : null);
+          if (resolved != null && resolved.isNotEmpty) {
+            model.couponNumber = resolved;
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error enriching coupon customers with book numbers: $e");
+    }
+  }
+
 // ==================================================================
 // DISPATCHER
 // ==================================================================
@@ -1780,6 +1842,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       filterCouponCustomerList = rawList
           .expand((e) => CouponCustomersModel.fromMap(Map<String, dynamic>.from(e)))
           .toList();
+      await _enrichCouponCustomerListWithBookNumbers(filterCouponCustomerList);
     } catch (e, st) {
       debugPrint('fetchInitialCouponCustomers exception: $e\n$st');
     } finally {
@@ -1798,51 +1861,17 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? customerName,
   }) async {
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final hasFilters = hasCouponCustomerActiveFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-      );
-
-      if (!hasFilters) {
-        isUsingCouponCustomerAlgolia = false;
-        filterCouponCustomerList.clear();
-        couponCustomerCurrentPageIndex = 0;
-        couponCustomerTotalPages = 0;
-        couponCustomerDocCount = 0;
-      } else {
-        isUsingCouponCustomerAlgolia = true;
-        couponCustomerCurrentPageIndex = 0;
-
-        final results = await searchCouponCustomers(
-          page: 0,
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerCategoryQuery: customerCategoryQuery,
-          serviceDayQuery: serviceDayQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffType: staffType,
-          customerName: customerName,
-        );
-
-        filterCouponCustomerList = results;
-      }
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
+    await fetchInitialCouponCustomersApi(
+      queryText: queryText,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
   Future<void> fetchCouponCustomerAtPageApi(
       int pageIndex, {
@@ -1856,8 +1885,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
         String? staffType,
         String? customerName,
       }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
+    if (pageIndex < 0 || (couponCustomerTotalPages > 0 && pageIndex >= couponCustomerTotalPages)) return;
 
     isLoadingCouponCustomer = true;
     notifyListeners();
@@ -1908,6 +1936,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       filterCouponCustomerList = rawList
           .expand((e) => CouponCustomersModel.fromMap(Map<String, dynamic>.from(e)))
           .toList();
+      await _enrichCouponCustomerListWithBookNumbers(filterCouponCustomerList);
     } catch (e, st) {
       debugPrint('fetchCouponCustomerAtPage exception: $e\n$st');
     } finally {
@@ -1927,32 +1956,18 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? customerName,
   }) async {
-    if (!isUsingCouponCustomerAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
-
-    isLoadingCouponCustomer = true;
-    notifyListeners();
-
-    try {
-      final results = await searchCouponCustomers(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        customerCategoryQuery: customerCategoryQuery,
-        serviceDayQuery: serviceDayQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-      );
-
-      couponCustomerCurrentPageIndex = pageIndex;
-      filterCouponCustomerList = results;
-    } finally {
-      isLoadingCouponCustomer = false;
-      notifyListeners();
-    }
+    await fetchCouponCustomerAtPageApi(
+      pageIndex,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerCategoryQuery: customerCategoryQuery,
+      serviceDayQuery: serviceDayQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   void refreshCouponCustomerReport(AdminProvider adminPro) {
@@ -2331,6 +2346,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
         "Region",
         "Route",
         "Coupon Name",
+        "Coupon Number",
         "Total Coupon Books",
         "Customer Type",
         "Customer Name",
@@ -2384,30 +2400,34 @@ print('${endOfDay.millisecondsSinceEpoch}');
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = customer.totalCouponBooks?.toString() ?? '';
+            .value = customer.couponNumber;
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = customer.customerCategory ?? '';
+            .value = customer.totalCouponBooks?.toString() ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = customer.customerName ?? '';
+            .value = customer.customerCategory ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = customer.customerId ?? '';
+            .value = customer.customerName ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-            .value = customer.customerPhone ?? '';
+            .value = customer.customerId ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-            .value = customer.deliveryDay.join(', ');
+            .value = customer.customerPhone ?? '';
 
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+            .value = customer.deliveryDay.join(', ');
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
             .value = customer.dsrBottles?.toString() ?? '';
 
         row++;
@@ -5093,6 +5113,137 @@ return [];
     }
   }
 
+  /// Enriches any CouponRedemptionReportModel rows that are missing leaf numbers
+  /// by looking up the bill from the BILLS collection in Firestore.
+  Future<void> _enrichCouponRedemptionListWithLeafNumbers(
+      List<CouponRedemptionReportModel> list) async {
+    final needsEnrichment = list.where((m) {
+      final hasBillLeaf =
+          m.redeemedLeafNumber.trim().isNotEmpty && m.redeemedLeafNumber.trim() != '-';
+      final hasCouponLeaf = m.coupons.any((c) =>
+          c.redeemedLeafNumber.trim().isNotEmpty && c.redeemedLeafNumber.trim() != '-');
+      return !hasBillLeaf || !hasCouponLeaf;
+    }).toList();
+
+    if (needsEnrichment.isEmpty) return;
+
+    final billIds = needsEnrichment
+        .map((m) => m.billId.trim())
+        .where((b) => b.isNotEmpty && b != '-')
+        .toSet()
+        .toList();
+    if (billIds.isEmpty) return;
+
+    try {
+      final db = FirebaseFirestore.instance;
+      final Set<String> allSearchBillIds = {};
+      for (final b in billIds) {
+        allSearchBillIds.add(b);
+        if (b.contains('_')) {
+          allSearchBillIds.add(b.split('_').last);
+        }
+      }
+
+      final List<String> searchList = allSearchBillIds.toList();
+      for (int i = 0; i < searchList.length; i += 30) {
+        final chunk = searchList.sublist(
+            i, i + 30 > searchList.length ? searchList.length : i + 30);
+        final snap = await db
+            .collection('BILLS')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        for (final doc in snap.docs) {
+          final data = doc.data();
+          final rawBillId = doc.id.trim();
+          final billIdField = (data['BILL_ID'] ?? doc.id).toString().trim();
+
+          List<String> rootLeafs = [];
+          if (data['REDEEMED_LEAF_NUMBERS'] is List) {
+            rootLeafs = (data['REDEEMED_LEAF_NUMBERS'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty && e != '-')
+                .toList();
+          } else if (data['LEAF_NUMBERS'] is List) {
+            rootLeafs = (data['LEAF_NUMBERS'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty && e != '-')
+                .toList();
+          } else if (data['REDEEMED_LEAF_NUMBER'] != null) {
+            final s = data['REDEEMED_LEAF_NUMBER'].toString().trim();
+            if (s.isNotEmpty && s != '-') rootLeafs.add(s);
+          }
+
+          final Map<String, List<String>> couponIdToLeafs = {};
+          final Map<String, List<String>> couponNameToLeafs = {};
+          if (data['COUPON_DETAILS'] is List) {
+            for (final c in data['COUPON_DETAILS']) {
+              if (c is Map) {
+                final cId = (c['coupon_id'] ?? c['couponId'] ?? '').toString().trim();
+                final cName = (c['coupon_name'] ?? c['couponName'] ?? '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                List<String> cLeafs = [];
+                if (c['leaf_numbers'] is List) {
+                  cLeafs = (c['leaf_numbers'] as List)
+                      .map((e) => e.toString().trim())
+                      .where((e) => e.isNotEmpty && e != '-')
+                      .toList();
+                } else if (c['leafNumbers'] is List) {
+                  cLeafs = (c['leafNumbers'] as List)
+                      .map((e) => e.toString().trim())
+                      .where((e) => e.isNotEmpty && e != '-')
+                      .toList();
+                } else if (c['leaf_number'] != null || c['leaf_barcode'] != null) {
+                  final s = (c['leaf_number'] ?? c['leaf_barcode']).toString().trim();
+                  if (s.isNotEmpty && s != '-') cLeafs.add(s);
+                }
+                if (cLeafs.isNotEmpty) {
+                  if (cId.isNotEmpty) couponIdToLeafs[cId] = cLeafs;
+                  if (cName.isNotEmpty) couponNameToLeafs[cName] = cLeafs;
+                  if (rootLeafs.isEmpty) rootLeafs.addAll(cLeafs);
+                }
+              }
+            }
+          }
+
+          final rootLeafStr = rootLeafs.join(', ');
+
+          for (final m in list) {
+            final mId = m.billId.trim();
+            final matches = mId == rawBillId ||
+                mId == billIdField ||
+                (rawBillId.isNotEmpty && mId.endsWith(rawBillId)) ||
+                (billIdField.isNotEmpty && mId.endsWith(billIdField)) ||
+                (rawBillId.isNotEmpty && rawBillId.endsWith(mId));
+
+            if (matches) {
+              if (rootLeafStr.isNotEmpty &&
+                  (m.redeemedLeafNumber.trim().isEmpty || m.redeemedLeafNumber.trim() == '-')) {
+                m.redeemedLeafNumber = rootLeafStr;
+              }
+              for (final c in m.coupons) {
+                final cId = c.couponId.trim();
+                final cName = c.couponName.trim().toLowerCase();
+                if (couponIdToLeafs.containsKey(cId) && couponIdToLeafs[cId]!.isNotEmpty) {
+                  c.redeemedLeafNumber = couponIdToLeafs[cId]!.join(', ');
+                } else if (couponNameToLeafs.containsKey(cName) && couponNameToLeafs[cName]!.isNotEmpty) {
+                  c.redeemedLeafNumber = couponNameToLeafs[cName]!.join(', ');
+                } else if (rootLeafStr.isNotEmpty &&
+                    (c.redeemedLeafNumber.trim().isEmpty || c.redeemedLeafNumber.trim() == '-')) {
+                  c.redeemedLeafNumber = rootLeafStr;
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('_enrichCouponRedemptionListWithLeafNumbers error: $e');
+    }
+  }
+
   void _processFetchedDataForCouponRedemptionReport(
       List<CouponRedemptionReportModel> results) {
     couponRedemptionReportList = results;
@@ -5125,7 +5276,7 @@ return [];
         (customerName != null && customerName.isNotEmpty);
   }
 
-  Future<void> fetchInitialCouponRedemptionReport({
+  Future<void> fetchInitialCouponRedemptionReportApi({
     String? queryText,
     String? customerCategory,
     String? regionQuery,
@@ -5139,30 +5290,79 @@ return [];
     notifyListeners();
 
     try {
-      resetCouponRedemptionReportPaginationCursors();
-      couponRedemptionReportCurrentPageIndex = 0;
+      final uri = Uri.parse('$backendUrl/api/coupon-redemptions/initial');
 
-      final results = await searchCouponRedemptionReport(
-        queryText: queryText,
-        customerCategory: customerCategory,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
-        page: 0,
+      final body = {
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategory': customerCategory,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'pageSize': couponRedemptionReportPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
       );
 
-      assignSerialNumbersCouponRedemptionReport(results, start: 1);
+      if (response.statusCode != 200) {
+        debugPrint('fetchInitialCouponRedemptionReportApi failed: ${response.statusCode} ${response.body}');
+        return;
+      }
 
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchInitialCouponRedemptionReportApi error: ${decoded['error']}');
+        return;
+      }
+
+      isUsingAlgoliaForCouponRedemptionReport = false;
+      couponRedemptionReportCurrentPageIndex = decoded['currentPage'] ?? 0;
+      couponRedemptionReportTotalPages = decoded['totalPages'] ?? 0;
+      couponRedemptionReportDocCount = decoded['docCount'] ?? 0;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      final results = rawList
+          .map((e) => CouponRedemptionReportModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+
+      await _enrichCouponRedemptionListWithLeafNumbers(results);
+      assignSerialNumbersCouponRedemptionReport(results, start: 1);
       _processFetchedDataForCouponRedemptionReport(results);
     } catch (e, st) {
-      print("Error in fetchInitialCouponRedemptionReport: $e\n$st");
+      debugPrint('fetchInitialCouponRedemptionReportApi exception: $e\n$st');
     } finally {
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchInitialCouponRedemptionReport({
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    await fetchInitialCouponRedemptionReportApi(
+      queryText: queryText,
+      customerCategory: customerCategory,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   String getCouponShortName(String couponName) {
@@ -5288,6 +5488,8 @@ return [];
           page++;
         }
       }
+
+      await _enrichCouponRedemptionListWithLeafNumbers(allResults);
 
       // Sort by saleDate descending
       allResults.sort((a, b) {
@@ -5433,6 +5635,7 @@ return [];
         'Customer Name',
         'Customer ID',
         'Customer Phone',
+        'Redeemed Leaf Number',
         ...sortedCouponsList,
       ];
 
@@ -5459,6 +5662,15 @@ return [];
             ? DateFormat('dd-MM-yyyy').format(item.saleDate!)
             : '-';
 
+        final rLeaf = item.redeemedLeafNumber.trim();
+        final cLeaf = item.coupons
+            .map((c) => c.redeemedLeafNumber.trim())
+            .where((s) => s.isNotEmpty && s != '-')
+            .join(', ');
+        final leafNumStr = (rLeaf.isNotEmpty && rLeaf != '-')
+            ? rLeaf
+            : (cLeaf.isNotEmpty ? cLeaf : '-');
+
         final List<dynamic> rowData = [
           serialNumber,
           addedDateStr,
@@ -5468,6 +5680,7 @@ return [];
           item.customerName,
           item.customerId,
           item.customerPhone,
+          leafNumStr,
         ];
 
         for (var couponName in sortedCouponsList) {
@@ -5519,7 +5732,7 @@ return [];
     }
   }
 
-  Future<void> fetchCouponRedemptionReportAtPage(
+  Future<void> fetchCouponRedemptionReportAtPageApi(
     int pageIndex, {
     String? queryText,
     String? customerCategory,
@@ -5538,32 +5751,87 @@ return [];
     notifyListeners();
 
     try {
-      final results = await searchCouponRedemptionReport(
-        page: pageIndex,
-        queryText: queryText,
-        customerCategory: customerCategory,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        customerName: customerName,
+      final uri = Uri.parse('$backendUrl/api/coupon-redemptions/page');
+
+      final body = {
+        'pageIndex': pageIndex,
+        'queryText': queryText,
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'customerCategory': customerCategory,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'staffType': staffType,
+        'customerName': customerName,
+        'pageSize': couponRedemptionReportPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
       );
+
+      if (response.statusCode != 200) {
+        debugPrint('fetchCouponRedemptionReportAtPageApi failed: ${response.statusCode} ${response.body}');
+        return;
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+      if (decoded['success'] != true) {
+        debugPrint('fetchCouponRedemptionReportAtPageApi error: ${decoded['error']}');
+        return;
+      }
+
+      isUsingAlgoliaForCouponRedemptionReport = false;
+      couponRedemptionReportCurrentPageIndex = decoded['currentPage'] ?? pageIndex;
+      couponRedemptionReportTotalPages = decoded['totalPages'] ?? couponRedemptionReportTotalPages;
+      couponRedemptionReportDocCount = decoded['docCount'] ?? couponRedemptionReportDocCount;
+
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      final results = rawList
+          .map((e) => CouponRedemptionReportModel.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+
+      await _enrichCouponRedemptionListWithLeafNumbers(results);
 
       assignSerialNumbersCouponRedemptionReport(
         results,
         start: pageIndex * couponRedemptionReportPageSize + 1,
       );
 
-      couponRedemptionReportCurrentPageIndex = pageIndex;
-
       _processFetchedDataForCouponRedemptionReport(results);
-    } catch (e) {
-      print("Error fetching Coupon Redemption report page $pageIndex: $e");
+    } catch (e, st) {
+      debugPrint('fetchCouponRedemptionReportAtPageApi exception: $e\n$st');
     } finally {
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchCouponRedemptionReportAtPage(
+    int pageIndex, {
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? customerName,
+  }) async {
+    await fetchCouponRedemptionReportAtPageApi(
+      pageIndex,
+      queryText: queryText,
+      customerCategory: customerCategory,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      customerName: customerName,
+    );
   }
 
   static final SearchClient _customerConsumptionReport = SearchClient(

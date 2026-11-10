@@ -107,6 +107,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
     'Region',
     'Route',
     'Coupon Name',
+    'Coupon Number',
     'Total Coupon Books',
     'Customer Type',
     'Customer Name',
@@ -304,6 +305,23 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                             reportsPro.couponCustomerSearchController,
                         width: 235,
                         onChanged: (value) {},
+                        onSubmitted: (value) async {
+                          await reportsPro.fetchInitialCouponCustomers(
+                            queryText: value.trim(),
+                            fromDate: adminPro.fromCustomerReportDate,
+                            toDate: adminPro.toCustomerReportDate,
+                            customerCategoryQuery:
+                                reportsPro.selectedCouponCustomerReport,
+                            regionQuery:
+                                adminPro.selectedRegionForCustomerReport,
+                            routeQuery:
+                                reportsPro.selectedRouteNoForReport,
+                            serviceDayQuery: reportsPro
+                                .selectedCouponCustomerForReport,
+                            staffType: adminPro.selectedStaffTypeReport,
+                            customerName: adminPro.selectedValueforreport,
+                          );
+                        },
                       ),
                       const SizedBox(width: 10),
                       ReportFilterButton(
@@ -471,6 +489,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
       120,
       200,
       140,
+      140,
       150,
       200,
       120,
@@ -543,6 +562,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                       model.isFirstForCustomer ? model.regionName : '',
                       model.isFirstForCustomer ? model.route : '',
                       model.couponName,
+                      model.couponNumber,
                       model.isFirstForCustomer
                           ? model.totalCouponBooks.toString()
                           : '',

@@ -18,6 +18,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/navigator_key.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
@@ -967,28 +968,30 @@ class SalesManProvider extends ChangeNotifier {
             : phoneOrderId;
         final String orderNumber = (existingOrderData['ORDER_NUMBER'] ?? '').toString();
 
-        phoneOrderMap["PHONE_ORDER_STATUS"] = "REASSIGN";
-        phoneOrderMap["STATUS"] = "REASSIGN";
-        phoneOrderMap["DELIVERY_STATUS"] = "REASSIGN";
-        phoneOrderMap["CALL_TYPE_STATUS"] = "REASSIGN";
-        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
-        phoneOrderMap["CALLED_STATUS"] = "Pending";
+        phoneOrderMap["PHONE_ORDER_STATUS"] = "CANCELLED";
+        phoneOrderMap["STATUS"] = "CANCELLED";
+        phoneOrderMap["DELIVERY_STATUS"] = "CANCELLED";
+        phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
+        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+        phoneOrderMap["CALLED_STATUS"] = "Completed";
         phoneOrderMap["CALL_TYPE"] = "PHONEORDER";
         phoneOrderMap["ACTIVE_LOG_ID"] = activeLogId;
         phoneOrderMap["PHONE_ORDER_ID"] = phoneOrderId;
+        phoneOrderMap["IS__TASK_COMPLETED"] = true;
         if (orderNumber.isNotEmpty) {
           phoneOrderMap["ORDER_NUMBER"] = orderNumber;
         }
 
-        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["DELIVERY_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "REASSIGN";
-        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
-        cancelMapForCustomerCare["CALLED_STATUS"] = "Pending";
+        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["DELIVERY_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "CANCELLED";
+        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+        cancelMapForCustomerCare["CALLED_STATUS"] = "Completed";
         cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
         cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
         cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        cancelMapForCustomerCare["IS__TASK_COMPLETED"] = true;
         cancelMapForCustomerCare["CANCELLED_DATE"] = addedDate;
         cancelMapForCustomerCare["CANCELLED_DATE_MILLIS"] =
             DateTime.now().microsecondsSinceEpoch;
@@ -1078,7 +1081,7 @@ class SalesManProvider extends ChangeNotifier {
           "STATUS": "REASSIGN",
           "CUSTOMER_STATUS": "REASSIGN",
           "CALL_TYPE_STATUS": "REASSIGN",
-          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "ACKNOWLEDGMENT_STATUS": "ACCEPTED",
           "CALLED_STATUS": "Pending",
           "CALL_TYPE": "NEW_CONNECTION",
           "ACTIVE_LOG_ID": activeLogId,
@@ -1098,7 +1101,7 @@ class SalesManProvider extends ChangeNotifier {
           "STATUS": "REASSIGN",
           "CUSTOMER_STATUS": "REASSIGN",
           "CALL_TYPE_STATUS": "REASSIGN",
-          "ACKNOWLEDGMENT_STATUS": "REJECTED",
+          "ACKNOWLEDGMENT_STATUS": "ACCEPTED",
           "CALLED_STATUS": "Pending",
           "CALL_TYPE": "NEW_CONNECTION",
           "ACTIVE_LOG_ID": activeLogId,
@@ -9677,12 +9680,21 @@ class SalesManProvider extends ChangeNotifier {
               shiftedRegionId = taskData['SHIFTED_REGION_ID'].toString();
             }
             if (taskData['SHIFTED_ROUTE'] != null &&
-                taskData['SHIFTED_ROUTE'].toString().isNotEmpty) {
-              shiftedRoute = taskData['SHIFTED_ROUTE'].toString();
+                taskData['SHIFTED_ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['SHIFTED_ROUTE'].toString().trim();
+            } else if (taskData['ASSIGNED_ROUTE'] != null &&
+                taskData['ASSIGNED_ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ASSIGNED_ROUTE'].toString().trim();
+            } else if (taskData['ROUTE_NUMBER'] != null &&
+                taskData['ROUTE_NUMBER'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ROUTE_NUMBER'].toString().trim();
+            } else if (taskData['ROUTE'] != null &&
+                taskData['ROUTE'].toString().trim().isNotEmpty) {
+              shiftedRoute = taskData['ROUTE'].toString().trim();
             }
             if (taskData['SHIFTED_ROUTE_ID'] != null &&
-                taskData['SHIFTED_ROUTE_ID'].toString().isNotEmpty) {
-              shiftedRouteId = taskData['SHIFTED_ROUTE_ID'].toString();
+                taskData['SHIFTED_ROUTE_ID'].toString().trim().isNotEmpty) {
+              shiftedRouteId = taskData['SHIFTED_ROUTE_ID'].toString().trim();
             }
             if (taskData['SHIFTED_LAND_MARK'] != null) {
               shiftedLandMark = taskData['SHIFTED_LAND_MARK'].toString();
@@ -9752,23 +9764,22 @@ class SalesManProvider extends ChangeNotifier {
         updateData['ROOM_NUMBER'] = shiftedRoomNumber;
       }
 
-      if (shiftedRegion != null) {
-        updateData['REGION'] = shiftedRegion;
-        updateData['REGION_LOWERCASE'] =
-            shiftedRegion.isEmpty ? '' : shiftedRegion.toLowerCase();
+      if (shiftedRegion != null && shiftedRegion.trim().isNotEmpty) {
+        updateData['REGION'] = shiftedRegion.trim();
+        updateData['REGION_LOWERCASE'] = shiftedRegion.trim().toLowerCase();
       }
 
-      if (shiftedRegionId != null) {
-        updateData['REGION_ID'] = shiftedRegionId;
+      if (shiftedRegionId != null && shiftedRegionId.trim().isNotEmpty) {
+        updateData['REGION_ID'] = shiftedRegionId.trim();
       }
 
-      if (shiftedRoute != null) {
-        updateData['ROUTE_NUMBER'] = shiftedRoute;
-        updateData['ROUTE'] = shiftedRoute; // Also update ROUTE field
+      if (shiftedRoute != null && shiftedRoute.trim().isNotEmpty) {
+        updateData['ROUTE_NUMBER'] = shiftedRoute.trim();
+        updateData['ROUTE'] = shiftedRoute.trim(); // Also update ROUTE field
       }
 
-      if (shiftedRouteId != null) {
-        updateData['ROUTE_ID'] = shiftedRouteId;
+      if (shiftedRouteId != null && shiftedRouteId.trim().isNotEmpty) {
+        updateData['ROUTE_ID'] = shiftedRouteId.trim();
       }
 
       if (shiftedLandMark != null) {
@@ -10604,19 +10615,87 @@ class SalesManProvider extends ChangeNotifier {
         // await fetchCoolerCouponDetails(couponsDataList);
       }
 
-      // NEW MULTI–COUPON DATA SAVING
-      // salesMap["COUPON_AMOUNT"] = couponDiscount;
-      salesMap["COUPON_DETAILS"] = selectedCoupons.map((c) {
-        return {
+      // NEW MULTI–COUPON DATA SAVING with LEAF NUMBER RESOLUTION
+      final List<String> allRedeemedLeafsForBill = [];
+      final List<Map<String, dynamic>> resolvedCouponDetails = [];
+
+      for (final c in selectedCoupons) {
+        List<String> assignedLeafs = [];
+
+        // 1. If scanned leaf barcodes were attached from the QR dialog
+        if (c.leafNumbers.isNotEmpty) {
+          assignedLeafs = List<String>.from(c.leafNumbers);
+        } else if (c.isCustomerCoupon) {
+          // 2. Auto-resolve next unredeemed leaf numbers from customer's COUPONBOOKS
+          try {
+            final bookQuery = await db
+                .collection('COUPONBOOKS')
+                .where('customerId', isEqualTo: customerData.customerId)
+                .where('couponId', isEqualTo: c.couponId)
+                .get();
+
+            int needed = c.redeemedCount;
+            for (final bookDoc in bookQuery.docs) {
+              if (needed <= 0) break;
+              final bData = bookDoc.data();
+              final allLeaves = List<String>.from(
+                (bData['leafnumbers'] as List? ?? []).map((e) => e.toString()),
+              );
+              final redeemedMap = Map<String, dynamic>.from(
+                bData['redeemedLeafs'] as Map? ?? {},
+              );
+
+              final available = allLeaves
+                  .where((l) => !redeemedMap.containsKey(l))
+                  .toList();
+              final toTake = available.take(needed).toList();
+              assignedLeafs.addAll(toTake);
+              needed -= toTake.length;
+
+              if (toTake.isNotEmpty) {
+                final Map<String, dynamic> bookUpdates = {
+                  'usedLeafCount': FieldValue.increment(toTake.length),
+                  'totalLeavesRedeemed': FieldValue.increment(toTake.length),
+                };
+                for (final leafCode in toTake) {
+                  bookUpdates['redeemedLeafs.$leafCode'] = {
+                    'billId': "${billRoute}_$key",
+                    'customerId': customerData.customerId,
+                    'customerName': customerData.customerName,
+                    'leafIndex': allLeaves.indexOf(leafCode) + 1,
+                    'redeemedAt': FieldValue.serverTimestamp(),
+                    'salesmanId': userData["userId"] ?? '',
+                  };
+                }
+                await bookDoc.reference.update(bookUpdates).catchError((e) {
+                  debugPrint("Error updating COUPONBOOKS redeemedLeafs: $e");
+                });
+              }
+            }
+          } catch (e) {
+            debugPrint(
+                "Error auto-resolving customer leaf numbers from COUPONBOOKS: $e");
+          }
+        }
+
+        allRedeemedLeafsForBill.addAll(assignedLeafs);
+
+        resolvedCouponDetails.add({
           "coupon_id": c.couponId,
           "coupon_name": c.couponName,
           "leaf_count": c.leafCount,
           "leaf_price": c.leafPrice,
           "redeemed_count": c.redeemedCount,
           "total_amount": c.redeemedCount * c.leafPrice,
-          'isCustomerCoupon': c.isCustomerCoupon
-        };
-      }).toList();
+          'isCustomerCoupon': c.isCustomerCoupon,
+          if (assignedLeafs.isNotEmpty) 'leaf_numbers': assignedLeafs,
+        });
+      }
+
+      salesMap["COUPON_DETAILS"] = resolvedCouponDetails;
+      if (allRedeemedLeafsForBill.isNotEmpty) {
+        salesMap["REDEEMED_LEAF_NUMBERS"] = allRedeemedLeafsForBill;
+      }
 
       int totalRedeemedQty = selectedCoupons.fold(
         0,
@@ -10824,28 +10903,31 @@ class SalesManProvider extends ChangeNotifier {
       } else if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
           print("--- Entering SHIFT_LOCATION route override block ---");
-          if (ticketData.shiftedRoute != null) {
-            routeNumberForBill = ticketData.shiftedRoute!;
+          if (ticketData.shiftedRoute != null &&
+              ticketData.shiftedRoute!.trim().isNotEmpty) {
+            routeNumberForBill = ticketData.shiftedRoute!.trim();
             print(
                 "Using SHIFT_LOCATION shifted route for bill: $routeNumberForBill");
           } else {
             print(
-                "⚠️ shiftedRoute is NULL — using customerData.route: $routeNumberForBill");
+                "⚠️ shiftedRoute is EMPTY — using customerData.route: $routeNumberForBill");
           }
-          if (ticketData.shiftedRegionId != null) {
-            regionIdForBill = ticketData.shiftedRegionId!;
+          if (ticketData.shiftedRegionId != null &&
+              ticketData.shiftedRegionId!.trim().isNotEmpty) {
+            regionIdForBill = ticketData.shiftedRegionId!.trim();
             print("Using SHIFT_LOCATION shifted region ID: $regionIdForBill");
           } else {
             print(
-                "⚠️ shiftedRegionId is NULL — using customerData.regionId: $regionIdForBill");
+                "⚠️ shiftedRegionId is EMPTY — using customerData.regionId: $regionIdForBill");
           }
-          if (ticketData.shiftedRegion != null) {
-            regionNameForBill = ticketData.shiftedRegion!;
+          if (ticketData.shiftedRegion != null &&
+              ticketData.shiftedRegion!.trim().isNotEmpty) {
+            regionNameForBill = ticketData.shiftedRegion!.trim();
             print(
                 "Using SHIFT_LOCATION shifted region name: $regionNameForBill");
           } else {
             print(
-                "⚠️ shiftedRegion is NULL — using customerData.region: $regionNameForBill");
+                "⚠️ shiftedRegion is EMPTY — using customerData.region: $regionNameForBill");
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           routeNumberForBill = ticketData.routeNumber;
@@ -11259,11 +11341,12 @@ class SalesManProvider extends ChangeNotifier {
       }
       if (ticketData != null) {
         if (ticketData.callType == "SHIFT_LOCATION") {
-          if (ticketData.shiftedRoute != null) {
+          if (ticketData.shiftedRoute != null &&
+              ticketData.shiftedRoute!.trim().isNotEmpty) {
             print("11111");
             print(ticketData.shiftedRoute);
             print(ticketData.callType);
-            routeForStockCalculation = ticketData.shiftedRoute!;
+            routeForStockCalculation = ticketData.shiftedRoute!.trim();
           }
         } else if (ticketData.callType == "NEW_CONNECTION") {
           print("2222222222");
@@ -12787,8 +12870,10 @@ class SalesManProvider extends ChangeNotifier {
     String taxCategory,
   ) {
     int quantity = 1;
+    String serialNumber = '';
     if (item is CouponDetailsModel) {
       quantity = item.selectedQuantity;
+      serialNumber = item.serialNumber;
     }
     return {
       'BILL_ID': "${route}_$key",
@@ -12803,6 +12888,10 @@ class SalesManProvider extends ChangeNotifier {
       'SYMBOL': item.symbol,
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
+      if (serialNumber.isNotEmpty) 'BOOK_ID': serialNumber,
+      if (serialNumber.isNotEmpty) 'BOOK_NUMBER': serialNumber,
+      if (serialNumber.isNotEmpty) 'COUPON_NUMBER': serialNumber,
+      if (serialNumber.isNotEmpty) 'SERIAL_NUMBER': serialNumber,
       'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
           ? (item.couponPrice * quantity)
           : (item.couponPrice * quantity) * 1.05,
@@ -25828,6 +25917,7 @@ class SalesManProvider extends ChangeNotifier {
           debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
         }
 
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -25836,6 +25926,14 @@ class SalesManProvider extends ChangeNotifier {
         salesmanCouponApprovedList.insert(0, transfer);
 
         notifyListeners();
+
+        try {
+          if (context.mounted) {
+            Provider.of<DriverProvider>(context, listen: false).getStaffCoupons(currentSalesmanId);
+          }
+        } catch (e) {
+          debugPrint("Error notifying DriverProvider on coupon approval: $e");
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

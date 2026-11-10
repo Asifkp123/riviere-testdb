@@ -24,6 +24,7 @@ class CouponCustomersReportBM extends StatelessWidget {
     'Region',
     'Route',
     'Coupon Name',
+    'Coupon Number',
     'Total Coupon Books',
     'Customer Type',
     'Customer Name',
@@ -334,6 +335,7 @@ class CouponCustomersReportBM extends StatelessWidget {
                       model.isFirstForCustomer ? model.regionName : '',
                       model.isFirstForCustomer ? model.route : '',
                       model.couponName,
+                      model.couponNumber,
                       model.isFirstForCustomer
                           ? model.totalCouponBooks.toString()
                           : '',
