@@ -3,6 +3,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/fleet_manager/checklist/views/widget/checklist_item_widget.dart';
+import 'package:riviere/Modules/fleet_manager/checklist/views/widget/fleet_manager_add_item_dialog.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FleetManagerChecklistView extends StatefulWidget {
@@ -56,69 +57,22 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
   ];
 
   void _showAddItemDialog() {
-    final titleController = TextEditingController();
-    final descController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text_Widget(
-          text: "Add Checklist Item",
-          fontSize: font16,
-          fontweight: wt700,
-          color: black1111,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(
-                labelText: "Item Title",
-                hintText: "e.g. Battery condition",
+      barrierDismissible: true,
+      builder: (ctx) => FleetManagerAddItemDialog(
+        onAddItem: (heading, description, referenceImage) {
+          setState(() {
+            _items.add(
+              ChecklistDefinitionItem(
+                id: (_items.length + 1).toString(),
+                title: heading,
+                description: description,
+                icon: Icons.description_outlined,
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: descController,
-              decoration: const InputDecoration(
-                labelText: "Description",
-                hintText: "e.g. Check voltage and terminal connections.",
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("Cancel", style: TextStyle(color: grey7070)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (titleController.text.trim().isNotEmpty) {
-                setState(() {
-                  _items.add(
-                    ChecklistDefinitionItem(
-                      id: (_items.length + 1).toString(),
-                      title: titleController.text.trim(),
-                      description: descController.text.trim(),
-                      icon: Icons.description_outlined,
-                    ),
-                  );
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0077D7),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: const Text("Add", style: TextStyle(color: Colors.white)),
-          ),
-        ],
+            );
+          });
+        },
       ),
     );
   }
