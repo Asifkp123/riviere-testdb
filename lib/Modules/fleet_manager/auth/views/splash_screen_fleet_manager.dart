@@ -78,9 +78,30 @@ class _SplashScreenFleetManagerState extends State<SplashScreenFleetManager>
           opacity: _fadeAnimation,
           child: ScaleTransition(
             scale: _scaleAnimation,
-            child: Image.asset(
-              "assets/images/fleet_splash.png",
-              scale: 5,
+            child: SizedBox(
+              width: 618.83,
+              height: 94.0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Image.asset(
+                      'assets/images/agthia.png',
+                      height: 94.0,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(width: 30),
+                  Expanded(
+                    child: Image.asset(
+                      'assets/rivier_new.png',
+                      height: 94.0,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
