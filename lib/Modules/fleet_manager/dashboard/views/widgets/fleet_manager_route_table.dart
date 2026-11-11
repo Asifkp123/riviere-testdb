@@ -11,6 +11,7 @@ class RouteChecklistItem {
   final String day;
   final String date;
   final String status; // 'Completed' or 'Pending'
+  final String vehicle;
   final String staff;
 
   const RouteChecklistItem({
@@ -19,6 +20,7 @@ class RouteChecklistItem {
     required this.day,
     required this.date,
     required this.status,
+    this.vehicle = "D 12345",
     required this.staff,
   });
 }
@@ -56,6 +58,7 @@ class FleetManagerRouteTable extends StatelessWidget {
               _buildHeaderCell("Day", flex: 2),
               _buildHeaderCell("Date", flex: 2),
               _buildHeaderCell("Status", flex: 2),
+              _buildHeaderCell("Vehicle", flex: 2),
               _buildHeaderCell("Staff", flex: 3),
             ],
           ),
@@ -119,6 +122,15 @@ class FleetManagerRouteTable extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: _buildStatusBadge(item.status),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text_Widget(
+                      text: item.vehicle,
+                      fontSize: font12,
+                      fontweight: wt600,
+                      color: black1111,
                     ),
                   ),
                   Expanded(

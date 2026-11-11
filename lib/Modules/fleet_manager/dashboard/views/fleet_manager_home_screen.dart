@@ -27,6 +27,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       day: "Monday",
       date: "24 Jun, 2025",
       status: "Completed",
+      vehicle: "D 12345",
       staff: "Alhan Muhammed",
     ),
     const RouteChecklistItem(
@@ -35,6 +36,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       day: "Monday",
       date: "24 Jun, 2025",
       status: "Pending",
+      vehicle: "AA 8",
       staff: "Alhan Muhammed",
     ),
     const RouteChecklistItem(
@@ -43,6 +45,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       day: "Tuesday",
       date: "25 Jun, 2025",
       status: "Completed",
+      vehicle: "D 12345",
       staff: "Alhan Muhammed",
     ),
     for (int i = 4; i <= 20; i++)
@@ -52,6 +55,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
         day: "Tuesday",
         date: "25 Jun, 2025",
         status: "Pending",
+        vehicle: i % 2 == 0 ? "AA 8" : "D 12345",
         staff: "Alhan Muhammed",
       ),
   ];
@@ -69,6 +73,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
           item.status.toLowerCase() == _selectedStatusTab.toLowerCase();
       final matchesSearch = query.isEmpty ||
           item.routeNo.toLowerCase().contains(query) ||
+          item.vehicle.toLowerCase().contains(query) ||
           item.staff.toLowerCase().contains(query);
       return matchesStatus && matchesSearch;
     }).toList();
@@ -93,7 +98,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                 icon: Icons.near_me_outlined,
                 iconColor: Color(0xFF7C3AED),
                 iconBgColor: Color(0xFFEDE9FE),
-                title: "Total Fleet Drivers",
+                title: "Total Drivers",
                 count: "128",
               ),
               SizedBox(width: 16),
@@ -117,7 +122,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                 icon: Icons.camera_alt_outlined,
                 iconColor: Color(0xFF0284C7),
                 iconBgColor: Color(0xFFE0F2FE),
-                title: "Extra Comments & Photos",
+                title: "Extra Comments",
                 count: "92",
               ),
             ],
