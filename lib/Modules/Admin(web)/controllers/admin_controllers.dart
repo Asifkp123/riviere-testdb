@@ -23400,200 +23400,62 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      if (hasDateFilter && isRescheduledOnly) {
-        // ── 1. RESCHEDULED LOCATION SHIFTED ONLY ──
-        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
-          db
-              .collection("CUSTOMER_LOGS")
-              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
-        );
-        resQuery = resQuery
-            .where(Filter.or(
-              Filter("SHIFTED_STATUS",
-                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
-              Filter("CALL_TYPE_STATUS",
-                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
-            ))
-            .where("RESCHEDULED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("RESCHEDULED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("RESCHEDULED_DATE", descending: true);
+      // Query CUSTOMER_CARE_PENDING_TASKS for SHIFT_LOCATION filtering only on EFFECTIVE_DATE
+      Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
+      );
 
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          await _performCombinedLocationShiftedSearch(
-            queryText,
-            statusVariants: statusVariants,
-            regionQuery: regionQuery,
-            routeQuery: routeQuery,
-            locationQuery: locationQuery,
-            staffQuery: staffQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-          );
-          return;
-        }
+      if (statusVariants.isNotEmpty) {
+        baseQuery = baseQuery.where(Filter.or(
+          Filter("SHIFTED_STATUS", whereIn: statusVariants),
+          Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
+        ));
+      }
 
-        try {
-          final snapshotCount =
-              await resQuery.count().get(source: AggregateSource.server);
-          locationShiftedDocCount = snapshotCount.count ?? 0;
-        } catch (cntErr) {
-          debugPrint("⚠️ Rescheduled Location Shifted count failed: $cntErr");
-        }
-
-        try {
-          final value = await resQuery.limit(locationShiftedPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
-          if (value.docs.isNotEmpty) {
-            locationShiftedPages = [value.docs];
-            locationShiftedCurrentPageIndex = 0;
-            locationShiftedLastDocument = value.docs.last;
-            _processFetchedLocationShifted(value.docs, startSerial: 1);
-          } else {
-            await _runLocationShiftedFallback(
-              session: session,
-              statusVariants: statusVariants,
-              regionQuery: regionQuery,
-              routeQuery: routeQuery,
-              locationQuery: locationQuery,
-              staffQuery: staffQuery,
-              fromDate: fromDate,
-              toDate: toDate,
-            );
-          }
-        } catch (queryErr) {
-          debugPrint(
-              "⚠️ Rescheduled Location Shifted query failed ($queryErr), using fallback...");
-          await _runLocationShiftedFallback(
-            session: session,
-            statusVariants: statusVariants,
-            regionQuery: regionQuery,
-            routeQuery: routeQuery,
-            locationQuery: locationQuery,
-            staffQuery: staffQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-          );
-        }
-      } else if (hasDateFilter && (isAllOrEmpty || isPending)) {
-        // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
-        Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
-          db
-              .collection("CUSTOMER_LOGS")
-              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
-        );
-        if (isPending) {
-          createdQuery = createdQuery.where(Filter.or(
-            Filter("SHIFTED_STATUS",
-                whereIn: ["PENDING", "Pending", "pending"]),
-            Filter("CALL_TYPE_STATUS",
-                whereIn: ["PENDING", "Pending", "pending"]),
-          ));
-        }
-        createdQuery = createdQuery
+      if (hasDateFilter) {
+        baseQuery = baseQuery
             .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
             .where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("EFFECTIVE_DATE", descending: true);
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
+      }
 
-        Query<Map<String, dynamic>> resQuery = applyCommonFilters(
-          db
-              .collection("CUSTOMER_LOGS")
-              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
+      baseQuery = baseQuery.orderBy("EFFECTIVE_DATE", descending: true);
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedLocationShiftedSearch(
+          queryText,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          locationQuery: locationQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
         );
-        resQuery = resQuery
-            .where(Filter.or(
-              Filter("SHIFTED_STATUS",
-                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
-              Filter("CALL_TYPE_STATUS",
-                  whereIn: ["RESCHEDULED", "Rescheduled", "rescheduled"]),
-            ))
-            .where("RESCHEDULED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("RESCHEDULED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("RESCHEDULED_DATE", descending: true);
+        return;
+      }
 
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          await _performCombinedLocationShiftedSearch(
-            queryText,
-            statusVariants: statusVariants,
-            regionQuery: regionQuery,
-            routeQuery: routeQuery,
-            locationQuery: locationQuery,
-            staffQuery: staffQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-          );
-          return;
-        }
+      try {
+        final snapshotCount =
+            await baseQuery.count().get(source: AggregateSource.server);
+        locationShiftedDocCount = snapshotCount.count ?? 0;
+      } catch (countErr) {
+        debugPrint("⚠️ Location Shifted count query failed: $countErr");
+      }
 
-        try {
-          final countResults = await Future.wait([
-            createdQuery.count().get(source: AggregateSource.server),
-            resQuery.count().get(source: AggregateSource.server),
-          ]);
-          locationShiftedDocCount =
-              (countResults[0].count ?? 0) + (countResults[1].count ?? 0);
-        } catch (cntErr) {
-          debugPrint("⚠️ Location Shifted aggregate count failed: $cntErr");
-        }
+      try {
+        final value = await baseQuery.limit(locationShiftedPageSize).get();
+        session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
 
-        try {
-          final queryResults = await Future.wait([
-            createdQuery.limit(locationShiftedPageSize).get(),
-            resQuery.limit(locationShiftedPageSize).get(),
-          ]);
-          session.trackRead(
-              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
-          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
-              queryResults[1].docs.length);
-
-          final Map<String, DocumentSnapshot> mergedDocs = {};
-          for (var doc in queryResults[1].docs) {
-            mergedDocs[doc.id] = doc;
-          }
-          for (var doc in queryResults[0].docs) {
-            mergedDocs[doc.id] = doc;
-          }
-
-          List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
-          allDocs.sort((a, b) {
-            final dateA = _getActivityEffectiveDateTime(
-                a.data() as Map<String, dynamic>?);
-            final dateB = _getActivityEffectiveDateTime(
-                b.data() as Map<String, dynamic>?);
-            return dateB.compareTo(dateA);
-          });
-
-          if (allDocs.isNotEmpty) {
-            locationShiftedPages = [];
-            for (int i = 0; i < allDocs.length; i += locationShiftedPageSize) {
-              int end = (i + locationShiftedPageSize < allDocs.length)
-                  ? i + locationShiftedPageSize
-                  : allDocs.length;
-              locationShiftedPages.add(allDocs.sublist(i, end));
-            }
-            locationShiftedCurrentPageIndex = 0;
-            locationShiftedLastDocument = locationShiftedPages[0].last;
-            _processFetchedLocationShifted(locationShiftedPages[0], startSerial: 1);
-          } else {
-            await _runLocationShiftedFallback(
-              session: session,
-              statusVariants: statusVariants,
-              regionQuery: regionQuery,
-              routeQuery: routeQuery,
-              locationQuery: locationQuery,
-              staffQuery: staffQuery,
-              fromDate: fromDate,
-              toDate: toDate,
-            );
-          }
-        } catch (queryErr) {
-          debugPrint(
-              "⚠️ Location Shifted dual query failed ($queryErr), using fallback...");
+        if (value.docs.isNotEmpty) {
+          locationShiftedPages = [value.docs];
+          locationShiftedCurrentPageIndex = 0;
+          locationShiftedLastDocument = value.docs.last;
+          _processFetchedLocationShifted(value.docs, startSerial: 1);
+        } else {
           await _runLocationShiftedFallback(
             session: session,
             statusVariants: statusVariants,
@@ -23605,90 +23467,19 @@ class AdminProvider with ChangeNotifier {
             toDate: toDate,
           );
         }
-      } else {
-        // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
-        Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
-          db
-              .collection("CUSTOMER_LOGS")
-              .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION"),
+      } catch (queryErr) {
+        debugPrint(
+            "⚠️ Location Shifted query failed ($queryErr), using fallback...");
+        await _runLocationShiftedFallback(
+          session: session,
+          statusVariants: statusVariants,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          locationQuery: locationQuery,
+          staffQuery: staffQuery,
+          fromDate: fromDate,
+          toDate: toDate,
         );
-
-        if (statusVariants.isNotEmpty) {
-          baseQuery = baseQuery.where(Filter.or(
-            Filter("SHIFTED_STATUS", whereIn: statusVariants),
-            Filter("CALL_TYPE_STATUS", whereIn: statusVariants),
-          ));
-        }
-
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
-
-        if (hasDateFilter) {
-          baseQuery = baseQuery
-              .where(dateField,
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-              .where(dateField,
-                  isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!));
-        }
-
-        baseQuery = baseQuery.orderBy(dateField, descending: true);
-
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          await _performCombinedLocationShiftedSearch(
-            queryText,
-            statusVariants: statusVariants,
-            regionQuery: regionQuery,
-            routeQuery: routeQuery,
-            locationQuery: locationQuery,
-            staffQuery: staffQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-          );
-          return;
-        }
-
-        try {
-          final snapshotCount =
-              await baseQuery.count().get(source: AggregateSource.server);
-          locationShiftedDocCount = snapshotCount.count ?? 0;
-        } catch (countErr) {
-          debugPrint("⚠️ Location Shifted count query failed: $countErr");
-        }
-
-        try {
-          final value = await baseQuery.limit(locationShiftedPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
-
-          if (value.docs.isNotEmpty) {
-            locationShiftedPages = [value.docs];
-            locationShiftedCurrentPageIndex = 0;
-            locationShiftedLastDocument = value.docs.last;
-            _processFetchedLocationShifted(value.docs, startSerial: 1);
-          } else {
-            await _runLocationShiftedFallback(
-              session: session,
-              statusVariants: statusVariants,
-              regionQuery: regionQuery,
-              routeQuery: routeQuery,
-              locationQuery: locationQuery,
-              staffQuery: staffQuery,
-              fromDate: fromDate,
-              toDate: toDate,
-            );
-          }
-        } catch (queryErr) {
-          debugPrint(
-              "⚠️ Location Shifted query failed ($queryErr), using fallback...");
-          await _runLocationShiftedFallback(
-            session: session,
-            statusVariants: statusVariants,
-            regionQuery: regionQuery,
-            routeQuery: routeQuery,
-            locationQuery: locationQuery,
-            staffQuery: staffQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-          );
-        }
       }
     } catch (e) {
       print("❌ Error fetching initial location shifted: $e");
@@ -23712,7 +23503,7 @@ class AdminProvider with ChangeNotifier {
     List<DocumentSnapshot> allRawDocs = [];
     try {
       Query fallbackQ = db
-          .collection("CUSTOMER_LOGS")
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
       if (fromDate != null && toDate != null) {
         final startDateTime =
@@ -23737,7 +23528,7 @@ class AdminProvider with ChangeNotifier {
       debugPrint("⚠️ Location Shifted fallback failed ($e1), trying simple limit query...");
       try {
         final simpleSnapshot = await db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
             .limit(100)
             .get();
@@ -23747,44 +23538,29 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    // Also fetch rescheduled location shifted in date range
-    if (fromDate != null && toDate != null) {
-      try {
-        final startDateTime =
-            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        final endDateTime =
-            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final resFallbackQ = db
-            .collection("CUSTOMER_LOGS")
-            .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-            .where("RESCHEDULED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("RESCHEDULED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .limit(100);
-        final resSnapshot = await resFallbackQ.get();
-        for (var doc in resSnapshot.docs) {
-          if (!allRawDocs.any((d) => d.id == doc.id)) {
-            allRawDocs.add(doc);
-          }
-        }
-      } catch (_) {}
-    }
-
-    session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
       if (data == null) return false;
 
-      // Date range in-memory check using _getActivityEffectiveDateTime
+      // Date range in-memory check using EFFECTIVE_DATE
       if (fromDate != null && toDate != null) {
         final startDateTime =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        final effDate = _getActivityEffectiveDateTime(data);
-        if (effDate.year > 1970) {
+        DateTime? effDate;
+        final rawEff = data['EFFECTIVE_DATE'];
+        if (rawEff is Timestamp) {
+          effDate = rawEff.toDate();
+        } else if (rawEff is DateTime) {
+          effDate = rawEff;
+        } else if (rawEff is String) {
+          effDate = DateTime.tryParse(rawEff);
+        }
+
+        if (effDate != null && effDate.year > 1970) {
           if (effDate.isBefore(startDateTime) || effDate.isAfter(endDateTime)) {
             return false;
           }
@@ -23877,10 +23653,28 @@ class AdminProvider with ChangeNotifier {
     }).toList();
 
     filteredDocs.sort((a, b) {
-      final dateA =
-          _getActivityEffectiveDateTime(a.data() as Map<String, dynamic>?);
-      final dateB =
-          _getActivityEffectiveDateTime(b.data() as Map<String, dynamic>?);
+      DateTime getDocEffDate(Map<String, dynamic>? data) {
+        if (data == null) return DateTime(1970);
+        final eff = data['EFFECTIVE_DATE'];
+        if (eff is Timestamp && eff.toDate().year > 1970) return eff.toDate();
+        if (eff is DateTime && eff.year > 1970) return eff;
+        if (eff is String) {
+          final p = DateTime.tryParse(eff);
+          if (p != null) return p;
+        }
+        final created =
+            data['CREATED_AT'] ?? data['ADDED_DATE'] ?? data['DATE'];
+        if (created is Timestamp) return created.toDate();
+        if (created is DateTime) return created;
+        if (created is String) {
+          final p = DateTime.tryParse(created);
+          if (p != null) return p;
+        }
+        return DateTime(1970);
+      }
+
+      final dateA = getDocEffDate(a.data() as Map<String, dynamic>?);
+      final dateB = getDocEffDate(b.data() as Map<String, dynamic>?);
       return dateB.compareTo(dateA);
     });
 
@@ -23921,7 +23715,7 @@ class AdminProvider with ChangeNotifier {
         .startSession(functionName: "_performCombinedLocationShiftedSearch");
 
     final searchRoot = db
-        .collection("CUSTOMER_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
 
     // Method 1: Keyword search
@@ -23931,7 +23725,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -23947,7 +23741,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -23962,7 +23756,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -23977,7 +23771,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -23992,7 +23786,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -24035,9 +23829,16 @@ class AdminProvider with ChangeNotifier {
 
       // Date range filter
       if (fromDate != null && toDate != null) {
-        final createdAt = data['CREATED_AT'];
-        if (createdAt is Timestamp) {
-          final dt = createdAt.toDate();
+        final rawDate = data['EFFECTIVE_DATE'] ?? data['CREATED_AT'];
+        DateTime? dt;
+        if (rawDate is Timestamp) {
+          dt = rawDate.toDate();
+        } else if (rawDate is DateTime) {
+          dt = rawDate;
+        } else if (rawDate is String) {
+          dt = DateTime.tryParse(rawDate);
+        }
+        if (dt != null) {
           final start =
               DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
           final end =
@@ -24182,13 +23983,11 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus =
         _selectedLocationShiftedStatus.trim().toUpperCase();
-    final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
-        .collection("CUSTOMER_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
-        .orderBy(dateField, descending: true)
+        .orderBy("EFFECTIVE_DATE", descending: true)
         .limit(locationShiftedPageSize);
 
     if (effectiveStatus.isNotEmpty &&
@@ -24299,9 +24098,9 @@ class AdminProvider with ChangeNotifier {
       final endDateTime =
           DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
       query = query
-          .where(dateField,
+          .where("EFFECTIVE_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-          .where(dateField,
+          .where("EFFECTIVE_DATE",
               isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
     }
 
@@ -24311,7 +24110,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         locationShiftedPages.add(value.docs);
         locationShiftedLastDocument = value.docs.last;
