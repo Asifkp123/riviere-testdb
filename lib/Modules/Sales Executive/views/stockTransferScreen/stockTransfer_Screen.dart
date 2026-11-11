@@ -56,18 +56,22 @@ class StockTransferScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT8,
+                      sizedBoxWT8,
                       Expanded(
                         flex: 1,
-                        child: InkWell(
-                          onTap: () {
-                            callNext(TransferForSalesExecutives(addedByPhone:
-                            addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                        child: PrimaryButtonWithIcon_Widget(
+                          fontSize: 11,
+                          text: 'Transfer',
+                          onPressed: () {
+                            callNext(
+                              TransferForSalesExecutives(
+                                addedByPhone: addedByPhone,
+                                addedById: addedById,
+                                addedByName: addedByName,
+                              ),
+                              context,
+                            );
                           },
-                          child: PrimaryButtonWithIcon_Widget(
-                            onPressed: () {},
-                            fontSize: 11,
-                            text: 'Transfer',
-                          ),
                         ),
                       ),
                       sizedBoxWT8,

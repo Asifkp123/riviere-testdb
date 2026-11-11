@@ -83,31 +83,29 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             },
                           ),
                           sizedBoxWT5,
+
                           Expanded(
                             flex: 1,
                             child: FittedBox(
-                              child: InkWell(
-                                onTap: () {
+                              child: PrimaryButtonWithIcon_Widget(
+                                text: 'Transfer',
+                                onPressed: () {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                        builder: (context) => Transfer(
-                                          addedByPhone: addedByPhone,
-                                          addedById: addedById,
-                                          addedByName: addedByName,
-                                          userRoute: userRoute,
-                                          userRegionId: userRegionId,
-                                          userRegion: userRegion,
-                                          userRouteId: userRouteId,
-                                          userDesignation: userDesignation,
-                                        )
+                                      builder: (context) => Transfer(
+                                        addedByPhone: addedByPhone,
+                                        addedById: addedById,
+                                        addedByName: addedByName,
+                                        userRoute: userRoute,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userRouteId: userRouteId,
+                                        userDesignation: userDesignation,
+                                      ),
                                     ),
                                   );
                                 },
-                                child: PrimaryButtonWithIcon_Widget(
-                                  onPressed: () {},
-                                  text: 'Transfer',
-                                ),
                               ),
                             ),
                           ),
