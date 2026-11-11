@@ -95,34 +95,30 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
           const Row(
             children: [
               FleetManagerMetricCard(
-                icon: Icons.near_me_outlined,
-                iconColor: Color(0xFF7C3AED),
+                svgAsset: "assets/fleet_manager/fleetdr.svg",
                 iconBgColor: Color(0xFFEDE9FE),
-                title: "Total Drivers",
+                title: "Total Fleet Drivers",
                 count: "128",
               ),
               SizedBox(width: 16),
               FleetManagerMetricCard(
-                icon: Icons.access_time_rounded,
-                iconColor: Color(0xFFD97706),
+                svgAsset: "assets/fleet_manager/Icon.svg",
                 iconBgColor: Color(0xFFFEF3C7),
                 title: "Pending Today's Checklist",
                 count: "36",
               ),
               SizedBox(width: 16),
               FleetManagerMetricCard(
-                icon: Icons.warning_amber_rounded,
-                iconColor: Color(0xFFDC2626),
+                svgAsset: "assets/fleet_manager/alert-01.svg",
                 iconBgColor: Color(0xFFFEE2E2),
                 title: "Reported Faults Today",
                 count: "92",
               ),
               SizedBox(width: 16),
               FleetManagerMetricCard(
-                icon: Icons.camera_alt_outlined,
-                iconColor: Color(0xFF0284C7),
+                svgAsset: "assets/fleet_manager/camera-01.svg",
                 iconBgColor: Color(0xFFE0F2FE),
-                title: "Extra Comments",
+                title: "Extra Comments & Photos",
                 count: "92",
               ),
             ],
@@ -172,8 +168,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     });
                   },
                 ),
-
-                const SizedBox(height: 16),
 
                 // Route Table
                 FleetManagerRouteTable(

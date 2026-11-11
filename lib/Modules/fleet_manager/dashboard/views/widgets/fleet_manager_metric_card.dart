@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -7,16 +8,18 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 /// Reusable KPI / Metric card for the Fleet Manager dashboard.
 /// Displays an icon badge, title label, and big count number.
 class FleetManagerMetricCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
+  final String? svgAsset;
+  final IconData? icon;
+  final Color? iconColor;
   final Color iconBgColor;
   final String title;
   final String count;
 
   const FleetManagerMetricCard({
     super.key,
-    required this.icon,
-    required this.iconColor,
+    this.svgAsset,
+    this.icon,
+    this.iconColor,
     required this.iconBgColor,
     required this.title,
     required this.count,
@@ -53,11 +56,18 @@ class FleetManagerMetricCard extends StatelessWidget {
                 color: iconBgColor,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 20,
-              ),
+              alignment: Alignment.center,
+              child: svgAsset != null
+                  ? SvgPicture.asset(
+                      svgAsset!,
+                      width: 20,
+                      height: 20,
+                    )
+                  : Icon(
+                      icon,
+                      color: iconColor,
+                      size: 20,
+                    ),
             ),
             const SizedBox(height: 16),
             Text_Widget(

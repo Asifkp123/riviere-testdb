@@ -169,6 +169,7 @@ flutter:
 
     # Original Assets
     - assets/
+    - assets/fleet_manager/
     - assets/CustomerApp/
     - assets/icons/
     - assets/petBottles/

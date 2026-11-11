@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -61,13 +62,13 @@ class FleetManagerSidebar extends StatelessWidget {
           // Navigation Menu Items
           _buildNavItem(
             index: 0,
-            icon: Icons.grid_view_rounded,
+            svgAsset: "assets/fleet_manager/fleet_home.svg",
             label: "Home",
           ),
           const SizedBox(height: 8),
           _buildNavItem(
             index: 1,
-            icon: Icons.assignment_outlined,
+            svgAsset: "assets/fleet_manager/checlist.svg",
             label: "Checklist",
           ),
 
@@ -106,7 +107,7 @@ class FleetManagerSidebar extends StatelessWidget {
 
   Widget _buildNavItem({
     required int index,
-    required IconData icon,
+    required String svgAsset,
     required String label,
   }) {
     final isSelected = selectedIndex == index;
@@ -141,12 +142,16 @@ class FleetManagerSidebar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: isSelected
-                      ? const Color(0xFF0077D7)
-                      : const Color(0xFF6B7280),
+                SvgPicture.asset(
+                  svgAsset,
+                  width: 20,
+                  height: 20,
+                  colorFilter: ColorFilter.mode(
+                    isSelected
+                        ? const Color(0xFF0077D7)
+                        : const Color(0xFF6B7280),
+                    BlendMode.srcIn,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Text_Widget(

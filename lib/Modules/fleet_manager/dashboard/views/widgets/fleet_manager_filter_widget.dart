@@ -4,13 +4,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-/// Filter widget for the Route Checklist table.
-/// Contains:
-/// 1. Card title ("Route checklist") & subtitle.
-/// 2. Search box ("Search route no.").
-/// 3. "Filter date" button.
-/// 4. "Live data" dropdown button.
-/// 5. Segmented status tabs ("All 128", "Pending 36", "Completed 92").
+
 class FleetManagerFilterWidget extends StatelessWidget {
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
@@ -196,12 +190,24 @@ class FleetManagerFilterWidget extends StatelessWidget {
 
     return InkWell(
       onTap: () => onStatusTabSelected(label),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(10),
+        topRight: Radius.circular(10),
+      ),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0077D7) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? const Color(0xFFE8F3FD) : Colors.transparent,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(10),
+            topRight: Radius.circular(10),
+          ),
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? const Color(0xFF0077D7) : Colors.transparent,
+              width: 2.5,
+            ),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -209,25 +215,27 @@ class FleetManagerFilterWidget extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? whiteFFFF : const Color(0xFF6B7280),
-                fontSize: font12,
+                color: isSelected
+                    ? const Color(0xFF0077D7)
+                    : const Color(0xFF6B7280),
+                fontSize: font13,
                 fontWeight: isSelected ? wt600 : wt500,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF005FB0)
-                    : const Color(0xFFE5E7EB),
-                borderRadius: BorderRadius.circular(10),
+                    ? const Color(0xFF0077D7)
+                    : const Color(0xFFF1F3F5),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 count.toString(),
                 style: TextStyle(
-                  color: isSelected ? whiteFFFF : const Color(0xFF4B5563),
-                  fontSize: font10,
+                  color: isSelected ? whiteFFFF : const Color(0xFF6B7280),
+                  fontSize: font11,
                   fontWeight: wt600,
                 ),
               ),
