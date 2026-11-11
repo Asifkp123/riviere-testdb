@@ -4,6 +4,8 @@ import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_main_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class LoginScreenFleetManager extends StatefulWidget {
@@ -114,6 +116,11 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     }
 
     _showAppSnackBar("Logging in...", isError: false);
+
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      callNextReplacement(const FleetManagerMainScreen(), context);
+    });
   }
 
   /// Handles resending a new OTP to the mobile number.
