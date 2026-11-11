@@ -87,7 +87,6 @@ import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-// import 'Modules/Admin(web)/views/consumptionAddingPortal/consumptionAddingPortalView.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/CRM_Provider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -761,7 +760,6 @@ class _MyAppState extends State<MyApp> {
             // home:StockSalesReportPage(),
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
-            // home: const ConsumptionAddingPortalView(),
           );
         });
   }
