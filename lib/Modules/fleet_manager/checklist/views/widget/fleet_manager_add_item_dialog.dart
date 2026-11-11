@@ -5,8 +5,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
-/// Modal dialog matching the design mock for adding a new checklist item.
+/// Modal dialog matching the design mock for adding or editing a checklist item.
 class FleetManagerAddItemDialog extends StatefulWidget {
+  final bool isEdit;
+  final String? initialHeading;
+  final String? initialDescription;
   final void Function(
     String heading,
     String description,
@@ -15,6 +18,9 @@ class FleetManagerAddItemDialog extends StatefulWidget {
 
   const FleetManagerAddItemDialog({
     super.key,
+    this.isEdit = false,
+    this.initialHeading,
+    this.initialDescription,
     required this.onAddItem,
   });
 
@@ -24,9 +30,18 @@ class FleetManagerAddItemDialog extends StatefulWidget {
 }
 
 class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
-  final _headingController = TextEditingController();
-  final _descController = TextEditingController();
+  late final TextEditingController _headingController;
+  late final TextEditingController _descController;
   PlatformFile? _pickedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _headingController =
+        TextEditingController(text: widget.initialHeading ?? "");
+    _descController =
+        TextEditingController(text: widget.initialDescription ?? "");
+  }
 
   @override
   void dispose() {
@@ -86,9 +101,11 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              "Add Item",
-                              style: TextStyle(
+                            Text(
+                              widget.isEdit
+                                  ? "Edit checklist item"
+                                  : "Add Item",
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFF111827),
@@ -425,9 +442,9 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                             vertical: 11,
                           ),
                         ),
-                        child: const Text(
-                          "Add Item",
-                          style: TextStyle(
+                        child: Text(
+                          widget.isEdit ? "Save changes" : "Add Item",
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
