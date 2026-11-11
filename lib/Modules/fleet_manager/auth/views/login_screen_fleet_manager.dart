@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
@@ -19,14 +18,15 @@ class LoginScreenFleetManager extends StatefulWidget {
 typedef LoginScreenFleetmanager = LoginScreenFleetManager;
 
 class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
+  // Controllers for user text inputs
   late final TextEditingController _phoneController;
   late final TextEditingController _otpController;
 
+  // Controls UI state: toggles OTP fields visibility and button loading state
   bool _showOtpField = false;
   bool _isLoading = false;
-  Timer? _validityTimer;
-  int _secondsRemaining = 225; // 03:45
 
+  /// Initializes text editing controllers when the screen is inserted into the tree.
   @override
   void initState() {
     super.initState();
@@ -34,38 +34,19 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     _otpController = TextEditingController();
   }
 
-  void _startTimer() {
-    _validityTimer?.cancel();
-    setState(() {
-      _secondsRemaining = 225;
-    });
-    _validityTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsRemaining > 0) {
-        if (mounted) {
-          setState(() {
-            _secondsRemaining--;
-          });
-        }
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-  String get _formattedTime {
-    final minutes = (_secondsRemaining ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_secondsRemaining % 60).toString().padLeft(2, '0');
-    return "$minutes:$seconds";
-  }
-
+  /// Cleans up and disposes text editing controllers to release memory and prevent memory leaks.
   @override
   void dispose() {
-    _validityTimer?.cancel();
     _phoneController.dispose();
     _otpController.dispose();
     super.dispose();
   }
 
+  /// Displays floating feedback notifications (SnackBars).
+  /// Why use this:
+  /// - Automatically places the notification at the bottom-right corner on Web desktop.
+  /// - Adapts gracefully on smaller screens with balanced padding.
+  /// - Standardizes colors: red for validation errors and green for successes.
   void _showAppSnackBar(String message, {bool isError = true}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -100,6 +81,8 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     );
   }
 
+  /// Handles the "Send OTP" button action.
+ 
   void _handleSendOtp() {
     final phone = _phoneController.text.trim();
     if (phone.isEmpty || phone.length < 9) {
@@ -111,16 +94,18 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
       _isLoading = true;
     });
 
+    // Simulate OTP dispatch
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
         _showOtpField = true;
       });
-      _startTimer();
     });
   }
 
+  /// Handles the "Log In" button action and OTP verification.
+  
   void _handleLogin() {
     final otp = _otpController.text.trim();
     if (otp.length < 6) {
@@ -131,12 +116,17 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     _showAppSnackBar("Logging in...", isError: false);
   }
 
+  /// Handles resending a new OTP to the mobile number.
+  /// Why use this:
+  /// - Clears previous OTP text field inputs.
+  /// - Provides confirmation feedback to the user that a new OTP was dispatched.
   void _resendOtp() {
     _otpController.clear();
-    _startTimer();
     _showAppSnackBar("OTP Resent successfully", isError: false);
   }
 
+  /// Builds the overall page structure with a centered row layout:
+  /// - Right side: Floating card containing the authentication form.`
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -184,6 +174,8 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     );
   }
 
+  /// Constructs the right-hand authentication card with welcome messages,
+  /// the mobile number input container, the OTP section, and the action button.
   Widget _buildLoginForm() {
     return Container(
       width: 480,
@@ -283,8 +275,9 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
               color: black0000,
             ),
             const SizedBox(height: 4),
+            // Displays static validity text matching the UI specification
             Text_Widget(
-              text: "Validity $_formattedTime seconds",
+              text: "Validity  seconds",
               fontSize: font11,
               fontweight: wt400,
               color: grey7070,
@@ -316,6 +309,10 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     );
   }
 
+  /// Builds the 6 individual OTP digit input boxes using [Pinput].
+  /// Why use this:
+  /// - Configures custom rounded-corner theme and active border highlight.
+  /// - Triggers automatic submission via [_handleLogin] when all 6 digits are entered.
   Widget _buildOtpFields() {
     final defaultPinTheme = PinTheme(
       width: 48,
@@ -350,6 +347,10 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     );
   }
 
+  /// Constructs the primary action pill button.
+  /// Why use this:
+  /// - Dynamically toggles between "Send OTP" and "Log In" depending on [_showOtpField].
+  /// - Displays an embedded progress indicator when [_isLoading] is true.
   Widget _buildActionButton() {
     return SizedBox(
       width: double.infinity,
