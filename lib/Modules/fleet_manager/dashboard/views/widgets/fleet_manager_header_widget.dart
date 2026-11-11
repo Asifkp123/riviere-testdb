@@ -4,17 +4,17 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-/// Header widget for the Fleet Manager Dashboard.
-/// Displays the main title and the descriptive subtitle:
-/// "View all routes and track their checklist progress."
+
 class FleetManagerHeaderWidget extends StatelessWidget {
   final String title;
   final String subtitle;
+  final bool showDivider;
 
   const FleetManagerHeaderWidget({
     super.key,
     this.title = "Dashboard",
     this.subtitle = "View all routes and track their checklist progress.",
+    this.showDivider = true,
   });
 
   @override
@@ -36,8 +36,15 @@ class FleetManagerHeaderWidget extends StatelessWidget {
           fontweight: wt400,
           color: grey7070,
         ),
+        if (showDivider) ...[
+          const SizedBox(height: 18),
+          const Divider(
+            height: 1,
+            thickness: 1,
+            color: Color(0xFFE5E7EB),
+          ),
+        ],
       ],
     );
   }
 }
-

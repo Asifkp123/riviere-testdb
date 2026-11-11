@@ -7,12 +7,7 @@ import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_mana
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'fleet_manager_profile_card.dart';
 
-/// Reusable sidebar for the Fleet Manager web portal.
-/// Displays:
-/// 1. Top Agthia | Riviere logo.
-/// 2. User profile card (Asif Muhammed - Fleet Manager).
-/// 3. Navigation items: Home (index 0) and Checklist (index 1).
-/// 4. Log out button at the bottom.
+/// Sidebar for Fleet Manager web portal.
 class FleetManagerSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
@@ -26,7 +21,7 @@ class FleetManagerSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 250,
+      width: 273,
       height: double.infinity,
       color: whiteFFFF,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -34,33 +29,29 @@ class FleetManagerSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Brand Logo
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          SizedBox(
+            width: 241,
+            height: 32.96,
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Image.asset(
                   'assets/images/agthia.png',
-                  height: 32,
+                  height: 32.96,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
                 ),
                 const SizedBox(width: 10),
                 Image.asset(
                   'assets/rivier_new.png',
-                  height: 32,
+                  height: 32.96,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Image.asset(
-                    'assets/images/imagesplash.png',
-                    height: 32,
-                  ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
           // Profile Card
           const FleetManagerProfileCard(),
@@ -153,14 +144,18 @@ class FleetManagerSidebar extends StatelessWidget {
                 Icon(
                   icon,
                   size: 20,
-                  color: isSelected ? const Color(0xFF0077D7) : const Color(0xFF6B7280),
+                  color: isSelected
+                      ? const Color(0xFF0077D7)
+                      : const Color(0xFF6B7280),
                 ),
                 const SizedBox(width: 12),
                 Text_Widget(
                   text: label,
                   fontSize: font13,
                   fontweight: isSelected ? wt600 : wt500,
-                  color: isSelected ? const Color(0xFF0077D7) : const Color(0xFF6B7280),
+                  color: isSelected
+                      ? const Color(0xFF0077D7)
+                      : const Color(0xFF6B7280),
                 ),
               ],
             ),

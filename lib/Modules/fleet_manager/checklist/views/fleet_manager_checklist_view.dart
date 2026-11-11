@@ -148,6 +148,12 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                 fontweight: wt400,
                 color: grey7070,
               ),
+              const SizedBox(height: 18),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: Color(0xFFE5E7EB),
+              ),
             ],
           ),
 

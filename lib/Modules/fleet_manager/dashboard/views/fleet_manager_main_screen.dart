@@ -38,7 +38,7 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: whiteF7F7,
+      backgroundColor: whiteFFFF,
       body: Row(
         children: [
           // Left Sidebar
@@ -51,14 +51,24 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
             },
           ),
 
+          // Vertical divider between sidebar and dashboard
+          const VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: Color(0xFFE5E7EB),
+          ),
+
           // Right Main Content View
           Expanded(
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: const [
-                FleetManagerDashboardView(),
-                FleetManagerChecklistView(),
-              ],
+            child: Container(
+              color: whiteFFFF,
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: const [
+                  FleetManagerDashboardView(),
+                  FleetManagerChecklistView(),
+                ],
+              ),
             ),
           ),
         ],
