@@ -31,6 +31,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final int currentPage;
   final int totalPages;
   final ValueChanged<int> onPageChanged;
+  final ValueChanged<RouteChecklistItem>? onRouteTap;
 
   const FleetManagerRouteTable({
     super.key,
@@ -38,6 +39,7 @@ class FleetManagerRouteTable extends StatelessWidget {
     this.currentPage = 1,
     this.totalPages = 2,
     required this.onPageChanged,
+    this.onRouteTap,
   });
 
   @override
@@ -77,72 +79,76 @@ class FleetManagerRouteTable extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final item = items[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Text_Widget(
-                      text: item.slNo.toString(),
-                      fontSize: font12,
-                      fontweight: wt600,
-                      color: black1111,
+            return InkWell(
+              onTap: onRouteTap != null ? () => onRouteTap!(item) : null,
+              hoverColor: const Color(0xFFF9FAFB),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Text_Widget(
+                        text: item.slNo.toString(),
+                        fontSize: font12,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text_Widget(
-                      text: item.routeNo,
-                      fontSize: font12,
-                      fontweight: wt600,
-                      color: black1111,
+                    Expanded(
+                      flex: 2,
+                      child: Text_Widget(
+                        text: item.routeNo,
+                        fontSize: font12,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text_Widget(
-                      text: item.day,
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: grey7070,
+                    Expanded(
+                      flex: 2,
+                      child: Text_Widget(
+                        text: item.day,
+                        fontSize: font12,
+                        fontweight: wt400,
+                        color: grey7070,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text_Widget(
-                      text: item.date,
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: grey7070,
+                    Expanded(
+                      flex: 2,
+                      child: Text_Widget(
+                        text: item.date,
+                        fontSize: font12,
+                        fontweight: wt400,
+                        color: grey7070,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _buildStatusBadge(item.status),
+                    Expanded(
+                      flex: 2,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: _buildStatusBadge(item.status),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text_Widget(
-                      text: item.vehicle,
-                      fontSize: font12,
-                      fontweight: wt600,
-                      color: black1111,
+                    Expanded(
+                      flex: 2,
+                      child: Text_Widget(
+                        text: item.vehicle,
+                        fontSize: font12,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: Text_Widget(
-                      text: item.staff,
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: grey7070,
+                    Expanded(
+                      flex: 3,
+                      child: Text_Widget(
+                        text: item.staff,
+                        fontSize: font12,
+                        fontweight: wt400,
+                        color: grey7070,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

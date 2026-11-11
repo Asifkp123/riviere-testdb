@@ -4,6 +4,7 @@ import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
 import 'widgets/fleet_manager_route_table.dart';
+import 'widgets/fleet_manager_route_details_view.dart';
 
 
 class FleetManagerDashboardView extends StatefulWidget {
@@ -18,6 +19,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedStatusTab = "All";
   int _currentPage = 1;
+  RouteChecklistItem? _selectedRoute;
 
   // Sample data strictly mirroring the design in the UI screenshot
   final List<RouteChecklistItem> _allRoutes = [
@@ -83,108 +85,126 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Dashboard Header
-          const FleetManagerHeaderWidget(),
+      child: _selectedRoute != null
+          ? FleetManagerRouteDetailsView(
+              route: _selectedRoute!,
+              onBack: () {
+                setState(() {
+                  _selectedRoute = null;
+                });
+              },
+            )
+          : _buildDashboardHome(),
+    );
+  }
 
-          const SizedBox(height: 24),
+  Widget _buildDashboardHome() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Dashboard Header
+        const FleetManagerHeaderWidget(),
 
-          // 2. Metric / KPI Cards
-          const Row(
-            children: [
-              FleetManagerMetricCard(
-                svgAsset: "assets/fleet_manager/fleetdr.svg",
-                iconBgColor: Color(0xFFEDE9FE),
-                title: "Total Fleet Drivers",
-                count: "128",
-              ),
-              SizedBox(width: 16),
-              FleetManagerMetricCard(
-                svgAsset: "assets/fleet_manager/Icon.svg",
-                iconBgColor: Color(0xFFFEF3C7),
-                title: "Pending Today's Checklist",
-                count: "36",
-              ),
-              SizedBox(width: 16),
-              FleetManagerMetricCard(
-                svgAsset: "assets/fleet_manager/alert-01.svg",
-                iconBgColor: Color(0xFFFEE2E2),
-                title: "Reported Faults Today",
-                count: "92",
-              ),
-              SizedBox(width: 16),
-              FleetManagerMetricCard(
-                svgAsset: "assets/fleet_manager/camera-01.svg",
-                iconBgColor: Color(0xFFE0F2FE),
-                title: "Extra Comments & Photos",
-                count: "92",
+        const SizedBox(height: 24),
+
+        // 2. Metric / KPI Cards
+        const Row(
+          children: [
+            FleetManagerMetricCard(
+              svgAsset: "assets/fleet_manager/fleetdr.svg",
+              iconBgColor: Color(0xFFEDE9FE),
+              title: "Total Fleet Drivers",
+              count: "128",
+            ),
+            SizedBox(width: 16),
+            FleetManagerMetricCard(
+              svgAsset: "assets/fleet_manager/Icon.svg",
+              iconBgColor: Color(0xFFFEF3C7),
+              title: "Pending Today's Checklist",
+              count: "36",
+            ),
+            SizedBox(width: 16),
+            FleetManagerMetricCard(
+              svgAsset: "assets/fleet_manager/alert-01.svg",
+              iconBgColor: Color(0xFFFEE2E2),
+              title: "Reported Faults Today",
+              count: "92",
+            ),
+            SizedBox(width: 16),
+            FleetManagerMetricCard(
+              svgAsset: "assets/fleet_manager/camera-01.svg",
+              iconBgColor: Color(0xFFE0F2FE),
+              title: "Extra Comments & Photos",
+              count: "92",
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 24),
+
+        // 3. Route Checklist Card
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: const Color(0xFFE5E7EB),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: black0000.withValues(alpha: 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
-
-          const SizedBox(height: 24),
-
-          // 3. Route Checklist Card
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFFE5E7EB),
-                width: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Filters Header & Status Tabs
+              FleetManagerFilterWidget(
+                searchController: _searchController,
+                onSearchChanged: (val) {
+                  setState(() {});
+                },
+                onDateFilterPressed: () async {
+                  await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2030),
+                  );
+                },
+                selectedStatusTab: _selectedStatusTab,
+                onStatusTabSelected: (tab) {
+                  setState(() {
+                    _selectedStatusTab = tab;
+                  });
+                },
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: black0000.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Filters Header & Status Tabs
-                FleetManagerFilterWidget(
-                  searchController: _searchController,
-                  onSearchChanged: (val) {
-                    setState(() {});
-                  },
-                  onDateFilterPressed: () async {
-                    await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2030),
-                    );
-                  },
-                  selectedStatusTab: _selectedStatusTab,
-                  onStatusTabSelected: (tab) {
-                    setState(() {
-                      _selectedStatusTab = tab;
-                    });
-                  },
-                ),
 
-                // Route Table
-                FleetManagerRouteTable(
-                  items: _filteredRoutes,
-                  currentPage: _currentPage,
-                  totalPages: 2,
-                  onPageChanged: (page) {
-                    setState(() {
-                      _currentPage = page;
-                    });
-                  },
-                ),
-              ],
-            ),
+              // Route Table
+              FleetManagerRouteTable(
+                items: _filteredRoutes,
+                currentPage: _currentPage,
+                totalPages: 2,
+                onPageChanged: (page) {
+                  setState(() {
+                    _currentPage = page;
+                  });
+                },
+                onRouteTap: (route) {
+                  setState(() {
+                    _selectedRoute = route;
+                  });
+                },
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
