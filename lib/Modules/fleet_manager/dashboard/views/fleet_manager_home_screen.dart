@@ -113,7 +113,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
             FleetManagerMetricCard(
               svgAsset: "assets/fleet_manager/fleetdr.svg",
               iconBgColor: Color(0xFFEDE9FE),
-              title: "Total Fleet Drivers",
+              title: "Total Drivers",
               count: "128",
             ),
             SizedBox(width: 16),
@@ -134,7 +134,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
             FleetManagerMetricCard(
               svgAsset: "assets/fleet_manager/camera-01.svg",
               iconBgColor: Color(0xFFE0F2FE),
-              title: "Extra Comments & Photos",
+              title: "Extra Comments",
               count: "92",
             ),
           ],
