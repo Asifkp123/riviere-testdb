@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -65,15 +66,44 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     super.dispose();
   }
 
+  void _showAppSnackBar(String message, {bool isError = true}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isWeb = kIsWeb || screenWidth > 600;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        elevation: 4,
+        margin: isWeb
+            ? EdgeInsets.only(
+                bottom: 24,
+                right: 24,
+                left: (screenWidth - 360).clamp(24.0, double.infinity),
+              )
+            : const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        backgroundColor: isError ? red30000 : green00CF,
+        content: Text(
+          message,
+          style: TextStyle(
+            color: whiteFFFF,
+            fontSize: font14,
+            fontWeight: wt500,
+          ),
+        ),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   void _handleSendOtp() {
     final phone = _phoneController.text.trim();
     if (phone.isEmpty || phone.length < 9) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter a valid mobile number"),
-          backgroundColor: red30000,
-        ),
-      );
+      _showAppSnackBar("Please enter a valid mobile number", isError: true);
       return;
     }
 
@@ -94,32 +124,17 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   void _handleLogin() {
     final otp = _otpController.text.trim();
     if (otp.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please enter the 6-digit OTP"),
-          backgroundColor: red30000,
-        ),
-      );
+      _showAppSnackBar("Please enter the 6-digit OTP", isError: true);
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Logging in..."),
-        backgroundColor: green00CF,
-      ),
-    );
+    _showAppSnackBar("Logging in...", isError: false);
   }
 
   void _resendOtp() {
     _otpController.clear();
     _startTimer();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("OTP Resent successfully"),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    _showAppSnackBar("OTP Resent successfully", isError: false);
   }
 
   @override
