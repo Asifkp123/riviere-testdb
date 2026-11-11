@@ -19081,6 +19081,13 @@ class AdminProvider with ChangeNotifier {
       if (resDate is Timestamp) return resDate.toDate();
       if (resDate is DateTime) return resDate;
     }
+    final effective = data['EFFECTIVE_DATE'];
+    if (effective is Timestamp && effective.toDate().year > 1970) {
+      return effective.toDate();
+    }
+    if (effective is DateTime && effective.year > 1970) {
+      return effective;
+    }
     final addedDate =
         data['ADDED_DATE'] ?? data['CREATED_AT'] ?? data['ORDER_BY_DATE'];
     if (addedDate is Timestamp) return addedDate.toDate();
@@ -19302,11 +19309,11 @@ class AdminProvider with ChangeNotifier {
               whereIn: ["PENDING", "Pending", "pending"]);
         }
         addedQuery = addedQuery
-            .where("ADDED_DATE",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("ADDED_DATE",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("ADDED_DATE", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery =
             applyCommonFilters(db.collection("PHONE_ORDERS"));
@@ -19417,7 +19424,7 @@ class AdminProvider with ChangeNotifier {
 
         final dateField = isRescheduledOnly
             ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
-            : "ADDED_DATE";
+            : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -19508,7 +19515,7 @@ class AdminProvider with ChangeNotifier {
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
     final dateField = isRescheduledOnly
         ? "PHONE_ORDER_RESCHEDULED_DATE_TIME"
-        : "ADDED_DATE";
+        : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("PHONE_ORDERS")
@@ -19829,11 +19836,11 @@ class AdminProvider with ChangeNotifier {
               whereIn: ["PENDING", "Pending", "pending"]);
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery =
             applyCommonFilters(db.collection("TICKETS"));
@@ -19981,7 +19988,7 @@ class AdminProvider with ChangeNotifier {
               baseQuery.where("COMPLAINT_STATUS", whereIn: statusVariants);
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -20081,13 +20088,13 @@ class AdminProvider with ChangeNotifier {
         debugPrint("⚠️ Fallback CUSTOMER_CARE_LOGS query: $e");
       }
 
-      // 2. Fetch from TICKETS by CREATED_AT
+      // 2. Fetch from TICKETS by EFFECTIVE_DATE
       try {
         final fallbackQ = db
             .collection("TICKETS")
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
             .limit(ticketPageSize * 4);
         final rawSnapshot = await fallbackQ.get();
@@ -20133,7 +20140,7 @@ class AdminProvider with ChangeNotifier {
       try {
         final rawSnapshot = await db
             .collection("TICKETS")
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(ticketPageSize * 4)
             .get();
         session.trackRead('TICKETS', 'fallback_nodate', rawSnapshot.docs.length);
@@ -20528,7 +20535,7 @@ class AdminProvider with ChangeNotifier {
     final isCareDoc = ticketLastDocument?.reference.parent.id == "CUSTOMER_CARE_LOGS";
     final dateField = isCareDoc
         ? "EFFECTIVE_DATE"
-        : (isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT");
+        : (isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE");
     final targetColl = isCareDoc ? "CUSTOMER_CARE_LOGS" : "TICKETS";
 
     dynamic query = db
@@ -21057,11 +21064,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -21185,7 +21192,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -21283,14 +21290,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(newCustomerPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -21736,7 +21743,7 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus = _selectedNewCustomerStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -22014,7 +22021,7 @@ class AdminProvider with ChangeNotifier {
 
   // ===========================================================================
   // EXISTING CUSTOMERS FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
-  // Target Collection: CUSTOMER_LOGS (CALL_TYPE: EXISTING CUSTOMER)
+  // Target Collection: CUSTOMER_CARE_PENDING_TASKS (CALL_TYPE: EXISTING CUSTOMER)
   // ===========================================================================
   Future<void> fetchInitialExistingCustomers({
     String? queryText,
@@ -22174,7 +22181,7 @@ class AdminProvider with ChangeNotifier {
         // ── 1. RESCHEDULED EXISTING CUSTOMERS ONLY ──
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
         );
         resQuery = resQuery
@@ -22215,7 +22222,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await resQuery.limit(existingCustomerPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get_rescheduled', value.docs.length);
           if (value.docs.isNotEmpty) {
             existingCustomerPages = [value.docs];
             existingCustomerCurrentPageIndex = 0;
@@ -22249,7 +22256,7 @@ class AdminProvider with ChangeNotifier {
         // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
         Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
         );
         if (isPending) {
@@ -22263,15 +22270,15 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
         );
         resQuery = resQuery
@@ -22319,8 +22326,8 @@ class AdminProvider with ChangeNotifier {
             resQuery.limit(existingCustomerPageSize).get(),
           ]);
           session.trackRead(
-              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
-          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
+              'CUSTOMER_CARE_PENDING_TASKS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'rescheduled_query',
               queryResults[1].docs.length);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
@@ -22379,7 +22386,7 @@ class AdminProvider with ChangeNotifier {
         // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
         Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
         );
 
@@ -22391,7 +22398,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -22426,7 +22433,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await baseQuery.limit(existingCustomerPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
 
           if (value.docs.isNotEmpty) {
             existingCustomerPages = [value.docs];
@@ -22478,10 +22485,10 @@ class AdminProvider with ChangeNotifier {
   }) async {
     List<DocumentSnapshot> allRawDocs = [];
 
-    // Attempt 1: Query CUSTOMER_LOGS CALL_TYPE == "EXISTING CUSTOMER"
+    // Attempt 1: Query CUSTOMER_CARE_PENDING_TASKS CALL_TYPE == "EXISTING CUSTOMER"
     try {
       Query fallbackQ = db
-          .collection("CUSTOMER_LOGS")
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER");
       if (fromDate != null && toDate != null) {
         final startDateTime =
@@ -22489,23 +22496,23 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(existingCustomerPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
       allRawDocs.addAll(rawSnapshot.docs);
     } catch (e1) {
-      debugPrint("⚠️ Fallback with order/date failed ($e1), trying simple limit query on CUSTOMER_LOGS...");
+      debugPrint("⚠️ Fallback with order/date failed ($e1), trying simple limit query on CUSTOMER_CARE_PENDING_TASKS...");
       try {
         final simpleSnapshot = await db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
             .limit(100)
             .get();
@@ -22515,11 +22522,11 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    // Also check for "EXISTING_CUSTOMER" in CUSTOMER_LOGS or CUSTOMER_CARE_LOGS
+    // Also check for "EXISTING_CUSTOMER" in CUSTOMER_CARE_PENDING_TASKS or CUSTOMER_LOGS
     if (allRawDocs.length < 20) {
       try {
         final altSnapshot = await db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "EXISTING_CUSTOMER")
             .limit(100)
             .get();
@@ -22532,7 +22539,7 @@ class AdminProvider with ChangeNotifier {
 
       try {
         final careSnapshot = await db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_LOGS")
             .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
             .limit(100)
             .get();
@@ -22552,7 +22559,7 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         final resFallbackQ = db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER")
             .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
@@ -22568,7 +22575,7 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
-    session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -22710,7 +22717,7 @@ class AdminProvider with ChangeNotifier {
     final session = FirestoreLogger.I
         .startSession(functionName: "_performCombinedExistingCustomerSearch");
 
-    for (String collectionName in ["CUSTOMER_LOGS", "CUSTOMER_CARE_LOGS"]) {
+    for (String collectionName in ["CUSTOMER_CARE_PENDING_TASKS", "CUSTOMER_LOGS", "CUSTOMER_CARE_LOGS"]) {
       for (String callTypeVal in ["EXISTING CUSTOMER", "EXISTING_CUSTOMER"]) {
         final Query searchRoot = db
             .collection(collectionName)
@@ -22954,10 +22961,10 @@ class AdminProvider with ChangeNotifier {
 
     final effectiveStatus = _selectedExistingCustomerStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
-        .collection("CUSTOMER_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where(Filter.or(
           Filter("CALL_TYPE", isEqualTo: "EXISTING CUSTOMER"),
           Filter("CALL_TYPE", isEqualTo: "EXISTING_CUSTOMER"),
@@ -23093,7 +23100,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         existingCustomerPages.add(value.docs);
         existingCustomerLastDocument = value.docs.last;
@@ -23485,11 +23492,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -23613,7 +23620,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -23713,14 +23720,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(locationShiftedPageSize * 4);
       }
 
@@ -24176,7 +24183,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedLocationShiftedStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_LOGS")
@@ -24695,11 +24702,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -24823,7 +24830,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -24924,14 +24931,14 @@ class AdminProvider with ChangeNotifier {
         final end =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQuery = fallbackQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(end))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQuery = fallbackQuery
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(returnProductPageSize * 4);
       }
 
@@ -25346,7 +25353,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedReturnProductStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -25775,7 +25782,7 @@ class AdminProvider with ChangeNotifier {
         // ── 1. RESCHEDULED NEW CONNECTIONS ONLY ──
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_CARE_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
         );
         resQuery = resQuery
@@ -25816,7 +25823,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await resQuery.limit(newConnectionPageSize).get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get_rescheduled', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get_rescheduled', value.docs.length);
           if (value.docs.isNotEmpty) {
             newConnectionPages = [value.docs];
             newConnectionCurrentPageIndex = 0;
@@ -25850,7 +25857,7 @@ class AdminProvider with ChangeNotifier {
         // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
         Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_CARE_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
         );
         if (isPending) {
@@ -25864,15 +25871,15 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_CARE_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
         );
         resQuery = resQuery
@@ -25920,8 +25927,8 @@ class AdminProvider with ChangeNotifier {
             resQuery.limit(newConnectionPageSize).get(),
           ]);
           session.trackRead(
-              'CUSTOMER_CARE_LOGS', 'created_query', queryResults[0].docs.length);
-          session.trackRead('CUSTOMER_CARE_LOGS', 'rescheduled_query',
+              'CUSTOMER_CARE_PENDING_TASKS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'rescheduled_query',
               queryResults[1].docs.length);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
@@ -25980,7 +25987,7 @@ class AdminProvider with ChangeNotifier {
         // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
         Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_CARE_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION"),
         );
 
@@ -25992,7 +25999,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -26027,7 +26034,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await baseQuery.limit(newConnectionPageSize).get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
 
           if (value.docs.isNotEmpty) {
             newConnectionPages = [value.docs];
@@ -26079,10 +26086,10 @@ class AdminProvider with ChangeNotifier {
   }) async {
     List<DocumentSnapshot> allRawDocs = [];
 
-    // Attempt 1: Query CALL_TYPE == "NEW_CONNECTION"
+    // Attempt 1: Query CALL_TYPE == "NEW_CONNECTION" on CUSTOMER_CARE_PENDING_TASKS
     try {
       Query fallbackQ = db
-          .collection("CUSTOMER_CARE_LOGS")
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
       if (fromDate != null && toDate != null) {
         final startDateTime =
@@ -26090,14 +26097,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(newConnectionPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -26106,7 +26113,7 @@ class AdminProvider with ChangeNotifier {
       debugPrint("⚠️ Fallback with order/date failed ($e1), trying simple limit query...");
       try {
         final simpleSnapshot = await db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
             .limit(100)
             .get();
@@ -26116,15 +26123,28 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    // Also check for "NEW CONNECTION" (with space) call type if empty or few
+    // Also check for "NEW_CONNECTION" / "NEW CONNECTION" in CUSTOMER_CARE_LOGS if empty or few
     if (allRawDocs.length < 20) {
       try {
         final altSnapshot = await db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "NEW CONNECTION")
             .limit(100)
             .get();
         for (var doc in altSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        final legacySnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
+            .limit(100)
+            .get();
+        for (var doc in legacySnapshot.docs) {
           if (!allRawDocs.any((d) => d.id == doc.id)) {
             allRawDocs.add(doc);
           }
@@ -26140,7 +26160,7 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         final resFallbackQ = db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
             .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
@@ -26156,7 +26176,7 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
-    session.trackRead('CUSTOMER_CARE_LOGS', 'fallback_get', allRawDocs.length);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -26300,7 +26320,7 @@ class AdminProvider with ChangeNotifier {
     String lowerQuery = trimmedQuery.toLowerCase();
 
     final Query searchRoot = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION");
 
     // Method 1: SEARCH_KEY / SEARCHABLE_FIELD array search
@@ -26309,7 +26329,7 @@ class AdminProvider with ChangeNotifier {
           arrayContainsAny: [lowerQuery, trimmedQuery]).limit(50);
       QuerySnapshot searchKeySnapshot = await searchKeyQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', searchKeySnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', searchKeySnapshot.docs.length);
       for (var doc in searchKeySnapshot.docs) {
         allResults.add(doc);
       }
@@ -26323,7 +26343,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26337,7 +26357,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot addedNameSnapshot = await addedNameQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', addedNameSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', addedNameSnapshot.docs.length);
       for (var doc in addedNameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26349,7 +26369,7 @@ class AdminProvider with ChangeNotifier {
           searchRoot.where("CUSTOMER_ID", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26361,7 +26381,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot addedIdSnapshot = await addedIdQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', addedIdSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', addedIdSnapshot.docs.length);
       for (var doc in addedIdSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26373,7 +26393,7 @@ class AdminProvider with ChangeNotifier {
           searchRoot.where("CUSTOMER_CODE", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26385,7 +26405,7 @@ class AdminProvider with ChangeNotifier {
           searchRoot.where("CUSTOMER_PHONE", isEqualTo: trimmedQuery).limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26397,7 +26417,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot addedPhoneSnapshot = await addedPhoneQuery.get();
       session.trackRead(
-          'CUSTOMER_CARE_LOGS', 'query', addedPhoneSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', addedPhoneSnapshot.docs.length);
       for (var doc in addedPhoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -26551,10 +26571,10 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedNewConnectionStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
-        .collection("CUSTOMER_CARE_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "NEW_CONNECTION")
         .orderBy(dateField, descending: true)
         .limit(newConnectionPageSize);
@@ -26682,7 +26702,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         newConnectionPages.add(value.docs);
         newConnectionLastDocument = value.docs.last;
@@ -27085,11 +27105,11 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
@@ -27217,7 +27237,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -27316,14 +27336,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(otherTaskPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -27841,7 +27861,7 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedOtherTaskStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
         .collection("CUSTOMER_CARE_LOGS")
@@ -28292,7 +28312,7 @@ class AdminProvider with ChangeNotifier {
         // ── 1. RESCHEDULED SERVICE REQUESTS ONLY ──
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
         resQuery = resQuery
@@ -28338,7 +28358,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await resQuery.limit(serviceRequestTaskPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get_rescheduled', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get_rescheduled', value.docs.length);
           if (value.docs.isNotEmpty) {
             serviceRequestTaskPages = [value.docs];
             serviceRequestTaskCurrentPageIndex = 0;
@@ -28374,7 +28394,7 @@ class AdminProvider with ChangeNotifier {
         // ── 2. ALL or PENDING (FETCH BOTH CREATED & RESCHEDULED IN RANGE) ──
         Query<Map<String, dynamic>> createdQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
         if (isPending) {
@@ -28392,15 +28412,15 @@ class AdminProvider with ChangeNotifier {
           ));
         }
         createdQuery = createdQuery
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime!))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime!))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
 
         Query<Map<String, dynamic>> resQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
         resQuery = resQuery
@@ -28453,8 +28473,8 @@ class AdminProvider with ChangeNotifier {
             resQuery.limit(serviceRequestTaskPageSize).get(),
           ]);
           session.trackRead(
-              'CUSTOMER_LOGS', 'created_query', queryResults[0].docs.length);
-          session.trackRead('CUSTOMER_LOGS', 'rescheduled_query',
+              'CUSTOMER_CARE_PENDING_TASKS', 'created_query', queryResults[0].docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'rescheduled_query',
               queryResults[1].docs.length);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
@@ -28515,7 +28535,7 @@ class AdminProvider with ChangeNotifier {
         // ── 3. SPECIFIC STATUS (COMPLETED, CANCELLED) OR NO DATE FILTER ──
         Query<Map<String, dynamic>> baseQuery = applyCommonFilters(
           db
-              .collection("CUSTOMER_LOGS")
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST"),
         );
 
@@ -28529,7 +28549,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
-        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+        final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
         if (hasDateFilter) {
           baseQuery = baseQuery
@@ -28565,7 +28585,7 @@ class AdminProvider with ChangeNotifier {
 
         try {
           final value = await baseQuery.limit(serviceRequestTaskPageSize).get();
-          session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+          session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
 
           if (value.docs.isNotEmpty) {
             serviceRequestTaskPages = [value.docs];
@@ -28622,7 +28642,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       Query fallbackQ = db
-          .collection("CUSTOMER_LOGS")
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
       if (fromDate != null && toDate != null) {
         final startDateTime =
@@ -28630,14 +28650,14 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         fallbackQ = fallbackQ
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
-            .where("CREATED_AT",
+            .where("EFFECTIVE_DATE",
                 isLessThanOrEqualTo: Timestamp.fromDate(endDateTime))
-            .orderBy("CREATED_AT", descending: true);
+            .orderBy("EFFECTIVE_DATE", descending: true);
       } else {
         fallbackQ = fallbackQ
-            .orderBy("CREATED_AT", descending: true)
+            .orderBy("EFFECTIVE_DATE", descending: true)
             .limit(serviceRequestTaskPageSize * 4);
       }
       final rawSnapshot = await fallbackQ.get();
@@ -28646,7 +28666,7 @@ class AdminProvider with ChangeNotifier {
       debugPrint("⚠️ Service request fallback with order/date failed ($e1), trying simple limit query...");
       try {
         final simpleSnapshot = await db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
             .limit(100)
             .get();
@@ -28656,15 +28676,28 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    // Also check CUSTOMER_CARE_LOGS if few
+    // Also check CUSTOMER_LOGS / CUSTOMER_CARE_LOGS if few
     if (allRawDocs.length < 20) {
       try {
         final cclSnapshot = await db
-            .collection("CUSTOMER_CARE_LOGS")
+            .collection("CUSTOMER_LOGS")
             .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
             .limit(100)
             .get();
         for (var doc in cclSnapshot.docs) {
+          if (!allRawDocs.any((d) => d.id == doc.id)) {
+            allRawDocs.add(doc);
+          }
+        }
+      } catch (_) {}
+
+      try {
+        final cclSnapshot2 = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
+            .limit(100)
+            .get();
+        for (var doc in cclSnapshot2.docs) {
           if (!allRawDocs.any((d) => d.id == doc.id)) {
             allRawDocs.add(doc);
           }
@@ -28680,7 +28713,7 @@ class AdminProvider with ChangeNotifier {
         final endDateTime =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         final resFallbackQ = db
-            .collection("CUSTOMER_LOGS")
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
             .where("RESCHEDULED_DATE",
                 isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
@@ -28696,7 +28729,7 @@ class AdminProvider with ChangeNotifier {
       } catch (_) {}
     }
 
-    session.trackRead('CUSTOMER_LOGS', 'fallback_get', allRawDocs.length);
+    session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'fallback_get', allRawDocs.length);
 
     final filteredDocs = allRawDocs.where((doc) {
       final data = doc.data() as Map<String, dynamic>?;
@@ -28849,7 +28882,7 @@ class AdminProvider with ChangeNotifier {
     String lowerQuery = trimmedQuery.toLowerCase();
 
     final searchRoot = db
-        .collection("CUSTOMER_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST");
 
     // Method 1: SEARCHABLE_FIELD array search
@@ -28859,7 +28892,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot keywordSnapshot = await keywordQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', keywordSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', keywordSnapshot.docs.length);
       for (var doc in keywordSnapshot.docs) {
         allResults.add(doc);
       }
@@ -28875,7 +28908,7 @@ class AdminProvider with ChangeNotifier {
           .limit(100);
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', nameSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
         allResults.add(doc);
       }
@@ -28890,7 +28923,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot idSnapshot = await idQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', idSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', idSnapshot.docs.length);
       for (var doc in idSnapshot.docs) {
         allResults.add(doc);
       }
@@ -28905,7 +28938,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot codeSnapshot = await codeQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', codeSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', codeSnapshot.docs.length);
       for (var doc in codeSnapshot.docs) {
         allResults.add(doc);
       }
@@ -28931,7 +28964,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot phoneSnapshot = await phoneQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', phoneSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', phoneSnapshot.docs.length);
       for (var doc in phoneSnapshot.docs) {
         allResults.add(doc);
       }
@@ -28946,7 +28979,7 @@ class AdminProvider with ChangeNotifier {
           .limit(50);
       QuerySnapshot orderNumSnapshot = await orderNumQuery.get();
       session.trackRead(
-          'CUSTOMER_LOGS', 'query', orderNumSnapshot.docs.length);
+          'CUSTOMER_CARE_PENDING_TASKS', 'query', orderNumSnapshot.docs.length);
       for (var doc in orderNumSnapshot.docs) {
         allResults.add(doc);
       }
@@ -29115,10 +29148,10 @@ class AdminProvider with ChangeNotifier {
     final effectiveStatus =
         _selectedServiceRequestTaskStatus.trim().toUpperCase();
     final isRescheduledOnly = effectiveStatus == "RESCHEDULED";
-    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "CREATED_AT";
+    final dateField = isRescheduledOnly ? "RESCHEDULED_DATE" : "EFFECTIVE_DATE";
 
     dynamic query = db
-        .collection("CUSTOMER_LOGS")
+        .collection("CUSTOMER_CARE_PENDING_TASKS")
         .where("CALL_TYPE", isEqualTo: "SERVICE_REQUEST")
         .orderBy(dateField, descending: true)
         .limit(serviceRequestTaskPageSize);
@@ -29251,7 +29284,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final value = await query.get();
-      session.trackRead('CUSTOMER_LOGS', 'get', value.docs.length);
+      session.trackRead('CUSTOMER_CARE_PENDING_TASKS', 'get', value.docs.length);
       if (value.docs.isNotEmpty) {
         serviceRequestTaskPages.add(value.docs);
         serviceRequestTaskLastDocument = value.docs.last;
