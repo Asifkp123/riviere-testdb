@@ -37469,7 +37469,7 @@ class AdminProvider with ChangeNotifier {
       'Staff Name',
       'Customer Type',
       'Customer Name',
-      'Customer ID',
+      'Customer Code/ID',
       'Phone Number',
       'Service Day',
       'DSR Bottles',
@@ -37537,9 +37537,14 @@ class AdminProvider with ChangeNotifier {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = item.customerName;
+      final code = item.customerCode.trim();
+      final id = item.customerId.trim();
+      final hasCode = code.isNotEmpty && code != '-';
+      final hasId = id.isNotEmpty && id != '-';
+      final displayVal = hasCode ? code : (hasId ? id : '-');
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = item.customerId;
+          .value = displayVal;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
           .value = item.phoneNumber;
