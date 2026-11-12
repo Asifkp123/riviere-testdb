@@ -15,7 +15,6 @@ class FleetManagerChecklistView extends StatefulWidget {
 }
 
 class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
-  bool _authorizedView = true;
   int _selectedItemIndex = 0;
   ChecklistDefinitionItem? _viewingItem;
 
@@ -120,23 +119,70 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Header
+        // 1. Header with Title on Left and "Add item" Button on Right
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text_Widget(
-              text: "Checklist management",
-              fontSize: font22,
-              fontweight: wt700,
-              color: black1111,
-            ),
-            const SizedBox(height: 4),
-            Text_Widget(
-              text:
-                  "Create and maintain the standard route inspection checklist.",
-              fontSize: font13,
-              fontweight: wt400,
-              color: grey7070,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: "Checklist management",
+                        fontSize: font22,
+                        fontweight: wt700,
+                        color: black1111,
+                      ),
+                      const SizedBox(height: 4),
+                      Text_Widget(
+                        text:
+                            "Create and maintain the standard route inspection checklist.",
+                        fontSize: font13,
+                        fontweight: wt400,
+                        color: grey7070,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 138.6,
+                  height: 42,
+                  child: ElevatedButton(
+                    onPressed: _showAddItemDialog,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0077D7),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 17),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        side: const BorderSide(
+                          color: Color(0xFF0077D7),
+                          width: 0.8,
+                        ),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add, size: 18, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text(
+                          "Add item",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
             const Divider(
@@ -149,56 +195,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
         const SizedBox(height: 24),
 
-        // 2. Control Bar: Authorized view toggle & "+ Add item" button
-        Row(
-          children: [
-            Text_Widget(
-              text: "Authorized view",
-              fontSize: font13,
-              fontweight: wt500,
-              color: black1111,
-            ),
-            const SizedBox(width: 8),
-            Switch(
-              value: _authorizedView,
-              onChanged: (val) {
-                setState(() {
-                  _authorizedView = val;
-                });
-              },
-              activeThumbColor: whiteFFFF,
-              activeTrackColor: const Color(0xFF0077D7),
-              inactiveThumbColor: whiteFFFF,
-              inactiveTrackColor: const Color(0xFFD1D5DB),
-            ),
-            const Spacer(),
-            ElevatedButton.icon(
-              onPressed: _showAddItemDialog,
-              icon: const Icon(Icons.add, size: 18, color: Colors.white),
-              label: const Text(
-                "Add item",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0077D7),
-                elevation: 0,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 20),
-
-        // 3. Checklist Definitions Card
+        // 2. Checklist Definitions Card
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
