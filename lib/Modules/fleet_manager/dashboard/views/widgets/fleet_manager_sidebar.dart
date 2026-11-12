@@ -73,34 +73,6 @@ class FleetManagerSidebar extends StatelessWidget {
           ),
 
           const Spacer(),
-
-          // Log out Button
-          InkWell(
-            onTap: () {
-              Provider.of<AuthProviderFleetManager>(context, listen: false)
-                  .logOutAlert(context);
-            },
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.logout_rounded,
-                    color: red30000,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text_Widget(
-                    text: "Log out",
-                    fontSize: font13,
-                    fontweight: wt600,
-                    color: red30000,
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );
