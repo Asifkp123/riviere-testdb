@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
+import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'fleet_manager_profile_card.dart';
 
@@ -77,7 +77,8 @@ class FleetManagerSidebar extends StatelessWidget {
           // Log out Button
           InkWell(
             onTap: () {
-              callNextReplacement(const LoginScreenFleetManager(), context);
+              Provider.of<AuthProviderFleetManager>(context, listen: false)
+                  .logOutAlert(context);
             },
             borderRadius: BorderRadius.circular(8),
             child: Padding(

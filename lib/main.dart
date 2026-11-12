@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.da
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/splash_screen_fleet_manager.dart';
+import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -506,6 +507,9 @@ void main() async {
       create: (context) => AuthProviderForBM(),
     ),
     ChangeNotifierProvider(
+      create: (context) => AuthProviderFleetManager(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => AuthProviderForFM(),
     ),
     ChangeNotifierProvider(
@@ -717,7 +721,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
@@ -760,6 +764,8 @@ class _MyAppState extends State<MyApp> {
             // home:StockSalesReportPage(),
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
+            // home: const ConsumptionAddingPortalView(),f
+            home: SplashScreenFleetManager(),
           );
         });
   }

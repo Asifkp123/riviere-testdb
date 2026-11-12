@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
 
 class FleetManagerProfileDialog extends StatelessWidget {
   final String? adminName;
@@ -99,6 +99,28 @@ class FleetManagerProfileDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider =
+        Provider.of<AuthProviderFleetManager>(context, listen: false);
+    final details = authProvider.fleetManagerDetails;
+
+    final resolvedName = (adminName != null && adminName!.isNotEmpty)
+        ? adminName!
+        : (details?.staffName.isNotEmpty == true
+            ? details!.staffName
+            : 'Fleet Manager');
+    final resolvedEmpId = (empId != null && empId!.isNotEmpty)
+        ? empId!
+        : (details?.empId ?? '');
+    final resolvedPhone = (adminPhone != null && adminPhone!.isNotEmpty)
+        ? adminPhone!
+        : (details?.staffPhone ?? '');
+    final resolvedDesignation =
+        (designation != null && designation!.isNotEmpty)
+            ? designation!
+            : (details?.designation.isNotEmpty == true
+                ? details!.designation
+                : 'Fleet Manager');
+
     return Dialog(
       elevation: 0,
       backgroundColor: Colors.transparent,
@@ -180,7 +202,7 @@ class FleetManagerProfileDialog extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 Text(
-                  adminName ?? 'Fleet Manager',
+                  resolvedName,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
@@ -205,25 +227,25 @@ class FleetManagerProfileDialog extends StatelessWidget {
                       _infoTile(
                         icon: Icons.person_outline,
                         label: 'Full Name',
-                        value: adminName ?? '',
+                        value: resolvedName,
                       ),
                       const SizedBox(height: 12),
                       _infoTile(
                         icon: Icons.badge_outlined,
                         label: 'Emp ID',
-                        value: empId ?? '',
+                        value: resolvedEmpId,
                       ),
                       const SizedBox(height: 12),
                       _infoTile(
                         icon: Icons.phone_android_outlined,
                         label: 'Login Number',
-                        value: adminPhone ?? '',
+                        value: resolvedPhone,
                       ),
                       const SizedBox(height: 12),
                       _infoTile(
                         icon: Icons.work_outline,
                         label: 'Designation',
-                        value: designation ?? 'Fleet Manager',
+                        value: resolvedDesignation,
                       ),
                     ],
                   ),
@@ -240,10 +262,7 @@ class FleetManagerProfileDialog extends StatelessWidget {
                       if (onLogout != null) {
                         onLogout!();
                       } else {
-                        callNextReplacement(
-                          const LoginScreenFleetManager(),
-                          context,
-                        );
+                        authProvider.logOutAlert(context);
                       }
                     },
                     icon: const Icon(Icons.logout),

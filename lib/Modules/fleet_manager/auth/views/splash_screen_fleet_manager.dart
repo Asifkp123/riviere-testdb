@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreenFleetManager extends StatefulWidget {
   const SplashScreenFleetManager({super.key});
@@ -54,10 +58,40 @@ class _SplashScreenFleetManagerState extends State<SplashScreenFleetManager>
     // Start animation
     _animationController.forward();
 
-    // Navigate to LoginScreenFleetManager after splash delay
-    _navigationTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) {
-        callNextReplacement(const LoginScreenFleetManager(), context);
+    // Check existing Fleet Manager session or navigate to login
+    _navigationTimer = Timer(const Duration(seconds: 2), () async {
+      if (!mounted) return;
+      final authProvider =
+          Provider.of<AuthProviderFleetManager>(context, listen: false);
+      authProvider.fixedOtpChecking();
+
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final user = prefs.getString("phoneNumber");
+        final loginType = prefs.getString("loginType");
+
+        if (user == null || user.isEmpty || loginType != 'FleetManager') {
+          if (mounted) {
+            callNextReplacement(const LoginScreenFleetManager(), context);
+          }
+        } else {
+          FirestoreLogger.I.setGlobalContext(
+            userId: prefs.getString('userId') ?? user,
+            userName: prefs.getString('userName'),
+            userRole: 'Fleet Manager',
+            jobRole: prefs.getString('job_role'),
+            region: prefs.getString('region'),
+            deviceInfo: kIsWeb ? 'Web Browser' : 'Android App',
+          );
+          if (mounted) {
+            await authProvider.userAuthorizedForFleetManager(user, context);
+          }
+        }
+      } catch (e) {
+        debugPrint("Splash initialization error: $e");
+        if (mounted) {
+          callNextReplacement(const LoginScreenFleetManager(), context);
+        }
       }
     });
   }
