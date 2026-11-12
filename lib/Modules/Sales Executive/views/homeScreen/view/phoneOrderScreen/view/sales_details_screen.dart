@@ -6333,9 +6333,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               listen: false);
                                       print(salesManProvider.dsrSaleCount);
                                       print('bhjbhjbdajhbhjbash');
-                                      final bool stockOk =
-                                          await salesManProvider
-                                              .checkStockAvailability(context);
+                                      final bool stockOk = widget.newfrom == 'CONSUMPTION_PORTAL'
+                                          ? true
+                                          : await salesManProvider
+                                          .checkStockAvailability(context);
                                       if (!stockOk) return;
 
                                       // Set selectedIndexforinvoice based on whether there's a NEW agreement
@@ -7843,6 +7844,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   Future<void> handleSale(BuildContext context) async {
     print("DEBUG: handleSale called");
+    print("🚀🚀🚀 HANDLE SALE ENTERED ON PHONE! 🚀🚀🚀");
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro =
@@ -7894,6 +7896,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final staffRouteId = prefs.getStringList('routeId');
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
+    print("🔑 GENERATED KEY : $key");
+    print("📄 EXPECTED BILL DOC ID : ${widget.customerData.route}_$key");
     showConfirmationDialog(context);
     salesmanPro.setSaleInProgress(true);
 

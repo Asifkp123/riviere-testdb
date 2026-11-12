@@ -439,9 +439,6 @@ class ConsumptionController extends ChangeNotifier {
   void selectDate(DateTime date) {
     selectedDate = date;
     notifyListeners();
-    if (selectedRouteNumber != null && selectedRegionId != null) {
-      searchCustomers();
-    }
   }
 
   void switchTab(String tab) {

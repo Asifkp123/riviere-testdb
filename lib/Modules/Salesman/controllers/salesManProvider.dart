@@ -10067,60 +10067,61 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> cancelAgreementMap = {};
 
       List<String> paymentTypeList = [];
+
+      DateTime baseDate = (newfrom == 'CONSUMPTION_PORTAL' && selectedDate != null)
+          ? DateTime(
+        selectedDate.year,
+        selectedDate.month,
+        selectedDate.day,
+        DateTime.now().hour,
+        DateTime.now().minute,
+        DateTime.now().second,
+      )
+          : DateTime.now();
+
+      Timestamp getUAETimestamp() {
+        final now = baseDate.toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
+      int addedDateMillis = uaeDate.millisecondsSinceEpoch;
+
+      salesMap["DELIVERY_DATE"] = ts;
+      salesMap["DELIVERY_TIME"] = addedDate;
+      salesMap["DELIVERED_DATE"] = addedDate;
+      salesMap["ADDED_BY_DATE"] = addedDate;
+      salesMap["ADDED_BY_DATE_MILLIS"] = addedDateMillis;
+
       if (fromWhere == "PHONE_ORDER") {
         salesMap["PHONE_ORDER_ID"] = phoneOrderId;
         extraAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
         returnAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
         lostAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
         cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
-        // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
 
-        DateTime baseDate = (newfrom == 'CONSUMPTION_PORTAL' && selectedDate != null)
-            ? DateTime(
-                selectedDate.year,
-                selectedDate.month,
-                selectedDate.day,
-                DateTime.now().hour,
-                DateTime.now().minute,
-                DateTime.now().second,
-              )
-            : DateTime.now();
-
-        Timestamp getUAETimestamp() {
-          final now = baseDate.toUtc();
-          final uaeTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            now.hour + 4,
-            now.minute,
-            now.second,
-            0,
-            0,
-          );
-          return Timestamp.fromMillisecondsSinceEpoch(
-            uaeTime.millisecondsSinceEpoch,
-          );
-        }
-
-        Timestamp ts = getUAETimestamp();
-        DateTime uaeDate = ts.toDate();
-
-        String addedDate = "${uaeDate.year}-"
-            "${uaeDate.month.toString().padLeft(2, '0')}-"
-            "${uaeDate.day.toString().padLeft(2, '0')} "
-            "${uaeDate.hour.toString().padLeft(2, '0')}:"
-            "${uaeDate.minute.toString().padLeft(2, '0')}:"
-            "${uaeDate.second.toString().padLeft(2, '0')}";
-
-        int addedDateMillis = uaeDate.millisecondsSinceEpoch;
-
-        salesMap["DELIVERY_DATE"] = ts;
-        salesMap["DELIVERY_TIME"] = addedDate;
-        salesMap["DELIVERED_DATE"] = addedDate;
-        salesMap["ADDED_BY_DATE"] = addedDate;
-        salesMap["ADDED_BY_DATE_MILLIS"] = addedDateMillis;
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
@@ -24437,9 +24438,9 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-        "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
+        "ADDED_BY_DATE": addedDate,
         "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-        "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
+        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "SEARCHABLE_FIELD": [
           customerData.customerName.toLowerCase(),
           customerData.customerPhone,
