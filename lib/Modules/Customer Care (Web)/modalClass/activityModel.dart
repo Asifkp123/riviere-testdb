@@ -161,6 +161,7 @@ class ActivityModel {
   String stringEffective = "-";
   dynamic cancelledDate = "-";
   dynamic deliveredDate = "-";
+  dynamic completedDate = "-";
   String customerCode = "";
   String section = "-";
 
@@ -1256,17 +1257,18 @@ class ActivityModel {
         }
       }
     }
-    if ((deliveryTime == "-" || deliveryTime.isEmpty) && map["COMPLETED_BY_DATE"] != null) {
-      if (map["COMPLETED_BY_DATE"] is Timestamp) {
+    dynamic compDateRaw = map["COMPLETED_DATE"] ?? map["COMPLETED_BY_DATE"];
+    if ((deliveryTime == "-" || deliveryTime.isEmpty) && compDateRaw != null) {
+      if (compDateRaw is Timestamp) {
         try {
-          DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
+          DateTime completedDateTime = (compDateRaw as Timestamp).toDate();
           deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
         } catch (e) {
           deliveryTime = "-";
         }
-      } else if (map["COMPLETED_BY_DATE"] is String) {
+      } else if (compDateRaw is String) {
         try {
-          DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
+          DateTime parsedDate = DateTime.parse(compDateRaw);
           deliveryTime = DateFormat('hh:mm a').format(parsedDate);
         } catch (e) {
           deliveryTime = "-";
@@ -1373,7 +1375,10 @@ class ActivityModel {
 
     if (statusLower == "completed" || statusLower == "delivered") {
       dynamic completedRaw =
-          map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
+          map["COMPLETED_DATE"] ??
+          map["COMPLETED_BY_DATE"] ??
+          map["TASK_COMPLETED_BY_DATE"] ??
+          map["COMPLETED_TIME"];
       if (completedRaw != null) {
         String uaeFormatted = formatToUAEFormattedTime(
             completedRaw, map["DELIVERY_DATE"] ?? map["DATE"]);
@@ -1392,7 +1397,8 @@ class ActivityModel {
       }
 
       if (isPhoneOrder) {
-        dynamic delRaw = map["COMPLETED_BY_DATE"] ??
+        dynamic delRaw = map["COMPLETED_DATE"] ??
+            map["COMPLETED_BY_DATE"] ??
             map["TASK_COMPLETED_BY_DATE"] ??
             rawDelTime;
         if (delRaw != null) {
@@ -1757,6 +1763,42 @@ class ActivityModel {
         map["cancelled_date"] ??
         "-";
     activity.deliveredDate = map["DELIVERED_DATE"] ?? "-";
+
+    final rawCompDate = map["COMPLETED_DATE"] ??
+        map["COMPLETED_DATE_MILLIS"] ??
+        map["COMPLETED_BY_DATE"] ??
+        map["TASK_COMPLETED_BY_DATE"] ??
+        map["completedDate"] ??
+        map["completed_date"];
+    final rawCompTime = map["COMPLETED_TIME"] ?? map["COMPLETED_BY_TIME"];
+    if (rawCompDate != null &&
+        rawCompDate.toString().trim().isNotEmpty &&
+        rawCompDate.toString().trim() != "-" &&
+        rawCompDate.toString().trim() != "null") {
+      if (rawCompDate is String &&
+          rawCompTime != null &&
+          rawCompTime.toString().trim().isNotEmpty &&
+          rawCompTime.toString().trim() != '-' &&
+          rawCompTime.toString().trim() != 'null') {
+        final cDateStr = rawCompDate.trim();
+        final cTimeStr = rawCompTime.toString().trim();
+        if (!cDateStr.contains(':')) {
+          activity.completedDate = '$cDateStr $cTimeStr';
+        } else {
+          activity.completedDate = rawCompDate;
+        }
+      } else {
+        activity.completedDate = rawCompDate;
+      }
+    } else if (rawCompTime != null &&
+        rawCompTime.toString().trim().isNotEmpty &&
+        rawCompTime.toString().trim() != "-" &&
+        rawCompTime.toString().trim() != "null") {
+      activity.completedDate = rawCompTime;
+    } else {
+      activity.completedDate = "-";
+    }
+
     final rawExpected = map["EXPECTED_DELIVERY"];
     if (rawExpected != null &&
         rawExpected.toString().trim().isNotEmpty &&
@@ -1766,7 +1808,7 @@ class ActivityModel {
       final rawExpectedStr = rawExpected.toString().trim();
       activity.expectedDelivery = rawExpectedStr;
     }
-    final rawCompleted = map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
+    final rawCompleted = map["COMPLETED_DATE"] ?? map["COMPLETED_BY_DATE"] ?? map["TASK_COMPLETED_BY_DATE"];
     if (rawCompleted != null) {
       String uaeComp = formatToUAEFormattedTime(
           rawCompleted, map["DELIVERY_DATE"] ?? map["DATE"]);
