@@ -1,0 +1,102 @@
+
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Constants/myColors.dart';
+
+class ChecklistItemWidget extends StatelessWidget {
+  final String title;
+  final String description;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const ChecklistItemWidget({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFFEBF4FC)
+              : whiteFFFF,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFFBFDBFE)
+                : const Color(0xFFF3F4F6),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.drag_indicator,
+              size: 18,
+              color: Color(0xFFD1D5DB),
+            ),
+            const SizedBox(width: 12),
+
+            Container(
+              height: 36,
+              width: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFEDE9FE),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                icon,
+                color: const Color(0xFF6366F1),
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 14),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: title,
+                    fontSize: font13,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                  const SizedBox(height: 3),
+                  Text_Widget(
+                    text: description,
+                    fontSize: font11,
+                    fontweight: wt400,
+                    color: grey7070,
+                  ),
+                ],
+              ),
+            ),
+
+            Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: isSelected
+                  ? const Color(0xFF0077D7)
+                  : const Color(0xFFD1D5DB),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
