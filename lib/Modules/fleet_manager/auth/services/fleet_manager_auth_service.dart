@@ -28,13 +28,28 @@ class FleetManagerAuthService {
           .where("STAFF_JOB_ROLE", isEqualTo: "Fleet Manager")
           .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        return snapshot.docs.first.data() as Map<String, dynamic>;
-      }
+     
       return null;
     } catch (e) {
       debugPrint("Error fetching staff details for Fleet Manager: $e");
       rethrow;
+    }
+  }
+
+  /// Fetches staff details directly by Firestore document ID (doc id).
+  Future<Map<String, dynamic>?> getStaffDetailsById(String docId) async {
+    try {
+      if (docId.trim().isEmpty) return null;
+      final doc = await _db.collection("STAFF_DETAILS").doc(docId.trim()).get();
+      if (doc.exists && doc.data() != null) {
+        final data = doc.data()!;
+        data['STAFF_ID'] = doc.id;
+        return data;
+      }
+      return null;
+    } catch (e) {
+      debugPrint("Error fetching staff details by docId $docId: $e");
+      return null;
     }
   }
 

@@ -10,6 +10,7 @@ import 'package:riviere/Modules/fleet_manager/auth/models/fleet_manager_user_mod
 import 'package:riviere/Modules/fleet_manager/auth/services/fleet_manager_auth_service.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_main_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Provider controller managing OTP authentication state, countdown timers,
 
@@ -348,6 +349,34 @@ class AuthProviderFleetManager with ChangeNotifier {
     } catch (e) {
       debugPrint("Error loading Fleet Manager session: $e");
     }
+  }
+
+  /// Fetches latest Fleet Manager profile on-demand using Firestore document ID (doc id).
+  /// Called only when the Profile Card is tapped.
+  Future<FleetManagerUserModel?> fetchFleetManagerDetails({
+    BuildContext? context,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String docId = prefs.getString('userId') ?? '';
+
+      if (docId.isNotEmpty) {
+        final Map<String, dynamic>? staffData =
+            await _authService.getStaffDetailsById(docId);
+
+        if (staffData != null) {
+          final user = FleetManagerUserModel.fromMap(staffData);
+          fleetManagerDetails = user;
+          await _authService.saveSession(user);
+          _authService.setGlobalContext(user);
+          notifyListeners();
+          return user;
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching Fleet Manager details by doc id: $e");
+    }
+    return fleetManagerDetails;
   }
 
   /// Complete logout and session cleanup via service.
