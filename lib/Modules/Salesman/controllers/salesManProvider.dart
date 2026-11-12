@@ -3506,6 +3506,7 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
+      String? newfrom,
   )
   async {
     if (isIncrementSaleLoading) return;
@@ -3514,12 +3515,13 @@ class SalesManProvider extends ChangeNotifier {
     try {
       numberOfCoupons = 0;
 
-      final int stockCount = await getStockCount(routeID, productID);
-      if (stockCount <= 0) {
+      final int stockCount = (newfrom == 'CONSUMPTION_PORTAL')
+          ? 999999
+          : await getStockCount(routeID, productID);
+      if (newfrom != 'CONSUMPTION_PORTAL' && stockCount <= 0) {
         showWarningSnackBar(context, '❌ Stock not available');
         return;
       }
-
       final List<AgreementType> agreements = agreementInput is AgreementType
           ? [agreementInput]
           : List<AgreementType>.from(agreementInput);
@@ -3823,6 +3825,7 @@ class SalesManProvider extends ChangeNotifier {
       dynamic agreementInput,
       CustomerDetailsModel customerData,
       BuildContext context,
+      String? newfrom,
       )
   async {
     print("🟣🟣🟣 bulkIncrementSale STARTED — count=$count activeDsr=$activeDsr focBottles=$focBottles");
@@ -3836,10 +3839,12 @@ class SalesManProvider extends ChangeNotifier {
     isIncrementSaleLoading = true;
 
     try {
-      final int stockCount = await getStockCount(routeID, productID);
+      final int stockCount = (newfrom == 'CONSUMPTION_PORTAL')
+          ? 999999
+          : await getStockCount(routeID, productID);
       print("🟣 stockCount fetched = $stockCount");
 
-      if (stockCount <= 0) {
+      if (newfrom != 'CONSUMPTION_PORTAL' && stockCount <= 0) {
         print("🔴 STOCK <= 0 — showing snackbar and returning");
         showWarningSnackBar(context, '❌ Stock not available');
         return;
@@ -9994,6 +9999,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
+    String? newfrom,
+    DateTime? selectedDate,
   })
   async {
     try {
@@ -10069,8 +10076,19 @@ class SalesManProvider extends ChangeNotifier {
         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
 
+        DateTime baseDate = (newfrom == 'CONSUMPTION_PORTAL' && selectedDate != null)
+            ? DateTime(
+                selectedDate.year,
+                selectedDate.month,
+                selectedDate.day,
+                DateTime.now().hour,
+                DateTime.now().minute,
+                DateTime.now().second,
+              )
+            : DateTime.now();
+
         Timestamp getUAETimestamp() {
-          final now = DateTime.now().toUtc();
+          final now = baseDate.toUtc();
           final uaeTime = DateTime(
             now.year,
             now.month,
@@ -10096,9 +10114,13 @@ class SalesManProvider extends ChangeNotifier {
             "${uaeDate.minute.toString().padLeft(2, '0')}:"
             "${uaeDate.second.toString().padLeft(2, '0')}";
 
+        int addedDateMillis = uaeDate.millisecondsSinceEpoch;
+
         salesMap["DELIVERY_DATE"] = ts;
         salesMap["DELIVERY_TIME"] = addedDate;
         salesMap["DELIVERED_DATE"] = addedDate;
+        salesMap["ADDED_BY_DATE"] = addedDate;
+        salesMap["ADDED_BY_DATE_MILLIS"] = addedDateMillis;
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
@@ -11217,8 +11239,19 @@ class SalesManProvider extends ChangeNotifier {
           "dsr bottles count ${customerData.dsrBottles}  $extraFiveGallonDepositQty $extraFiveGallonFacilityQty $totalReturnBottles $totalLostBottles");
       print("totalDsrBottles $totalDsrBottles");
 
+      DateTime finalServiceDate = (newfrom == 'CONSUMPTION_PORTAL' && selectedDate != null)
+          ? DateTime(
+              selectedDate.year,
+              selectedDate.month,
+              selectedDate.day,
+              DateTime.now().hour,
+              DateTime.now().minute,
+              DateTime.now().second,
+            )
+          : DateTime.now();
+
       Map<String, dynamic> customerUpdateMap = {
-        'LAST_SERVICE_DATE': DateTime.now(),
+        'LAST_SERVICE_DATE': finalServiceDate,
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
         "CUSTOMER_STATUS": newCustomerStatus,
       };
@@ -11383,15 +11416,17 @@ class SalesManProvider extends ChangeNotifier {
           userData["userId"] ?? "",
         );
 
-        await decrementInStocks(
-          routeIdString,
-          userData["regionId"] ?? "",
-          routeForStockCalculation,
-          "${billRoute}_$key",
-          userData["userId"] ?? "",
-          customerData,
-          DateTime.now().toIso8601String(),
-        );
+        if (newfrom != 'CONSUMPTION_PORTAL') {
+          await decrementInStocks(
+            routeIdString,
+            userData["regionId"] ?? "",
+            routeForStockCalculation,
+            "${billRoute}_$key",
+            userData["userId"] ?? "",
+            customerData,
+            DateTime.now().toIso8601String(),
+          );
+        }
       }
 
       // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
@@ -12331,9 +12366,9 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": addedDate,
+      "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
       "TOTAL_PRICE": cancelAgreementTotalAmount,
       // "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
       "TOTAL_BILL_AMOUNT": finalTotalBillAmount,
@@ -12509,9 +12544,9 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-        "ADDED_BY_DATE": addedDate,
+        "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
         "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
         "TOTAL_PRICE": cancelAgreementTotalAmount,
         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
@@ -13608,9 +13643,9 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": addedDate,
+      "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
       'SEARCHABLE_FIELD': generateSearchKeywords(
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
@@ -13759,9 +13794,9 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": addedDate,
+      "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-      "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
       'SEARCHABLE_FIELD': generateSearchKeywords(
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
@@ -24402,9 +24437,9 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-        "ADDED_BY_DATE": addedDate,
+        "ADDED_BY_DATE": salesMap["ADDED_BY_DATE"] ?? addedDate,
         "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
-        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_BY_DATE_MILLIS": salesMap["ADDED_BY_DATE_MILLIS"] ?? DateTime.now().millisecondsSinceEpoch,
         "SEARCHABLE_FIELD": [
           customerData.customerName.toLowerCase(),
           customerData.customerPhone,
