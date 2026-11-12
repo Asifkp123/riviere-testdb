@@ -52,7 +52,7 @@ class FleetManagerChecklistService {
   /// Uploads reference photo to Firebase Storage and returns download URL.
   Future<String> uploadPhoto(PlatformFile file, String itemId) async {
     try {
-      final extension = file.extension ?? 'jpg';
+      final extension = (file.extension ?? 'jpg').toLowerCase();
       final ref = _storage
           .ref()
           .child('fleet_checklist')
@@ -62,14 +62,31 @@ class FleetManagerChecklistService {
         contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
       );
 
-      if (file.bytes != null) {
-        final uploadTask = await ref.putData(file.bytes!, metadata);
-        return await uploadTask.ref.getDownloadURL();
+      Uint8List? fileBytes = file.bytes;
+      if (fileBytes == null &&
+          !kIsWeb &&
+          file.path != null &&
+          file.path!.isNotEmpty) {
+        try {
+          fileBytes = await File(file.path!).readAsBytes();
+        } catch (e) {
+          debugPrint("Error reading bytes from file path: $e");
+        }
+      }
+
+      if (fileBytes != null) {
+        final uploadTask = await ref.putData(fileBytes, metadata);
+        final downloadUrl = await uploadTask.ref.getDownloadURL();
+        debugPrint("Checklist photo uploaded successfully: $downloadUrl");
+        return downloadUrl;
       } else if (!kIsWeb && file.path != null && file.path!.isNotEmpty) {
         final ioFile = File(file.path!);
         final uploadTask = await ref.putFile(ioFile, metadata);
-        return await uploadTask.ref.getDownloadURL();
+        final downloadUrl = await uploadTask.ref.getDownloadURL();
+        debugPrint("Checklist photo uploaded successfully: $downloadUrl");
+        return downloadUrl;
       }
+      debugPrint("Warning: No bytes or path available to upload photo");
       return '';
     } catch (e) {
       debugPrint("Error uploading checklist reference photo: $e");

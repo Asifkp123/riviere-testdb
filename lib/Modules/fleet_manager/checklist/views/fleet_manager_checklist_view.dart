@@ -1,5 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -19,6 +20,17 @@ class FleetManagerChecklistView extends StatefulWidget {
 }
 
 class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
+  String _resolveChecklistImageUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return '';
+    if (kIsWeb &&
+        trimmed.startsWith('http') &&
+        !trimmed.contains('cors-anywhere')) {
+      return 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$trimmed';
+    }
+    return trimmed;
+  }
+
   void _showAddItemDialog(
     BuildContext context,
     FleetManagerChecklistProvider provider,
@@ -28,7 +40,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
       barrierDismissible: true,
       builder: (ctx) => FleetManagerAddItemDialog(
         isEdit: false,
-        onAddItem: (heading, description, referenceImage) async {
+        onAddItem: (heading, description, referenceImage, existingUrl) async {
           final messenger = ScaffoldMessenger.of(context);
           final success = await provider.addItem(
             title: heading,
@@ -64,14 +76,14 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         initialHeading: item.title,
         initialDescription: item.description,
         initialPhotoUrl: item.photo,
-        onAddItem: (heading, description, referenceImage) async {
+        onAddItem: (heading, description, referenceImage, existingUrl) async {
           final messenger = ScaffoldMessenger.of(context);
           final success = await provider.editItem(
             itemId: item.itemId,
             title: heading,
             description: description,
             photoFile: referenceImage,
-            existingPhotoUrl: item.photo,
+            existingPhotoUrl: existingUrl,
           );
           messenger.showSnackBar(
             SnackBar(
@@ -520,6 +532,17 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                             color: Color(0xFF111827),
                           ),
                         ),
+                        if (item.createdTime != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            "Created: ${DateFormat('dd MMM yyyy, hh:mm a').format(item.createdTime!)}",
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -559,41 +582,6 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
               const SizedBox(height: 24),
 
-              // DRIVER INPUT
-              const Text(
-                "DRIVER INPUT",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF9CA3AF),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFFE5E7EB),
-                    width: 1,
-                  ),
-                ),
-                child: const Text(
-                  "Driver will add inspection notes here...",
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF9CA3AF),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
               // PHOTO EVIDENCE
               const Text(
                 "PHOTO EVIDENCE",
@@ -608,21 +596,25 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
               Row(
                 children: [
                   Icon(
-                    Icons.image_outlined,
+                    item.photo.isNotEmpty
+                        ? Icons.check_circle_outline
+                        : Icons.image_outlined,
                     color: item.photo.isNotEmpty
                         ? const Color(0xFF10B981)
-                        : const Color(0xFF0077D7),
+                        : const Color(0xFF9CA3AF),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     item.photo.isNotEmpty
-                        ? "Reference photo uploaded"
+                        ? "Reference photo attached"
                         : "Optional photo upload enabled (none attached)",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF4B5563),
+                      fontWeight: FontWeight.w500,
+                      color: item.photo.isNotEmpty
+                          ? const Color(0xFF111827)
+                          : const Color(0xFF6B7280),
                     ),
                   ),
                 ],
@@ -633,42 +625,51 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    constraints: const BoxConstraints(maxHeight: 240),
+                    constraints: const BoxConstraints(maxHeight: 280),
+                    width: double.infinity,
                     decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
                       border: Border.all(color: const Color(0xFFE5E7EB)),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: CachedNetworkImage(
-                      imageUrl: item.photo,
+                    child: Image.network(
+                      _resolveChecklistImageUrl(item.photo),
                       fit: BoxFit.contain,
-                      placeholder: (c, u) => Container(
-                        height: 150,
-                        color: const Color(0xFFF9FAFB),
-                        child: const Center(
-                          child: CircularProgressIndicator(
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          height: 160,
+                          alignment: Alignment.center,
+                          child: const CircularProgressIndicator(
                             color: Color(0xFF0077D7),
                             strokeWidth: 2,
                           ),
-                        ),
-                      ),
-                      errorWidget: (c, u, e) => Container(
-                        height: 100,
-                        color: const Color(0xFFF9FAFB),
-                        alignment: Alignment.center,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.broken_image,
-                                color: Color(0xFF9CA3AF), size: 22),
-                            SizedBox(width: 8),
-                            Text(
-                              "Failed to load image",
-                              style: TextStyle(
-                                  color: Color(0xFF9CA3AF), fontSize: 12),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to direct URL without proxy if proxy fails
+                        return Image.network(
+                          item.photo,
+                          fit: BoxFit.contain,
+                          errorBuilder: (c, e, s) => Container(
+                            height: 130,
+                            alignment: Alignment.center,
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.broken_image_outlined,
+                                    color: Color(0xFF9CA3AF), size: 28),
+                                SizedBox(height: 8),
+                                Text(
+                                  "Failed to load image preview",
+                                  style: TextStyle(
+                                      color: Color(0xFF6B7280), fontSize: 12),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),

@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -12,10 +12,11 @@ class FleetManagerAddItemDialog extends StatefulWidget {
   final String? initialHeading;
   final String? initialDescription;
   final String? initialPhotoUrl;
-  final void Function(
+  final Future<void> Function(
     String heading,
     String description,
     PlatformFile? referenceImage,
+    String? existingPhotoUrl,
   ) onAddItem;
 
   const FleetManagerAddItemDialog({
@@ -37,6 +38,20 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
   late final TextEditingController _descController;
   PlatformFile? _pickedImage;
   String? _existingPhotoUrl;
+  bool _isSubmitting = false;
+  String? _headingError;
+  String? _descError;
+
+  String _resolvePreviewUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return '';
+    if (kIsWeb &&
+        trimmed.startsWith('http') &&
+        !trimmed.contains('cors-anywhere')) {
+      return 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$trimmed';
+    }
+    return trimmed;
+  }
 
   @override
   void initState() {
@@ -155,23 +170,42 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                   const SizedBox(height: 20),
 
                   // 2. Heading Input Field
-                  const Text(
-                    "Heading",
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
-                    ),
+                  const Row(
+                    children: [
+                      Text(
+                        "Heading",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        "*",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFEF4444),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _headingController,
+                    onChanged: (val) {
+                      if (_headingError != null) {
+                        setState(() => _headingError = null);
+                      }
+                    },
                     style: const TextStyle(
                       fontSize: 13,
                       color: Color(0xFF111827),
                     ),
                     decoration: InputDecoration(
                       hintText: "Enter Heading",
+                      errorText: _headingError,
                       hintStyle: const TextStyle(
                         fontSize: 13,
                         color: Color(0xFF9CA3AF),
@@ -209,24 +243,43 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                   const SizedBox(height: 18),
 
                   // 3. Description Input Field
-                  const Text(
-                    "Description",
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
-                    ),
+                  const Row(
+                    children: [
+                      Text(
+                        "Description",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        "*",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFEF4444),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _descController,
                     maxLines: 3,
+                    onChanged: (val) {
+                      if (_descError != null) {
+                        setState(() => _descError = null);
+                      }
+                    },
                     style: const TextStyle(
                       fontSize: 13,
                       color: Color(0xFF111827),
                     ),
                     decoration: InputDecoration(
                       hintText: "Enter Description",
+                      errorText: _descError,
                       hintStyle: const TextStyle(
                         fontSize: 13,
                         color: Color(0xFF9CA3AF),
@@ -357,19 +410,24 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                                       ClipRRect(
                                         borderRadius:
                                             BorderRadius.circular(6),
-                                        child: CachedNetworkImage(
-                                          imageUrl: _existingPhotoUrl!,
+                                        child: Image.network(
+                                          _resolvePreviewUrl(
+                                              _existingPhotoUrl!),
                                           width: 40,
                                           height: 40,
                                           fit: BoxFit.cover,
-                                          placeholder: (c, u) => Container(
-                                            color: const Color(0xFFE5E7EB),
-                                          ),
-                                          errorWidget: (c, u, e) =>
-                                              const Icon(
-                                            Icons.broken_image,
-                                            size: 24,
-                                            color: Color(0xFF9CA3AF),
+                                          errorBuilder: (c, e, s) =>
+                                              Image.network(
+                                            _existingPhotoUrl!,
+                                            width: 40,
+                                            height: 40,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (c, e, s) =>
+                                                const Icon(
+                                              Icons.broken_image,
+                                              size: 24,
+                                              color: Color(0xFF9CA3AF),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -476,14 +534,51 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                       ),
                       const SizedBox(width: 12),
                       ElevatedButton(
-                        onPressed: () {
-                          final heading = _headingController.text.trim();
-                          final desc = _descController.text.trim();
-                          if (heading.isNotEmpty) {
-                            widget.onAddItem(heading, desc, _pickedImage);
-                            Navigator.pop(context);
-                          }
-                        },
+                        onPressed: _isSubmitting
+                            ? null
+                            : () async {
+                                final heading = _headingController.text.trim();
+                                final desc = _descController.text.trim();
+                                bool hasError = false;
+
+                                if (heading.isEmpty) {
+                                  _headingError = "Heading is required";
+                                  hasError = true;
+                                } else {
+                                  _headingError = null;
+                                }
+
+                                if (desc.isEmpty) {
+                                  _descError = "Description is required";
+                                  hasError = true;
+                                } else {
+                                  _descError = null;
+                                }
+
+                                if (hasError) {
+                                  setState(() {});
+                                  return;
+                                }
+
+                                setState(() => _isSubmitting = true);
+                                try {
+                                  await widget.onAddItem(
+                                    heading,
+                                    desc,
+                                    _pickedImage,
+                                    _existingPhotoUrl,
+                                  );
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                  }
+                                } catch (e) {
+                                  debugPrint("Error in onAddItem: $e");
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isSubmitting = false);
+                                  }
+                                }
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0077D7),
                           elevation: 0,
@@ -495,14 +590,23 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                             vertical: 11,
                           ),
                         ),
-                        child: Text(
-                          widget.isEdit ? "Save changes" : "Add Item",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                widget.isEdit ? "Save changes" : "Add Item",
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ],
                   ),
