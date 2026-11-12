@@ -169,10 +169,12 @@ flutter:
 
     # Original Assets
     - assets/
+    - assets/fleet_manager/
     - assets/CustomerApp/
     - assets/icons/
     - assets/petBottles/
     - assets/images/
+    - assets/images/agthia.png
     - assets/gif/
     - assets/finantialManager/
     - assets/adminImages/
