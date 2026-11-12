@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_ma
 import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/splash_screen_fleet_manager.dart';
 import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -508,6 +509,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderFleetManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FleetManagerDashboardProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForFM(),
