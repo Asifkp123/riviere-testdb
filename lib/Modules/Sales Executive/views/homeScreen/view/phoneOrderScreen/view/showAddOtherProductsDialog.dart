@@ -87,27 +87,30 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                   return;
                                 }
 
-                                String? stockId ='';
-                                if(newFrom!=null&&newFrom=='SALES_EXECUTIVE'){
-                                  stockId =   await PrefsHelper.getSelectedId();
+                                String? stockId = '';
+                                if (newFrom == 'CONSUMPTION_PORTAL') {
+                                  stockId = '';
+                                } else if (newFrom != null && newFrom == 'SALES_EXECUTIVE') {
+                                  stockId = await PrefsHelper.getSelectedId();
                                   print('$stockId Executive Stock ');
-                                }else{
-                                  stockId = await salesmanPro.getUnifiedRouteId(context)!;
+                                } else {
+                                  stockId = await salesmanPro.getUnifiedRouteId(context);
                                   print('$stockId SockID ');
                                 }
 
+                                if (newFrom != 'CONSUMPTION_PORTAL') {
+                                  if (stockId == null) return;
 
-                                if (stockId == null) return;
+                                  final int stockCount = await salesmanPro.getStockCount(
+                                    stockId,
+                                    item.productId,
+                                  );
+                                  print(stockId + ' RKFKRF ' + item.productId + ' KLRMFFR ' + stockCount.toString());
 
-                                final int stockCount = await salesmanPro.getStockCount(
-                                  stockId,
-                                  item.productId,
-                                );
-                                print(stockId+' RKFKRF '+item.productId+' KLRMFFR '+stockCount.toString());
-
-                                if (stockCount <= 0) {
-                                  showToast('⚠️ No stock available');
-                                  return;
+                                  if (stockCount <= 0) {
+                                    showToast('⚠️ No stock available');
+                                    return;
+                                  }
                                 }
 
                                 if (item.isSelected) {

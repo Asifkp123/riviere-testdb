@@ -527,7 +527,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 return;
                                               }
                                               var stockId = '';
-                                              if (widget.newfrom != null &&
+                                              if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                stockId = '';
+                                              } else if (widget.newfrom != null &&
                                                   widget.newfrom ==
                                                       'SALES_EXECUTIVE') {
                                                 stockId = await PrefsHelper
@@ -537,7 +539,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               } else {
                                                 stockId = (await salesManPro
                                                     .getUnifiedRouteId(
-                                                        context))!;
+                                                        context)) ?? '';
                                                 print('$stockId  stock id ');
                                               }
                                               salesManPro.decrementSale(
@@ -619,7 +621,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 }
 
                                                 var stockId = '';
-                                                if (widget.newfrom != null &&
+                                                if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                  stockId = '';
+                                                } else if (widget.newfrom != null &&
                                                     widget.newfrom ==
                                                         'SALES_EXECUTIVE') {
                                                   stockId = await PrefsHelper
@@ -629,7 +633,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 } else {
                                                   stockId = (await salesManPro
                                                       .getUnifiedRouteId(
-                                                          context))!;
+                                                          context)) ?? '';
                                                   print('$stockId  stock id ');
                                                 }
 
@@ -889,7 +893,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 }
 
                                                 var stockId = '';
-                                                if (widget.newfrom != null &&
+                                                if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                  stockId = '';
+                                                } else if (widget.newfrom != null &&
                                                     widget.newfrom ==
                                                         'SALES_EXECUTIVE') {
                                                   stockId = await PrefsHelper
@@ -899,7 +905,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 } else {
                                                   stockId = (await salesManPro
                                                       .getUnifiedRouteId(
-                                                          context))!;
+                                                          context)) ?? '';
                                                   print(
                                                       '$stockId  stock asasasasasasid ');
                                                 }
@@ -950,7 +956,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                                 // 🔹 Stock-based restriction
                                                 // if (recheckNewCount > stockCount) {
-                                                if (recheckNewCount >
+                                                if (widget.newfrom != 'CONSUMPTION_PORTAL' &&
+                                                    recheckNewCount >
                                                     (stockCount +
                                                         recheckCount)) {
                                                   showWarningSnackBar(context,
@@ -8481,7 +8488,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ));
                               }
                             }
-
+  
                             return items;
                           }(),
                           onChanged: (value) {
