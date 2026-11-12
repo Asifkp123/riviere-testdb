@@ -722,16 +722,27 @@ class ActivityLogTaskCard extends StatelessWidget {
     if (statusUpper == 'DELIVERED' ||
         statusUpper == 'COMPLETED' ||
         statusUpper == 'RESOLVED' ||
-        statusUpper == 'VERIFIED') {
-      if (task.deliveryDate.isNotEmpty &&
-          task.deliveryDate != '-' &&
-          task.deliveryTime.isNotEmpty &&
-          task.deliveryTime != '-') {
-        final combined = '${task.deliveryDate} ${task.deliveryTime}';
-        final formatted = formatFullDateTime(combined, dateFallback, timeFallback);
+        statusUpper == 'VERIFIED' ||
+        statusUpper == 'ACTIVE' ||
+        statusUpper == 'ACCEPTED') {
+      // Priority 1: Check completedDate (from COMPLETED_DATE)
+      if (task.completedDate != null &&
+          task.completedDate != '-' &&
+          task.completedDate.toString().trim().isNotEmpty &&
+          task.completedDate.toString().trim() != 'null') {
+        final formatted = formatFullDateTime(task.completedDate, dateFallback, timeFallback);
         if (formatted.isNotEmpty) return formatted;
       }
 
+      // Priority 2: Check completedByDate
+      if (task.completedByDate.isNotEmpty &&
+          task.completedByDate != '-' &&
+          task.completedByDate.toLowerCase() != 'null') {
+        final formatted = formatFullDateTime(task.completedByDate, dateFallback, timeFallback);
+        if (formatted.isNotEmpty) return formatted;
+      }
+
+      // Priority 3: Check deliveredDate
       if (task.deliveredDate != null &&
           task.deliveredDate != '-' &&
           task.deliveredDate.toString().trim().isNotEmpty &&
@@ -740,10 +751,21 @@ class ActivityLogTaskCard extends StatelessWidget {
         if (formatted.isNotEmpty) return formatted;
       }
 
+      // Priority 4: Check statusActionDateTime
       if (task.statusActionDateTime.isNotEmpty &&
           task.statusActionDateTime != '-' &&
           task.statusActionDateTime.toLowerCase() != 'null') {
         final formatted = formatFullDateTime(task.statusActionDateTime, dateFallback, timeFallback);
+        if (formatted.isNotEmpty) return formatted;
+      }
+
+      // Priority 5: Fallback to delivery date/time
+      if (task.deliveryDate.isNotEmpty &&
+          task.deliveryDate != '-' &&
+          task.deliveryTime.isNotEmpty &&
+          task.deliveryTime != '-') {
+        final combined = '${task.deliveryDate} ${task.deliveryTime}';
+        final formatted = formatFullDateTime(combined, dateFallback, timeFallback);
         if (formatted.isNotEmpty) return formatted;
       }
 

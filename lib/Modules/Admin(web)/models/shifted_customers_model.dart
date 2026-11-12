@@ -11,6 +11,7 @@ class ShiftedCustomerReportModel {
   final String customerType;
   final String customerName;
   final String customerId;
+  final String customerCode;
   final String phoneNumber;
   final List<dynamic> serviceDay;
   final int dsrBottles;
@@ -36,6 +37,7 @@ class ShiftedCustomerReportModel {
     required this.customerType,
     required this.customerName,
     required this.customerId,
+    this.customerCode = '',
     required this.phoneNumber,
     required this.serviceDay,
     required this.dsrBottles,
@@ -65,6 +67,7 @@ class ShiftedCustomerReportModel {
         customerType: _parseString(map["CUSTOMER_CATEGORY"]),
         customerName: _parseString(map["CUSTOMER_NAME"]),
         customerId: _parseString(map["CUSTOMER_ID"]),
+        customerCode: _parseString(map["CUSTOMER_CODE"] ?? map["customerCode"]),
         phoneNumber: _parseString(map["CUSTOMER_PHONE"]),
         serviceDay: _parseList(map["DELIVERY_DAY"]),
         dsrBottles: _parseInt(map["DSR_BOTTLES"]),
@@ -84,7 +87,7 @@ class ShiftedCustomerReportModel {
       return ShiftedCustomerReportModel(
         dateTime: DateTime.now(),
           region: '', route: "", staff: '', salesExecutive: '', customerType: '',
-          customerName: '', customerId: '', phoneNumber:'',
+          customerName: '', customerId: '', customerCode: '', phoneNumber:'',
           serviceDay: [], dsrBottles:0, buildingName: '',
           floor: '', roomNumber: '', shiftedRegion: '',
           shiftedRoute:'', shiftedAddress: '',
@@ -106,6 +109,7 @@ class ShiftedCustomerReportModel {
       "CUSTOMER_CATEGORY": customerType,
       "CUSTOMER_NAME": customerName,
       "CUSTOMER_ID": customerId,
+      "CUSTOMER_CODE": customerCode,
       "CUSTOMER_PHONE": phoneNumber,
       "DELIVERY_DAY": serviceDay,
       "DSR_BOTTLES": dsrBottles,

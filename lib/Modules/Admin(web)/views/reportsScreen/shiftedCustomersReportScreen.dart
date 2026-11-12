@@ -498,7 +498,7 @@ class _ShiftedCustomersReportScreenState
       'Staff Name',
       'Previous Customer Type',
       'Customer Name',
-      'Customer ID',
+      'Customer Code/ID',
       'Phone Number',
       'Service Day',
       'DSR Bottles',
@@ -608,10 +608,12 @@ class _ShiftedCustomersReportScreenState
                     final model = rows[index];
                     final rowColor =
                         index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final code = model.customerCode.trim();
+                    final id = model.customerId.trim();
+                    final hasCode = code.isNotEmpty && code != '-';
+                    final hasId = id.isNotEmpty && id != '-';
                     final String displayCode =
-                        model.customerId.trim().isNotEmpty
-                            ? model.customerId.trim()
-                            : '-';
+                        hasCode ? code : (hasId ? id : '-');
 
                     return IntrinsicHeight(
                       child: Container(

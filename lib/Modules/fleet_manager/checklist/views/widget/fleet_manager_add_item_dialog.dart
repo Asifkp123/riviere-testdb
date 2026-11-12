@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ class FleetManagerAddItemDialog extends StatefulWidget {
   final bool isEdit;
   final String? initialHeading;
   final String? initialDescription;
+  final String? initialPhotoUrl;
   final void Function(
     String heading,
     String description,
@@ -21,6 +23,7 @@ class FleetManagerAddItemDialog extends StatefulWidget {
     this.isEdit = false,
     this.initialHeading,
     this.initialDescription,
+    this.initialPhotoUrl,
     required this.onAddItem,
   });
 
@@ -33,6 +36,7 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
   late final TextEditingController _headingController;
   late final TextEditingController _descController;
   PlatformFile? _pickedImage;
+  String? _existingPhotoUrl;
 
   @override
   void initState() {
@@ -41,6 +45,7 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
         TextEditingController(text: widget.initialHeading ?? "");
     _descController =
         TextEditingController(text: widget.initialDescription ?? "");
+    _existingPhotoUrl = widget.initialPhotoUrl;
   }
 
   @override
@@ -310,49 +315,8 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                           color: const Color(0xFFF9FAFB),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: _pickedImage == null
-                            ? Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.image_outlined,
-                                    size: 34,
-                                    color: Color(0xFF0077D7),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  RichText(
-                                    textAlign: TextAlign.center,
-                                    text: const TextSpan(
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF374151),
-                                      ),
-                                      children: [
-                                        TextSpan(
-                                            text: "Drop an image here, or "),
-                                        TextSpan(
-                                          text: "browse",
-                                          style: TextStyle(
-                                            color: Color(0xFF0077D7),
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    "PNG or JPG, up to 5 MB",
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w400,
-                                      color: Color(0xFF9CA3AF),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Row(
+                        child: _pickedImage != null
+                            ? Row(
                                 children: [
                                   const Icon(
                                     Icons.image,
@@ -385,7 +349,96 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                                     },
                                   ),
                                 ],
-                              ),
+                              )
+                            : (_existingPhotoUrl != null &&
+                                    _existingPhotoUrl!.isNotEmpty)
+                                ? Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius:
+                                            BorderRadius.circular(6),
+                                        child: CachedNetworkImage(
+                                          imageUrl: _existingPhotoUrl!,
+                                          width: 40,
+                                          height: 40,
+                                          fit: BoxFit.cover,
+                                          placeholder: (c, u) => Container(
+                                            color: const Color(0xFFE5E7EB),
+                                          ),
+                                          errorWidget: (c, u, e) =>
+                                              const Icon(
+                                            Icons.broken_image,
+                                            size: 24,
+                                            color: Color(0xFF9CA3AF),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      const Expanded(
+                                        child: Text(
+                                          "Current image attached (tap to replace)",
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF374151),
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.close,
+                                          size: 18,
+                                          color: Colors.red,
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            _existingPhotoUrl = null;
+                                          });
+                                        },
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.image_outlined,
+                                        size: 34,
+                                        color: Color(0xFF0077D7),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      RichText(
+                                        textAlign: TextAlign.center,
+                                        text: const TextSpan(
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                            color: Color(0xFF374151),
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                                text: "Drop an image here, or "),
+                                            TextSpan(
+                                              text: "browse",
+                                              style: TextStyle(
+                                                color: Color(0xFF0077D7),
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      const Text(
+                                        "PNG or JPG, up to 5 MB",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w400,
+                                          color: Color(0xFF9CA3AF),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                       ),
                     ),
                   ),

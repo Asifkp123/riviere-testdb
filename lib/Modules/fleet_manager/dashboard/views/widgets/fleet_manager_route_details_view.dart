@@ -392,27 +392,31 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: item.isPass
                             ? Container(
-                                width: 22,
-                                height: 22,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF10B981),
-                                  shape: BoxShape.circle,
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0xFF10B981),
+                                    width: 0.8,
+                                  ),
                                 ),
                                 alignment: Alignment.center,
                                 child: const Icon(
                                   Icons.check_rounded,
-                                  size: 15,
+                                  size: 16,
                                   color: Colors.white,
                                 ),
                               )
                             : Container(
-                                width: 22,
-                                height: 22,
+                                width: 26,
+                                height: 26,
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
+                                  borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: const Color(0xFFD1D5DB),
-                                    width: 1.2,
+                                    width: 0.8,
                                   ),
                                 ),
                                 alignment: Alignment.center,

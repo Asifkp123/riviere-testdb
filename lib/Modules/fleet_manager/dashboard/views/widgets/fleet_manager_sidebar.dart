@@ -3,8 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'fleet_manager_profile_card.dart';
 
@@ -73,33 +71,6 @@ class FleetManagerSidebar extends StatelessWidget {
           ),
 
           const Spacer(),
-
-          // Log out Button
-          InkWell(
-            onTap: () {
-              callNextReplacement(const LoginScreenFleetManager(), context);
-            },
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.logout_rounded,
-                    color: red30000,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text_Widget(
-                    text: "Log out",
-                    fontSize: font13,
-                    fontweight: wt600,
-                    color: red30000,
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -124,10 +95,13 @@ class FleetManagerSidebar extends StatelessWidget {
               left: 0,
               child: Container(
                 width: 4,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0077D7),
-                  borderRadius: BorderRadius.circular(4),
+                height: 23,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF0077D7),
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(4),
+                    bottomRight: Radius.circular(4),
+                  ),
                 ),
               ),
             ),
