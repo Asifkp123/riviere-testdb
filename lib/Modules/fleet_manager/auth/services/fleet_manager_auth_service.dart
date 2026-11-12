@@ -22,13 +22,27 @@ class FleetManagerAuthService {
   /// Queries STAFF_DETAILS collection for a staff member with a Fleet Manager role.
   Future<Map<String, dynamic>?> getStaffDetails(String phoneNumber) async {
     try {
+      final String cleanPhone = phoneNumber.trim();
       QuerySnapshot snapshot = await _db
           .collection("STAFF_DETAILS")
-          .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+          .where("STAFF_PHONE_NUMBER", isEqualTo: cleanPhone)
           .where("STAFF_JOB_ROLE", isEqualTo: "Fleet Manager")
           .get();
 
-     
+      if (snapshot.docs.isNotEmpty) {
+        for (final doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          data['STAFF_ID'] = doc.id;
+          if (isStaffActive(data)) {
+            return data;
+          }
+        }
+        final doc = snapshot.docs.first;
+        final data = doc.data() as Map<String, dynamic>;
+        data['STAFF_ID'] = doc.id;
+        return data;
+      }
+
       return null;
     } catch (e) {
       debugPrint("Error fetching staff details for Fleet Manager: $e");

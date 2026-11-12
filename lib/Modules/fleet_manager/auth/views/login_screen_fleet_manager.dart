@@ -169,12 +169,14 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
                   child: TextFormField(
                     controller: authProvider.mobileController,
                     keyboardType: TextInputType.phone,
+                    maxLength: 13,
                     style: TextStyle(
                       fontSize: font15,
                       fontWeight: wt500,
                       color: black1111,
                     ),
                     decoration: InputDecoration(
+                      counterText: "",
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
                       hintText: "Enter Your Mobile Number",
