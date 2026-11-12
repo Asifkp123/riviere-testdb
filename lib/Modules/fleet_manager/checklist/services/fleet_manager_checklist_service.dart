@@ -78,7 +78,7 @@ class FleetManagerChecklistService {
   }
 
   /// Adds a new checklist item to FLEET_CHECKLIST.
-  /// Generates ITEM_ID in format: <itemCode>_<timestampMicroseconds> (e.g. 101_1792677799517859)
+  /// Generates ITEM_ID using DateTime.now().millisecondsSinceEpoch.toString()
   Future<void> addChecklistItem({
     required String title,
     required String description,
@@ -94,30 +94,15 @@ class FleetManagerChecklistService {
       final String userId = prefs.getString('userId') ?? '';
 
       int finalSortOrder = sortOrder ?? 1;
-      int itemCode = 101;
-
       final existing = await fetchChecklist();
       if (existing.isNotEmpty) {
         final maxOrder = existing
             .map((e) => e.sortOrder)
             .fold(0, (max, current) => current > max ? current : max);
         finalSortOrder = sortOrder ?? (maxOrder + 1);
-
-        int maxPrefix = 100;
-        for (final item in existing) {
-          final parts = item.itemId.split('_');
-          if (parts.isNotEmpty) {
-            final parsed = int.tryParse(parts.first);
-            if (parsed != null && parsed > maxPrefix) {
-              maxPrefix = parsed;
-            }
-          }
-        }
-        itemCode = maxPrefix + 1;
       }
 
-      final timestamp = DateTime.now().microsecondsSinceEpoch;
-      final String itemId = "${itemCode}_$timestamp";
+      final String itemId = DateTime.now().millisecondsSinceEpoch.toString();
 
       String photoUrl = '';
       if (photoFile != null) {
