@@ -137,6 +137,28 @@
     },
     {
       "site": "riviere-customercarelatest",
+      "public": "redirect-customercare",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "glob": "**",
+          "destination": "https://riviere-customercarelatest-new.web.app",
+          "type": 301
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "site": "riviere-customercarelatest-new",
       "public": "build/web",
       "ignore": [
         "firebase.json",

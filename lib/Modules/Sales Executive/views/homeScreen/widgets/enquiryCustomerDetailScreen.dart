@@ -36,6 +36,7 @@ class EnquiryCustomerDetailsScreen extends StatefulWidget {
       fromWhere,
       fromTasks,
       taskId;
+  final String? acknowledgmentStatus;
   final CustomerDetailsModel customerData;
   EnquiryCustomerDetailsScreen(
       {super.key,
@@ -48,7 +49,8 @@ class EnquiryCustomerDetailsScreen extends StatefulWidget {
       required this.fromWhere,
       required this.fromTasks,
       required this.taskId,
-      required this.customerData});
+      required this.customerData,
+      this.acknowledgmentStatus});
 
   @override
   State<EnquiryCustomerDetailsScreen> createState() =>
@@ -61,7 +63,8 @@ class _EnquiryCustomerDetailsScreenState
   void initState() {
     super.initState();
     print("OneTimeCustomer Status: ${widget.customerData.oneTimeCustomer}");
-    print("sasasasasasa StatusSSSSSSSSSSSSSSSSSSSS: ${widget.customerData.enquiryId}");
+    print(
+        "sasasasasasa StatusSSSSSSSSSSSSSSSSSSSS: ${widget.customerData.enquiryId}");
     print("sasasasasasa Status: ${widget.fromWhere}");
     print("sasasasasasa Status: ${widget.fromTasks}");
     print("sasasasasasa Status: ${widget.callType}");
@@ -264,29 +267,51 @@ class _EnquiryCustomerDetailsScreenState
                                                               "EXISTING_CUSTOMER" ||
                                                           widget.callType ==
                                                               "NEW_CONNECTION") {
-                                                        CustomerDetailsModel? fetched =
+                                                        CustomerDetailsModel?
+                                                            fetched =
                                                             await provider
                                                                 .getCustomerDetailsFromCustomers(widget
                                                                     .customerData
                                                                     .customerId);
                                                         if (fetched == null) {
-                                                          final targetId = widget.customerData.enquiryId.isNotEmpty
-                                                              ? widget.customerData.enquiryId
-                                                              : (widget.taskId.isNotEmpty
-                                                                  ? widget.taskId
-                                                                  : widget.customerData.customerId);
+                                                          final targetId = widget
+                                                                  .customerData
+                                                                  .enquiryId
+                                                                  .isNotEmpty
+                                                              ? widget
+                                                                  .customerData
+                                                                  .enquiryId
+                                                              : (widget.taskId
+                                                                      .isNotEmpty
+                                                                  ? widget
+                                                                      .taskId
+                                                                  : widget
+                                                                      .customerData
+                                                                      .customerId);
                                                           fetched = await provider
-                                                              .getCustomerDetailsFromEnquiriesDepositPrice(targetId);
-                                                          if (fetched == null && widget.taskId.isNotEmpty) {
+                                                              .getCustomerDetailsFromEnquiriesDepositPrice(
+                                                                  targetId);
+                                                          if (fetched == null &&
+                                                              widget.taskId
+                                                                  .isNotEmpty) {
                                                             fetched = await provider
-                                                                .getCustomerDetailsFromEnquiriesDepositPrice(widget.taskId);
+                                                                .getCustomerDetailsFromEnquiriesDepositPrice(
+                                                                    widget
+                                                                        .taskId);
                                                           }
-                                                          if (fetched == null && widget.customerData.customerId.isNotEmpty) {
+                                                          if (fetched == null &&
+                                                              widget
+                                                                  .customerData
+                                                                  .customerId
+                                                                  .isNotEmpty) {
                                                             fetched = await provider
-                                                                .getCustomerDetailsFromEnquiriesDepositPrice(widget.customerData.customerId);
+                                                                .getCustomerDetailsFromEnquiriesDepositPrice(widget
+                                                                    .customerData
+                                                                    .customerId);
                                                           }
                                                         }
-                                                        customerDetailsModel = fetched;
+                                                        customerDetailsModel =
+                                                            fetched;
                                                       } else {
                                                         customerDetailsModel =
                                                             await provider
@@ -354,7 +379,12 @@ class _EnquiryCustomerDetailsScreenState
                                                               ? widget
                                                                   .customerData
                                                                   .latitude
-                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.latitude ?? customerDetailsModel.latitude),
+                                                              : (parseLatLngFromUrlOrText(widget
+                                                                          .customerData
+                                                                          .buildingLocation)
+                                                                      ?.latitude ??
+                                                                  customerDetailsModel
+                                                                      .latitude),
                                                           longitude: (widget
                                                                       .customerData
                                                                       .longitude !=
@@ -362,7 +392,12 @@ class _EnquiryCustomerDetailsScreenState
                                                               ? widget
                                                                   .customerData
                                                                   .longitude
-                                                              : (parseLatLngFromUrlOrText(widget.customerData.buildingLocation)?.longitude ?? customerDetailsModel.longitude),
+                                                              : (parseLatLngFromUrlOrText(widget
+                                                                          .customerData
+                                                                          .buildingLocation)
+                                                                      ?.longitude ??
+                                                                  customerDetailsModel
+                                                                      .longitude),
                                                           landMark: widget
                                                               .customerData
                                                               .landMark,
@@ -413,6 +448,10 @@ class _EnquiryCustomerDetailsScreenState
                                                             logId: '',
                                                             isFromCustReq:
                                                                 false,
+                                                            acknowledgmentStatus:
+                                                                widget.acknowledgmentStatus ??
+                                                                    provider
+                                                                        .taskAcknowledgmentStatus,
                                                           ),
                                                           context,
                                                         );
@@ -726,7 +765,8 @@ class _EnquiryCustomerDetailsScreenState
                             sizedBoxHT5,
                             InkWell(
                               onTap: () {
-                                final bLoc = widget.customerData.buildingLocation;
+                                final bLoc =
+                                    widget.customerData.buildingLocation;
                                 if (isGoogleMapsUrl(bLoc)) {
                                   openGoogleMapsLocation(bLoc);
                                 }
@@ -736,15 +776,18 @@ class _EnquiryCustomerDetailsScreenState
                                 children: [
                                   Flexible(
                                     child: Text_Widget(
-                                        text: widget.customerData.buildingLocation
-                                                .isNotEmpty
-                                            ? widget.customerData.buildingLocation
+                                        text: widget.customerData
+                                                .buildingLocation.isNotEmpty
+                                            ? widget
+                                                .customerData.buildingLocation
                                             : 'Nil',
                                         fontSize: font14),
                                   ),
-                                  if (isGoogleMapsUrl(widget.customerData.buildingLocation)) ...[
+                                  if (isGoogleMapsUrl(widget
+                                      .customerData.buildingLocation)) ...[
                                     const SizedBox(width: 4),
-                                    const Icon(Icons.open_in_new, size: 14, color: Color(0xFF3F9DD1)),
+                                    const Icon(Icons.open_in_new,
+                                        size: 14, color: Color(0xFF3F9DD1)),
                                   ],
                                 ],
                               ),
@@ -2252,7 +2295,12 @@ class _EnquiryCustomerDetailsScreenState
                                 sizedBoxWT10,
                                 Expanded(
                                   child: PrimaryButton_Widget(
-                                      text: 'Continue',
+                                      text: ((widget.acknowledgmentStatus ??
+                                                  provider
+                                                      .taskAcknowledgmentStatus) ==
+                                              'ACCEPTED')
+                                          ? 'Save & Continue'
+                                          : 'Continue',
                                       width: double.infinity,
                                       onPressed: () async {
                                         // if(!provider.isNotFollowUp){
