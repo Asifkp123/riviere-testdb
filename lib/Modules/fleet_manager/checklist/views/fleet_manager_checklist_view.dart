@@ -381,28 +381,79 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                     ],
                   ),
                   const Spacer(),
-                  if (provider.isReordering)
-                    const Padding(
-                      padding: EdgeInsets.only(right: 8),
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFF0077D7),
+                  if (provider.hasOrderChanged || provider.isSavingOrder) ...[
+                    TextButton(
+                      onPressed: provider.isSavingOrder
+                          ? null
+                          : () => provider.cancelOrderChanges(),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFF6B7280),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        minimumSize: const Size(0, 32),
+                      ),
+                      child: const Text(
+                        "Discard",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.more_horiz,
-                      color: Color(0xFF9CA3AF),
-                      size: 20,
+                    const SizedBox(width: 6),
+                    SizedBox(
+                      height: 32,
+                      child: ElevatedButton.icon(
+                        onPressed: provider.isSavingOrder
+                            ? null
+                            : () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final success = await provider.saveOrder();
+                                if (context.mounted) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        success
+                                            ? "Checklist order saved successfully"
+                                            : (provider.errorMessage ??
+                                                "Failed to save checklist order"),
+                                      ),
+                                      backgroundColor: success
+                                          ? const Color(0xFF10B981)
+                                          : const Color(0xFFEF4444),
+                                    ),
+                                  );
+                                }
+                              },
+                        icon: provider.isSavingOrder
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.check, size: 15),
+                        label: Text(
+                          provider.isSavingOrder ? "Saving..." : "Save order",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0077D7),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
+                    const SizedBox(width: 8),
+                  ],
                 ],
               ),
 
@@ -460,20 +511,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                   physics: const NeverScrollableScrollPhysics(),
                   buildDefaultDragHandles: false,
                   itemCount: items.length,
-                  onReorder: (oldIndex, newIndex) async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final success =
-                        await provider.reorderItems(oldIndex, newIndex);
-                    if (!success &&
-                        provider.errorMessage != null &&
-                        context.mounted) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(provider.errorMessage!),
-                          backgroundColor: const Color(0xFFEF4444),
-                        ),
-                      );
-                    }
+                  onReorder: (oldIndex, newIndex) {
+                    provider.reorderItems(oldIndex, newIndex);
                   },
                   proxyDecorator:
                       (Widget child, int index, Animation<double> animation) {
@@ -496,7 +535,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                         description: item.description,
                         icon: item.icon,
                         isSelected: index == provider.selectedItemIndex,
-                        dragIndex: provider.isReordering ? null : index,
+                        dragIndex: provider.isSavingOrder ? null : index,
                         onTap: () {
                           provider.setSelectedItemIndex(index);
                           provider.setViewingItem(item);

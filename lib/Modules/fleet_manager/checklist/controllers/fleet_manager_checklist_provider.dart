@@ -16,9 +16,11 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   }
 
   List<FleetChecklistModel> _items = [];
+  List<FleetChecklistModel> _originalItems = [];
   bool _isLoading = true;
   bool _isSaving = false;
-  bool _isReordering = false;
+  bool _isSavingOrder = false;
+  bool _hasOrderChanged = false;
   String? _errorMessage;
   int _selectedItemIndex = 0;
   FleetChecklistModel? _viewingItem;
@@ -26,7 +28,9 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   List<FleetChecklistModel> get items => _items;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
-  bool get isReordering => _isReordering;
+  bool get isSavingOrder => _isSavingOrder;
+  bool get isReordering => _isSavingOrder;
+  bool get hasOrderChanged => _hasOrderChanged;
   String? get errorMessage => _errorMessage;
   int get selectedItemIndex => _selectedItemIndex;
   FleetChecklistModel? get viewingItem => _viewingItem;
@@ -39,10 +43,12 @@ class FleetManagerChecklistProvider with ChangeNotifier {
     _subscription?.cancel();
     _subscription = _service.streamChecklist().listen(
       (checklist) {
-        // Skip updating _items while local drag reorder is in progress to avoid flicker
-        if (_isReordering) return;
+        // Do not overwrite local drag changes if user has unsaved order changes or is saving
+        if (_hasOrderChanged || _isSavingOrder) return;
 
-        _items = checklist;
+        _items = List<FleetChecklistModel>.from(checklist);
+        _originalItems = List<FleetChecklistModel>.from(checklist);
+        _hasOrderChanged = false;
         _isLoading = false;
         _errorMessage = null;
 
@@ -166,92 +172,109 @@ class FleetManagerChecklistProvider with ChangeNotifier {
     }
   }
 
-  /// Reorders items in the checklist locally and updates Firestore with new sequential SORT_ORDER.
+  /// Reorders items in the checklist locally in memory.
   /// Assigns sequential SORT_ORDER values starting from 1.
-  /// Updates UI immediately (optimistic UI update).
-  /// Reverts to previous order on Firestore error and prevents conflicting reorder operations.
-  Future<bool> reorderItems(int oldIndex, int newIndex) async {
-    // Prevent conflicting concurrent reorder operations
-    if (_isReordering) return false;
-    if (oldIndex < 0 || oldIndex >= _items.length) return false;
-    if (newIndex < 0 || newIndex > _items.length) return false;
+  /// Does not write to Firestore until [saveOrder] is explicitly called.
+  void reorderItems(int oldIndex, int newIndex) {
+    if (_isSavingOrder) return;
+    if (oldIndex < 0 || oldIndex >= _items.length) return;
+    if (newIndex < 0 || newIndex > _items.length) return;
 
     // Flutter ReorderableListView contract: when moving down, newIndex is 1 greater
     if (oldIndex < newIndex) {
       newIndex -= 1;
     }
-    if (oldIndex == newIndex) return true;
+    if (oldIndex == newIndex) return;
 
-    // Snapshot previous state for rollback on error
-    final previousItems = List<FleetChecklistModel>.from(_items);
+    // Immediate local UI update
+    final item = _items.removeAt(oldIndex);
+    _items.insert(newIndex, item);
 
-    _isReordering = true;
+    // Re-assign sequential SORT_ORDER starting from 1
+    for (int i = 0; i < _items.length; i++) {
+      _items[i] = _items[i].copyWith(sortOrder: i + 1);
+    }
+
+    // Keep viewingItem / selectedItemIndex in sync if an item is selected
+    if (_viewingItem != null) {
+      final idx = _items.indexWhere((e) => e.itemId == _viewingItem!.itemId);
+      if (idx != -1) {
+        _selectedItemIndex = idx;
+        _viewingItem = _items[idx];
+      }
+    }
+
+    _hasOrderChanged = _checkIfOrderChanged();
+    notifyListeners();
+  }
+
+  /// Cancels pending order changes and reverts back to the original order from Firestore.
+  void cancelOrderChanges() {
+    if (_isSavingOrder) return;
+    _items = List<FleetChecklistModel>.from(_originalItems);
+    _hasOrderChanged = false;
+
+    if (_viewingItem != null) {
+      final idx = _items.indexWhere((e) => e.itemId == _viewingItem!.itemId);
+      if (idx != -1) {
+        _selectedItemIndex = idx;
+        _viewingItem = _items[idx];
+      }
+    }
+
+    notifyListeners();
+  }
+
+  /// Saves the current checklist order to Firestore.
+  /// Updates only the affected items whose SORT_ORDER has changed.
+  Future<bool> saveOrder() async {
+    if (_isSavingOrder || !_hasOrderChanged) return false;
+
+    _isSavingOrder = true;
     _errorMessage = null;
+    notifyListeners();
 
     try {
-      // 1. Immediate optimistic UI update
-      final item = _items.removeAt(oldIndex);
-      _items.insert(newIndex, item);
-
-      // Re-assign sequential SORT_ORDER starting from 1
-      for (int i = 0; i < _items.length; i++) {
-        _items[i] = _items[i].copyWith(sortOrder: i + 1);
-      }
-
-      // Keep viewingItem / selectedItemIndex in sync if an item is selected
-      if (_viewingItem != null) {
-        final idx = _items.indexWhere((e) => e.itemId == _viewingItem!.itemId);
-        if (idx != -1) {
-          _selectedItemIndex = idx;
-          _viewingItem = _items[idx];
-        }
-      }
-
-      // Notify UI immediately so the drag-drop feedback is instant
-      notifyListeners();
-
-      // 2. Determine affected items whose SORT_ORDER has changed in Firestore
+      // Determine affected items whose SORT_ORDER has changed compared to _originalItems
       final Map<String, int> affectedItems = {};
       for (int i = 0; i < _items.length; i++) {
         final currentItem = _items[i];
-        final previousItem = previousItems.firstWhere(
+        final origItem = _originalItems.firstWhere(
           (e) => e.itemId == currentItem.itemId,
           orElse: () => currentItem,
         );
 
-        if (previousItem.sortOrder != currentItem.sortOrder) {
+        if (origItem.sortOrder != currentItem.sortOrder) {
           affectedItems[currentItem.itemId] = currentItem.sortOrder;
         }
       }
 
-      // If no document needs updating in Firestore, finish early
-      if (affectedItems.isEmpty) {
-        return true;
+      if (affectedItems.isNotEmpty) {
+        await _service.updateItemsSortOrder(affectedItems);
       }
 
-      // 3. Persist affected items' new SORT_ORDER to Firestore using ITEM_ID
-      await _service.updateItemsSortOrder(affectedItems);
+      // Update baseline to match saved state
+      _originalItems = List<FleetChecklistModel>.from(_items);
+      _hasOrderChanged = false;
       return true;
     } catch (e) {
-      debugPrint("Error updating checklist sort order in provider: $e");
-      // Rollback to previous order on error
-      _items = previousItems;
-      _errorMessage = "Failed to update item order: $e";
-
-      if (_viewingItem != null) {
-        final idx = _items.indexWhere((e) => e.itemId == _viewingItem!.itemId);
-        if (idx != -1) {
-          _selectedItemIndex = idx;
-          _viewingItem = _items[idx];
-        }
-      }
-
-      notifyListeners();
+      debugPrint("Error saving checklist order in provider: $e");
+      _errorMessage = e.toString();
       return false;
     } finally {
-      _isReordering = false;
+      _isSavingOrder = false;
       notifyListeners();
     }
+  }
+
+  bool _checkIfOrderChanged() {
+    if (_items.length != _originalItems.length) return true;
+    for (int i = 0; i < _items.length; i++) {
+      if (_items[i].itemId != _originalItems[i].itemId) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @override
