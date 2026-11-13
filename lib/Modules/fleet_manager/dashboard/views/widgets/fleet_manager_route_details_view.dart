@@ -166,8 +166,12 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               ),
             ],
           ),
-          child: isDesktop
-              ? Row(
+          child: LayoutBuilder(
+            builder: (context, bannerConstraints) {
+              final bool isWideBanner = bannerConstraints.maxWidth >= 760;
+
+              if (isWideBanner) {
+                return Row(
                   children: [
                     // Purple Icon Container
                     Container(
@@ -301,74 +305,78 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                     // Status Badge
                     _buildRouteStatusBadge(route.status),
                   ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          height: 40,
-                          width: 40,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEDE9FE),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          alignment: Alignment.center,
-                          child: SvgPicture.asset(
-                            "assets/fleet_manager/fleetdr.svg",
-                            width: 20,
-                            height: 20,
-                          ),
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE9FE),
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                "ROUTE DETAILS",
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0077D7),
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                route.routeNo,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF111827),
-                                ),
-                              ),
-                            ],
-                          ),
+                        alignment: Alignment.center,
+                        child: SvgPicture.asset(
+                          "assets/fleet_manager/fleetdr.svg",
+                          width: 20,
+                          height: 20,
                         ),
-                        _buildRouteStatusBadge(route.status),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    const Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: Color(0xFFF3F4F6),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 12,
-                      children: [
-                        _buildDetailColumn("STAFF", route.staff, isStaff: true),
-                        _buildDetailColumn("DAY", route.day),
-                        _buildDetailColumn("DATE", route.date),
-                        _buildDetailColumn("VEHICLE", route.vehicle),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "ROUTE DETAILS",
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0077D7),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              route.routeNo,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _buildRouteStatusBadge(route.status),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFF3F4F6),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 24,
+                    runSpacing: 12,
+                    children: [
+                      _buildDetailColumn("STAFF", route.staff, isStaff: true),
+                      _buildDetailColumn("DAY", route.day),
+                      _buildDetailColumn("DATE", route.date),
+                      _buildDetailColumn("VEHICLE", route.vehicle),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
 
         const SizedBox(height: 24),
