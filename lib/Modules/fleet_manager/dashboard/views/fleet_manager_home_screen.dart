@@ -8,6 +8,7 @@ import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
 import 'widgets/fleet_manager_route_table.dart';
 import 'widgets/fleet_manager_route_details_view.dart';
+import 'widgets/fleet_manager_responsive_helper.dart';
 
 
 class FleetManagerDashboardView extends StatefulWidget {
@@ -108,8 +109,16 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   Widget build(BuildContext context) {
     return Consumer<FleetManagerDashboardProvider>(
       builder: (context, dashboardProvider, child) {
+        final isDesktop = FleetResponsive.isDesktop(context);
+        final isMobile = FleetResponsive.isMobile(context);
+        final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
+        final verticalPadding = isDesktop ? 28.0 : (isMobile ? 16.0 : 20.0);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: verticalPadding,
+          ),
           child: _selectedRoute != null
               ? FleetManagerRouteDetailsView(
                   route: _selectedRoute!,
@@ -119,13 +128,17 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     });
                   },
                 )
-              : _buildDashboardHome(dashboardProvider),
+              : _buildDashboardHome(dashboardProvider, isDesktop, isMobile),
         );
       },
     );
   }
 
-  Widget _buildDashboardHome(FleetManagerDashboardProvider dashboardProvider) {
+  Widget _buildDashboardHome(
+    FleetManagerDashboardProvider dashboardProvider,
+    bool isDesktop,
+    bool isMobile,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -135,43 +148,84 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
         const SizedBox(height: 24),
 
         // 2. Metric / KPI Cards
-        const Row(
-          children: [
-            FleetManagerMetricCard(
-              svgAsset: "assets/fleet_manager/fleetdr.svg",
-              iconBgColor: Color(0xFFEDE9FE),
-              title: "Total Drivers",
-              count: "128",
-            ),
-            SizedBox(width: 16),
-            FleetManagerMetricCard(
-              svgAsset: "assets/fleet_manager/Icon.svg",
-              iconBgColor: Color(0xFFFEF3C7),
-              title: "Pending Today's Checklist",
-              count: "36",
-            ),
-            SizedBox(width: 16),
-            FleetManagerMetricCard(
-              svgAsset: "assets/fleet_manager/alert-01.svg",
-              iconBgColor: Color(0xFFFEE2E2),
-              title: "Reported Faults Today",
-              count: "92",
-            ),
-            SizedBox(width: 16),
-            FleetManagerMetricCard(
-              svgAsset: "assets/fleet_manager/camera-01.svg",
-              iconBgColor: Color(0xFFE0F2FE),
-              title: "Extra Comments",
-              count: "92",
-            ),
-          ],
-        ),
+        if (isDesktop)
+          const Row(
+            children: [
+              FleetManagerMetricCard(
+                svgAsset: "assets/fleet_manager/fleetdr.svg",
+                iconBgColor: Color(0xFFEDE9FE),
+                title: "Total Drivers",
+                count: "128",
+              ),
+              SizedBox(width: 16),
+              FleetManagerMetricCard(
+                svgAsset: "assets/fleet_manager/Icon.svg",
+                iconBgColor: Color(0xFFFEF3C7),
+                title: "Pending Today's Checklist",
+                count: "36",
+              ),
+              SizedBox(width: 16),
+              FleetManagerMetricCard(
+                svgAsset: "assets/fleet_manager/alert-01.svg",
+                iconBgColor: Color(0xFFFEE2E2),
+                title: "Reported Faults Today",
+                count: "92",
+              ),
+              SizedBox(width: 16),
+              FleetManagerMetricCard(
+                svgAsset: "assets/fleet_manager/camera-01.svg",
+                iconBgColor: Color(0xFFE0F2FE),
+                title: "Extra Comments",
+                count: "92",
+              ),
+            ],
+          )
+        else
+          Column(
+            children: [
+              Row(
+                children: [
+                  const FleetManagerMetricCard(
+                    svgAsset: "assets/fleet_manager/fleetdr.svg",
+                    iconBgColor: Color(0xFFEDE9FE),
+                    title: "Total Drivers",
+                    count: "128",
+                  ),
+                  SizedBox(width: isMobile ? 10 : 14),
+                  const FleetManagerMetricCard(
+                    svgAsset: "assets/fleet_manager/Icon.svg",
+                    iconBgColor: Color(0xFFFEF3C7),
+                    title: "Pending Today's Checklist",
+                    count: "36",
+                  ),
+                ],
+              ),
+              SizedBox(height: isMobile ? 10 : 14),
+              Row(
+                children: [
+                  const FleetManagerMetricCard(
+                    svgAsset: "assets/fleet_manager/alert-01.svg",
+                    iconBgColor: Color(0xFFFEE2E2),
+                    title: "Reported Faults Today",
+                    count: "92",
+                  ),
+                  SizedBox(width: isMobile ? 10 : 14),
+                  const FleetManagerMetricCard(
+                    svgAsset: "assets/fleet_manager/camera-01.svg",
+                    iconBgColor: Color(0xFFE0F2FE),
+                    title: "Extra Comments",
+                    count: "92",
+                  ),
+                ],
+              ),
+            ],
+          ),
 
         const SizedBox(height: 24),
 
         // 3. Route Checklist Card
         Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0)),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),

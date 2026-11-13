@@ -10,6 +10,7 @@ import 'package:riviere/Modules/fleet_manager/checklist/models/fleet_checklist_m
 import 'package:riviere/Modules/fleet_manager/checklist/views/widget/checklist_item_widget.dart';
 import 'package:riviere/Modules/fleet_manager/checklist/views/widget/fleet_manager_add_item_dialog.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../dashboard/views/widgets/fleet_manager_responsive_helper.dart';
 
 class FleetManagerChecklistView extends StatefulWidget {
   const FleetManagerChecklistView({super.key});
@@ -179,11 +180,17 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     return Consumer<FleetManagerChecklistProvider>(
       builder: (context, provider, child) {
         final viewingItem = provider.viewingItem;
+        final isDesktop = FleetResponsive.isDesktop(context);
+        final isMobile = FleetResponsive.isMobile(context);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 32 : (isMobile ? 14 : 20),
+            vertical: isDesktop ? 28 : (isMobile ? 16 : 20),
+          ),
           child: viewingItem != null
-              ? _buildItemDetailView(context, provider, viewingItem)
-              : _buildListView(context, provider),
+              ? _buildItemDetailView(context, provider, viewingItem, isDesktop, isMobile)
+              : _buildListView(context, provider, isDesktop, isMobile),
         );
       },
     );
@@ -192,77 +199,133 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
   Widget _buildListView(
     BuildContext context,
     FleetManagerChecklistProvider provider,
+    bool isDesktop,
+    bool isMobile,
   ) {
     final items = provider.items;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Header with Title on Left and "Add item" Button on Right
+        // 1. Header with Title on Left and "Add item" Button
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Checklist management",
-                        fontSize: font22,
-                        fontweight: wt700,
-                        color: black1111,
-                      ),
-                      const SizedBox(height: 4),
-                      Text_Widget(
-                        text:
-                            "Create and maintain the standard route inspection checklist.",
-                        fontSize: font13,
-                        fontweight: wt400,
-                        color: grey7070,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 138.6,
-                  height: 42,
-                  child: ElevatedButton(
-                    onPressed: () => _showAddItemDialog(context, provider),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0077D7),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 17),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        side: const BorderSide(
-                          color: Color(0xFF0077D7),
-                          width: 0.8,
-                        ),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
+            if (isDesktop)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.add, size: 18, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          "Add item",
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                        Text_Widget(
+                          text: "Checklist management",
+                          fontSize: font22,
+                          fontweight: wt700,
+                          color: black1111,
+                        ),
+                        const SizedBox(height: 4),
+                        Text_Widget(
+                          text:
+                              "Create and maintain the standard route inspection checklist.",
+                          fontSize: font13,
+                          fontweight: wt400,
+                          color: grey7070,
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
+                  SizedBox(
+                    width: 138.6,
+                    height: 42,
+                    child: ElevatedButton(
+                      onPressed: () => _showAddItemDialog(context, provider),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0077D7),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 17),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          side: const BorderSide(
+                            color: Color(0xFF0077D7),
+                            width: 0.8,
+                          ),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.add, size: 18, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            "Add item",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Checklist management",
+                    fontSize: isMobile ? font18 : font22,
+                    fontweight: wt700,
+                    color: black1111,
+                  ),
+                  const SizedBox(height: 4),
+                  Text_Widget(
+                    text:
+                        "Create and maintain the standard route inspection checklist.",
+                    fontSize: font12,
+                    fontweight: wt400,
+                    color: grey7070,
+                  ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      height: 38,
+                      child: ElevatedButton(
+                        onPressed: () => _showAddItemDialog(context, provider),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0077D7),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add, size: 16, color: Colors.white),
+                            SizedBox(width: 6),
+                            Text(
+                              "Add item",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             const SizedBox(height: 18),
             const Divider(
               height: 1,
@@ -276,7 +339,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
         // 2. Checklist Definitions Card
         Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isDesktop ? 24 : 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -413,6 +476,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     BuildContext context,
     FleetManagerChecklistProvider provider,
     FleetChecklistModel item,
+    bool isDesktop,
+    bool isMobile,
   ) {
     final itemIndex = provider.items.indexWhere((e) => e.itemId == item.itemId);
     final itemNumber = itemIndex >= 0 ? itemIndex + 1 : item.sortOrder;
@@ -473,7 +538,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         // 2. Main Detail Card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(isDesktop ? 28 : (isMobile ? 16 : 20)),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -677,79 +742,84 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
               const SizedBox(height: 36),
 
-              // Bottom Actions: Delete & Edit item
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // Delete Button
-                  InkWell(
-                    onTap: provider.isSaving
-                        ? null
-                        : () => _confirmDeleteItem(context, provider, item),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.delete_outline_rounded,
-                            size: 16,
-                            color: Color(0xFFEF4444),
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            "Delete",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+              // Bottom Actions: Delete & Edit item (Wrap for responsive layout)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    // Delete Button
+                    InkWell(
+                      onTap: provider.isSaving
+                          ? null
+                          : () => _confirmDeleteItem(context, provider, item),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF2F2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
                               color: Color(0xFFEF4444),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 6),
+                            Text(
+                              "Delete",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFFEF4444),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(width: 12),
-
-                  // Edit item Button
-                  ElevatedButton.icon(
-                    onPressed: provider.isSaving
-                        ? null
-                        : () => _showEditItemDialog(context, provider, item),
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                    label: const Text(
-                      "Edit item",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    // Edit item Button
+                    ElevatedButton.icon(
+                      onPressed: provider.isSaving
+                          ? null
+                          : () => _showEditItemDialog(context, provider, item),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 16,
                         color: Colors.white,
                       ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0077D7),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                      label: const Text(
+                        "Edit item",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 11,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0077D7),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 11,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

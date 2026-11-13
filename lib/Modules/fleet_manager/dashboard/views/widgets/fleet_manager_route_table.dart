@@ -46,179 +46,252 @@ class FleetManagerRouteTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Table Header
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
+    const double minTableWidth = 720.0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isHorizontalScrollNeeded =
+            constraints.maxWidth < minTableWidth;
+        final double tableWidth = isHorizontalScrollNeeded
+            ? minTableWidth
+            : constraints.maxWidth;
+
+        final Widget tableContent = SizedBox(
+          width: tableWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeaderCell("Sl No", flex: 1),
-              _buildHeaderCell("Route No.", flex: 2),
-              _buildHeaderCell("Day", flex: 2),
-              _buildHeaderCell("Date", flex: 2),
-              _buildHeaderCell("Status", flex: 2),
-              _buildHeaderCell("Vehicle", flex: 2),
-              _buildHeaderCell("Staff", flex: 3),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 6),
-
-        // Table Rows
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          separatorBuilder: (context, index) => const Divider(
-            height: 1,
-            color: Color(0xFFF3F4F6),
-          ),
-          itemBuilder: (context, index) {
-            final item = items[index];
-            return InkWell(
-              onTap: onRouteTap != null ? () => onRouteTap!(item) : null,
-              hoverColor: const Color(0xFFF9FAFB),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              // Table Header
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Row(
                   children: [
-                    Expanded(
-                      flex: 1,
-                      child: Text_Widget(
-                        text: item.slNo.toString(),
-                        fontSize: font12,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text_Widget(
-                        text: item.routeNo,
-                        fontSize: font12,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text_Widget(
-                        text: item.day,
-                        fontSize: font12,
-                        fontweight: wt400,
-                        color: grey7070,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text_Widget(
-                        text: item.date,
-                        fontSize: font12,
-                        fontweight: wt400,
-                        color: grey7070,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _buildStatusBadge(item.status),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: Text_Widget(
-                        text: item.vehicle,
-                        fontSize: font12,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 3,
-                      child: Text_Widget(
-                        text: item.staff,
-                        fontSize: font12,
-                        fontweight: wt400,
-                        color: grey7070,
-                      ),
-                    ),
+                    _buildHeaderCell("Sl No", flex: 1),
+                    _buildHeaderCell("Route No.", flex: 2),
+                    _buildHeaderCell("Day", flex: 2),
+                    _buildHeaderCell("Date", flex: 2),
+                    _buildHeaderCell("Status", flex: 2),
+                    _buildHeaderCell("Vehicle", flex: 2),
+                    _buildHeaderCell("Staff", flex: 3),
                   ],
                 ),
               ),
-            );
-          },
-        ),
 
-        const SizedBox(height: 16),
+              const SizedBox(height: 6),
 
-        // Pagination Bar
-        Row(
+              // Table Rows
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: items.length,
+                separatorBuilder: (context, index) => const Divider(
+                  height: 1,
+                  color: Color(0xFFF3F4F6),
+                ),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  return InkWell(
+                    onTap:
+                        onRouteTap != null ? () => onRouteTap!(item) : null,
+                    hoverColor: const Color(0xFFF9FAFB),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 1,
+                            child: Text_Widget(
+                              text: item.slNo.toString(),
+                              fontSize: font12,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text_Widget(
+                              text: item.routeNo,
+                              fontSize: font12,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text_Widget(
+                              text: item.day,
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: grey7070,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text_Widget(
+                              text: item.date,
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: grey7070,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _buildStatusBadge(item.status),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text_Widget(
+                              text: item.vehicle,
+                              fontSize: font12,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: Text_Widget(
+                              text: item.staff,
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: grey7070,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text_Widget(
-              text: "Showing 1–${items.length} of 60 routes",
-              fontSize: font11,
-              fontweight: wt400,
-              color: grey7070,
-            ),
-            const Spacer(),
+            // If screen is smaller than min table width, enable smooth horizontal scrolling
+            if (isHorizontalScrollNeeded)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: tableContent,
+              )
+            else
+              tableContent,
 
-            // Previous Button <
-            InkWell(
-              onTap: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                ),
-                child: Icon(
-                  Icons.chevron_left,
-                  size: 16,
-                  color: currentPage > 1 ? black1111 : const Color(0xFFD1D5DB),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
+            const SizedBox(height: 16),
 
-            // Page 1
-            _buildPageButton(1),
-            const SizedBox(width: 6),
-
-            // Page 2
-            _buildPageButton(2),
-            const SizedBox(width: 6),
-
-            // Next Button >
-            InkWell(
-              onTap: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
-              borderRadius: BorderRadius.circular(6),
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                ),
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 16,
-                  color: currentPage < totalPages ? black1111 : const Color(0xFFD1D5DB),
-                ),
-              ),
-            ),
+            // Pagination Bar (Responsive for narrow screens)
+            _buildPaginationBar(isNarrow: constraints.maxWidth < 450),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildPaginationBar({required bool isNarrow}) {
+    final paginationButtons = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Previous Button <
+        InkWell(
+          onTap:
+              currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Icon(
+              Icons.chevron_left,
+              size: 16,
+              color:
+                  currentPage > 1 ? black1111 : const Color(0xFFD1D5DB),
+            ),
+          ),
         ),
+        const SizedBox(width: 6),
+
+        // Page 1
+        _buildPageButton(1),
+        const SizedBox(width: 6),
+
+        // Page 2
+        _buildPageButton(2),
+        const SizedBox(width: 6),
+
+        // Next Button >
+        InkWell(
+          onTap: currentPage < totalPages
+              ? () => onPageChanged(currentPage + 1)
+              : null,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFE5E7EB)),
+            ),
+            child: Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: currentPage < totalPages
+                  ? black1111
+                  : const Color(0xFFD1D5DB),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (isNarrow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(
+            text: "Showing 1–${items.length} of 60 routes",
+            fontSize: font11,
+            fontweight: wt400,
+            color: grey7070,
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: paginationButtons,
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        Text_Widget(
+          text: "Showing 1–${items.length} of 60 routes",
+          fontSize: font11,
+          fontweight: wt400,
+          color: grey7070,
+        ),
+        const Spacer(),
+        paginationButtons,
       ],
     );
   }
