@@ -1466,6 +1466,12 @@ class _BuildingLocationField extends StatelessWidget {
               showLinkIcon: true,
               latitude: data.lat,
               longitude: data.lng,
+              onLocationPicked:
+                  (LatLng location, String address, String streetName) {
+                provider.pickLocationLatAndLong(location, address);
+                provider.enquiryCustomerStreetCt.text = streetName;
+                Navigator.pop(context);
+              },
               onPressed: () {
                 callNext(DetailedMapScreen(
                   initialLocation: (data.lat != 0 && data.lng != 0)

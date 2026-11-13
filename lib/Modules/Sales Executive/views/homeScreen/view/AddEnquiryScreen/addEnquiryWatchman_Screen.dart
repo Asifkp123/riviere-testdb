@@ -894,6 +894,12 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
               showLinkIcon: true,
               latitude: provider.enquiryBuildingLocationLatitude,
               longitude: provider.enquiryBuildingLocationLongitude,
+              onLocationPicked:
+                  (LatLng location, String address, String streetName) {
+                provider.pickLocationLatAndLong(location, address);
+                provider.enquiryCustomerStreetCt.text = streetName;
+                Navigator.pop(context);
+              },
               onPressed: () {
                 callNext(DetailedMapScreen(
                   initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)

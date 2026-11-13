@@ -1108,6 +1108,12 @@ class _AddEnquiryCamp_ScreenState
               showLinkIcon: true,
               latitude: provider.enquiryBuildingLocationLatitude,
               longitude: provider.enquiryBuildingLocationLongitude,
+              onLocationPicked:
+                  (LatLng location, String address, String streetName) {
+                provider.pickLocationLatAndLong(location, address);
+                provider.enquiryCustomerStreetCt.text = streetName;
+                Navigator.pop(context);
+              },
               onPressed: () {
                 callNext(
                     DetailedMapScreen(
