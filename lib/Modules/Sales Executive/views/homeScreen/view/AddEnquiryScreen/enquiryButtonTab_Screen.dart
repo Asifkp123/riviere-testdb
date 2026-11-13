@@ -33,6 +33,7 @@ class EnquiryButtonTabScreen extends StatefulWidget {
   final bool isFromTask;
   final bool isFromCustReq;
   final String logId;
+  final String? acknowledgmentStatus;
   EnquiryButtonTabScreen({
     super.key,
     required this.callType,
@@ -50,6 +51,7 @@ class EnquiryButtonTabScreen extends StatefulWidget {
     required this.isFromTask,
     required this.isFromCustReq,
     required this.logId,
+    this.acknowledgmentStatus,
   });
 
   @override
@@ -484,6 +486,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                               customerId: widget.customerId,
                               callType: widget.callType,
                               isFromCustReq: widget.isFromCustReq,
+                              acknowledgmentStatus: widget.acknowledgmentStatus,
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
@@ -505,6 +508,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                   customerId: widget.customerId,
                                   callType: widget.callType,
                                   isFromCustReq: widget.isFromCustReq,
+                                  acknowledgmentStatus: widget.acknowledgmentStatus,
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
@@ -526,6 +530,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                       customerId: widget.customerId,
                                       callType: widget.callType,
                                       isFromCustReq: widget.isFromCustReq,
+                                      acknowledgmentStatus: widget.acknowledgmentStatus,
                                     )
                                   : value.currentIndexName == "Camp Customer"
                                       ? AddEnquiryCamp_Screen(
@@ -547,6 +552,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                           customerId: widget.customerId,
                                           callType: widget.callType,
                                           isFromCustReq: widget.isFromCustReq,
+                                          acknowledgmentStatus: widget.acknowledgmentStatus,
                                         )
                                       : AddEnquiryShop_Screen(
                                           logId: widget.logId.isEmpty ? widget.taskId : widget.logId,
@@ -567,6 +573,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                           customerId: widget.customerId,
                                           callType: widget.callType,
                                           isFromCustReq: widget.isFromCustReq,
+                                          acknowledgmentStatus: widget.acknowledgmentStatus,
                                         );
                     },
                   ),

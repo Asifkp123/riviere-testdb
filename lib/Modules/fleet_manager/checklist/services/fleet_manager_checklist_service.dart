@@ -49,27 +49,74 @@ class FleetManagerChecklistService {
     }
   }
 
+  /// Updates the SORT_ORDER field for multiple checklist items in Firestore using batch write.
+  /// Identifies documents using their ITEM_ID (document ID).
+  Future<void> updateItemsSortOrder(Map<String, int> itemSortOrders) async {
+    if (itemSortOrders.isEmpty) return;
+
+    try {
+      WriteBatch batch = _db.batch();
+      int opCount = 0;
+
+      for (final entry in itemSortOrders.entries) {
+        final docRef = _db.collection(collectionName).doc(entry.key);
+        batch.update(docRef, {
+          'SORT_ORDER': entry.value,
+        });
+        opCount++;
+
+        if (opCount >= 400) {
+          await batch.commit();
+          batch = _db.batch();
+          opCount = 0;
+        }
+      }
+
+      if (opCount > 0) {
+        await batch.commit();
+      }
+    } catch (e) {
+      debugPrint("Error updating checklist items sort order: $e");
+      rethrow;
+    }
+  }
+
   /// Uploads reference photo to Firebase Storage and returns download URL.
   Future<String> uploadPhoto(PlatformFile file, String itemId) async {
     try {
-      final extension = file.extension ?? 'jpg';
-      final ref = _storage
-          .ref()
-          .child('fleet_checklist')
-          .child('${itemId}_${DateTime.now().millisecondsSinceEpoch}.$extension');
+      final extension = (file.extension ?? 'jpg').toLowerCase();
+      final ref = _storage.ref().child('fleet_checklist').child(
+          '${itemId}_${DateTime.now().millisecondsSinceEpoch}.$extension');
 
       final metadata = SettableMetadata(
         contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
       );
 
-      if (file.bytes != null) {
-        final uploadTask = await ref.putData(file.bytes!, metadata);
-        return await uploadTask.ref.getDownloadURL();
+      Uint8List? fileBytes = file.bytes;
+      if (fileBytes == null &&
+          !kIsWeb &&
+          file.path != null &&
+          file.path!.isNotEmpty) {
+        try {
+          fileBytes = await File(file.path!).readAsBytes();
+        } catch (e) {
+          debugPrint("Error reading bytes from file path: $e");
+        }
+      }
+
+      if (fileBytes != null) {
+        final uploadTask = await ref.putData(fileBytes, metadata);
+        final downloadUrl = await uploadTask.ref.getDownloadURL();
+        debugPrint("Checklist photo uploaded successfully: $downloadUrl");
+        return downloadUrl;
       } else if (!kIsWeb && file.path != null && file.path!.isNotEmpty) {
         final ioFile = File(file.path!);
         final uploadTask = await ref.putFile(ioFile, metadata);
-        return await uploadTask.ref.getDownloadURL();
+        final downloadUrl = await uploadTask.ref.getDownloadURL();
+        debugPrint("Checklist photo uploaded successfully: $downloadUrl");
+        return downloadUrl;
       }
+      debugPrint("Warning: No bytes or path available to upload photo");
       return '';
     } catch (e) {
       debugPrint("Error uploading checklist reference photo: $e");
@@ -78,7 +125,7 @@ class FleetManagerChecklistService {
   }
 
   /// Adds a new checklist item to FLEET_CHECKLIST.
-  /// Generates ITEM_ID in format: <itemCode>_<timestampMicroseconds> (e.g. 101_1792677799517859)
+  /// Generates ITEM_ID using DateTime.now().millisecondsSinceEpoch.toString()
   Future<void> addChecklistItem({
     required String title,
     required String description,
@@ -87,37 +134,20 @@ class FleetManagerChecklistService {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
       int finalSortOrder = sortOrder ?? 1;
-      int itemCode = 101;
-
       final existing = await fetchChecklist();
       if (existing.isNotEmpty) {
         final maxOrder = existing
             .map((e) => e.sortOrder)
             .fold(0, (max, current) => current > max ? current : max);
         finalSortOrder = sortOrder ?? (maxOrder + 1);
-
-        int maxPrefix = 100;
-        for (final item in existing) {
-          final parts = item.itemId.split('_');
-          if (parts.isNotEmpty) {
-            final parsed = int.tryParse(parts.first);
-            if (parsed != null && parsed > maxPrefix) {
-              maxPrefix = parsed;
-            }
-          }
-        }
-        itemCode = maxPrefix + 1;
       }
 
-      final timestamp = DateTime.now().microsecondsSinceEpoch;
-      final String itemId = "${itemCode}_$timestamp";
+      final String itemId = DateTime.now().millisecondsSinceEpoch.toString();
 
       String photoUrl = '';
       if (photoFile != null) {
@@ -157,9 +187,7 @@ class FleetManagerChecklistService {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
@@ -198,9 +226,7 @@ class FleetManagerChecklistService {
   Future<void> deleteChecklistItem({required String itemId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
@@ -215,10 +241,7 @@ class FleetManagerChecklistService {
         data['DELETED_BY_ID'] = userId;
 
         // Save into FLEET_CHECKLIST_DELETED
-        await _db
-            .collection(deletedCollectionName)
-            .doc(itemId)
-            .set(data);
+        await _db.collection(deletedCollectionName).doc(itemId).set(data);
       }
 
       // Delete from active FLEET_CHECKLIST

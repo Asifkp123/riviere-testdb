@@ -114,31 +114,38 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 final bool isTargetToday =
                                     targetDateStr == currentSystemDateStr;
                                 if (!isTargetToday) {
-                                  serviceController.clearPendingServiceRequests();
+                                  serviceController
+                                      .clearPendingServiceRequests();
                                 }
                                 final List<Future<dynamic>> futures = [];
                                 if (isTargetToday) {
                                   futures.add(serviceController
                                       .fetchPendingServiceRequests(
-                                    addedRoute,
-                                    regionId,
-                                    filterDate: targetDate,
-                                  ).catchError((e) => debugPrint("Error: $e")));
+                                        addedRoute,
+                                        regionId,
+                                        filterDate: targetDate,
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")));
                                 }
                                 futures.add(salesManProvider
                                     .fetchAssignedPendingTasks(
-                                  regionId,
-                                  addedRoute,
-                                  fromWhere,
-                                  addedById,
-                                  status: "Pending",
-                                ).catchError((e) => debugPrint("Error: $e")));
+                                      regionId,
+                                      addedRoute,
+                                      fromWhere,
+                                      addedById,
+                                      status: "Pending",
+                                    )
+                                    .catchError(
+                                        (e) => debugPrint("Error: $e")));
                                 if (fromWhere == "SE") {
                                   futures.add(salesExecutiveProvider
                                       .fetchDeliveriesCount(
-                                    regionId,
-                                    'PENDING',
-                                  ).catchError((e) => debugPrint("Error: $e")));
+                                        regionId,
+                                        'PENDING',
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")));
                                 }
                                 await Future.wait(futures);
                               } else if (selectedCategory == "Rescheduled") {
@@ -148,25 +155,31 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 final List<Future<dynamic>> futures = [
                                   serviceController
                                       .fetchRescheduledServiceRequests(
-                                    addedRoute,
-                                    regionId,
-                                    filterDate: targetDate,
-                                  ).catchError((e) => debugPrint("Error: $e")),
+                                        addedRoute,
+                                        regionId,
+                                        filterDate: targetDate,
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")),
                                   salesManProvider
                                       .fetchAssignedPendingTasks(
-                                    regionId,
-                                    addedRoute,
-                                    fromWhere,
-                                    addedById,
-                                    status: "Rescheduled",
-                                  ).catchError((e) => debugPrint("Error: $e")),
+                                        regionId,
+                                        addedRoute,
+                                        fromWhere,
+                                        addedById,
+                                        status: "Rescheduled",
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")),
                                 ];
                                 if (fromWhere == "SE") {
                                   futures.add(salesExecutiveProvider
                                       .fetchDeliveriesCount(
-                                    regionId,
-                                    'RESCHEDULED',
-                                  ).catchError((e) => debugPrint("Error: $e")));
+                                        regionId,
+                                        'RESCHEDULED',
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")));
                                 }
                                 await Future.wait(futures);
                               } else if (selectedCategory == "Completed") {
@@ -176,23 +189,29 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                 final List<Future<dynamic>> futures = [
                                   serviceController
                                       .fetchApprovedServiceRequests(
-                                    addedRoute,
-                                    regionId,
-                                  ).catchError((e) => debugPrint("Error: $e")),
+                                        addedRoute,
+                                        regionId,
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")),
                                   salesManProvider
                                       .fetchCompletedAssignedTasks(
-                                    regionId,
-                                    addedRoute,
-                                    fromWhere,
-                                    addedById,
-                                  ).catchError((e) => debugPrint("Error: $e")),
+                                        regionId,
+                                        addedRoute,
+                                        fromWhere,
+                                        addedById,
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")),
                                 ];
                                 if (fromWhere == "SE") {
                                   futures.add(salesExecutiveProvider
                                       .fetchDeliveriesCount(
-                                    regionId,
-                                    'COMPLETED',
-                                  ).catchError((e) => debugPrint("Error: $e")));
+                                        regionId,
+                                        'COMPLETED',
+                                      )
+                                      .catchError(
+                                          (e) => debugPrint("Error: $e")));
                                 }
                                 await Future.wait(futures);
                               }
@@ -429,21 +448,21 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     t.callType == "LostAgreement");
 
                 final ticketsToShow = (hasLostCases
-                    ? sPro.ticketPendingTasks
-                        .fold<Map<String, TicketModelSm>>({}, (map, item) {
-                          if (item.callType == "LostAdjustment" ||
-                              item.callType == "LostAgreement") {
-                            String uniqueKey =
-                                "${item.customerId}_${item.callType}";
-                            map[uniqueKey] = item;
-                          } else {
-                            map[item.docId] = item;
-                          }
-                          return map;
-                        })
-                        .values
-                        .toList()
-                    : sPro.ticketPendingTasks)
+                        ? sPro.ticketPendingTasks
+                            .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                              if (item.callType == "LostAdjustment" ||
+                                  item.callType == "LostAgreement") {
+                                String uniqueKey =
+                                    "${item.customerId}_${item.callType}";
+                                map[uniqueKey] = item;
+                              } else {
+                                map[item.docId] = item;
+                              }
+                              return map;
+                            })
+                            .values
+                            .toList()
+                        : sPro.ticketPendingTasks)
                     .where((t) => t.callType != "PHONEORDER")
                     .toList();
 
@@ -462,37 +481,45 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               print("myTicketModelSm.docId");
                               return InkWell(
                                 onTap: () async {
+                                  final directNavTypes = [
+                                    "SHIFT_LOCATION",
+                                    "NEW_CONNECTION",
+                                    "NEW CUSTOMER",
+                                    "ENQUIRY",
+                                    "EXISTING CUSTOMER",
+                                    "EXISTING_CUSTOMER",
+                                  ];
+                                  final allowsDirectNav = directNavTypes
+                                      .contains(myTicketModelSm.callType);
+
                                   if (myTicketModelSm.acknowledgmentStatus !=
-                                      'ACCEPTED') {
-                                    if (myTicketModelSm.callType ==
-                                        "SHIFT_LOCATION") {
-                                      var taskData =
-                                          CustomerCareTaskClass.fromJson(
-                                              myTicketModelSm.toMap());
-                                      callNext(
-                                          EditShiftLocationScreen(
-                                              taskData: taskData,
-                                              ticketModel: myTicketModelSm,
-                                              addedById: addedById,
-                                              addedByName: addedbyName,
-                                              addedByPhone: addedbyPhone,
-                                              region: region,
-                                              regionId: regionId),
-                                          context);
-                                    } else {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
-                                        content: Text(
-                                            "Please Accept the task first"),
-                                      ));
-                                    }
+                                          'ACCEPTED' &&
+                                      !allowsDirectNav) {
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(const SnackBar(
+                                      content:
+                                          Text("Please Accept the task first"),
+                                    ));
                                     return;
                                   }
 
-                                  final isQualityTicket = myTicketModelSm.callType.trim().toLowerCase() == "quality" ||
-                                      myTicketModelSm.mainIssue.trim().toLowerCase() == "quality" ||
-                                      myTicketModelSm.subIssue.trim().toLowerCase() == "water quality" ||
-                                      myTicketModelSm.subIssue.trim().toLowerCase() == "bottle quality";
+                                  final isQualityTicket = myTicketModelSm
+                                              .callType
+                                              .trim()
+                                              .toLowerCase() ==
+                                          "quality" ||
+                                      myTicketModelSm.mainIssue
+                                              .trim()
+                                              .toLowerCase() ==
+                                          "quality" ||
+                                      myTicketModelSm.subIssue
+                                              .trim()
+                                              .toLowerCase() ==
+                                          "water quality" ||
+                                      myTicketModelSm.subIssue
+                                              .trim()
+                                              .toLowerCase() ==
+                                          "bottle quality";
 
                                   if (isQualityTicket) {
                                     if (myTicketModelSm.callTypeStatus !=
@@ -522,12 +549,14 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     }
                                     provider.weeklyAverageConsumption(
                                         myTicketModelSm.customerId);
-                                    final count = (myTicketModelSm.bottleCount != null &&
-                                            myTicketModelSm.bottleCount! > 0)
-                                        ? myTicketModelSm.bottleCount!
-                                        : (myTicketModelSm.dsrBottles > 0
-                                            ? myTicketModelSm.dsrBottles
-                                            : 1);
+                                    final count =
+                                        (myTicketModelSm.bottleCount != null &&
+                                                myTicketModelSm.bottleCount! >
+                                                    0)
+                                            ? myTicketModelSm.bottleCount!
+                                            : (myTicketModelSm.dsrBottles > 0
+                                                ? myTicketModelSm.dsrBottles
+                                                : 1);
                                     provider.setInitialCount(count.toInt());
                                     callNext(
                                       SalesDetailsContainer_Widget_forReplacement(
@@ -551,6 +580,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               listen: false);
                                       provider.clearPickUpControllers();
                                       mainPro.toggleDismiss();
+                                      provider.setTaskAcknowledgmentStatus(
+                                          myTicketModelSm.acknowledgmentStatus);
                                       showDialog(
                                         context: context,
                                         barrierDismissible: false,
@@ -574,11 +605,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           if (customerDetailsModel == null &&
                                               myTicketModelSm
                                                   .customerId.isNotEmpty) {
-                                            customerDetailsModel =
-                                                await provider
-                                                    .getCustomerDetailsFromEnquiries(
-                                                        myTicketModelSm
-                                                            .customerId);
+                                            customerDetailsModel = await provider
+                                                .getCustomerDetailsFromEnquiries(
+                                                    myTicketModelSm.customerId);
                                           }
                                         }
 
@@ -612,6 +641,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 fromWhere: 'UPDATE',
                                                 fromTasks: 'YES',
                                                 taskId: myTicketModelSm.docId,
+                                                acknowledgmentStatus:
+                                                    myTicketModelSm
+                                                        .acknowledgmentStatus,
                                               ),
                                               context);
                                         } else {
@@ -632,6 +664,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               listen: false);
                                       provider.clearPickUpControllers();
                                       mainPro.toggleDismiss();
+                                      provider.setTaskAcknowledgmentStatus(
+                                          myTicketModelSm.acknowledgmentStatus);
+                                      showLoaderDialog(context);
                                       provider
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
@@ -669,6 +704,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 fromWhere: 'UPDATE',
                                                 fromTasks: 'YES',
                                                 taskId: myTicketModelSm.docId,
+                                                acknowledgmentStatus:
+                                                    myTicketModelSm
+                                                        .acknowledgmentStatus,
                                               ),
                                               context);
                                         } else {
@@ -688,6 +726,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           Provider.of<MainProvider>(context,
                                               listen: false);
                                       showLoaderDialog(context);
+                                      provider.setTaskAcknowledgmentStatus(
+                                          myTicketModelSm.acknowledgmentStatus);
                                       provider.clearAddEnquiryControllers();
                                       provider.fetchSuppliers();
                                       provider.fetchPetBottlesAndAccessories(
@@ -746,6 +786,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                   .customerId,
                                               logId: 'ENQUIRY',
                                               isFromCustReq: true,
+                                              acknowledgmentStatus:
+                                                  myTicketModelSm
+                                                      .acknowledgmentStatus,
                                             ),
                                             context,
                                           );
@@ -767,6 +810,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               listen: false);
 
                                       showLoaderDialog(context);
+                                      provider.setTaskAcknowledgmentStatus(
+                                          myTicketModelSm.acknowledgmentStatus);
                                       provider.clearCalenderController();
                                       provider.setHomeRouteForEnquiryRoute();
                                       provider.clearAddEnquiryControllers();
@@ -826,6 +871,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               customerId: updatedCustomerData
                                                   .customerId,
                                               logId: myTicketModelSm.docId,
+                                              acknowledgmentStatus:
+                                                  myTicketModelSm
+                                                      .acknowledgmentStatus,
                                             ),
                                             context,
                                           );
@@ -841,19 +889,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       });
                                       break;
                                     case "SHIFT_LOCATION":
-                                       var taskData =
-                                           CustomerCareTaskClass.fromJson(
-                                               myTicketModelSm.toMap());
-                                       callNext(
-                                           EditShiftLocationScreen(
-                                               taskData: taskData,
-                                               ticketModel: myTicketModelSm,
-                                               addedById: addedById,
-                                               addedByName: addedbyName,
-                                               addedByPhone: addedbyPhone,
-                                               region: region,
-                                               regionId: regionId),
-                                           context);
+                                      var taskData =
+                                          CustomerCareTaskClass.fromJson(
+                                              myTicketModelSm.toMap());
+                                      callNext(
+                                          EditShiftLocationScreen(
+                                              taskData: taskData,
+                                              ticketModel: myTicketModelSm,
+                                              addedById: addedById,
+                                              addedByName: addedbyName,
+                                              addedByPhone: addedbyPhone,
+                                              region: region,
+                                              regionId: regionId),
+                                          context);
                                       break;
                                     case "PRODUCT RETURN":
                                       showDialog(
@@ -954,7 +1002,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       }
                                       provider.weeklyAverageConsumption(
                                           myTicketModelSm.customerId);
-                                      final count = (myTicketModelSm.bottleCount != null &&
+                                      final count = (myTicketModelSm
+                                                      .bottleCount !=
+                                                  null &&
                                               myTicketModelSm.bottleCount! > 0)
                                           ? myTicketModelSm.bottleCount!
                                           : (myTicketModelSm.dsrBottles > 0
@@ -1756,7 +1806,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     left: 10, right: 10, bottom: 15),
                                 itemCount: tasksToShow.length,
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (BuildContext context52, int index) {
+                                itemBuilder:
+                                    (BuildContext context52, int index) {
                                   var myTicketModelSm = tasksToShow[index];
                                   return InkWell(
                                     onTap: () async {
@@ -1771,7 +1822,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         case "PRODUCT RETURN":
                                           DateTime day = DateTime.now();
                                           String formattedDate =
-                                              DateFormat('dd-MM-yyyy').format(day);
+                                              DateFormat('dd-MM-yyyy')
+                                                  .format(day);
                                           salesmanPro.updateHomeDate(
                                               formattedDate, day);
                                           await salesmanPro
@@ -2730,8 +2782,8 @@ class TicketCard extends StatelessWidget {
               ),
             ),
           if ((ticket.callType == "LostAgreement" ||
-                  ticket.callType == "LostAdjustment" ||
-                  ticket.callType == "CancelAgreement")) ...[
+              ticket.callType == "LostAdjustment" ||
+              ticket.callType == "CancelAgreement")) ...[
             if (ticket.salesManagerRemark != null &&
                 ticket.salesManagerRemark!.trim().isNotEmpty &&
                 ticket.salesManagerRemark != '-')
@@ -2767,7 +2819,6 @@ class TicketCard extends StatelessWidget {
                   ),
                 ),
               ),
-
           ],
           sizedBoxHT10,
           Row(
@@ -3432,8 +3483,8 @@ void showRescheduleDialog(
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
-          final DateTime tomorrowDate = DateTime(
-              DateTime.now().year, DateTime.now().month, DateTime.now().day + 1);
+          final DateTime tomorrowDate = DateTime(DateTime.now().year,
+              DateTime.now().month, DateTime.now().day + 1);
           return Dialog(
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -3478,7 +3529,8 @@ void showRescheduleDialog(
                               ? tomorrowDate
                               : selectedDate,
                           firstDate: tomorrowDate,
-                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                          lastDate:
+                              DateTime.now().add(const Duration(days: 365)),
                         );
                         if (picked != null) {
                           setState(() {
@@ -3542,14 +3594,16 @@ void showRescheduleDialog(
                               child: SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                             ),
                           );
                         }
                         final reasons = salesmanPro.rescheduleRemarkOptions;
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 4),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
@@ -3578,7 +3632,8 @@ void showRescheduleDialog(
                                 return reasons.map((String reason) {
                                   return Container(
                                     alignment: Alignment.centerLeft,
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
                                     child: Text(
                                       reason,
                                       style: GoogleFonts.poppins(
@@ -3594,7 +3649,8 @@ void showRescheduleDialog(
                                 return DropdownMenuItem<String>(
                                   value: reason,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 8.0),
                                     child: Text(
                                       reason,
                                       style: GoogleFonts.poppins(
@@ -3609,7 +3665,8 @@ void showRescheduleDialog(
                               onChanged: (String? newValue) {
                                 setState(() {
                                   selectedReason = newValue;
-                                  if (selectedReason?.toLowerCase() != "other") {
+                                  if (selectedReason?.toLowerCase() !=
+                                      "other") {
                                     remarkController.clear();
                                   }
                                 });
@@ -3747,8 +3804,7 @@ void showRescheduleDialog(
                               backgroundColor: const Color(0xFF0061A4),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8)),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               elevation: 0,
                             ),
                             child: Text(
@@ -3834,10 +3890,12 @@ CustomerDetailsModel _updateCustomerDetailsWithTicket(
     remarks: myTicketModelSm.remarks?.isNotEmpty == true
         ? myTicketModelSm.remarks
         : null,
-    latitude: (myTicketModelSm.latitude != null && myTicketModelSm.latitude! > 0)
+    latitude: (myTicketModelSm.latitude != null &&
+            myTicketModelSm.latitude! > 0)
         ? myTicketModelSm.latitude
         : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.latitude,
-    longitude: (myTicketModelSm.longitude != null && myTicketModelSm.longitude! > 0)
+    longitude: (myTicketModelSm.longitude != null &&
+            myTicketModelSm.longitude! > 0)
         ? myTicketModelSm.longitude
         : parseLatLngFromUrlOrText(myTicketModelSm.buildingLocation)?.longitude,
   );

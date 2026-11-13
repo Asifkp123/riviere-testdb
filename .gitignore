@@ -32,6 +32,11 @@ GeneratedPluginRegistrant.java
 **/*.keystore
 **/*.jks
 ../../takatuf_2k25/android/key.properties
+
+# 2GIS SDK Key
+**/dgissdk.key
+dgissdk.key
+
 lib/utils/api_urls.dart
 # Customer App
 lib/Modules/Customer App/views/Login Screen/registrationScreen.dart
@@ -57,3 +62,7 @@ build/
 .pub/
 .DS_Store
 android/key.properties
+
+# 2GIS SDK Key
+**/dgissdk.key
+dgissdk.key

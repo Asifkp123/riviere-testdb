@@ -125,6 +125,8 @@ class FleetManagerProfileCard extends StatelessWidget {
                             fontSize: font13,
                             fontweight: wt600,
                             color: black1111,
+                            maxLine: 1,
+                            textOverflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text_Widget(
@@ -132,6 +134,8 @@ class FleetManagerProfileCard extends StatelessWidget {
                             fontSize: font11,
                             fontweight: wt400,
                             color: grey7070,
+                            maxLine: 1,
+                            textOverflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),

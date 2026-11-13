@@ -32,15 +32,15 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth >= 800;
+    final isDesktop = screenWidth >= 1024;
 
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 150 : 20,
-            vertical: 24,
+            horizontal: isDesktop ? 150 : 16,
+            vertical: isDesktop ? 24 : 16,
           ),
           child: Consumer<AuthProviderFleetManager>(
             builder: (context, authProvider, child) {
@@ -51,20 +51,21 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
                   children: [
                     Expanded(
                       child: Center(
-                        child: _buildBrandLogos(),
+                        child: _buildBrandLogos(isDesktop: true),
                       ),
                     ),
-                    _buildLoginForm(context, authProvider),
+                    _buildLoginForm(context, authProvider, isDesktop: true),
                   ],
                 );
               } else {
+                // Tablet and Mobile share the same compact layout and sizing
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _buildBrandLogos(),
-                    const SizedBox(height: 24),
-                    _buildLoginForm(context, authProvider),
+                    _buildBrandLogos(isDesktop: false),
+                    const SizedBox(height: 14),
+                    _buildLoginForm(context, authProvider, isDesktop: false),
                   ],
                 );
               }
@@ -75,11 +76,14 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     );
   }
 
-  /// Builds the left-side brand logos matching the existing UI.
-  Widget _buildBrandLogos() {
+  /// Builds the brand logos matching desktop or compact (tablet & mobile) size.
+  Widget _buildBrandLogos({bool isDesktop = true, double maxWidth = 365}) {
+    final double width = isDesktop ? maxWidth : 180.0;
+    final double height = isDesktop ? (maxWidth * (206.3 / 365.0)) : 85.0;
+
     return SizedBox(
-      width: 365,
-      height: 206.3,
+      width: width,
+      height: height,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -89,7 +93,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
               fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: isDesktop ? 14 : 8),
           Expanded(
             child: Image.asset(
               'assets/rivier_new.png',
@@ -105,16 +109,23 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   /// mobile number input, OTP section, and dynamic action button.
   Widget _buildLoginForm(
     BuildContext context,
-    AuthProviderFleetManager authProvider,
-  ) {
+    AuthProviderFleetManager authProvider, {
+    bool isDesktop = true,
+  }) {
     return Container(
       width: 480,
       constraints: const BoxConstraints(maxWidth: 480),
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 46, vertical: 40),
+      margin: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 20 : 4,
+        vertical: isDesktop ? 24 : 12,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 46 : 20,
+        vertical: isDesktop ? 40 : 24,
+      ),
       decoration: BoxDecoration(
         color: whiteFFFF,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(isDesktop ? 24 : 18),
         boxShadow: [
           BoxShadow(
             color: black0000.withValues(alpha: 0.06),
@@ -130,18 +141,18 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
         children: [
           Text_Widget(
             text: "Welcome !",
-            fontSize: font39,
+            fontSize: isDesktop ? font39 : font24,
             fontweight: wt300,
             color: black0000,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text_Widget(
             text: "Log in with your mobile number and OTP",
-            fontSize: font12,
+            fontSize: isDesktop ? font12 : font11,
             fontweight: wt400,
             color: grey7070,
           ),
-          const SizedBox(height: 28),
+          SizedBox(height: isDesktop ? 28 : 18),
 
           // Mobile Number Box
           Container(
@@ -221,7 +232,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
             ),
             const SizedBox(height: 16),
 
-            _buildOtpFields(context, authProvider),
+            _buildOtpFields(context, authProvider, isDesktop: isDesktop),
 
             const SizedBox(height: 14),
 
@@ -239,10 +250,10 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
             ),
           ],
 
-          const SizedBox(height: 26),
+          SizedBox(height: isDesktop ? 26 : 18),
 
           // Action Button: "Send OTP" initially, then "Log In"
-          _buildActionButton(context, authProvider),
+          _buildActionButton(context, authProvider, isDesktop: isDesktop),
         ],
       ),
     );
@@ -251,13 +262,18 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   /// Builds the 6 individual OTP digit input boxes using [Pinput].
   Widget _buildOtpFields(
     BuildContext context,
-    AuthProviderFleetManager authProvider,
-  ) {
+    AuthProviderFleetManager authProvider, {
+    bool isDesktop = true,
+  }) {
+    final double pinWidth = isDesktop ? 48.0 : 38.0;
+    final double pinHeight = isDesktop ? 48.0 : 42.0;
+    final double pinSpacing = isDesktop ? 8.0 : 5.0;
+
     final defaultPinTheme = PinTheme(
-      width: 48,
-      height: 48,
+      width: pinWidth,
+      height: pinHeight,
       textStyle: TextStyle(
-        fontSize: font18,
+        fontSize: isDesktop ? font18 : font16,
         fontWeight: wt600,
         color: black1111,
       ),
@@ -280,7 +296,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
           ),
         ),
       ),
-      separatorBuilder: (index) => const SizedBox(width: 8),
+      separatorBuilder: (index) => SizedBox(width: pinSpacing),
       onCompleted: (pin) {
         authProvider.login(context);
       },
@@ -295,11 +311,12 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   /// Constructs the primary action pill button.
   Widget _buildActionButton(
     BuildContext context,
-    AuthProviderFleetManager authProvider,
-  ) {
+    AuthProviderFleetManager authProvider, {
+    bool isDesktop = true,
+  }) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: isDesktop ? 48 : 44,
       child: ElevatedButton(
         onPressed: authProvider.isLoading
             ? null

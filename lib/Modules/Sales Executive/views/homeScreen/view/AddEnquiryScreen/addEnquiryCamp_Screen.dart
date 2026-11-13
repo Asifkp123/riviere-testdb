@@ -64,6 +64,7 @@ class AddEnquiryCamp_Screen extends StatefulWidget {
       logId;
   bool isFromTask;
   bool isFromCustReq;
+  final String? acknowledgmentStatus;
   final GlobalKey<FormState> formKey;
   AddEnquiryCamp_Screen({
     super.key,
@@ -85,15 +86,14 @@ class AddEnquiryCamp_Screen extends StatefulWidget {
     required this.logId,
     required this.isFromTask,
     required this.isFromCustReq,
+    this.acknowledgmentStatus,
   });
 
   @override
-  State<AddEnquiryCamp_Screen> createState() =>
-      _AddEnquiryCamp_ScreenState();
+  State<AddEnquiryCamp_Screen> createState() => _AddEnquiryCamp_ScreenState();
 }
 
-class _AddEnquiryCamp_ScreenState
-    extends State<AddEnquiryCamp_Screen> {
+class _AddEnquiryCamp_ScreenState extends State<AddEnquiryCamp_Screen> {
   bool get _isSalesManager {
     final role = widget.loginUserType.trim().toLowerCase();
     return role == 'sales manager' || role == 'salesmanager';
@@ -533,24 +533,24 @@ class _AddEnquiryCamp_ScreenState
                                     .customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
-                                     inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              TextInputFormatter.withFunction(
-                                (oldValue, newValue) {
-                                  // Allow clearing the field
-                                  if (newValue.text.isEmpty) {
-                                    return newValue;
-                                  }
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  TextInputFormatter.withFunction(
+                                    (oldValue, newValue) {
+                                      // Allow clearing the field
+                                      if (newValue.text.isEmpty) {
+                                        return newValue;
+                                      }
 
-                                  // Don't allow 0 as the first digit
-                                  if (newValue.text.startsWith('0')) {
-                                    return oldValue;
-                                  }
+                                      // Don't allow 0 as the first digit
+                                      if (newValue.text.startsWith('0')) {
+                                        return oldValue;
+                                      }
 
-                                  return newValue;
-                                },
-                              ),
-                            ],
+                                      return newValue;
+                                    },
+                                  ),
+                                ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
@@ -657,24 +657,24 @@ class _AddEnquiryCamp_ScreenState
                           controller: provider.enquiryCustomerWhatsappCt,
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
-                               inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              TextInputFormatter.withFunction(
-                                (oldValue, newValue) {
-                                  // Allow clearing the field
-                                  if (newValue.text.isEmpty) {
-                                    return newValue;
-                                  }
-
-                                  // Don't allow 0 as the first digit
-                                  if (newValue.text.startsWith('0')) {
-                                    return oldValue;
-                                  }
-
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            TextInputFormatter.withFunction(
+                              (oldValue, newValue) {
+                                // Allow clearing the field
+                                if (newValue.text.isEmpty) {
                                   return newValue;
-                                },
-                              ),
-                            ],
+                                }
+
+                                // Don't allow 0 as the first digit
+                                if (newValue.text.startsWith('0')) {
+                                  return oldValue;
+                                }
+
+                                return newValue;
+                              },
+                            ),
+                          ],
                           dropdownIconPosition: IconPosition.trailing,
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -1108,17 +1108,23 @@ class _AddEnquiryCamp_ScreenState
               showLinkIcon: true,
               latitude: provider.enquiryBuildingLocationLatitude,
               longitude: provider.enquiryBuildingLocationLongitude,
+              onLocationPicked:
+                  (LatLng location, String address, String streetName) {
+                provider.pickLocationLatAndLong(location, address);
+                provider.enquiryCustomerStreetCt.text = streetName;
+                Navigator.pop(context);
+              },
               onPressed: () {
                 callNext(
                     DetailedMapScreen(
-                      initialLocation:
-                          (provider.enquiryBuildingLocationLatitude != 0 &&
-                                  provider.enquiryBuildingLocationLongitude !=
-                                      0)
-                              ? LatLng(provider.enquiryBuildingLocationLatitude,
-                                  provider.enquiryBuildingLocationLongitude)
-                              : parseLatLngFromUrlOrText(
-                                  provider.enquiryCustomerBuildingLocationCt.text),
+                      initialLocation: (provider
+                                      .enquiryBuildingLocationLatitude !=
+                                  0 &&
+                              provider.enquiryBuildingLocationLongitude != 0)
+                          ? LatLng(provider.enquiryBuildingLocationLatitude,
+                              provider.enquiryBuildingLocationLongitude)
+                          : parseLatLngFromUrlOrText(
+                              provider.enquiryCustomerBuildingLocationCt.text),
                       initialAddress:
                           provider.enquiryCustomerBuildingLocationCt.text,
                       onLocationPicked:
@@ -1134,14 +1140,14 @@ class _AddEnquiryCamp_ScreenState
               onMapPressed: () {
                 callNext(
                     DetailedMapScreen(
-                      initialLocation:
-                          (provider.enquiryBuildingLocationLatitude != 0 &&
-                                  provider.enquiryBuildingLocationLongitude !=
-                                      0)
-                              ? LatLng(provider.enquiryBuildingLocationLatitude,
-                                  provider.enquiryBuildingLocationLongitude)
-                              : parseLatLngFromUrlOrText(
-                                  provider.enquiryCustomerBuildingLocationCt.text),
+                      initialLocation: (provider
+                                      .enquiryBuildingLocationLatitude !=
+                                  0 &&
+                              provider.enquiryBuildingLocationLongitude != 0)
+                          ? LatLng(provider.enquiryBuildingLocationLatitude,
+                              provider.enquiryBuildingLocationLongitude)
+                          : parseLatLngFromUrlOrText(
+                              provider.enquiryCustomerBuildingLocationCt.text),
                       initialAddress:
                           provider.enquiryCustomerBuildingLocationCt.text,
                       onLocationPicked:
@@ -1855,8 +1861,10 @@ class _AddEnquiryCamp_ScreenState
                                   ],
                                 ),
                                 child: TextFormField(
-                                  controller: provider.enquiryCustomerReferralCodeCt,
-                                  onChanged: provider.onReferralCodeChanged, // NEW
+                                  controller:
+                                      provider.enquiryCustomerReferralCodeCt,
+                                  onChanged:
+                                      provider.onReferralCodeChanged, // NEW
                                   validator: (value) => null,
                                   style: GoogleFonts.poppins(
                                     fontSize: 15,
@@ -1875,25 +1883,27 @@ class _AddEnquiryCamp_ScreenState
                                     ),
                                     filled: true,
                                     fillColor: Colors.transparent,
-                                    contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 16),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(14),
-                                      borderSide:
-                                      const BorderSide(color: Color(0xFF90CAF9), width: 1.2),
+                                      borderSide: const BorderSide(
+                                          color: Color(0xFF90CAF9), width: 1.2),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(14),
-                                      borderSide:
-                                      const BorderSide(color: Color(0xFF1976D2), width: 2),
+                                      borderSide: const BorderSide(
+                                          color: Color(0xFF1976D2), width: 2),
                                     ),
                                     errorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(14),
-                                      borderSide: const BorderSide(color: Colors.red, width: 1.2),
+                                      borderSide: const BorderSide(
+                                          color: Colors.red, width: 1.2),
                                     ),
                                     focusedErrorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(14),
-                                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                                      borderSide: const BorderSide(
+                                          color: Colors.red, width: 2),
                                     ),
                                   ),
                                 ),
@@ -2148,7 +2158,12 @@ class _AddEnquiryCamp_ScreenState
                               SizedBox(
                                 width: width,
                                 child: SecondaryButton_Widget(
-                                  text: 'Save',
+                                  text: ((widget.acknowledgmentStatus ??
+                                              value3
+                                                  .taskAcknowledgmentStatus) ==
+                                          'ACCEPTED')
+                                      ? 'Save & Continue'
+                                      : 'Save',
                                   onPressed: () {
                                     if (value3.isPetBottleCustomer) {
                                       var selectedProducts = value3
@@ -2169,13 +2184,15 @@ class _AddEnquiryCamp_ScreenState
                                         return;
                                       }
                                     }
-                                    if (value3.customerPhoneControllers.isEmpty ||
+                                    if (value3
+                                            .customerPhoneControllers.isEmpty ||
                                         value3.customerPhoneControllers[0].text
                                             .trim()
                                             .isEmpty) {
                                       FocusScope.of(context)
                                           .requestFocus(phoneFocusNode);
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         const SnackBar(
                                           content: Text(
                                               'Please enter Primary Mobile Number'),
@@ -2186,7 +2203,9 @@ class _AddEnquiryCamp_ScreenState
                                       return;
                                     }
                                     for (int i = 1;
-                                        i < value3.customerPhoneControllers.length;
+                                        i <
+                                            value3.customerPhoneControllers
+                                                .length;
                                         i++) {
                                       if (value3
                                           .customerPhoneControllers[i].text
@@ -2194,7 +2213,8 @@ class _AddEnquiryCamp_ScreenState
                                           .isEmpty) {
                                         FocusScope.of(context).requestFocus(
                                             getAlternativePhoneFocusNode(i));
-                                        ScaffoldMessenger.of(context).showSnackBar(
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
                                           SnackBar(
                                             content: Text(
                                                 'Please enter Alternate Mobile Number $i'),
@@ -2207,7 +2227,8 @@ class _AddEnquiryCamp_ScreenState
                                     }
                                     if (value3.isSameAsMobile) {
                                       value3.enquiryCustomerWhatsappCt.text =
-                                          value3.customerPhoneControllers[0].text
+                                          value3
+                                              .customerPhoneControllers[0].text
                                               .trim();
                                     }
                                     if (value3.enquiryCustomerWhatsappCt.text
@@ -2215,7 +2236,8 @@ class _AddEnquiryCamp_ScreenState
                                         .isEmpty) {
                                       FocusScope.of(context)
                                           .requestFocus(whatsappFocusNode);
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         const SnackBar(
                                           content: Text(
                                               'Please enter WhatsApp number'),
@@ -2413,35 +2435,59 @@ class _AddEnquiryCamp_ScreenState
                                 children: [
                                   Expanded(
                                       child: SecondaryButton_Widget(
-                                          text: 'Save as Enquiry',
+                                          text: ((widget.acknowledgmentStatus ??
+                                                      value3
+                                                          .taskAcknowledgmentStatus) ==
+                                                  'ACCEPTED')
+                                              ? 'Save & Continue'
+                                              : (widget.fromWhere == 'EDIT'
+                                                  ? 'Save'
+                                                  : 'Save as Enquiry'),
                                           onPressed: () {
                                             Future<void> proceed() async {
-
-
                                               /// new code........
                                               // 🟢 ONE TIME CUSTOMER DUPLICATE CHECK & DIRECT SALES FLOW
                                               final userId = widget.userId;
                                               final userName = widget.userName;
-                                              final userPhone = widget.userPhone;
+                                              final userPhone =
+                                                  widget.userPhone;
                                               final region = widget.region;
                                               final regionId = widget.regionId;
-                                              final loginUserType = widget.loginUserType;
+                                              final loginUserType =
+                                                  widget.loginUserType;
                                               final taskId = widget.taskId;
-                                              final salesmanProvider = Provider.of<SalesManProvider>(context, listen: false);
-                                              print("🔵 [PROCEED] Save as Enquiry clicked. isOneTimeCustomer: ${value3.isOneTimeCustomer}");
+                                              final salesmanProvider =
+                                                  Provider.of<SalesManProvider>(
+                                                      context,
+                                                      listen: false);
+                                              print(
+                                                  "🔵 [PROCEED] Save as Enquiry clicked. isOneTimeCustomer: ${value3.isOneTimeCustomer}");
                                               if (value3.isOneTimeCustomer) {
-                                                final custName = value3.enquiryCustomerNameCt.text.trim();
-                                                final phone = value3.customerPhoneControllers.isNotEmpty
-                                                    ? value3.customerPhoneControllers[0].text.trim()
+                                                final custName = value3
+                                                    .enquiryCustomerNameCt.text
+                                                    .trim();
+                                                final phone = value3
+                                                        .customerPhoneControllers
+                                                        .isNotEmpty
+                                                    ? value3
+                                                        .customerPhoneControllers[
+                                                            0]
+                                                        .text
+                                                        .trim()
                                                     : '';
-                                                print("🔵 [PROCEED] Checking One Time: Name='$custName', Phone='$phone'");
+                                                print(
+                                                    "🔵 [PROCEED] Checking One Time: Name='$custName', Phone='$phone'");
 
                                                 if (custName.isEmpty) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
                                                     const SnackBar(
-                                                      content: Text('Please enter customer name'),
-                                                      behavior: SnackBarBehavior.floating,
-                                                      backgroundColor: Colors.red,
+                                                      content: Text(
+                                                          'Please enter customer name'),
+                                                      behavior: SnackBarBehavior
+                                                          .floating,
+                                                      backgroundColor:
+                                                          Colors.red,
                                                     ),
                                                   );
                                                   return;
@@ -2457,120 +2503,196 @@ class _AddEnquiryCamp_ScreenState
                                                     ),
                                                   ),
                                                 );
-                                                print("🔵 [PROCEED] Calling checkOneTimeCustomerExists...");
-                                                CustomerDetailsModel? existingCustomer =
-                                                    await value3.checkOneTimeCustomerExists(phone);
-                                                print("🔵 [PROCEED] existingCustomer Result: ${existingCustomer != null ? existingCustomer.customerId : 'NULL'}");
+                                                print(
+                                                    "🔵 [PROCEED] Calling checkOneTimeCustomerExists...");
+                                                CustomerDetailsModel?
+                                                    existingCustomer =
+                                                    await value3
+                                                        .checkOneTimeCustomerExists(
+                                                            phone);
+                                                print(
+                                                    "🔵 [PROCEED] existingCustomer Result: ${existingCustomer != null ? existingCustomer.customerId : 'NULL'}");
                                                 if (context.mounted) {
-                                                  Navigator.pop(context); // Dismiss loader
+                                                  Navigator.pop(
+                                                      context); // Dismiss loader
                                                 }
                                                 // 3. If customer exists, show Alert Dialog
                                                 if (existingCustomer != null) {
-                                                  print("🔵 [PROCEED] Showing Alert Dialog!");
+                                                  print(
+                                                      "🔵 [PROCEED] Showing Alert Dialog!");
                                                   if (!context.mounted) return;
                                                   showDialog(
                                                     context: context,
                                                     barrierDismissible: false,
-                                                    builder: (dialogCtx) => AlertDialog(
-                                                      backgroundColor: Colors.white,
+                                                    builder: (dialogCtx) =>
+                                                        AlertDialog(
+                                                      backgroundColor:
+                                                          Colors.white,
                                                       title: Text(
                                                         "One Time Customer Exists",
-                                                        style: GoogleFonts.poppins(
-                                                          fontWeight: FontWeight.w600,
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontWeight:
+                                                              FontWeight.w600,
                                                           fontSize: 16,
                                                         ),
                                                       ),
                                                       content: Text(
                                                         "This one-time customer already exists. Do you want to proceed directly to the Sales page?",
-                                                        style: GoogleFonts.poppins(
+                                                        style:
+                                                            GoogleFonts.poppins(
                                                           fontSize: 14,
                                                         ),
                                                       ),
                                                       actions: [
                                                         TextButton(
                                                           onPressed: () {
-                                                            Navigator.pop(dialogCtx); // Cancel
+                                                            Navigator.pop(
+                                                                dialogCtx); // Cancel
                                                           },
                                                           child: Text(
                                                             'Cancel',
-                                                            style: GoogleFonts.poppins(
+                                                            style: GoogleFonts
+                                                                .poppins(
                                                               fontSize: 14,
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w500,
+                                                              color:
+                                                                  Colors.grey,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
                                                             ),
                                                           ),
                                                         ),
                                                         TextButton(
                                                           onPressed: () async {
-                                                            Navigator.pop(dialogCtx); // Close alert
+                                                            Navigator.pop(
+                                                                dialogCtx); // Close alert
                                                             // Show loader while preparing sales data
                                                             showDialog(
                                                               context: context,
-                                                              barrierDismissible: false,
-                                                              builder: (context) => Center(
-                                                                child: Image.asset(
+                                                              barrierDismissible:
+                                                                  false,
+                                                              builder:
+                                                                  (context) =>
+                                                                      Center(
+                                                                child:
+                                                                    Image.asset(
                                                                   'assets/loading-ezgif.com-gif-to-webp-converter.webp',
                                                                   scale: 5,
                                                                 ),
                                                               ),
                                                             );
-                                                            salesmanProvider.getCustomerCoupons(
+                                                            salesmanProvider
+                                                                .getCustomerCoupons(
                                                               region,
-                                                              customerId: existingCustomer.customerId,
+                                                              customerId:
+                                                                  existingCustomer
+                                                                      .customerId,
                                                             );
-                                                            salesmanProvider.getFiveGallonProductId();
-                                                            value3.clearAddEnquiryControllers();
-                                                            value3.setCustomerWaterPrice(
-                                                              existingCustomer.customerPrice,
+                                                            salesmanProvider
+                                                                .getFiveGallonProductId();
+                                                            value3
+                                                                .clearAddEnquiryControllers();
+                                                            value3
+                                                                .setCustomerWaterPrice(
+                                                              existingCustomer
+                                                                  .customerPrice,
                                                             );
-                                                            value3.continueEnquiryOff();
+                                                            value3
+                                                                .continueEnquiryOff();
                                                             // value3.updateIndex(
                                                             //   existingCustomer.classification,
                                                             // );
-                                                            value3.updateCustomerVatType(
-                                                              existingCustomer.customerTaxCategory ?? 'EXCLUDING',
+                                                            value3
+                                                                .updateCustomerVatType(
+                                                              existingCustomer
+                                                                      .customerTaxCategory ??
+                                                                  'EXCLUDING',
                                                             );
-                                                            for (var element in salesmanProvider.couponsDataList) {
-                                                              element.isSelected = false;
+                                                            for (var element
+                                                                in salesmanProvider
+                                                                    .couponsDataList) {
+                                                              element.isSelected =
+                                                                  false;
                                                             }
-                                                            if (value3.petBottleList.isEmpty) {
-                                                              await value3.fetchPetBottlesAndAccessories(region);
+                                                            if (value3
+                                                                .petBottleList
+                                                                .isEmpty) {
+                                                              await value3
+                                                                  .fetchPetBottlesAndAccessories(
+                                                                      region);
                                                             }
-                                                            await value3.fetchPetBottleFocStatus(
-                                                              existingCustomer.customerId,
+                                                            await value3
+                                                                .fetchPetBottleFocStatus(
+                                                              existingCustomer
+                                                                  .customerId,
                                                             );
-                                                            await value3.fetchPetBottleDiscountByCustomerId(
-                                                              existingCustomer.customerId,
+                                                            await value3
+                                                                .fetchPetBottleDiscountByCustomerId(
+                                                              existingCustomer
+                                                                  .customerId,
                                                             );
-                                                            if (existingCustomer.products.isNotEmpty) {
-                                                              await value3.preloadProductsSelectionsWithOriginalPrice(
-                                                                existingCustomer.products,
+                                                            if (existingCustomer
+                                                                .products
+                                                                .isNotEmpty) {
+                                                              await value3
+                                                                  .preloadProductsSelectionsWithOriginalPrice(
+                                                                existingCustomer
+                                                                    .products,
                                                               );
                                                             }
                                                             value3.isPetBottleCustomer =
-                                                                existingCustomer.isPetBottleCustomer.toString().toUpperCase() == 'YES';
-                                                            if (context.mounted) {
-                                                              Navigator.pop(context); // Close loader
+                                                                existingCustomer
+                                                                        .isPetBottleCustomer
+                                                                        .toString()
+                                                                        .toUpperCase() ==
+                                                                    'YES';
+                                                            if (context
+                                                                .mounted) {
+                                                              Navigator.pop(
+                                                                  context); // Close loader
                                                               callNext(
                                                                 CustomerSalesDetailsScreen(
-                                                                  docId: existingCustomer.enquiryId.isNotEmpty
-                                                                      ? existingCustomer.enquiryId
-                                                                      : existingCustomer.customerId,
-                                                                  userId: userId,
-                                                                  userName: userName,
-                                                                  userPhone: userPhone,
-                                                                  region: region,
-                                                                  regionId: regionId,
-                                                                  route: existingCustomer.route.isNotEmpty
-                                                                      ? existingCustomer.route
-                                                                      : value3.selectedRoute,
-                                                                  fromWhere: 'NEW',
-                                                                  loginUserType: loginUserType,
-                                                                  customerId: existingCustomer.customerId,
-                                                                  fromAddedEnquiry: '',
-                                                                  customerCategory: existingCustomer.classification,
-                                                                  customerData: existingCustomer,
-                                                                  taskId: taskId,
+                                                                  docId: existingCustomer
+                                                                          .enquiryId
+                                                                          .isNotEmpty
+                                                                      ? existingCustomer
+                                                                          .enquiryId
+                                                                      : existingCustomer
+                                                                          .customerId,
+                                                                  userId:
+                                                                      userId,
+                                                                  userName:
+                                                                      userName,
+                                                                  userPhone:
+                                                                      userPhone,
+                                                                  region:
+                                                                      region,
+                                                                  regionId:
+                                                                      regionId,
+                                                                  route: existingCustomer
+                                                                          .route
+                                                                          .isNotEmpty
+                                                                      ? existingCustomer
+                                                                          .route
+                                                                      : value3
+                                                                          .selectedRoute,
+                                                                  fromWhere:
+                                                                      'NEW',
+                                                                  loginUserType:
+                                                                      loginUserType,
+                                                                  customerId:
+                                                                      existingCustomer
+                                                                          .customerId,
+                                                                  fromAddedEnquiry:
+                                                                      '',
+                                                                  customerCategory:
+                                                                      existingCustomer
+                                                                          .classification,
+                                                                  customerData:
+                                                                      existingCustomer,
+                                                                  taskId:
+                                                                      taskId,
                                                                 ),
                                                                 context,
                                                               );
@@ -2578,9 +2700,12 @@ class _AddEnquiryCamp_ScreenState
                                                           },
                                                           child: Text(
                                                             "OK",
-                                                            style: GoogleFonts.poppins(
+                                                            style: GoogleFonts
+                                                                .poppins(
                                                               fontSize: 15,
-                                                              fontWeight: FontWeight.w600,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
                                                               color: blue0DED,
                                                             ),
                                                           ),
@@ -2590,22 +2715,26 @@ class _AddEnquiryCamp_ScreenState
                                                   );
                                                   return; // Stop here, do not run addEnquiry
                                                 } else {
-                                                  print("🔵 [PROCEED] existingCustomer is NULL, moving to downside code!");
+                                                  print(
+                                                      "🔵 [PROCEED] existingCustomer is NULL, moving to downside code!");
                                                 }
                                               }
+
                                               /// ending..........................................
 
-
                                               final refCode = value3
-                                                  .enquiryCustomerReferralCodeCt.text
+                                                  .enquiryCustomerReferralCodeCt
+                                                  .text
                                                   .trim();
                                               if (refCode.isNotEmpty) {
                                                 if (value3.referralLoading) {
-                                                  showToast('Checking referral code — please wait');
+                                                  showToast(
+                                                      'Checking referral code — please wait');
                                                   return;
                                                 }
                                                 if (value3.referralNotFound) {
-                                                  showToast('Referral code not found — enter a valid staff code');
+                                                  showToast(
+                                                      'Referral code not found — enter a valid staff code');
                                                   return;
                                                 }
                                               }
@@ -2630,32 +2759,45 @@ class _AddEnquiryCamp_ScreenState
                                                   return;
                                                 }
                                               }
-                                              if (value3.customerPhoneControllers.isEmpty ||
-                                                  value3.customerPhoneControllers[0].text
+                                              if (value3
+                                                      .customerPhoneControllers
+                                                      .isEmpty ||
+                                                  value3
+                                                      .customerPhoneControllers[
+                                                          0]
+                                                      .text
                                                       .trim()
                                                       .isEmpty) {
                                                 FocusScope.of(context)
-                                                    .requestFocus(phoneFocusNode);
+                                                    .requestFocus(
+                                                        phoneFocusNode);
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(
                                                   const SnackBar(
                                                     content: Text(
                                                         'Please enter Primary Mobile Number'),
-                                                    behavior: SnackBarBehavior.floating,
+                                                    behavior: SnackBarBehavior
+                                                        .floating,
                                                     backgroundColor: Colors.red,
                                                   ),
                                                 );
                                                 return;
                                               }
                                               for (int i = 1;
-                                                  i < value3.customerPhoneControllers.length;
+                                                  i <
+                                                      value3
+                                                          .customerPhoneControllers
+                                                          .length;
                                                   i++) {
                                                 if (value3
-                                                    .customerPhoneControllers[i].text
+                                                    .customerPhoneControllers[i]
+                                                    .text
                                                     .trim()
                                                     .isEmpty) {
-                                                  FocusScope.of(context).requestFocus(
-                                                      getAlternativePhoneFocusNode(i));
+                                                  FocusScope.of(context)
+                                                      .requestFocus(
+                                                          getAlternativePhoneFocusNode(
+                                                              i));
                                                   ScaffoldMessenger.of(context)
                                                       .showSnackBar(
                                                     SnackBar(
@@ -2663,28 +2805,37 @@ class _AddEnquiryCamp_ScreenState
                                                           'Please enter Alternate Mobile Number $i'),
                                                       behavior: SnackBarBehavior
                                                           .floating,
-                                                      backgroundColor: Colors.red,
+                                                      backgroundColor:
+                                                          Colors.red,
                                                     ),
                                                   );
                                                   return;
                                                 }
                                               }
                                               if (value3.isSameAsMobile) {
-                                                value3.enquiryCustomerWhatsappCt.text =
-                                                    value3.customerPhoneControllers[0].text
+                                                value3.enquiryCustomerWhatsappCt
+                                                        .text =
+                                                    value3
+                                                        .customerPhoneControllers[
+                                                            0]
+                                                        .text
                                                         .trim();
                                               }
-                                              if (value3.enquiryCustomerWhatsappCt.text
+                                              if (value3
+                                                  .enquiryCustomerWhatsappCt
+                                                  .text
                                                   .trim()
                                                   .isEmpty) {
                                                 FocusScope.of(context)
-                                                    .requestFocus(whatsappFocusNode);
+                                                    .requestFocus(
+                                                        whatsappFocusNode);
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(
                                                   const SnackBar(
                                                     content: Text(
                                                         'Please enter WhatsApp number'),
-                                                    behavior: SnackBarBehavior.floating,
+                                                    behavior: SnackBarBehavior
+                                                        .floating,
                                                     backgroundColor: Colors.red,
                                                   ),
                                                 );
@@ -2859,7 +3010,7 @@ class _AddEnquiryCamp_ScreenState
                                                 }
                                                 if (!value3.isOneTimeCustomer) {
                                                   bool isSameCustomer = !value3
-                                                      .roomExists &&
+                                                          .roomExists &&
                                                       !value3
                                                           .hasAnyPhoneConflict &&
                                                       !value3
@@ -3121,9 +3272,9 @@ Widget _phoneErrorText() {
     ),
   );
 }
+
 Widget _buildReferralStaffBox(SalesExecutiveProvider provider) {
-  final hasText =
-      provider.enquiryCustomerReferralCodeCt.text.trim().isNotEmpty;
+  final hasText = provider.enquiryCustomerReferralCodeCt.text.trim().isNotEmpty;
   if (!hasText) return const SizedBox(width: double.infinity);
 
   Color bg, border, fg;

@@ -48,6 +48,7 @@ import '../models/ProductDistributionReportModel.dart';
 import '../models/buildingModel.dart';
 import '../models/cancelDeliveriesModel.dart';
 import '../models/customerDetailsModel.dart';
+import '../../Salesman/views/customerScreen/widgets/customerSalesDetails_screen.dart';
 import '../models/locationModel.dart';
 import '../models/routessModel.dart';
 import '../models/salesReportModelForSe.dart';
@@ -183,6 +184,88 @@ class SalesExecutiveProvider with ChangeNotifier {
   setAddEnquiryLoading(bool value) {
     isAddEnquiryLoading = value;
     notifyListeners();
+  }
+
+  String taskAcknowledgmentStatus = '';
+  void setTaskAcknowledgmentStatus(String status) {
+    taskAcknowledgmentStatus = status;
+    notifyListeners();
+  }
+
+  void clearTaskAcknowledgmentStatus() {
+    taskAcknowledgmentStatus = '';
+  }
+
+  Future<bool> prepareAndNavigateToSalesDetails({
+    required BuildContext context,
+    required String enquiryId,
+    required String customerId,
+    required String userId,
+    required String userName,
+    required String userPhone,
+    required String region,
+    required String regionId,
+    required String route,
+    required String fromWhere,
+    required String loginJobRole,
+    required String selectedCustomerCategory,
+    required String taskId,
+  }) async {
+    try {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      CustomerDetailsModel? custModel =
+          await salesmanPro.getCustomerDetails(customerId);
+      if (custModel == null && enquiryId.isNotEmpty) {
+        custModel = await getCustomerDetailsFromEnquiries(enquiryId);
+      }
+      if (custModel != null) {
+        salesmanPro.getCustomerCoupons(region,
+            customerId: custModel.customerId);
+        salesmanPro.getFiveGallonProductId();
+        clearAddEnquiryControllers();
+        setCustomerWaterPrice(custModel.customerPrice);
+        continueEnquiryOff();
+        updateIndex(custModel.classification);
+        updateCustomerVatType(custModel.customerTaxCategory ?? 'EXCLUDING');
+        for (var element in salesmanPro.couponsDataList) {
+          element.isSelected = false;
+        }
+        if (petBottleList.isEmpty) {
+          await fetchPetBottlesAndAccessories(region);
+        }
+        await fetchPetBottleFocStatus(custModel.customerId);
+        await fetchPetBottleDiscountByCustomerId(custModel.customerId);
+        if (custModel.products.isNotEmpty) {
+          await preloadProductsSelectionsWithOriginalPrice(custModel.products);
+        }
+        isPetBottleCustomer =
+            custModel.isPetBottleCustomer.toString().toUpperCase() == 'YES';
+
+        callNextReplacement(
+          CustomerSalesDetailsScreen(
+            docId: enquiryId,
+            userId: userId,
+            userName: userName,
+            userPhone: userPhone,
+            region: region,
+            regionId: regionId,
+            route: route,
+            fromWhere: fromWhere,
+            loginUserType: loginJobRole,
+            customerId: customerId,
+            fromAddedEnquiry: '',
+            customerCategory: selectedCustomerCategory,
+            customerData: custModel,
+            taskId: taskId,
+          ),
+          context,
+        );
+        return true;
+      }
+    } catch (e) {
+      print("Error in prepareAndNavigateToSalesDetails: $e");
+    }
+    return false;
   }
 
   bool isLocationLoading = false;
@@ -4989,6 +5072,24 @@ class SalesExecutiveProvider with ChangeNotifier {
           } else {
             final ctx = context ?? navigatorKey.currentContext;
             if (ctx != null) {
+              if (taskAcknowledgmentStatus == 'ACCEPTED') {
+                final navigated = await prepareAndNavigateToSalesDetails(
+                  context: ctx,
+                  enquiryId: enquiryId,
+                  customerId: customerId,
+                  userId: userId,
+                  userName: userName,
+                  userPhone: userPhone,
+                  region: region,
+                  regionId: regionId,
+                  route: route,
+                  fromWhere: fromWhere,
+                  loginJobRole: loginJobRole ?? 'Sales Executive',
+                  selectedCustomerCategory: selectedCustomerCategory,
+                  taskId: docId,
+                );
+                if (navigated) return;
+              }
               navigateToPendingTaskScreen(
                 context: ctx,
                 regionId: regionId,
@@ -6001,6 +6102,24 @@ class SalesExecutiveProvider with ChangeNotifier {
           if (isSalesManager) {
             navigatorKey.currentState?.pop();
           } else {
+            if (taskAcknowledgmentStatus == 'ACCEPTED') {
+              final navigated = await prepareAndNavigateToSalesDetails(
+                context: context,
+                enquiryId: enquiryId,
+                customerId: customerId,
+                userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                region: region,
+                regionId: regionId,
+                route: route,
+                fromWhere: fromWhere,
+                loginJobRole: cleanRole,
+                selectedCustomerCategory: selectedCustomerCategory,
+                taskId: enquiryId,
+              );
+              if (navigated) return;
+            }
             navigateToPendingTaskScreen(
               context: context,
               regionId: regionId,
@@ -6917,6 +7036,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = false;
     isOneTimeCustomer = false;
     isCreditCustomer = false;
+    taskAcknowledgmentStatus = '';
     isLocationLoading = false;
     isBuildingLoading = false;
     hasFetchedLocations = false;
@@ -16411,6 +16531,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   // -------------------------------------------------------------
   // 🔍 CHECK IF PENDING STOCK TRANSFER EXISTS TODAY (ROUTE / EXECUTIVE)
   // -------------------------------------------------------------
@@ -16469,10 +16590,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         });
 
         if (myPending) {
-          String myName = userData['userName'] ?? prefs.getString('userName') ?? '';
-          pendingTransferTargetName = myName.isNotEmpty ? myName : "Your Account";
+          String myName =
+              userData['userName'] ?? prefs.getString('userName') ?? '';
+          pendingTransferTargetName =
+              myName.isNotEmpty ? myName : "Your Account";
           pendingTransferMessage =
-          "You have a stock transfer assigned to you that is still Pending today.\n\nPlease approve or complete your pending transfer before transferring stock.";
+              "You have a stock transfer assigned to you that is still Pending today.\n\nPlease approve or complete your pending transfer before transferring stock.";
           print("⛔ Logged-in executive has pending transfer!");
           return true;
         }
@@ -16484,7 +16607,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String currentStaffType = staffType.trim();
       String targetExecId = selectedExecutiveId.trim();
 
-      print("🔍 [CHECK STEP 2] staffType='$currentStaffType', selectedExecutiveId='$targetExecId'");
+      print(
+          "🔍 [CHECK STEP 2] staffType='$currentStaffType', selectedExecutiveId='$targetExecId'");
 
       if (currentStaffType == 'Sales Executive' && targetExecId.isNotEmpty) {
         QuerySnapshot targetSnapshot = await db
@@ -16494,7 +16618,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
             .get();
 
-        print("🔍 Found ${targetSnapshot.docs.length} transfers for Executive $targetExecId");
+        print(
+            "🔍 Found ${targetSnapshot.docs.length} transfers for Executive $targetExecId");
 
         bool targetPending = targetSnapshot.docs.any((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -16503,10 +16628,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         });
 
         if (targetPending) {
-          String targetName = selectedExecutiveForSt.isNotEmpty ? selectedExecutiveForSt : "Sales Executive";
+          String targetName = selectedExecutiveForSt.isNotEmpty
+              ? selectedExecutiveForSt
+              : "Sales Executive";
           pendingTransferTargetName = targetName;
           pendingTransferMessage =
-          "A stock transfer for Sales Executive '$targetName' is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+              "A stock transfer for Sales Executive '$targetName' is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
           print("⛔ BLOCKED: Executive $targetName is PENDING today!");
           return true;
         }
@@ -16538,10 +16665,12 @@ class SalesExecutiveProvider with ChangeNotifier {
           });
 
           if (targetPending) {
-            String targetName = targetRouteNumber.isNotEmpty ? "Route $targetRouteNumber" : "Route";
+            String targetName = targetRouteNumber.isNotEmpty
+                ? "Route $targetRouteNumber"
+                : "Route";
             pendingTransferTargetName = targetName;
             pendingTransferMessage =
-            "A stock transfer for $targetName is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
+                "A stock transfer for $targetName is already Pending for today.\n\nPlease approve or complete the pending transfer before adding a new one.";
             return true;
           }
         }
@@ -16553,6 +16682,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       return false;
     }
   }
+
   Future<void> pendingStatusAdd({
     String? exeId,
     String? exeName,

@@ -144,143 +144,145 @@ class FleetManagerProfileDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Header
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Fleet Manager Profile',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Header
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Fleet Manager Profile',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // Avatar
-                  Container(
-                    width: 72,
-                    height: 72,
-                    padding: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFD6E9FF),
-                      shape: BoxShape.circle,
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/person.png',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(
-                          Icons.person,
-                          size: 38,
-                          color: Color(0xFF1E3A5F),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Text(
-                    resolvedFirstName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Info Section stacked vertically (no row layout)
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFFD6E9FF),
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _infoTile(
-                          icon: Icons.person_outline,
-                          label: 'Full Name',
-                          value: resolvedName,
-                        ),
-                        const SizedBox(height: 6),
-                        _infoTile(
-                          icon: Icons.badge_outlined,
-                          label: 'Emp ID',
-                          value: resolvedEmpId,
-                        ),
-                        const SizedBox(height: 6),
-                        _infoTile(
-                          icon: Icons.phone_android_outlined,
-                          label: 'Login Number',
-                          value: resolvedPhone,
-                        ),
-                        const SizedBox(height: 6),
-                        _infoTile(
-                          icon: Icons.work_outline,
-                          label: 'Designation',
-                          value: resolvedDesignation,
-                        ),
-                        const SizedBox(height: 6),
-                        _infoTile(
-                          icon: Icons.location_on_outlined,
-                          label: 'Region',
-                          value: resolvedRegion,
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                         ),
                       ],
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 10),
 
-                  // Logout Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        if (onLogout != null) {
-                          onLogout!();
-                        } else {
-                          authProvider.logOutAlert(context);
-                        }
-                      },
-                      icon: const Icon(Icons.logout, size: 18),
-                      label: const Text('Logout'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
-                        side: const BorderSide(color: Colors.red),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                    // Avatar
+                    Container(
+                      width: 72,
+                      height: 72,
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFD6E9FF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/person.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                            Icons.person,
+                            size: 38,
+                            color: Color(0xFF1E3A5F),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      resolvedFirstName,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Info Section stacked vertically (no row layout)
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFD6E9FF),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _infoTile(
+                            icon: Icons.person_outline,
+                            label: 'Full Name',
+                            value: resolvedName,
+                          ),
+                          const SizedBox(height: 6),
+                          _infoTile(
+                            icon: Icons.badge_outlined,
+                            label: 'Emp ID',
+                            value: resolvedEmpId,
+                          ),
+                          const SizedBox(height: 6),
+                          _infoTile(
+                            icon: Icons.phone_android_outlined,
+                            label: 'Login Number',
+                            value: resolvedPhone,
+                          ),
+                          const SizedBox(height: 6),
+                          _infoTile(
+                            icon: Icons.work_outline,
+                            label: 'Designation',
+                            value: resolvedDesignation,
+                          ),
+                          const SizedBox(height: 6),
+                          _infoTile(
+                            icon: Icons.location_on_outlined,
+                            label: 'Region',
+                            value: resolvedRegion,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Logout Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          if (onLogout != null) {
+                            onLogout!();
+                          } else {
+                            authProvider.logOutAlert(context);
+                          }
+                        },
+                        icon: const Icon(Icons.logout, size: 18),
+                        label: const Text('Logout'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

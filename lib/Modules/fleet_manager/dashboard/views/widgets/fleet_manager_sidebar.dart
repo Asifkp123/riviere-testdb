@@ -10,17 +10,19 @@ import 'fleet_manager_profile_card.dart';
 class FleetManagerSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onItemSelected;
+  final double? width;
 
   const FleetManagerSidebar({
     super.key,
     required this.selectedIndex,
     required this.onItemSelected,
+    this.width = 273,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 273,
+      width: width,
       height: double.infinity,
       color: whiteFFFF,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),

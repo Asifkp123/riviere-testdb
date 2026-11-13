@@ -1,5 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -9,6 +10,7 @@ import 'package:riviere/Modules/fleet_manager/checklist/models/fleet_checklist_m
 import 'package:riviere/Modules/fleet_manager/checklist/views/widget/checklist_item_widget.dart';
 import 'package:riviere/Modules/fleet_manager/checklist/views/widget/fleet_manager_add_item_dialog.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../dashboard/views/widgets/fleet_manager_responsive_helper.dart';
 
 class FleetManagerChecklistView extends StatefulWidget {
   const FleetManagerChecklistView({super.key});
@@ -19,6 +21,71 @@ class FleetManagerChecklistView extends StatefulWidget {
 }
 
 class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
+  String _resolveChecklistImageUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return '';
+    if (kIsWeb &&
+        trimmed.startsWith('http') &&
+        !trimmed.contains('cors-anywhere')) {
+      return 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$trimmed';
+    }
+    return trimmed;
+  }
+
+  void _showRightSnackBar(
+    BuildContext context, {
+    required String message,
+    required bool isError,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 600;
+
+    final targetWidth = isDesktop ? 360.0 : screenWidth - 32;
+    final leftMargin = isDesktop ? (screenWidth - targetWidth - 24) : 16.0;
+    final rightMargin = isDesktop ? 24.0 : 16.0;
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        elevation: 4,
+        backgroundColor:
+            isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+        margin: EdgeInsets.only(
+          left: leftMargin > 0 ? leftMargin : 16.0,
+          right: rightMargin,
+          bottom: 24,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        duration: const Duration(seconds: 3),
+        content: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.check_circle_outline,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showAddItemDialog(
     BuildContext context,
     FleetManagerChecklistProvider provider,
@@ -28,24 +95,20 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
       barrierDismissible: true,
       builder: (ctx) => FleetManagerAddItemDialog(
         isEdit: false,
-        onAddItem: (heading, description, referenceImage) async {
-          final messenger = ScaffoldMessenger.of(context);
+        onAddItem: (heading, description, referenceImage, existingUrl) async {
           final success = await provider.addItem(
             title: heading,
             description: description,
             photoFile: referenceImage,
           );
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                success
-                    ? "Checklist item added successfully"
-                    : "Failed to add checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-              ),
-              backgroundColor:
-                  success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-            ),
-          );
+          if (!success && context.mounted) {
+            _showRightSnackBar(
+              context,
+              message:
+                  "Failed to add checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+              isError: true,
+            );
+          }
         },
       ),
     );
@@ -64,26 +127,22 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         initialHeading: item.title,
         initialDescription: item.description,
         initialPhotoUrl: item.photo,
-        onAddItem: (heading, description, referenceImage) async {
-          final messenger = ScaffoldMessenger.of(context);
+        onAddItem: (heading, description, referenceImage, existingUrl) async {
           final success = await provider.editItem(
             itemId: item.itemId,
             title: heading,
             description: description,
             photoFile: referenceImage,
-            existingPhotoUrl: item.photo,
+            existingPhotoUrl: existingUrl,
           );
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                success
-                    ? "Checklist item updated successfully"
-                    : "Failed to update checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-              ),
-              backgroundColor:
-                  success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-            ),
-          );
+          if (!success && context.mounted) {
+            _showRightSnackBar(
+              context,
+              message:
+                  "Failed to update checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+              isError: true,
+            );
+          }
         },
       ),
     );
@@ -146,19 +205,15 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     );
 
     if (confirmed == true && context.mounted) {
-      final messenger = ScaffoldMessenger.of(context);
       final success = await provider.deleteItem(item.itemId);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? "Checklist item deleted successfully"
-                : "Failed to delete checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-          ),
-          backgroundColor:
-              success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-        ),
-      );
+      if (!success && context.mounted) {
+        _showRightSnackBar(
+          context,
+          message:
+              "Failed to delete checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+          isError: true,
+        );
+      }
     }
   }
 
@@ -167,11 +222,17 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     return Consumer<FleetManagerChecklistProvider>(
       builder: (context, provider, child) {
         final viewingItem = provider.viewingItem;
+        final isDesktop = FleetResponsive.isDesktop(context);
+        final isMobile = FleetResponsive.isMobile(context);
+
         return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 32 : (isMobile ? 14 : 20),
+            vertical: isDesktop ? 28 : (isMobile ? 16 : 20),
+          ),
           child: viewingItem != null
-              ? _buildItemDetailView(context, provider, viewingItem)
-              : _buildListView(context, provider),
+              ? _buildItemDetailView(context, provider, viewingItem, isDesktop, isMobile)
+              : _buildListView(context, provider, isDesktop, isMobile),
         );
       },
     );
@@ -180,77 +241,133 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
   Widget _buildListView(
     BuildContext context,
     FleetManagerChecklistProvider provider,
+    bool isDesktop,
+    bool isMobile,
   ) {
     final items = provider.items;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Header with Title on Left and "Add item" Button on Right
+        // 1. Header with Title on Left and "Add item" Button
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Checklist management",
-                        fontSize: font22,
-                        fontweight: wt700,
-                        color: black1111,
-                      ),
-                      const SizedBox(height: 4),
-                      Text_Widget(
-                        text:
-                            "Create and maintain the standard route inspection checklist.",
-                        fontSize: font13,
-                        fontweight: wt400,
-                        color: grey7070,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 138.6,
-                  height: 42,
-                  child: ElevatedButton(
-                    onPressed: () => _showAddItemDialog(context, provider),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0077D7),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 17),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(22),
-                        side: const BorderSide(
-                          color: Color(0xFF0077D7),
-                          width: 0.8,
-                        ),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
+            if (isDesktop)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.add, size: 18, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          "Add item",
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                        Text_Widget(
+                          text: "Checklist management",
+                          fontSize: font22,
+                          fontweight: wt700,
+                          color: black1111,
+                        ),
+                        const SizedBox(height: 4),
+                        Text_Widget(
+                          text:
+                              "Create and maintain the standard route inspection checklist.",
+                          fontSize: font13,
+                          fontweight: wt400,
+                          color: grey7070,
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
+                  SizedBox(
+                    width: 138.6,
+                    height: 42,
+                    child: ElevatedButton(
+                      onPressed: () => _showAddItemDialog(context, provider),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0077D7),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 17),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          side: const BorderSide(
+                            color: Color(0xFF0077D7),
+                            width: 0.8,
+                          ),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.add, size: 18, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            "Add item",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Checklist management",
+                    fontSize: isMobile ? font18 : font22,
+                    fontweight: wt700,
+                    color: black1111,
+                  ),
+                  const SizedBox(height: 4),
+                  Text_Widget(
+                    text:
+                        "Create and maintain the standard route inspection checklist.",
+                    fontSize: font12,
+                    fontweight: wt400,
+                    color: grey7070,
+                  ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      height: 38,
+                      child: ElevatedButton(
+                        onPressed: () => _showAddItemDialog(context, provider),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0077D7),
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add, size: 16, color: Colors.white),
+                            SizedBox(width: 6),
+                            Text(
+                              "Add item",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             const SizedBox(height: 18),
             const Divider(
               height: 1,
@@ -264,7 +381,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
         // 2. Checklist Definitions Card
         Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isDesktop ? 24 : 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -283,11 +400,14 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Card Header
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
+              // Card Header (Responsive with LayoutBuilder to prevent overflow on narrow screens)
+              LayoutBuilder(
+                builder: (context, headerConstraints) {
+                  final bool hasActionButtons =
+                      provider.hasOrderChanged || provider.isSavingOrder;
+                  final bool isNarrow = headerConstraints.maxWidth < 420;
+
+                  final titleWidget = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
@@ -304,19 +424,103 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                         color: grey7070,
                       ),
                     ],
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.more_horiz,
-                      color: Color(0xFF9CA3AF),
-                      size: 20,
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
+                  );
+
+                  if (!hasActionButtons) {
+                    return titleWidget;
+                  }
+
+                  final buttonsWidget = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: provider.isSavingOrder
+                            ? null
+                            : () => provider.cancelOrderChanges(),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF6B7280),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          minimumSize: const Size(0, 32),
+                        ),
+                        child: const Text(
+                          "Discard",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      SizedBox(
+                        height: 32,
+                        child: ElevatedButton.icon(
+                          onPressed: provider.isSavingOrder
+                              ? null
+                              : () async {
+                                  final success = await provider.saveOrder();
+                                  if (!success && context.mounted) {
+                                    _showRightSnackBar(
+                                      context,
+                                      message: provider.errorMessage ??
+                                          "Failed to save checklist order",
+                                      isError: true,
+                                    );
+                                  }
+                                },
+                          icon: provider.isSavingOrder
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.check, size: 15),
+                          label: Text(
+                            provider.isSavingOrder ? "Saving..." : "Save order",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0077D7),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+
+                  if (isNarrow) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        titleWidget,
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: buttonsWidget,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleWidget,
+                      const Spacer(),
+                      buttonsWidget,
+                    ],
+                  );
+                },
               ),
 
               const SizedBox(height: 16),
@@ -368,24 +572,41 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                   ),
                 )
               else
-                ListView.separated(
+                ReorderableListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
                   itemCount: items.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 10),
+                  onReorder: (oldIndex, newIndex) {
+                    provider.reorderItems(oldIndex, newIndex);
+                  },
+                  proxyDecorator:
+                      (Widget child, int index, Animation<double> animation) {
+                    return Material(
+                      elevation: 4,
+                      color: Colors.transparent,
+                      shadowColor: Colors.black.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      child: child,
+                    );
+                  },
                   itemBuilder: (context, index) {
                     final item = items[index];
 
-                    return ChecklistItemWidget(
-                      title: item.title,
-                      description: item.description,
-                      icon: item.icon,
-                      isSelected: index == provider.selectedItemIndex,
-                      onTap: () {
-                        provider.setSelectedItemIndex(index);
-                        provider.setViewingItem(item);
-                      },
+                    return Padding(
+                      key: ValueKey(item.itemId),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ChecklistItemWidget(
+                        title: item.title,
+                        description: item.description,
+                        icon: item.icon,
+                        isSelected: index == provider.selectedItemIndex,
+                        dragIndex: provider.isSavingOrder ? null : index,
+                        onTap: () {
+                          provider.setSelectedItemIndex(index);
+                          provider.setViewingItem(item);
+                        },
+                      ),
                     );
                   },
                 ),
@@ -401,6 +622,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     BuildContext context,
     FleetManagerChecklistProvider provider,
     FleetChecklistModel item,
+    bool isDesktop,
+    bool isMobile,
   ) {
     final itemIndex = provider.items.indexWhere((e) => e.itemId == item.itemId);
     final itemNumber = itemIndex >= 0 ? itemIndex + 1 : item.sortOrder;
@@ -461,7 +684,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         // 2. Main Detail Card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(isDesktop ? 28 : (isMobile ? 16 : 20)),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -520,6 +743,17 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                             color: Color(0xFF111827),
                           ),
                         ),
+                        if (item.createdTime != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            "Created: ${DateFormat('dd MMM yyyy, hh:mm a').format(item.createdTime!)}",
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF9CA3AF),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -559,41 +793,6 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
               const SizedBox(height: 24),
 
-              // DRIVER INPUT
-              const Text(
-                "DRIVER INPUT",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF9CA3AF),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: const Color(0xFFE5E7EB),
-                    width: 1,
-                  ),
-                ),
-                child: const Text(
-                  "Driver will add inspection notes here...",
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF9CA3AF),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
               // PHOTO EVIDENCE
               const Text(
                 "PHOTO EVIDENCE",
@@ -608,21 +807,25 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
               Row(
                 children: [
                   Icon(
-                    Icons.image_outlined,
+                    item.photo.isNotEmpty
+                        ? Icons.check_circle_outline
+                        : Icons.image_outlined,
                     color: item.photo.isNotEmpty
                         ? const Color(0xFF10B981)
-                        : const Color(0xFF0077D7),
+                        : const Color(0xFF9CA3AF),
                     size: 18,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     item.photo.isNotEmpty
-                        ? "Reference photo uploaded"
+                        ? "Reference photo attached"
                         : "Optional photo upload enabled (none attached)",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF4B5563),
+                      fontWeight: FontWeight.w500,
+                      color: item.photo.isNotEmpty
+                          ? const Color(0xFF111827)
+                          : const Color(0xFF6B7280),
                     ),
                   ),
                 ],
@@ -633,42 +836,51 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    constraints: const BoxConstraints(maxHeight: 240),
+                    constraints: const BoxConstraints(maxHeight: 280),
+                    width: double.infinity,
                     decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFB),
                       border: Border.all(color: const Color(0xFFE5E7EB)),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: CachedNetworkImage(
-                      imageUrl: item.photo,
+                    child: Image.network(
+                      _resolveChecklistImageUrl(item.photo),
                       fit: BoxFit.contain,
-                      placeholder: (c, u) => Container(
-                        height: 150,
-                        color: const Color(0xFFF9FAFB),
-                        child: const Center(
-                          child: CircularProgressIndicator(
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          height: 160,
+                          alignment: Alignment.center,
+                          child: const CircularProgressIndicator(
                             color: Color(0xFF0077D7),
                             strokeWidth: 2,
                           ),
-                        ),
-                      ),
-                      errorWidget: (c, u, e) => Container(
-                        height: 100,
-                        color: const Color(0xFFF9FAFB),
-                        alignment: Alignment.center,
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.broken_image,
-                                color: Color(0xFF9CA3AF), size: 22),
-                            SizedBox(width: 8),
-                            Text(
-                              "Failed to load image",
-                              style: TextStyle(
-                                  color: Color(0xFF9CA3AF), fontSize: 12),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to direct URL without proxy if proxy fails
+                        return Image.network(
+                          item.photo,
+                          fit: BoxFit.contain,
+                          errorBuilder: (c, e, s) => Container(
+                            height: 130,
+                            alignment: Alignment.center,
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.broken_image_outlined,
+                                    color: Color(0xFF9CA3AF), size: 28),
+                                SizedBox(height: 8),
+                                Text(
+                                  "Failed to load image preview",
+                                  style: TextStyle(
+                                      color: Color(0xFF6B7280), fontSize: 12),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -676,79 +888,84 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
 
               const SizedBox(height: 36),
 
-              // Bottom Actions: Delete & Edit item
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // Delete Button
-                  InkWell(
-                    onTap: provider.isSaving
-                        ? null
-                        : () => _confirmDeleteItem(context, provider, item),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(
-                            Icons.delete_outline_rounded,
-                            size: 16,
-                            color: Color(0xFFEF4444),
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            "Delete",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+              // Bottom Actions: Delete & Edit item (Wrap for responsive layout)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    // Delete Button
+                    InkWell(
+                      onTap: provider.isSaving
+                          ? null
+                          : () => _confirmDeleteItem(context, provider, item),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF2F2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
                               color: Color(0xFFEF4444),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 6),
+                            Text(
+                              "Delete",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFFEF4444),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(width: 12),
-
-                  // Edit item Button
-                  ElevatedButton.icon(
-                    onPressed: provider.isSaving
-                        ? null
-                        : () => _showEditItemDialog(context, provider, item),
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 16,
-                      color: Colors.white,
-                    ),
-                    label: const Text(
-                      "Edit item",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    // Edit item Button
+                    ElevatedButton.icon(
+                      onPressed: provider.isSaving
+                          ? null
+                          : () => _showEditItemDialog(context, provider, item),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 16,
                         color: Colors.white,
                       ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0077D7),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                      label: const Text(
+                        "Edit item",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 11,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0077D7),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 11,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

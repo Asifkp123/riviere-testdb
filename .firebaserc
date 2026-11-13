@@ -1,6 +1,7 @@
 {
   "projects": {
-    "default": "riviere-a1ff4"
+    "default": "riviere-a1ff4",
+    "hostonly": "riviere-hostonly"
   },
   "targets": {},
   "etags": {}

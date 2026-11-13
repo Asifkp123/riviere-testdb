@@ -51,6 +51,74 @@ Future<bool> openGoogleMapsLocation(String locationString) async {
   }
 }
 
+/// Opens the given location in 2GIS native app if installed, or falls back to web browser.
+Future<bool> openDgisLocation(
+  String locationString, {
+  double? latitude,
+  double? longitude,
+}) async {
+  try {
+    final clean = locationString.trim();
+    double? lat = latitude;
+    double? lng = longitude;
+
+    // If coordinates are not provided directly, try to parse from the text / URL
+    if ((lat == null || lng == null || lat == 0 || lng == 0) && clean.isNotEmpty) {
+      final parsed = parseLatLngFromUrlOrText(clean);
+      if (parsed != null) {
+        lat = parsed.latitude;
+        lng = parsed.longitude;
+      }
+    }
+
+    Uri? appUri;
+    Uri webUri;
+
+    if (lat != null && lng != null && lat != 0 && lng != 0) {
+      // 2GIS uses lon,lat ordering for deep-links and geo URLs
+      // 1. Native app custom scheme: dgis://2gis.ru/geo/<lon>,<lat>
+      appUri = Uri.parse('dgis://2gis.ru/geo/$lng,$lat');
+      // 2. Browser web URL: https://2gis.ae/dubai/geo/<lon>,<lat>
+      webUri = Uri.parse('https://2gis.ae/dubai/geo/$lng,$lat');
+    } else if (clean.isNotEmpty) {
+      final encoded = Uri.encodeComponent(clean);
+      // Native app search query
+      appUri = Uri.parse('dgis://2gis.ru/search/$encoded');
+      // Web search query
+      webUri = Uri.parse('https://2gis.ae/dubai/search/$encoded');
+    } else {
+      return false;
+    }
+
+    bool launched = false;
+    // Attempt to launch the 2GIS native app first
+    if (appUri != null) {
+      try {
+        if (await canLaunchUrl(appUri)) {
+          launched = await launchUrl(appUri, mode: LaunchMode.externalApplication);
+        }
+      } catch (e) {
+        debugPrint("2GIS native app launch failed: $e");
+        launched = false;
+      }
+    }
+
+    // If app wasn't launched (not installed or failed), open in browser
+    if (!launched) {
+      try {
+        launched = await launchUrl(webUri, mode: LaunchMode.externalApplication);
+      } catch (e) {
+        debugPrint("2GIS web browser launch failed: $e");
+      }
+    }
+
+    return launched;
+  } catch (e) {
+    debugPrint("Error in openDgisLocation: $e");
+    return false;
+  }
+}
+
 /// Extracts LatLng from a URL string or text containing coordinates.
 /// Returns null if no valid coordinates are found or if the coordinates are (0, 0).
 LatLng? parseLatLngFromUrlOrText(String? text) {
