@@ -87,7 +87,7 @@ import 'Constants/web_splashscreen.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-import 'Modules/Admin(web)/views/consumptionAddingPortal/consumptionAddingPortalView.dart';
+// import 'Modules/Admin(web)/views/consumptionAddingPortal/consumptionAddingPortalView.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/CRM_Provider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
