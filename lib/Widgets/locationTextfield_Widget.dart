@@ -7,7 +7,7 @@ import '../Constants/myColors.dart';
 import '../Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
-import 'package:riviere/GoogleMapLocation/dgis_location_picker.dart';
+import 'package:riviere/GoogleMapLocation/dgis_location_picker_export.dart';
 
 // ============================================================================
 // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
