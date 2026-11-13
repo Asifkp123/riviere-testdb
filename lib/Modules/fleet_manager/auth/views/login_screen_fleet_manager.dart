@@ -33,7 +33,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth >= 800;
-    final isMobile = screenWidth < 500;
+    final isMobile = screenWidth < 600;
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -41,7 +41,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: isDesktop ? 150 : (isMobile ? 12 : 20),
-            vertical: 24,
+            vertical: isMobile ? 16 : 24,
           ),
           child: Consumer<AuthProviderFleetManager>(
             builder: (context, authProvider, child) {
@@ -59,13 +59,12 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
                   ],
                 );
               } else {
-                final double logoWidth = isMobile ? (screenWidth - 48).clamp(200.0, 365.0) : 365.0;
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _buildBrandLogos(maxWidth: logoWidth),
-                    const SizedBox(height: 24),
+                    _buildBrandLogos(isMobile: isMobile),
+                    SizedBox(height: isMobile ? 14 : 24),
                     _buildLoginForm(context, authProvider),
                   ],
                 );
@@ -78,10 +77,13 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   }
 
   /// Builds the left-side brand logos matching the existing UI.
-  Widget _buildBrandLogos({double maxWidth = 365}) {
+  Widget _buildBrandLogos({double maxWidth = 365, bool isMobile = false}) {
+    final double width = isMobile ? 180.0 : maxWidth;
+    final double height = isMobile ? 85.0 : maxWidth * (206.3 / 365.0);
+
     return SizedBox(
-      width: maxWidth,
-      height: maxWidth * (206.3 / 365.0),
+      width: width,
+      height: height,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -91,7 +93,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
               fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: isMobile ? 8 : 14),
           Expanded(
             child: Image.asset(
               'assets/rivier_new.png',
@@ -110,22 +112,22 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     AuthProviderFleetManager authProvider,
   ) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 500;
+    final isMobile = screenWidth < 600;
 
     return Container(
       width: 480,
       constraints: const BoxConstraints(maxWidth: 480),
       margin: EdgeInsets.symmetric(
-        horizontal: isMobile ? 6 : 20,
-        vertical: isMobile ? 16 : 24,
+        horizontal: isMobile ? 4 : 20,
+        vertical: isMobile ? 12 : 24,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 20 : 46,
-        vertical: isMobile ? 28 : 40,
+        vertical: isMobile ? 24 : 40,
       ),
       decoration: BoxDecoration(
         color: whiteFFFF,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(isMobile ? 18 : 24),
         boxShadow: [
           BoxShadow(
             color: black0000.withValues(alpha: 0.06),
@@ -141,18 +143,18 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
         children: [
           Text_Widget(
             text: "Welcome !",
-            fontSize: font39,
+            fontSize: isMobile ? font24 : font39,
             fontweight: wt300,
             color: black0000,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text_Widget(
             text: "Log in with your mobile number and OTP",
-            fontSize: font12,
+            fontSize: isMobile ? font11 : font12,
             fontweight: wt400,
             color: grey7070,
           ),
-          const SizedBox(height: 28),
+          SizedBox(height: isMobile ? 18 : 28),
 
           // Mobile Number Box
           Container(
@@ -265,7 +267,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     AuthProviderFleetManager authProvider,
   ) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 500;
+    final isMobile = screenWidth < 600;
     final double pinWidth = isMobile ? 38.0 : 48.0;
     final double pinHeight = isMobile ? 42.0 : 48.0;
     final double pinSpacing = isMobile ? 5.0 : 8.0;
@@ -314,9 +316,12 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     BuildContext context,
     AuthProviderFleetManager authProvider,
   ) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: isMobile ? 44 : 48,
       child: ElevatedButton(
         onPressed: authProvider.isLoading
             ? null
