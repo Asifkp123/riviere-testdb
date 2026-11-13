@@ -202,7 +202,7 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
   // 2GIS is the default selection as required
   MapProviderType _selectedProvider = MapProviderType.dgis;
 
-  void _openGoogleMaps(BuildContext context) {
+  void _openExternalLocation(BuildContext context) {
     if (widget.onLinkPressed != null) {
       widget.onLinkPressed!();
       return;
@@ -212,18 +212,28 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
     final lat = widget.latitude;
     final lng = widget.longitude;
 
-    if (isGoogleMapsUrl(text)) {
-      openGoogleMapsLocation(text);
-    } else if (lat != null && lng != null && lat != 0 && lng != 0) {
-      openGoogleMapsLocation('$lat,$lng');
-    } else {
-      final parsed = parseLatLngFromUrlOrText(text);
-      if (parsed != null) {
-        openGoogleMapsLocation('${parsed.latitude},${parsed.longitude}');
-      } else if (text.isNotEmpty) {
-        openGoogleMapsLocation(text);
+    if (_selectedProvider == MapProviderType.dgis) {
+      // 2GIS redirection: open 2GIS app if installed, or fallback to browser
+      if ((lat != null && lng != null && lat != 0 && lng != 0) || text.isNotEmpty) {
+        openDgisLocation(text, latitude: lat, longitude: lng);
       } else {
         showToast("No location assigned yet");
+      }
+    } else {
+      // Google Maps redirection
+      if (isGoogleMapsUrl(text)) {
+        openGoogleMapsLocation(text);
+      } else if (lat != null && lng != null && lat != 0 && lng != 0) {
+        openGoogleMapsLocation('$lat,$lng');
+      } else {
+        final parsed = parseLatLngFromUrlOrText(text);
+        if (parsed != null) {
+          openGoogleMapsLocation('${parsed.latitude},${parsed.longitude}');
+        } else if (text.isNotEmpty) {
+          openGoogleMapsLocation(text);
+        } else {
+          showToast("No location assigned yet");
+        }
       }
     }
   }
@@ -305,7 +315,7 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
         children: [
           _buildSegment(
             type: MapProviderType.google,
-            label: 'Google Maps',
+            label: 'G Map',
           ),
           const SizedBox(width: 2),
           _buildSegment(
@@ -371,7 +381,7 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
             focusNode: widget.focusNode,
             onTap: () {
               if (widget.openExternalLink && isMapLink) {
-                openGoogleMapsLocation(text);
+                _openExternalLocation(context);
               } else {
                 _openMap(context);
               }
@@ -414,8 +424,10 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
                             color: const Color(0xFF3F9DD1),
                             size: 20,
                           ),
-                          tooltip: "Open link in Google Maps",
-                          onPressed: () => _openGoogleMaps(context),
+                          tooltip: _selectedProvider == MapProviderType.dgis
+                              ? "Open location in 2GIS"
+                              : "Open location in Google Maps",
+                          onPressed: () => _openExternalLocation(context),
                         ),
                         IconButton(
                           icon: Image.asset(
