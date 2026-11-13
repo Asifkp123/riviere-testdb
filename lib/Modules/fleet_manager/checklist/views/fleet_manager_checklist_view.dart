@@ -400,11 +400,14 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Card Header
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
+              // Card Header (Responsive with LayoutBuilder to prevent overflow on narrow screens)
+              LayoutBuilder(
+                builder: (context, headerConstraints) {
+                  final bool hasActionButtons =
+                      provider.hasOrderChanged || provider.isSavingOrder;
+                  final bool isNarrow = headerConstraints.maxWidth < 420;
+
+                  final titleWidget = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
@@ -421,74 +424,103 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                         color: grey7070,
                       ),
                     ],
-                  ),
-                  const Spacer(),
-                  if (provider.hasOrderChanged || provider.isSavingOrder) ...[
-                    TextButton(
-                      onPressed: provider.isSavingOrder
-                          ? null
-                          : () => provider.cancelOrderChanges(),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF6B7280),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        minimumSize: const Size(0, 32),
-                      ),
-                      child: const Text(
-                        "Discard",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    SizedBox(
-                      height: 32,
-                      child: ElevatedButton.icon(
+                  );
+
+                  if (!hasActionButtons) {
+                    return titleWidget;
+                  }
+
+                  final buttonsWidget = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
                         onPressed: provider.isSavingOrder
                             ? null
-                            : () async {
-                                final success = await provider.saveOrder();
-                                if (!success && context.mounted) {
-                                  _showRightSnackBar(
-                                    context,
-                                    message: provider.errorMessage ??
-                                        "Failed to save checklist order",
-                                    isError: true,
-                                  );
-                                }
-                              },
-                        icon: provider.isSavingOrder
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.check, size: 15),
-                        label: Text(
-                          provider.isSavingOrder ? "Saving..." : "Save order",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                            : () => provider.cancelOrderChanges(),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF6B7280),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          minimumSize: const Size(0, 32),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0077D7),
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                        child: const Text(
+                          "Discard",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
+                      const SizedBox(width: 6),
+                      SizedBox(
+                        height: 32,
+                        child: ElevatedButton.icon(
+                          onPressed: provider.isSavingOrder
+                              ? null
+                              : () async {
+                                  final success = await provider.saveOrder();
+                                  if (!success && context.mounted) {
+                                    _showRightSnackBar(
+                                      context,
+                                      message: provider.errorMessage ??
+                                          "Failed to save checklist order",
+                                      isError: true,
+                                    );
+                                  }
+                                },
+                          icon: provider.isSavingOrder
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.check, size: 15),
+                          label: Text(
+                            provider.isSavingOrder ? "Saving..." : "Save order",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0077D7),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+
+                  if (isNarrow) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        titleWidget,
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: buttonsWidget,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleWidget,
+                      const Spacer(),
+                      buttonsWidget,
+                    ],
+                  );
+                },
               ),
 
               const SizedBox(height: 16),
