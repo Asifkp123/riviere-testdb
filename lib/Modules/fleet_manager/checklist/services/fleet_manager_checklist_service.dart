@@ -53,10 +53,8 @@ class FleetManagerChecklistService {
   Future<String> uploadPhoto(PlatformFile file, String itemId) async {
     try {
       final extension = (file.extension ?? 'jpg').toLowerCase();
-      final ref = _storage
-          .ref()
-          .child('fleet_checklist')
-          .child('${itemId}_${DateTime.now().millisecondsSinceEpoch}.$extension');
+      final ref = _storage.ref().child('fleet_checklist').child(
+          '${itemId}_${DateTime.now().millisecondsSinceEpoch}.$extension');
 
       final metadata = SettableMetadata(
         contentType: extension == 'png' ? 'image/png' : 'image/jpeg',
@@ -104,9 +102,7 @@ class FleetManagerChecklistService {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
@@ -159,9 +155,7 @@ class FleetManagerChecklistService {
   }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
@@ -200,9 +194,7 @@ class FleetManagerChecklistService {
   Future<void> deleteChecklistItem({required String itemId}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ??
-          prefs.getString('designation') ??
-          'Fleet Manager';
+      final String jobRole = prefs.getString('job_role') ?? "";
       final String userName = prefs.getString('userName') ?? '';
       final String userId = prefs.getString('userId') ?? '';
 
@@ -217,10 +209,7 @@ class FleetManagerChecklistService {
         data['DELETED_BY_ID'] = userId;
 
         // Save into FLEET_CHECKLIST_DELETED
-        await _db
-            .collection(deletedCollectionName)
-            .doc(itemId)
-            .set(data);
+        await _db.collection(deletedCollectionName).doc(itemId).set(data);
       }
 
       // Delete from active FLEET_CHECKLIST
