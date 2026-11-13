@@ -486,6 +486,15 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(24);
                 },
               ),
+            if (adminProvider.canView('sale_adding_portal'))
+              SidebarItemForAdmin(
+                unselectedicon: "assets/adminImages/report.png",
+                label: 'Sale Adding Portal',
+                selected: sidebarProvider.selectedIndex == 25,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(25);
+                },
+              ),
             // SidebarItemForAdmin(
             //   unselectedicon:
             //       "assets/web/adminImages/log-out (1).png", // Add a logout icon to your assets

@@ -18,7 +18,8 @@ import '../../../../../models/customerDetailsModel.dart';
 import 'dart:async';
 class SubserviceAgreementExtra extends StatefulWidget {
   final CustomerDetailsModel customerData;
-  const SubserviceAgreementExtra({super.key, required this.customerData});
+  final String? newfrom;
+  const SubserviceAgreementExtra({super.key, required this.customerData, this.newfrom});
 
   @override
   State<SubserviceAgreementExtra> createState() => _SubserviceAgreementExtraState();
@@ -335,7 +336,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                               }
                                               final int? typed = int.tryParse(value);
                                               if (typed == null || typed < 0) return;
-                                              await salesmanPro.setDepositQtyDirectly(context, customerData, typed);
+                                              await salesmanPro.setDepositQtyDirectly(context, customerData, typed, newfrom: widget.newfrom);
                                               salesmanPro.depositTextController.text =
                                                   salesmanPro.extraFiveGallonDepositQty.toString();
                                             });
@@ -361,7 +362,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                             _isIncrementTapInProgress = true;
                                           });
                                           try {
-                                            await salesmanPro.incrementFiveGallonDeposit(context, customerData);
+                                            await salesmanPro.incrementFiveGallonDeposit(context, customerData, newfrom: widget.newfrom);
                                             salesmanPro.extraGrandTotal();
                                             salesmanPro.depositTextController.text =
                                                 salesmanPro.extraFiveGallonDepositQty.toString();
@@ -481,7 +482,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                               final int? typed = int.tryParse(value);
                                               if (typed == null || typed < 0) return;
 
-                                              await salesmanPro.setFacilityQtyDirectly(context, typed);
+                                              await salesmanPro.setFacilityQtyDirectly(context, typed, newfrom: widget.newfrom);
                                               salesmanPro.facilityTextController.text =
                                                   salesmanPro.extraFiveGallonFacilityQty.toString();
                                             });
@@ -506,7 +507,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                             _isFacilityTapInProgress = true;
                                           });
                                           try {
-                                            await salesmanPro.incrementFiveGallonFacility(context56);
+                                            await salesmanPro.incrementFiveGallonFacility(context56, newfrom: widget.newfrom);
                                             salesmanPro.facilityTextController.text =
                                                 salesmanPro.extraFiveGallonFacilityQty.toString();
                                           } finally {
@@ -730,7 +731,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                                           if (typed == null || typed < 0) return;
                                                           if (typed == item.salesCount) return;
                                                           final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                                                          await salesManPro.setExtraAccessoriesQtyDirectly(context, item, typed, salesExPro);
+                                                          await salesManPro.setExtraAccessoriesQtyDirectly(context, item, typed, salesExPro, newfrom: widget.newfrom);
                                                         },
                                                       );
                                                     }),
@@ -755,6 +756,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                                           item,
                                                           value,
                                                           customerData,
+                                                          newfrom: widget.newfrom,
                                                         );
                                                         salesManPro.getExtraAccessoriesController(item.productId).text =
                                                             item.salesCount.toString();
@@ -905,7 +907,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20.0),
                               ),
-                              child: ShowAddOtherProductDialogeForAddAccessories(customerData: customerData,));
+                              child: ShowAddOtherProductDialogeForAddAccessories(customerData: customerData, newfrom: widget.newfrom,));
                         });
                   },
                 ),

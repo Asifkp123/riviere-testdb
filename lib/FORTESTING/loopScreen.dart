@@ -1621,18 +1621,19 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteRegionData("SHARJAH - AJMAN");
                     // deleteStockTransferByRegionAll("1775292903137000",'1775292905165');
                     // clearStockForCouponProducts("1775292905165");
-                    clearStockForRoleProductsByRegion("1739871714485000");
-                    clearStockForRoleProductsByRegion("1739871723728000");
-                    clearStockForRoleProductsByRegion("1739871736669000");
-                    clearStockForRoleProductsByRegion("1743741803209000");
-                    clearStockForRoleProductsByRegion("1775298145794000");
-                    clearStockForRoleProductsByRegion("1775292903137000");
+                    // clearStockForRoleProductsByRegion("1739871714485000");
+                    // clearStockForRoleProductsByRegion("1739871723728000");
+                    // clearStockForRoleProductsByRegion("1739871736669000");
+                    // clearStockForRoleProductsByRegion("1743741803209000");
+                    // clearStockForRoleProductsByRegion("1775298145794000");
+                    // clearStockForRoleProductsByRegion("1775292903137000");
                     // deleteUserCouponData("1757320361836");
                     // clearAllSalesExecutiveAndRouteStocksAll();
                     // deleteYesterdayPendingDailyClosing();
                     // countStocksAndSubs();
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
+                    deleteDuplicateTissueFromStocks(dryRun: true);
                   },
                   child: const Text('Import cASDASDustomer Datasaa',style: TextStyle(
                       color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -6127,5 +6128,165 @@ Future<void> countStocksAndSubs() async {
     print('📚 STACK TRACE:');
     print(stackTrace);
     print('==================================================');
+  }
+}
+
+/// STOCKS കളക്ഷനിലെ PRODUCTS സബ്കളക്ഷനിൽ കയറി
+/// തെറ്റായ PRODUCT_ID ഉള്ള ഡ്യൂപ്ലിക്കേറ്റ് 'Tissue (5pcs)' കണ്ടെത്തുന്നതും ഡിലീറ്റ് ചെയ്യുന്നതുമായ ഫംഗ്ഷൻ
+/// സൂപ്പർ ഫാസ്റ്റ് ആയി STOCKS-ലെ ഡ്യൂപ്ലിക്കേറ്റ് 'Tissue (5pcs)' കണ്ടെത്തുന്ന ഫംഗ്ഷൻ (1-2 Seconds)
+Future<void> deleteDuplicateTissueFromStocks({bool dryRun = true}) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final stopwatch = Stopwatch()..start();
+
+  print("\n🚀 ==================== START ULTRA-FAST TISSUE AUDIT ====================");
+  print("⚙️ MODE: ${dryRun ? '🔍 DRY RUN (പരിശോധന മാത്രം - ഡിലീറ്റ് ചെയ്യില്ല)' : '🔥 LIVE DELETE (ഡിലീറ്റ് ചെയ്യും)'}");
+
+  const String targetProductName = "Tissue (5pcs)";
+  const String realMasterProductId = "1747820280804";
+
+  int totalRealPreserved = 0;
+  int totalDuplicatesFound = 0;
+  int totalDeleted = 0;
+
+  List<Map<String, String>> duplicateList = [];
+
+  try {
+    Map<String, DocumentSnapshot> candidateDocs = {};
+
+    try {
+      print("⚡ Strategy 1: Running ultra-fast CollectionGroup query...");
+      // ഒരൊറ്റ ക്വറിയിൽ ഫയർബേസിലെ മുഴുവൻ ടിഷ്യൂ ഡോക്യുമെന്റുകളും വലിച്ചെടുക്കുന്നു
+      final results = await Future.wait([
+        firestore
+            .collectionGroup('PRODUCTS')
+            .where('NAME', isEqualTo: targetProductName)
+            .get(),
+        firestore
+            .collectionGroup('PRODUCTS')
+            .where('PRODUCT_NAME', isEqualTo: targetProductName)
+            .get(),
+      ]);
+
+      for (var snap in results) {
+        for (var doc in snap.docs) {
+          // STOCKS കളക്ഷന്റെ ഉള്ളിലുള്ളതാണെന്ന് മാത്രം ഉറപ്പുവരുത്തുന്നു
+          if (doc.reference.path.startsWith('STOCKS/')) {
+            candidateDocs[doc.reference.path] = doc;
+          }
+        }
+      }
+      print("⚡ CollectionGroup വിജയിച്ചു! ${candidateDocs.length} ഡോക്യുമെന്റുകൾ ${stopwatch.elapsedMilliseconds}ms-ൽ കിട്ടി.");
+    } catch (cgErr) {
+      print("⚠️ CollectionGroup Index ഇല്ലെങ്കിൽ പാരലൽ ബാച്ചിലേക്ക് മാറുന്നു...");
+      candidateDocs.clear();
+
+      // Strategy 2: 25 എണ്ണം വീതം ഒരേസമയം പാരലൽ ആയി ഫെച്ച് ചെയ്യുന്നു
+      final stocksSnapshot = await firestore.collection('STOCKS').get();
+      final stockDocs = stocksSnapshot.docs;
+      print("📦 ${stockDocs.length} STOCKS ഒരേസമയം പാരലൽ ആയി ഫെച്ച് ചെയ്യുന്നു...");
+
+      const int chunkSize = 25;
+      for (int i = 0; i < stockDocs.length; i += chunkSize) {
+        final chunk = stockDocs.skip(i).take(chunkSize).toList();
+        final chunkFutures = chunk.map((sDoc) async {
+          final res = await Future.wait([
+            sDoc.reference.collection('PRODUCTS').where('NAME', isEqualTo: targetProductName).get(),
+            sDoc.reference.collection('PRODUCTS').where('PRODUCT_NAME', isEqualTo: targetProductName).get(),
+          ]);
+          return [...res[0].docs, ...res[1].docs];
+        });
+
+        final chunkResults = await Future.wait(chunkFutures);
+        for (var list in chunkResults) {
+          for (var doc in list) {
+            candidateDocs[doc.reference.path] = doc;
+          }
+        }
+      }
+    }
+
+    print("🔍 ആകെ പരിശോധിക്കേണ്ട ടിഷ്യൂ ഡോക്യുമെന്റുകൾ: ${candidateDocs.length}\n");
+
+    WriteBatch batch = firestore.batch();
+    int batchCount = 0;
+
+    for (var entry in candidateDocs.entries) {
+      final doc = entry.value;
+      final data = doc.data() as Map<String, dynamic>? ?? {};
+
+      final String docName =
+      (data['NAME'] ?? data['PRODUCT_NAME'] ?? '').toString().trim();
+      final String docProductId =
+      (data['PRODUCT_ID'] ?? doc.id).toString().trim();
+
+      // Path-ൽ നിന്ന് Stock ID എടുക്കുന്നു (STOCKS/{stockId}/PRODUCTS/{docId})
+      final pathSegments = doc.reference.path.split('/');
+      final stockId = pathSegments.length >= 2 ? pathSegments[1] : '';
+
+      // 🛑 സേഫ്റ്റി 1: പേര് 'Tissue (5pcs)' അല്ലെങ്കിൽ തൊടില്ല!
+      if (docName != targetProductName) continue;
+
+      // 🛑 സേഫ്റ്റി 2: റിയൽ ഐഡി '1747820280804' ആണെങ്കിൽ സൂക്ഷിക്കും (ഡിലീറ്റ് ചെയ്യില്ല)
+      if (docProductId == realMasterProductId || doc.id == realMasterProductId) {
+        totalRealPreserved++;
+        print("   ✅ [REAL PRODUCT KEPT] Stock: $stockId | Doc ID: ${doc.id} | PROD_ID: $docProductId");
+        continue;
+      }
+
+      // 🗑️ ഡ്യൂപ്ലിക്കേറ്റ് കണ്ടെത്തി! (പേര് Tissue ആണ്, പക്ഷെ ഐഡി തെറ്റാണ്)
+      totalDuplicatesFound++;
+      duplicateList.add({
+        'stockId': stockId,
+        'docId': doc.id,
+        'wrongProductId': docProductId,
+        'path': doc.reference.path,
+      });
+
+      print("   🗑️ [DUPLICATE FOUND]");
+      print("      ├── Stock Doc ID : $stockId");
+      print("      ├── Tissue Doc ID: ${doc.id}");
+      print("      ├── Wrong PROD_ID: $docProductId");
+      print("      └── Firestore Path: ${doc.reference.path}");
+
+      // dryRun: false ആണെങ്കിൽ മാത്രം ഡിലീറ്റ് ചെയ്യും
+      if (!dryRun) {
+        batch.delete(doc.reference);
+        batchCount++;
+        totalDeleted++;
+
+        if (batchCount >= 400) {
+          print("   💾 Committing batch of $batchCount deletes...");
+          await batch.commit();
+          batch = firestore.batch();
+          batchCount = 0;
+        }
+      }
+    }
+
+    if (!dryRun && batchCount > 0) {
+      print("💾 Committing final batch of $batchCount deletes...");
+      await batch.commit();
+    }
+
+    stopwatch.stop();
+    print("\n🎉 ==================== AUDIT SUMMARY ====================");
+    print("⏱️ എടുത്ത സമയം                   : ${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2)} Seconds");
+    print("✅ സുരക്ഷിതമായി സൂക്ഷിച്ച റിയൽ ടിഷ്യൂ: $totalRealPreserved");
+    print("🗑️ കണ്ടെത്തിയ ഡ്യൂപ്ലിക്കേറ്റുകൾ       : $totalDuplicatesFound");
+    if (!dryRun) {
+      print("🔥 വിജയകരമായി ഡിലീറ്റ് ചെയ്തത്      : $totalDeleted");
+    }
+    print("=========================================================\n");
+
+    // അവസാനം എല്ലാ ഡ്യൂപ്ലിക്കേറ്റ് Doc ID-കളും മാനുവൽ റഫറൻസിനായി കാണിക്കുന്നു:
+    if (duplicateList.isNotEmpty) {
+      print("📋 ALL DUPLICATE DOC IDs FOR MANUAL REFERENCE:");
+      for (var item in duplicateList) {
+        print("${item['path']}  -->  Doc ID: ${item['docId']} (Wrong ID: ${item['wrongProductId']})");
+      }
+    }
+
+  } catch (e, stack) {
+    print("❌ Error: $e\n$stack");
   }
 }

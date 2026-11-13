@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
@@ -283,9 +285,32 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                     fontSize: font12,
                                   ),
                                   sizedBoxHT5,
-                                  Text_Widget(
-                                    text: widget.data!.customerCode,
-                                    fontSize: font14,
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text_Widget(
+                                          text: widget.data!.customerCode,
+                                          fontSize: font14,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      InkWell(
+                                        onTap: () {
+                                          Clipboard.setData(ClipboardData(text: widget.data!.customerCode));
+                                          Fluttertoast.showToast(
+                                            msg: "Customer Code copied",
+                                            toastLength: Toast.LENGTH_SHORT,
+                                            gravity: ToastGravity.BOTTOM,
+                                          );
+                                        },
+                                        child: const Icon(
+                                          Icons.copy_rounded,
+                                          size: 16,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -369,9 +394,32 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(
-                                    text: widget.data!.customerPhone,
-                                    fontSize: font14),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text_Widget(
+                                          text: widget.data!.customerPhone,
+                                          fontSize: font14),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    InkWell(
+                                      onTap: () {
+                                        Clipboard.setData(ClipboardData(text: widget.data!.customerPhone));
+                                        Fluttertoast.showToast(
+                                          msg: "Phone Number copied",
+                                          toastLength: Toast.LENGTH_SHORT,
+                                          gravity: ToastGravity.BOTTOM,
+                                        );
+                                      },
+                                      child: const Icon(
+                                        Icons.copy_rounded,
+                                        size: 16,
+                                        color: blue3F9D,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),

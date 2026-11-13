@@ -357,7 +357,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData,BuildContext context) {
     switch (category) {
       case "Extra":
-        return SubserviceAgreementExtra(customerData: customerData,);
+        return SubserviceAgreementExtra(customerData: customerData, newfrom: newfrom,);
       case "Return":
         return SubServiceAgreementReturn(customerData: customerData, fromShiftLocation: fromShiftLocation,);
       case "Lost":
@@ -365,7 +365,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       case "Cancel":
         return SubserviceAgreementCancel(customerData: customerData);
       default:
-        return SubserviceAgreementExtra(customerData: customerData,);
+        return SubserviceAgreementExtra(customerData: customerData, newfrom: newfrom,);
     }
   }
 

@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -770,10 +772,33 @@ class _EnquiryCustomerDetailsScreenState
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(
-                                          text:
-                                              widget.customerData.customerPhone,
-                                          fontSize: font14),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text_Widget(
+                                                text: widget.customerData.customerPhone,
+                                                fontSize: font14),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          InkWell(
+                                            onTap: () {
+                                              Clipboard.setData(ClipboardData(
+                                                  text: widget.customerData.customerPhone));
+                                              Fluttertoast.showToast(
+                                                msg: "Phone Number copied",
+                                                toastLength: Toast.LENGTH_SHORT,
+                                                gravity: ToastGravity.BOTTOM,
+                                              );
+                                            },
+                                            child: const Icon(
+                                              Icons.copy_rounded,
+                                              size: 16,
+                                              color: blue3F9D,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                   if (widget.customerData.customerPhoneNumbers

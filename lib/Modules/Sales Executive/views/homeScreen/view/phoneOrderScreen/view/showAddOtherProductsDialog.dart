@@ -245,7 +245,8 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 
 class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
   CustomerDetailsModel customerData;
-   ShowAddOtherProductDialogeForAddAccessories({super.key,required this.customerData});
+  String? newfrom;
+   ShowAddOtherProductDialogeForAddAccessories({super.key,required this.customerData, this.newfrom});
 
   @override
   Widget build(BuildContext context) {
@@ -306,8 +307,8 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                       item.productId,
                                     );
       
-                                    // 🔹 Block the function if stock is zero or less
-                                    if (stockCount <= 0) {
+                                    // 🔹 Block the function if stock is zero or less (Skip for CONSUMPTION_PORTAL)
+                                    if (newfrom != 'CONSUMPTION_PORTAL' && stockCount <= 0) {
                                       print("222222");
       
                                       showToast( '⚠️ No stock available for this item');

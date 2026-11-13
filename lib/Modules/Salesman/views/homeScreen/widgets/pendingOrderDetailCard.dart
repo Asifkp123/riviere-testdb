@@ -1280,6 +1280,43 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               //       ),
               //     ),
               //   ),
+              if (customerData.customerMessageNew.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue.shade200, width: 0.8),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.message_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      const Text(
+                        "Customer Message: ",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: blue3F9D,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          customerData.customerMessageNew,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (customerData.acknowledgmentStatus == 'PENDING' &&
                   fromWhere != 'BRANCH_MANAGER' &&
                   !(isSalesExecutive && isOrderAssignedToRoute))

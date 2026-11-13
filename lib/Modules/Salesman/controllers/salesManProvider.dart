@@ -4929,6 +4929,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   TextEditingController phoneOrderRemarkCt = TextEditingController();
+  TextEditingController phoneOrderCustomerMessageCt = TextEditingController();
   bool isExpandedCustomerDetails = false;
   void toggle() {
     isExpandedCustomerDetails = true;
@@ -5005,6 +5006,7 @@ class SalesManProvider extends ChangeNotifier {
     selectedDeliveryTime = "";
     phoneOrderSelectDatetime = null;
     phoneOrderRemarkCt.clear();
+    phoneOrderCustomerMessageCt.clear();
     searchPhoneOrderCt.clear();
     searchController.clear();
     isExpandedCustomerDetails = false;
@@ -5935,6 +5937,8 @@ class SalesManProvider extends ChangeNotifier {
 
     // 🔹 Delivery / Order Info
     phoneMap["remark"] = phoneOrderRemarkCt.text;
+    phoneMap["CUSTOMER_MESSAGE_NEW"] = phoneOrderCustomerMessageCt.text.trim();
+    // phoneMap["CUSTOMER_MESSAGE"] = phoneOrderCustomerMessageCt.text.trim();
     phoneMap["DELIVERED_TIME_CREATED"] = "YES";
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
@@ -14588,7 +14592,7 @@ class SalesManProvider extends ChangeNotifier {
       getSelectedExtraAgreementItems(isForInvoice: true);
 
   Future<void> incrementFiveGallonDeposit(
-      BuildContext context, CustomerDetailsModel customerData) async {
+      BuildContext context, CustomerDetailsModel customerData, {String? newfrom}) async {
     final prefs = await SharedPreferences.getInstance();
     final staffRouteId = prefs.getStringList('routeId');
 
@@ -14617,18 +14621,21 @@ class SalesManProvider extends ChangeNotifier {
     }
     print(
         "🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
-    final int stockCount = await getStockCount(
-      stockId,
-      fiveGallonProductId!,
-    );
 
-    // ✅ Check combined total usage
-    final int totalUsed =
-        extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-    if (totalUsed + 1 > stockCount) {
-      showWarningSnackBar(
-          context, '⚠️ Only $stockCount items available in stock');
-      return;
+    if (newfrom != 'CONSUMPTION_PORTAL') {
+      final int stockCount = await getStockCount(
+        stockId,
+        fiveGallonProductId!,
+      );
+
+      // ✅ Check combined total usage
+      final int totalUsed =
+          extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+      if (totalUsed + 1 > stockCount) {
+        showWarningSnackBar(
+            context, '⚠️ Only $stockCount items available in stock');
+        return;
+      }
     }
 
     extraFiveGallonDepositQty++;
@@ -14659,7 +14666,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   bool isProcessingF = false;
-  Future<void> incrementFiveGallonFacility(BuildContext context) async {
+  Future<void> incrementFiveGallonFacility(BuildContext context, {String? newfrom}) async {
     print("Incrementing facility qty...");
     // if (isProcessingF) return;
     isProcessingF = true;
@@ -14691,17 +14698,20 @@ class SalesManProvider extends ChangeNotifier {
     }
     print(
         "🔍 setFacilityQtyDirectly - stockId: $stockId, fiveGallonProductId: $fiveGallonProductId");
-    final int stockCount = await getStockCount(
-      stockId,
-      fiveGallonProductId!,
-    );
-    // ✅ Check combined total usage
-    final int totalUsed =
-        extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-    if (totalUsed + 1 > stockCount) {
-      showWarningSnackBar(
-          context, '⚠️ Only $stockCount items available in stock');
-      return;
+
+    if (newfrom != 'CONSUMPTION_PORTAL') {
+      final int stockCount = await getStockCount(
+        stockId,
+        fiveGallonProductId!,
+      );
+      // ✅ Check combined total usage
+      final int totalUsed =
+          extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+      if (totalUsed + 1 > stockCount) {
+        showWarningSnackBar(
+            context, '⚠️ Only $stockCount items available in stock');
+        return;
+      }
     }
 
     extraFiveGallonFacilityQty++;
@@ -14764,7 +14774,8 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
     ProductModel item,
     SalesExecutiveProvider salesExPro,
-      CustomerDetailsModel customerData
+    CustomerDetailsModel customerData,
+    {String? newfrom}
   )
   async {
     if (_isIncrementing) return;
@@ -14802,17 +14813,19 @@ class SalesManProvider extends ChangeNotifier {
       stockId = staffRouteId.first;
     }
 
-    final int stockCount = await getStockCount(stockId, item.productId);
+    if (newfrom != 'CONSUMPTION_PORTAL') {
+      final int stockCount = await getStockCount(stockId, item.productId);
 
-    // ✅ Step 3: Check if adding one exceeds stock
-    if (item.salesCount + 1 > stockCount) {
-      showWarningSnackBar(
-        context,
-        '⚠️ Only $stockCount items available in stock',
-      );
-      _isIncrementing = false;
-      notifyListeners();
-      return;
+      // ✅ Step 3: Check if adding one exceeds stock
+      if (item.salesCount + 1 > stockCount) {
+        showWarningSnackBar(
+          context,
+          '⚠️ Only $stockCount items available in stock',
+        );
+        _isIncrementing = false;
+        notifyListeners();
+        return;
+      }
     }
 
     // ✅ Step 4: Safe to increment
@@ -27230,9 +27243,17 @@ class SalesManProvider extends ChangeNotifier {
   /// manual entry typing sectoin ...............................
   ///
   Future<void> setDepositQtyDirectly(BuildContext context,
-      CustomerDetailsModel customerData, int typedQty) async {
+      CustomerDetailsModel customerData, int typedQty, {String? newfrom}) async {
     if (typedQty == 0) {
       extraFiveGallonDepositQty = 0;
+      calculateFiveGallonTotalPrice(customerData);
+      extraGrandTotal();
+      notifyListeners();
+      return;
+    }
+
+    if (newfrom == 'CONSUMPTION_PORTAL') {
+      extraFiveGallonDepositQty = typedQty;
       calculateFiveGallonTotalPrice(customerData);
       extraGrandTotal();
       notifyListeners();
@@ -27287,9 +27308,15 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> setFacilityQtyDirectly(
-      BuildContext context, int typedQty) async {
+      BuildContext context, int typedQty, {String? newfrom}) async {
     if (typedQty == 0) {
       extraFiveGallonFacilityQty = 0;
+      notifyListeners();
+      return;
+    }
+
+    if (newfrom == 'CONSUMPTION_PORTAL') {
+      extraFiveGallonFacilityQty = typedQty;
       notifyListeners();
       return;
     }
@@ -27449,7 +27476,8 @@ class SalesManProvider extends ChangeNotifier {
       BuildContext context,
       ProductModel item,
       int typedQty,
-      SalesExecutiveProvider salesExPro)
+      SalesExecutiveProvider salesExPro,
+      {String? newfrom})
   async {
     // final stockId = await getUnifiedRouteId(context);
     // if (stockId == null) return;
@@ -27477,8 +27505,6 @@ class SalesManProvider extends ChangeNotifier {
       stockId = staffRouteId.first;
     }
 
-    final int stockCount = await getStockCount(stockId, item.productId);
-
     if (typedQty == 0) {
       item.salesCount = 0;
       extraGrandTotal();
@@ -27486,12 +27512,18 @@ class SalesManProvider extends ChangeNotifier {
       return;
     }
 
-    if (typedQty > stockCount) {
-      showWarningSnackBar(
-          context, '⚠️ Only $stockCount items available in stock');
-      item.salesCount = stockCount;
-    } else {
+    if (newfrom == 'CONSUMPTION_PORTAL') {
       item.salesCount = typedQty;
+    } else {
+      final int stockCount = await getStockCount(stockId, item.productId);
+
+      if (typedQty > stockCount) {
+        showWarningSnackBar(
+            context, '⚠️ Only $stockCount items available in stock');
+        item.salesCount = stockCount;
+      } else {
+        item.salesCount = typedQty;
+      }
     }
     getExtraAccessoriesController(item.productId).text =
         item.salesCount.toString();

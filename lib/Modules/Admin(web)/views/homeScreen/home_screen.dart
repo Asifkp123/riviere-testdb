@@ -40,6 +40,7 @@ import '../addSupplierScreen/addSupplierScreen.dart';
 import '../bulk_change/bulk_change_screen.dart';
 import '../bulk_change_new/screens/bulk_change_new_screen.dart';
 import '../composition_page.dart';
+import '../consumptionAddingPortal/consumptionAddingPortalView.dart';
 import '../customersScreen/adminCustomerDetailsPage.dart';
 import '../customersScreen/customerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -130,6 +131,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       const SalesClearancePage(),
       const CompositionPage(),
       const PriceRequestListScreen(),
+      ConsumptionAddingPortalView(),
     ];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -188,8 +190,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         return 'compositions';
       case 24:
         return 'price_request';
-      default:
-        return null;
+    case 25:
+    return 'sale_adding_portal';
+    default:
+    return null;
     }
   }
 

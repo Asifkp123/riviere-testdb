@@ -256,6 +256,38 @@ class PhoneOrderScreen2 extends StatelessWidget {
                   },
                 ),
               ],
+              const SizedBox(height: 10),
+              // Customer Message Text Field
+              Consumer<SalesManProvider>(
+                builder: (context, salesManPro, child) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.message_outlined, color: blue3F9D, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: salesManPro.phoneOrderCustomerMessageCt,
+                            maxLines: null,
+                            style: const TextStyle(fontSize: 13, color: Colors.black),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: "Customer Message (Optional)",
+                              hintStyle: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),

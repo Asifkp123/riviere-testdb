@@ -53,7 +53,7 @@ class SalesManPhoneOrderModel {
   DateTime? acknowledgedAt;
   String assignedRoute;
   String cancelledByName;
-
+  String customerMessageNew;
   SalesManPhoneOrderModel(
       this.phoneOrderId,
       this.customerId,
@@ -105,6 +105,7 @@ class SalesManPhoneOrderModel {
       this.acknowledgedAt,
       this.assignedRoute = "",
       this.cancelledByName = "",
+        this.customerMessageNew = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -263,6 +264,7 @@ class SalesManPhoneOrderModel {
       acknowledgedAtDate,
       (map["ASSIGNED_ROUTE"] ?? "").toString(),
       cancelledByNameStr,
+      (map["CUSOTMER_MESSAGE_NEW"] ?? map["CUSTOMER_MESSAGE_NEW"] ?? "").toString(),
     );
   }
 }
