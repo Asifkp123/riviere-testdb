@@ -108,33 +108,42 @@ class _SplashScreenFleetManagerState extends State<SplashScreenFleetManager>
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: SizedBox(
-              width: 618.83,
-              height: 94.0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Image.asset(
-                      'assets/images/agthia.png',
-                      height: 94.0,
-                      fit: BoxFit.contain,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: ScaleTransition(
+              scale: _scaleAnimation,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 618.83),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: 618.83,
+                    height: 94.0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Image.asset(
+                            'assets/images/agthia.png',
+                            height: 94.0,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                        const SizedBox(width: 30),
+                        Expanded(
+                          child: Image.asset(
+                            'assets/rivier_new.png',
+                            height: 94.0,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 30),
-                  Expanded(
-                    child: Image.asset(
-                      'assets/rivier_new.png',
-                      height: 94.0,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

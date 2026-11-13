@@ -271,121 +271,181 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     final isLoading = _isLoadingRegions ||
         (dashboardProvider != null && dashboardProvider.isLoadingRegions);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Top row: Title/Subtitle on Left, Search + Region + Date + Live data on Right
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text_Widget(
-                  text: "Route checklist",
-                  fontSize: font17,
-                  fontweight: wt700,
-                  color: black1111,
-                ),
-                const SizedBox(height: 3),
-                Text_Widget(
-                  text: "Review and manage all scheduled routes",
-                  fontSize: font11,
-                  fontweight: wt400,
-                  color: grey7070,
-                ),
-              ],
-            ),
-            const Spacer(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isWide = constraints.maxWidth >= 820;
 
-            // Right-side actions: Search + Region + Date + Live data
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Search route no.
-                Container(
-                  width: 170,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color(0xFFE5E7EB),
-                      width: 1,
-                    ),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isWide)
+              // Top row: Title/Subtitle on Left, Search + Region + Date + Live data on Right (Wide Desktop)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.search,
-                        size: 18,
-                        color: grey8080,
+                      Text_Widget(
+                        text: "Route checklist",
+                        fontSize: font17,
+                        fontweight: wt700,
+                        color: black1111,
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: TextField(
-                          controller: widget.searchController,
-                          onChanged: widget.onSearchChanged,
-                          style: TextStyle(
-                            fontSize: font12,
-                            color: black1111,
-                          ),
-                          decoration: InputDecoration(
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                            hintText: "Search route no.",
-                            hintStyle: TextStyle(
-                              color: grey8080,
-                              fontSize: font11,
-                            ),
-                            border: InputBorder.none,
-                          ),
-                        ),
+                      const SizedBox(height: 3),
+                      Text_Widget(
+                        text: "Review and manage all scheduled routes",
+                        fontSize: font11,
+                        fontweight: wt400,
+                        color: grey7070,
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const Spacer(),
 
-                // Region filter dropdown (powered by provider / service)
-                _buildRegionDropdown(
-                  displayedRegions,
-                  effectiveRegionValue,
-                  isLoading,
-                  dashboardProvider,
-                ),
-                const SizedBox(width: 10),
+                  // Right-side actions: Search + Region + Date + Live data
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildSearchField(width: 170),
+                      const SizedBox(width: 10),
 
-                // Filter date button (white base color)
-                _buildDateButton(
-                  context,
-                  effectiveDate,
-                  effectiveDateText,
-                  dashboardProvider,
-                ),
-                const SizedBox(width: 10),
+                      // Region filter dropdown (powered by provider / service)
+                      _buildRegionDropdown(
+                        displayedRegions,
+                        effectiveRegionValue,
+                        isLoading,
+                        dashboardProvider,
+                      ),
+                      const SizedBox(width: 10),
 
-                // Live data dropdown button
-                _buildLiveDataButton(),
-              ],
+                      // Filter date button (white base color)
+                      _buildDateButton(
+                        context,
+                        effectiveDate,
+                        effectiveDateText,
+                        dashboardProvider,
+                      ),
+                      const SizedBox(width: 10),
+
+                      // Live data dropdown button
+                      _buildLiveDataButton(),
+                    ],
+                  ),
+                ],
+              )
+            else
+              // Compact / Medium / Narrow Header Layout
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Route checklist",
+                    fontSize: font17,
+                    fontweight: wt700,
+                    color: black1111,
+                  ),
+                  const SizedBox(height: 3),
+                  Text_Widget(
+                    text: "Review and manage all scheduled routes",
+                    fontSize: font11,
+                    fontweight: wt400,
+                    color: grey7070,
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _buildSearchField(
+                        width: constraints.maxWidth < 450
+                            ? double.infinity
+                            : 180,
+                      ),
+                      _buildRegionDropdown(
+                        displayedRegions,
+                        effectiveRegionValue,
+                        isLoading,
+                        dashboardProvider,
+                      ),
+                      _buildDateButton(
+                        context,
+                        effectiveDate,
+                        effectiveDateText,
+                        dashboardProvider,
+                      ),
+                      _buildLiveDataButton(),
+                    ],
+                  ),
+                ],
+              ),
+
+            const SizedBox(height: 20),
+
+            // Status Tabs: All, Pending, Completed (Horizontally scrollable if needed)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: [
+                  _buildStatusTab("All", widget.totalCount),
+                  const SizedBox(width: 10),
+                  _buildStatusTab("Pending", widget.pendingCount),
+                  const SizedBox(width: 10),
+                  _buildStatusTab("Completed", widget.completedCount),
+                ],
+              ),
             ),
           ],
-        ),
+        );
+      },
+    );
+  }
 
-        const SizedBox(height: 20),
-
-        // Status Tabs: All, Pending, Completed
-        Row(
-          children: [
-            _buildStatusTab("All", widget.totalCount),
-            const SizedBox(width: 10),
-            _buildStatusTab("Pending", widget.pendingCount),
-            const SizedBox(width: 10),
-            _buildStatusTab("Completed", widget.completedCount),
-          ],
+  Widget _buildSearchField({double? width}) {
+    return Container(
+      width: width ?? 170,
+      height: 36,
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: const Color(0xFFE5E7EB),
+          width: 1,
         ),
-      ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.search,
+            size: 18,
+            color: grey8080,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: TextField(
+              controller: widget.searchController,
+              onChanged: widget.onSearchChanged,
+              style: TextStyle(
+                fontSize: font12,
+                color: black1111,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                hintText: "Search route no.",
+                hintStyle: TextStyle(
+                  color: grey8080,
+                  fontSize: font11,
+                ),
+                border: InputBorder.none,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

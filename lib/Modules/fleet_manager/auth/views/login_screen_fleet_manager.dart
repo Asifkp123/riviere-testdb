@@ -33,13 +33,14 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth >= 800;
+    final isMobile = screenWidth < 500;
 
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 150 : 20,
+            horizontal: isDesktop ? 150 : (isMobile ? 12 : 20),
             vertical: 24,
           ),
           child: Consumer<AuthProviderFleetManager>(
@@ -58,11 +59,12 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
                   ],
                 );
               } else {
+                final double logoWidth = isMobile ? (screenWidth - 48).clamp(200.0, 365.0) : 365.0;
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _buildBrandLogos(),
+                    _buildBrandLogos(maxWidth: logoWidth),
                     const SizedBox(height: 24),
                     _buildLoginForm(context, authProvider),
                   ],
@@ -76,10 +78,10 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
   }
 
   /// Builds the left-side brand logos matching the existing UI.
-  Widget _buildBrandLogos() {
+  Widget _buildBrandLogos({double maxWidth = 365}) {
     return SizedBox(
-      width: 365,
-      height: 206.3,
+      width: maxWidth,
+      height: maxWidth * (206.3 / 365.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -107,11 +109,20 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     BuildContext context,
     AuthProviderFleetManager authProvider,
   ) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 500;
+
     return Container(
       width: 480,
       constraints: const BoxConstraints(maxWidth: 480),
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      padding: const EdgeInsets.symmetric(horizontal: 46, vertical: 40),
+      margin: EdgeInsets.symmetric(
+        horizontal: isMobile ? 6 : 20,
+        vertical: isMobile ? 16 : 24,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : 46,
+        vertical: isMobile ? 28 : 40,
+      ),
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(24),
@@ -253,11 +264,17 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
     BuildContext context,
     AuthProviderFleetManager authProvider,
   ) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 500;
+    final double pinWidth = isMobile ? 38.0 : 48.0;
+    final double pinHeight = isMobile ? 42.0 : 48.0;
+    final double pinSpacing = isMobile ? 5.0 : 8.0;
+
     final defaultPinTheme = PinTheme(
-      width: 48,
-      height: 48,
+      width: pinWidth,
+      height: pinHeight,
       textStyle: TextStyle(
-        fontSize: font18,
+        fontSize: isMobile ? font16 : font18,
         fontWeight: wt600,
         color: black1111,
       ),
@@ -280,7 +297,7 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
           ),
         ),
       ),
-      separatorBuilder: (index) => const SizedBox(width: 8),
+      separatorBuilder: (index) => SizedBox(width: pinSpacing),
       onCompleted: (pin) {
         authProvider.login(context);
       },

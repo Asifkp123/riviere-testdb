@@ -4,6 +4,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'fleet_manager_route_table.dart';
+import 'fleet_manager_responsive_helper.dart';
 
 /// Inspection detail item model for a driver checklist entry.
 class RouteInspectionItem {
@@ -39,6 +40,9 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = FleetResponsive.isDesktop(context);
+    final isMobile = FleetResponsive.isMobile(context);
+
     final inspections = [
       const RouteInspectionItem(
         number: 1,
@@ -105,27 +109,29 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "Rout Details",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Rout Details",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF111827),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  "Review route information and the driver's checklist updates.",
-                  style: TextStyle(
-                    fontSize: font12,
-                    fontWeight: wt400,
-                    color: const Color(0xFF6B7280),
+                  const SizedBox(height: 3),
+                  Text(
+                    "Review route information and the driver's checklist updates.",
+                    style: TextStyle(
+                      fontSize: font12,
+                      fontWeight: wt400,
+                      color: const Color(0xFF6B7280),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -141,7 +147,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
 
         // 2. Route Summary Banner Card
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+          padding: EdgeInsets.symmetric(
+            horizontal: isDesktop ? 24 : 16,
+            vertical: isDesktop ? 18 : 16,
+          ),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -157,140 +166,216 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            children: [
-              // Purple Icon Container
-              Container(
-                height: 42,
-                width: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEDE9FE),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  "assets/fleet_manager/fleetdr.svg",
-                  width: 20,
-                  height: 20,
-                ),
-              ),
-              const SizedBox(width: 16),
+          child: LayoutBuilder(
+            builder: (context, bannerConstraints) {
+              final bool isWideBanner = bannerConstraints.maxWidth >= 760;
 
-              // Route No Column
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              if (isWideBanner) {
+                return Row(
                   children: [
-                    const Text(
-                      "ROUTE DETAILS",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0077D7),
-                        letterSpacing: 0.5,
+                    // Purple Icon Container
+                    Container(
+                      height: 42,
+                      width: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEDE9FE),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      alignment: Alignment.center,
+                      child: SvgPicture.asset(
+                        "assets/fleet_manager/fleetdr.svg",
+                        width: 20,
+                        height: 20,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      route.routeNo,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                    const SizedBox(width: 16),
 
-              // Staff Column
-              Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Staff",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0077D7),
-                        letterSpacing: 0.5,
+                    // Route No Column
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "ROUTE DETAILS",
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0077D7),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            route.routeNo,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      route.staff,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
-              // DAY Column
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "DAY",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF9CA3AF),
-                        letterSpacing: 0.5,
+                    // Staff Column
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "Staff",
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0077D7),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            route.staff,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      route.day,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
-              // DATE Column
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "DATE",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF9CA3AF),
-                        letterSpacing: 0.5,
+                    // DAY Column
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "DAY",
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF9CA3AF),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            route.day,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      route.date,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
 
-              // Status Badge
-              _buildRouteStatusBadge(route.status),
-            ],
+                    // DATE Column
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "DATE",
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF9CA3AF),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            route.date,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Status Badge
+                    _buildRouteStatusBadge(route.status),
+                  ],
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE9FE),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        alignment: Alignment.center,
+                        child: SvgPicture.asset(
+                          "assets/fleet_manager/fleetdr.svg",
+                          width: 20,
+                          height: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "ROUTE DETAILS",
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0077D7),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              route.routeNo,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _buildRouteStatusBadge(route.status),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFF3F4F6),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 24,
+                    runSpacing: 12,
+                    children: [
+                      _buildDetailColumn("STAFF", route.staff, isStaff: true),
+                      _buildDetailColumn("DAY", route.day),
+                      _buildDetailColumn("DATE", route.date),
+                      _buildDetailColumn("VEHICLE", route.vehicle),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
 
@@ -298,7 +383,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
 
         // 3. Driver Checklist Card
         Container(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isDesktop ? 24 : 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
@@ -321,28 +406,31 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Driver checklist",
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF111827),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Driver checklist",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF111827),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        "Submitted by ${route.staff} · Vehicle ${route.vehicle}",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFF6B7280),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Submitted by ${route.staff} · Vehicle ${route.vehicle}",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF6B7280),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -384,53 +472,82 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                 ),
                 itemBuilder: (context, index) {
                   final item = inspections[index];
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildInspectionStatusIcon(item),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111827),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.note,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                      color: Color(0xFF6B7280),
+                                    ),
+                                  ),
+                                  if (item.time != null) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      item.time!,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color(0xFF9CA3AF),
+                                      ),
+                                    ),
+                                  ],
+                                  if (item.secondaryStatus != null) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      item.secondaryStatus!,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color(0xFF9CA3AF),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 38),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildPassFailBadge(item.isPass),
+                              _buildThumbnail(item.photoAsset),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left Status Icon (Checkmark or Number Circle)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: item.isPass
-                            ? Container(
-                                width: 26,
-                                height: 26,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: const Color(0xFF10B981),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.check_rounded,
-                                  size: 16,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Container(
-                                width: 26,
-                                height: 26,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: const Color(0xFFD1D5DB),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  item.number.toString(),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF9CA3AF),
-                                  ),
-                                ),
-                              ),
-                      ),
-
+                      _buildInspectionStatusIcon(item),
                       const SizedBox(width: 14),
 
                       // Title & Description
@@ -484,55 +601,12 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                       const SizedBox(width: 16),
 
                       // Right Badge (Pass / Fail)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: item.isPass
-                              ? const Color(0xFFDCFCE7)
-                              : const Color(0xFFFEE2E2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          item.isPass ? "• Pass" : "• Fail",
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: item.isPass
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFFDC2626),
-                          ),
-                        ),
-                      ),
+                      _buildPassFailBadge(item.isPass),
 
                       const SizedBox(width: 14),
 
                       // Photo Evidence Thumbnail
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                          item.photoAsset!,
-                          width: 82,
-                          height: 50,
-                          fit: BoxFit.cover,
-                          errorBuilder: (ctx, err, stack) => Container(
-                            width: 82,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF3F4F6),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.image_outlined,
-                              color: Color(0xFF9CA3AF),
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
+                      _buildThumbnail(item.photoAsset),
                     ],
                   );
                 },
@@ -541,6 +615,124 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildDetailColumn(String label, String value, {bool isStaff = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: isStaff ? const Color(0xFF0077D7) : const Color(0xFF9CA3AF),
+            letterSpacing: 0.5,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: isStaff ? 14 : 13,
+            fontWeight: isStaff ? FontWeight.w600 : FontWeight.w500,
+            color: const Color(0xFF111827),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInspectionStatusIcon(RouteInspectionItem item) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: item.isPass
+          ? Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: const Color(0xFF10B981),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: const Color(0xFF10B981),
+                  width: 0.8,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.check_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+            )
+          : Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: const Color(0xFFD1D5DB),
+                  width: 0.8,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                item.number.toString(),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF9CA3AF),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _buildPassFailBadge(bool isPass) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: isPass ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        isPass ? "• Pass" : "• Fail",
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: isPass ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail(String? photoAsset) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.asset(
+        photoAsset ?? "assets/fleet_manager/inspection_thumb.jpg",
+        width: 82,
+        height: 50,
+        fit: BoxFit.cover,
+        errorBuilder: (ctx, err, stack) => Container(
+          width: 82,
+          height: 50,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3F4F6),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.image_outlined,
+            color: Color(0xFF9CA3AF),
+            size: 20,
+          ),
+        ),
+      ),
     );
   }
 
