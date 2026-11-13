@@ -439,9 +439,6 @@ class ConsumptionController extends ChangeNotifier {
   void selectDate(DateTime date) {
     selectedDate = date;
     notifyListeners();
-    if (selectedRouteNumber != null && selectedRegionId != null) {
-      searchCustomers();
-    }
   }
 
   void switchTab(String tab) {
@@ -566,6 +563,10 @@ class ConsumptionController extends ChangeNotifier {
       pendingBuildings = _groupIntoBuildings(pendingItems);
       completedBuildings = _groupIntoBuildings(completedItems);
 
+      // 4. Sort buildings strictly using the Salesman schedule order from BUILDINGS collection (same as HomeScreenForSalesMan)
+      await _sortBuildingsByWeekdayOrder(pendingBuildings, weekday);
+      await _sortBuildingsByWeekdayOrder(completedBuildings, weekday);
+
       // Auto expand first building if only 1-2 buildings exist
       if (pendingBuildings.length <= 2) {
         for (var b in pendingBuildings) {
@@ -589,6 +590,132 @@ class ConsumptionController extends ChangeNotifier {
       isLoadingCustomers = false;
       notifyListeners();
     }
+  }
+
+  // In-memory cache for static building ordering data
+  final Map<String, Map<String, dynamic>> _buildingOrderCache = {};
+
+  void clearBuildingOrderCache() {
+    _buildingOrderCache.clear();
+  }
+
+  String _getOrderFieldFromDay(String day) {
+    switch (day.toLowerCase()) {
+      case "monday":
+        return "MONDAY_ORDER_NUMBER";
+      case "tuesday":
+        return "TUESDAY_ORDER_NUMBER";
+      case "wednesday":
+        return "WEDNESDAY_ORDER_NUMBER";
+      case "thursday":
+        return "THURSDAY_ORDER_NUMBER";
+      case "friday":
+        return "FRIDAY_ORDER_NUMBER";
+      case "saturday":
+        return "SATURDAY_ORDER_NUMBER";
+      case "sunday":
+        return "SUNDAY_ORDER_NUMBER";
+      default:
+        return "MONDAY_ORDER_NUMBER";
+    }
+  }
+
+  Future<void> _sortBuildingsByWeekdayOrder(
+      List<ConsumptionBuildingGroup> buildings, String day) async {
+    if (buildings.isEmpty) return;
+
+    final String orderField = _getOrderFieldFromDay(day);
+
+    final targetBuildingIds = buildings
+        .map((b) => b.buildingId.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (targetBuildingIds.isEmpty) return;
+
+    final missingBuildingIds = targetBuildingIds
+        .where((id) => !_buildingOrderCache.containsKey(id))
+        .toList();
+
+    const int chunkSize = 30;
+    for (var i = 0; i < missingBuildingIds.length; i += chunkSize) {
+      final chunk = missingBuildingIds.sublist(
+        i,
+        i + chunkSize > missingBuildingIds.length
+            ? missingBuildingIds.length
+            : i + chunkSize,
+      );
+
+      try {
+        final snap = await _db
+            .collection('BUILDINGS')
+            .where('BUILDING_ID', whereIn: chunk)
+            .get();
+
+        for (var doc in snap.docs) {
+          final data = doc.data();
+          final bId = (data['BUILDING_ID'] ?? doc.id).toString().trim();
+          if (bId.isNotEmpty) {
+            _buildingOrderCache[bId] = data;
+          }
+          _buildingOrderCache[doc.id] = data;
+        }
+
+        // Also check if any IDs in chunk are document IDs in BUILDINGS
+        final remainingInChunk = chunk
+            .where((id) => !_buildingOrderCache.containsKey(id))
+            .toList();
+
+        if (remainingInChunk.isNotEmpty) {
+          final docSnap = await _db
+              .collection('BUILDINGS')
+              .where(FieldPath.documentId, whereIn: remainingInChunk)
+              .get();
+          for (var doc in docSnap.docs) {
+            final data = doc.data();
+            _buildingOrderCache[doc.id] = data;
+            final bId = (data['BUILDING_ID'] ?? doc.id).toString().trim();
+            if (bId.isNotEmpty) {
+              _buildingOrderCache[bId] = data;
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching building order for chunk: $e");
+      }
+    }
+
+    final Map<String, int> buildingOrderMap = {};
+    for (final bId in targetBuildingIds) {
+      final data = _buildingOrderCache[bId];
+      if (data == null) continue;
+
+      final dynamic rawValue = data[orderField];
+      int orderNo = 0;
+      if (rawValue != null) {
+        if (rawValue is int) {
+          orderNo = rawValue;
+        } else if (rawValue is String) {
+          orderNo = int.tryParse(rawValue) ?? 0;
+        }
+      }
+      buildingOrderMap[bId] = orderNo;
+    }
+
+    buildings.sort((a, b) {
+      final idA = a.buildingId.trim();
+      final idB = b.buildingId.trim();
+
+      final orderA = buildingOrderMap[idA] ?? 0;
+      final orderB = buildingOrderMap[idB] ?? 0;
+
+      if (orderA == 0 && orderB == 0) return 0;
+      if (orderA == 0) return 1;
+      if (orderB == 0) return -1;
+
+      return orderA.compareTo(orderB);
+    });
   }
 
   List<ConsumptionBuildingGroup> _groupIntoBuildings(List<ConsumptionCustomerItem> items) {
@@ -643,7 +770,6 @@ class ConsumptionController extends ChangeNotifier {
       ));
     });
 
-    buildings.sort((a, b) => a.buildingName.toLowerCase().compareTo(b.buildingName.toLowerCase()));
     return buildings;
   }
 

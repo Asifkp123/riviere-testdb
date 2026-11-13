@@ -13,6 +13,7 @@ class RouteChecklistItem {
   final String status; // 'Completed' or 'Pending'
   final String vehicle;
   final String staff;
+  final String region;
 
   const RouteChecklistItem({
     required this.slNo,
@@ -22,6 +23,7 @@ class RouteChecklistItem {
     required this.status,
     this.vehicle = "D 12345",
     required this.staff,
+    this.region = "",
   });
 }
 

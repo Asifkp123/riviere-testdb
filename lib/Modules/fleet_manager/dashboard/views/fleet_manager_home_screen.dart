@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
@@ -18,6 +21,8 @@ class FleetManagerDashboardView extends StatefulWidget {
 class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedStatusTab = "All";
+  String? _selectedRegion;
+  DateTime? _selectedDate;
   int _currentPage = 1;
   RouteChecklistItem? _selectedRoute;
 
@@ -31,6 +36,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       status: "Completed",
       vehicle: "D 12345",
       staff: "Alhan Muhammed",
+      region: "Dubai",
     ),
     const RouteChecklistItem(
       slNo: 2,
@@ -40,6 +46,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       status: "Pending",
       vehicle: "AA 8",
       staff: "Alhan Muhammed",
+      region: "Sharjah",
     ),
     const RouteChecklistItem(
       slNo: 3,
@@ -49,6 +56,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
       status: "Completed",
       vehicle: "D 12345",
       staff: "Alhan Muhammed",
+      region: "Abu Dhabi",
     ),
     for (int i = 4; i <= 20; i++)
       RouteChecklistItem(
@@ -59,6 +67,9 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
         status: "Pending",
         vehicle: i % 2 == 0 ? "AA 8" : "D 12345",
         staff: "Alhan Muhammed",
+        region: i % 3 == 0
+            ? "Dubai"
+            : (i % 3 == 1 ? "Sharjah" : "Abu Dhabi"),
       ),
   ];
 
@@ -68,8 +79,12 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
     super.dispose();
   }
 
-  List<RouteChecklistItem> get _filteredRoutes {
+  List<RouteChecklistItem> _getFilteredRoutes(
+      FleetManagerDashboardProvider? provider) {
     final query = _searchController.text.trim().toLowerCase();
+    final effectiveRegion = provider?.selectedRegion ?? _selectedRegion;
+    final effectiveDate = provider?.selectedDate ?? _selectedDate;
+
     return _allRoutes.where((item) {
       final matchesStatus = _selectedStatusTab == "All" ||
           item.status.toLowerCase() == _selectedStatusTab.toLowerCase();
@@ -77,28 +92,40 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
           item.routeNo.toLowerCase().contains(query) ||
           item.vehicle.toLowerCase().contains(query) ||
           item.staff.toLowerCase().contains(query);
-      return matchesStatus && matchesSearch;
+      final matchesRegion = effectiveRegion == null ||
+          effectiveRegion == "All" ||
+          effectiveRegion.isEmpty ||
+          item.region.isEmpty ||
+          item.region.toLowerCase() == effectiveRegion.toLowerCase();
+      final matchesDate = effectiveDate == null ||
+          item.date.toLowerCase().contains(
+              DateFormat('d MMM').format(effectiveDate).toLowerCase());
+      return matchesStatus && matchesSearch && matchesRegion && matchesDate;
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-      child: _selectedRoute != null
-          ? FleetManagerRouteDetailsView(
-              route: _selectedRoute!,
-              onBack: () {
-                setState(() {
-                  _selectedRoute = null;
-                });
-              },
-            )
-          : _buildDashboardHome(),
+    return Consumer<FleetManagerDashboardProvider>(
+      builder: (context, dashboardProvider, child) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+          child: _selectedRoute != null
+              ? FleetManagerRouteDetailsView(
+                  route: _selectedRoute!,
+                  onBack: () {
+                    setState(() {
+                      _selectedRoute = null;
+                    });
+                  },
+                )
+              : _buildDashboardHome(dashboardProvider),
+        );
+      },
     );
   }
 
-  Widget _buildDashboardHome() {
+  Widget _buildDashboardHome(FleetManagerDashboardProvider dashboardProvider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -169,13 +196,36 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                 onSearchChanged: (val) {
                   setState(() {});
                 },
+                selectedRegion: _selectedRegion,
+                onRegionChanged: (region) {
+                  setState(() {
+                    _selectedRegion = region;
+                  });
+                },
+                selectedDate: _selectedDate,
+                onDateSelected: (date) {
+                  setState(() {
+                    _selectedDate = date;
+                  });
+                },
+                onClearDate: () {
+                  setState(() {
+                    _selectedDate = null;
+                  });
+                },
                 onDateFilterPressed: () async {
-                  await showDatePicker(
+                  final picked =
+                      await FleetManagerFilterWidget.showWhiteDatePicker(
                     context: context,
-                    initialDate: DateTime.now(),
+                    initialDate: _selectedDate ?? DateTime.now(),
                     firstDate: DateTime(2020),
                     lastDate: DateTime(2030),
                   );
+                  if (picked != null) {
+                    setState(() {
+                      _selectedDate = picked;
+                    });
+                  }
                 },
                 selectedStatusTab: _selectedStatusTab,
                 onStatusTabSelected: (tab) {
@@ -187,7 +237,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
 
               // Route Table
               FleetManagerRouteTable(
-                items: _filteredRoutes,
+                items: _getFilteredRoutes(dashboardProvider),
                 currentPage: _currentPage,
                 totalPages: 2,
                 onPageChanged: (page) {

@@ -30,6 +30,7 @@ class InvoiceScreenForSalesMan extends StatefulWidget {
   double totalAmount;
   String fromWhere;
   String userDesignation;
+  String? newfrom;
   InvoiceScreenForSalesMan({
     super.key,
     required this.customerData,
@@ -38,6 +39,7 @@ class InvoiceScreenForSalesMan extends StatefulWidget {
     required this.totalAmount,
     required this.fromWhere,
     required this.userDesignation,
+    this.newfrom,
   });
 
   @override
@@ -231,9 +233,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
         Provider.of<SalesManProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
-
     return PopScope(
-      canPop: false,
+      canPop: widget.newfrom == 'CONSUMPTION_PORTAL',
       child: Consumer2<ServiceAgreementProviderForSE, SalesManProvider>(
         builder: (context, provider, salesmanPro, child) {
           // 🔍 DEBUG PRINTS
@@ -1324,6 +1325,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                               return PrimaryButton_Widget(
                                 text: "Home",
                                 onPressed: () async {
+                                  if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
                                   final prefs =
                                       await SharedPreferences.getInstance();
 

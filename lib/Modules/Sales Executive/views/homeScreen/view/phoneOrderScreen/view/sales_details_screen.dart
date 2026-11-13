@@ -58,6 +58,7 @@ class SalesDetailsScreen extends StatefulWidget {
   final CustomerDetailsModel customerData;
   TicketModelSm? ticketData;
   String? newfrom;
+  DateTime? selectedDate;
   SalesDetailsScreen(
       {super.key,
       required this.customerData,
@@ -69,7 +70,8 @@ class SalesDetailsScreen extends StatefulWidget {
       required this.phoneOrderId,
       required this.fromShiftLocation,
       this.ticketData,
-      this.newfrom});
+      this.newfrom,
+      this.selectedDate});
 
   @override
   State<SalesDetailsScreen> createState() => _SalesDetailsScreenState();
@@ -527,7 +529,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 return;
                                               }
                                               var stockId = '';
-                                              if (widget.newfrom != null &&
+                                              if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                stockId = '';
+                                              } else if (widget.newfrom != null &&
                                                   widget.newfrom ==
                                                       'SALES_EXECUTIVE') {
                                                 stockId = await PrefsHelper
@@ -537,7 +541,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               } else {
                                                 stockId = (await salesManPro
                                                     .getUnifiedRouteId(
-                                                        context))!;
+                                                        context)) ?? '';
                                                 print('$stockId  stock id ');
                                               }
                                               salesManPro.decrementSale(
@@ -619,7 +623,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 }
 
                                                 var stockId = '';
-                                                if (widget.newfrom != null &&
+                                                if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                  stockId = '';
+                                                } else if (widget.newfrom != null &&
                                                     widget.newfrom ==
                                                         'SALES_EXECUTIVE') {
                                                   stockId = await PrefsHelper
@@ -629,7 +635,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 } else {
                                                   stockId = (await salesManPro
                                                       .getUnifiedRouteId(
-                                                          context))!;
+                                                          context)) ?? '';
                                                   print('$stockId  stock id ');
                                                 }
 
@@ -764,22 +770,37 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   return;
                                                 }
 
-                                                final int stockCount =
-                                                    await salesManPro
-                                                        .getStockCount(
-                                                            stockId, productId);
-                                                if (newCount > stockCount) {
-                                                  showWarningSnackBar(context,
-                                                      '⚠️ Only $stockCount items available in stock');
-                                                  salesManPro
-                                                          .sumOfDsrAndFOC(widget
-                                                              .customerData)
-                                                          .text =
-                                                      salesManPro.dsrReturnCount
-                                                          .toString();
-                                                  return;
-                                                }
-
+                                                // final int stockCount =
+                                                //     await salesManPro
+                                                //         .getStockCount(
+                                                //             stockId, productId);
+                                                // if (newCount > stockCount) {
+                                                //   showWarningSnackBar(context,
+                                                //       '⚠️ Only $stockCount items available in stock');
+                                                //   salesManPro
+                                                //           .sumOfDsrAndFOC(widget
+                                                //               .customerData)
+                                                //           .text =
+                                                //       salesManPro.dsrReturnCount
+                                                //           .toString();
+                                                //   return;
+                                                // }
+                                          final int stockCount =
+                                          await salesManPro
+                                              .getStockCount(
+                                              stockId, productId);
+                                          if (widget.newfrom != 'CONSUMPTION_PORTAL' &&
+                                              newCount > stockCount) {
+                                            showWarningSnackBar(context,
+                                                '⚠️ Only $stockCount items available in stock');
+                                            salesManPro
+                                                .sumOfDsrAndFOC(widget
+                                                .customerData)
+                                                .text =
+                                                salesManPro.dsrReturnCount
+                                                    .toString();
+                                            return;
+                                          }
                                                 final int diff =
                                                     newCount - prevCount;
 
@@ -798,6 +819,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         .selectedSaleAgreements,
                                                     widget.customerData,
                                                     context,
+                                                     widget.newfrom,
                                                   );
                                                 } else {
                                                   // ✅ One call, handles all decrements internally
@@ -889,7 +911,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 }
 
                                                 var stockId = '';
-                                                if (widget.newfrom != null &&
+                                                if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+                                                  stockId = '';
+                                                } else if (widget.newfrom != null &&
                                                     widget.newfrom ==
                                                         'SALES_EXECUTIVE') {
                                                   stockId = await PrefsHelper
@@ -899,7 +923,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 } else {
                                                   stockId = (await salesManPro
                                                       .getUnifiedRouteId(
-                                                          context))!;
+                                                          context)) ?? '';
                                                   print(
                                                       '$stockId  stock asasasasasasid ');
                                                 }
@@ -950,7 +974,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                                 // 🔹 Stock-based restriction
                                                 // if (recheckNewCount > stockCount) {
-                                                if (recheckNewCount >
+                                                if (widget.newfrom != 'CONSUMPTION_PORTAL' &&
+                                                    recheckNewCount >
                                                     (stockCount +
                                                         recheckCount)) {
                                                   showWarningSnackBar(context,
@@ -995,19 +1020,32 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   }
 
                                                   // if (finalNewCount > stockCount) {
-                                                  if (finalNewCount >
-                                                      (stockCount +
-                                                          finalCheckCount)) {
+                                                  // if (finalNewCount >
+                                                  //     (stockCount +
+                                                  //         finalCheckCount)) {
+                                                  //   showWarningSnackBar(context,
+                                                  //       '⚠️ Only $stockCount items available in stock');
+                                                  //   salesManPro
+                                                  //           .isIncrementSaleLoading =
+                                                  //       false;
+                                                  //   salesManPro
+                                                  //       .notifyListeners();
+                                                  //   return;
+                                                  // }
+                                                  // if (finalNewCount > stockCount) {
+                                                  if (widget.newfrom != 'CONSUMPTION_PORTAL' &&
+                                                      finalNewCount >
+                                                          (stockCount +
+                                                              finalCheckCount)) {
                                                     showWarningSnackBar(context,
                                                         '⚠️ Only $stockCount items available in stock');
                                                     salesManPro
-                                                            .isIncrementSaleLoading =
-                                                        false;
+                                                        .isIncrementSaleLoading =
+                                                    false;
                                                     salesManPro
                                                         .notifyListeners();
                                                     return;
                                                   }
-
                                                   // 🔓 Clear flag right before calling incrementSale
                                                   // (incrementSale checks this flag and returns if true)
                                                   salesManPro
@@ -1028,6 +1066,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         .selectedSaleAgreements,
                                                     widget.customerData,
                                                     context,
+
+                                                    widget.newfrom,
                                                   );
                                                 } else {
                                                   // ❌ Input exceeds available bottles
@@ -3421,76 +3461,154 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         Expanded(
                           child: Consumer<SalesManProvider>(
                               builder: (context23, salesmanPro, child) {
-                            return InkWell(
-                              onTap: () => runOnce(() async {
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (context) => Center(
-                                    child: Image.asset(
-                                        'assets/loading-ezgif.com-gif-to-webp-converter.webp',
-                                        scale: 4.5),
-                                  ),
-                                );
-
-                                print(
-                                    'dsrBottlessssssssssssssssss: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
-                                print(
-                                    'fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
-                                ServiceAgreementProviderForSalesMan
-                                    agreementPro = Provider.of<
-                                            ServiceAgreementProviderForSalesMan>(
-                                        context,
-                                        listen: false);
-                                final salesExPro =
-                                    Provider.of<SalesExecutiveProvider>(context,
-                                        listen: false);
-                                salesExecutivePro.clearQrControllers();
-                                agreementPro.onCategorySelected("Extra");
-                                salesmanPro.clearExtraAgreementControllers();
-                                salesmanPro.resetSalesSummaryValues();
-                                salesmanPro.clearReturnControllers();
-                                salesmanPro.clearLostControllers();
-                                salesmanPro.clearCancelAgreement();
-                                salesmanPro.isCancelAgreement = "";
-                                salesmanPro
-                                    .clearAgreements(widget.customerData);
-                                salesmanPro.clearInHandControllers();
-                                salesmanPro.clearCouponSelection();
-                                salesmanPro.resetSaleAndReturnCounts(
-                                    widget.customerData);
-                                salesmanPro.cancelledFocBottles = 0;
-                                salesmanPro.lostFocQuantity = 0;
-                                salesmanPro.salesDetailsGrandTotalSum(
-                                    widget.customerData);
-                                salesmanPro.clearProducts();
-
-                                salesExPro.fetchWaterPriceByRegion(
-                                    regionName: widget.customerData.region);
-                                Navigator.of(context, rootNavigator: true)
-                                    .pop();
-                                callNext(
-                                    ServiceAgreementSubscreen(
-                                      customerData: widget.customerData,
-                                      fromWhere: widget.fromWhere,
-                                      phoneOrderId: widget.phoneOrderId,
-                                      fromShiftLocation:
-                                          widget.fromShiftLocation,
-                                      newfrom: widget.newfrom,
-                                    ),
-                                    context);
-                              }),
-                              child: PrimaryButtonWithIcon_Widget(
+                                return PrimaryButtonWithIcon_Widget(
                                   text: 'Service Agreements',
-                                  image:
-                                      'assets/icons/serviceAgreement_Icon.png',
+                                  image: 'assets/icons/serviceAgreement_Icon.png',
                                   backgroundColor: blue8ED0,
                                   fontSize: font12,
                                   fontweight: wt400,
                                   width: width / 2.5,
                                   height: 50,
-                                  onPressed: () {}),
-                            );
+                                  onPressed: () => runOnce(() async {
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (context) => Center(
+                                        child: Image.asset(
+                                            'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                                            scale: 4.5),
+                                      ),
+                                    );
+
+                                    print(
+                                        'dsrBottlessssssssssssssssss: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
+                                    print(
+                                        'fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
+                                    ServiceAgreementProviderForSalesMan
+                                    agreementPro = Provider.of<
+                                        ServiceAgreementProviderForSalesMan>(
+                                        context,
+                                        listen: false);
+                                    final salesExPro =
+                                    Provider.of<SalesExecutiveProvider>(context,
+                                        listen: false);
+                                    salesExecutivePro.clearQrControllers();
+                                    agreementPro.onCategorySelected("Extra");
+                                    salesmanPro.clearExtraAgreementControllers();
+                                    salesmanPro.resetSalesSummaryValues();
+                                    salesmanPro.clearReturnControllers();
+                                    salesmanPro.clearLostControllers();
+                                    salesmanPro.clearCancelAgreement();
+                                    salesmanPro.isCancelAgreement = "";
+                                    salesmanPro
+                                        .clearAgreements(widget.customerData);
+                                    salesmanPro.clearInHandControllers();
+                                    salesmanPro.clearCouponSelection();
+                                    salesmanPro.resetSaleAndReturnCounts(
+                                        widget.customerData);
+                                    salesmanPro.cancelledFocBottles = 0;
+                                    salesmanPro.lostFocQuantity = 0;
+                                    salesmanPro.salesDetailsGrandTotalSum(
+                                        widget.customerData);
+                                    salesmanPro.clearProducts();
+
+                                    salesExPro.fetchWaterPriceByRegion(
+                                        regionName: widget.customerData.region);
+                                    Navigator.of(context, rootNavigator: true)
+                                        .pop();
+                                    callNext(
+                                        ServiceAgreementSubscreen(
+                                          customerData: widget.customerData,
+                                          fromWhere: widget.fromWhere,
+                                          phoneOrderId: widget.phoneOrderId,
+                                          fromShiftLocation:
+                                          widget.fromShiftLocation,
+                                          newfrom: widget.newfrom,
+                                        ),
+                                        context);
+                                  }),
+                                );
+                            // return InkWell(
+                            //   onTap: () => runOnce(() async {
+                            //     showDialog(
+                            //       context: context,
+                            //       barrierDismissible: false,
+                            //       builder: (context) => Center(
+                            //         child: Image.asset(
+                            //             'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+                            //             scale: 4.5),
+                            //       ),
+                            //     );
+                            //
+                            //     print(
+                            //         'dsrBottlessssssssssssssssss: ${widget.customerData.dsrBottles}, approvedFocBottles: ${widget.customerData.approvedFocBottles}');
+                            //     print(
+                            //         'fiveGallonBottle.deposit: ${widget.customerData.fiveGallonBottle.deposit}, fiveGallonBottle.facility: ${widget.customerData.fiveGallonBottle.facility}');
+                            //     ServiceAgreementProviderForSalesMan
+                            //         agreementPro = Provider.of<
+                            //                 ServiceAgreementProviderForSalesMan>(
+                            //             context,
+                            //             listen: false);
+                            //     final salesExPro =
+                            //         Provider.of<SalesExecutiveProvider>(context,
+                            //             listen: false);
+                            //     salesExecutivePro.clearQrControllers();
+                            //     agreementPro.onCategorySelected("Extra");
+                            //     salesmanPro.clearExtraAgreementControllers();
+                            //     salesmanPro.resetSalesSummaryValues();
+                            //     salesmanPro.clearReturnControllers();
+                            //     salesmanPro.clearLostControllers();
+                            //     salesmanPro.clearCancelAgreement();
+                            //     salesmanPro.isCancelAgreement = "";
+                            //     salesmanPro
+                            //         .clearAgreements(widget.customerData);
+                            //     salesmanPro.clearInHandControllers();
+                            //     salesmanPro.clearCouponSelection();
+                            //     salesmanPro.resetSaleAndReturnCounts(
+                            //         widget.customerData);
+                            //     salesmanPro.cancelledFocBottles = 0;
+                            //     salesmanPro.lostFocQuantity = 0;
+                            //     salesmanPro.salesDetailsGrandTotalSum(
+                            //         widget.customerData);
+                            //     salesmanPro.clearProducts();
+                            //
+                            //     salesExPro.fetchWaterPriceByRegion(
+                            //         regionName: widget.customerData.region);
+                            //     Navigator.of(context, rootNavigator: true)
+                            //         .pop();
+                            //     callNext(
+                            //         ServiceAgreementSubscreen(
+                            //           customerData: widget.customerData,
+                            //           fromWhere: widget.fromWhere,
+                            //           phoneOrderId: widget.phoneOrderId,
+                            //           fromShiftLocation:
+                            //               widget.fromShiftLocation,
+                            //           newfrom: widget.newfrom,
+                            //         ),
+                            //         context);
+                            //   }),
+                            //   child: PrimaryButtonWithIcon_Widget(
+                            //     text: 'Service Agreements',
+                            //     image: 'assets/icons/serviceAgreement_Icon.png',
+                            //     backgroundColor: blue8ED0,
+                            //     fontSize: font12,
+                            //     fontweight: wt400,
+                            //     width: width / 2.5,
+                            //     height: 50,
+                            //     onPressed: () {
+                            //       callNext(
+                            //         ServiceAgreementSubscreen(
+                            //           customerData: widget.customerData,
+                            //           fromWhere: widget.fromWhere,
+                            //           phoneOrderId: widget.phoneOrderId,
+                            //           fromShiftLocation: widget.fromShiftLocation,
+                            //           newfrom: widget.newfrom,
+                            //         ),
+                            //         context,
+                            //       );
+                            //     },
+                            //   ),
+                            // );
                           }),
                         ),
                       ],
@@ -6215,9 +6333,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               listen: false);
                                       print(salesManProvider.dsrSaleCount);
                                       print('bhjbhjbdajhbhjbash');
-                                      final bool stockOk =
-                                          await salesManProvider
-                                              .checkStockAvailability(context);
+                                      final bool stockOk = widget.newfrom == 'CONSUMPTION_PORTAL'
+                                          ? true
+                                          : await salesManProvider
+                                          .checkStockAvailability(context);
                                       if (!stockOk) return;
 
                                       // Set selectedIndexforinvoice based on whether there's a NEW agreement
@@ -7725,6 +7844,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   Future<void> handleSale(BuildContext context) async {
     print("DEBUG: handleSale called");
+    print("🚀🚀🚀 HANDLE SALE ENTERED ON PHONE! 🚀🚀🚀");
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: false);
     ServiceAgreementProviderForSE agreementPro =
@@ -7776,6 +7896,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final staffRouteId = prefs.getStringList('routeId');
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
+    print("🔑 GENERATED KEY : $key");
+    print("📄 EXPECTED BILL DOC ID : ${widget.customerData.route}_$key");
     showConfirmationDialog(context);
     salesmanPro.setSaleInProgress(true);
 
@@ -7829,6 +7951,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         widget.phoneOrderId,
         widget.fromShiftLocation,
         ticketData: widget.ticketData,
+        newfrom: widget.newfrom,
+        selectedDate: widget.selectedDate,
       );
 
       if (widget.phoneOrderId != null && widget.phoneOrderId.isNotEmpty) {
@@ -8019,6 +8143,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       if (salesmanPro.selectedPaymentTypes.length == 1 &&
           salesmanPro.selectedPaymentTypes.contains("Coupon") &&
           salesmanPro.isAgreementGenerated == false) {
+        if (widget.newfrom == 'CONSUMPTION_PORTAL') {
+          Navigator.pop(context);
+          return;
+        }
         final prefs = await SharedPreferences.getInstance();
 
         String? userId = prefs.getString('userId');
@@ -8099,6 +8227,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             userPhone: widget.addedByPhone,
             fromWhere: widget.fromWhere,
             userDesignation: widget.userDesignation,
+            newfrom: widget.newfrom,
           ),
           context,
         );
@@ -8481,7 +8610,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ));
                               }
                             }
-
+  
                             return items;
                           }(),
                           onChanged: (value) {
