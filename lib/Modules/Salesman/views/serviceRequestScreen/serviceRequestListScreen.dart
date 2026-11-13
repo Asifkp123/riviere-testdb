@@ -462,30 +462,25 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               print("myTicketModelSm.docId");
                               return InkWell(
                                 onTap: () async {
+                                  final directNavTypes = [
+                                    "SHIFT_LOCATION",
+                                    "NEW_CONNECTION",
+                                    "NEW CUSTOMER",
+                                    "ENQUIRY",
+                                    "EXISTING CUSTOMER",
+                                    "EXISTING_CUSTOMER",
+                                  ];
+                                  final allowsDirectNav = directNavTypes
+                                      .contains(myTicketModelSm.callType);
+
                                   if (myTicketModelSm.acknowledgmentStatus !=
-                                      'ACCEPTED') {
-                                    if (myTicketModelSm.callType ==
-                                        "SHIFT_LOCATION") {
-                                      var taskData =
-                                          CustomerCareTaskClass.fromJson(
-                                              myTicketModelSm.toMap());
-                                      callNext(
-                                          EditShiftLocationScreen(
-                                              taskData: taskData,
-                                              ticketModel: myTicketModelSm,
-                                              addedById: addedById,
-                                              addedByName: addedbyName,
-                                              addedByPhone: addedbyPhone,
-                                              region: region,
-                                              regionId: regionId),
-                                          context);
-                                    } else {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
-                                        content: Text(
-                                            "Please Accept the task first"),
-                                      ));
-                                    }
+                                          'ACCEPTED' &&
+                                      !allowsDirectNav) {
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(const SnackBar(
+                                      content: Text(
+                                          "Please Accept the task first"),
+                                    ));
                                     return;
                                   }
 
@@ -632,6 +627,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               listen: false);
                                       provider.clearPickUpControllers();
                                       mainPro.toggleDismiss();
+                                      showLoaderDialog(context);
                                       provider
                                           .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
