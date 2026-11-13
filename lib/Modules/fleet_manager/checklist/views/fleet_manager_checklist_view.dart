@@ -32,6 +32,60 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     return trimmed;
   }
 
+  void _showRightSnackBar(
+    BuildContext context, {
+    required String message,
+    required bool isError,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 600;
+
+    final targetWidth = isDesktop ? 360.0 : screenWidth - 32;
+    final leftMargin = isDesktop ? (screenWidth - targetWidth - 24) : 16.0;
+    final rightMargin = isDesktop ? 24.0 : 16.0;
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        elevation: 4,
+        backgroundColor:
+            isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+        margin: EdgeInsets.only(
+          left: leftMargin > 0 ? leftMargin : 16.0,
+          right: rightMargin,
+          bottom: 24,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        duration: const Duration(seconds: 3),
+        content: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.check_circle_outline,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showAddItemDialog(
     BuildContext context,
     FleetManagerChecklistProvider provider,
@@ -42,23 +96,19 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
       builder: (ctx) => FleetManagerAddItemDialog(
         isEdit: false,
         onAddItem: (heading, description, referenceImage, existingUrl) async {
-          final messenger = ScaffoldMessenger.of(context);
           final success = await provider.addItem(
             title: heading,
             description: description,
             photoFile: referenceImage,
           );
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                success
-                    ? "Checklist item added successfully"
-                    : "Failed to add checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-              ),
-              backgroundColor:
-                  success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-            ),
-          );
+          if (!success && context.mounted) {
+            _showRightSnackBar(
+              context,
+              message:
+                  "Failed to add checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+              isError: true,
+            );
+          }
         },
       ),
     );
@@ -78,7 +128,6 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         initialDescription: item.description,
         initialPhotoUrl: item.photo,
         onAddItem: (heading, description, referenceImage, existingUrl) async {
-          final messenger = ScaffoldMessenger.of(context);
           final success = await provider.editItem(
             itemId: item.itemId,
             title: heading,
@@ -86,17 +135,14 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
             photoFile: referenceImage,
             existingPhotoUrl: existingUrl,
           );
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                success
-                    ? "Checklist item updated successfully"
-                    : "Failed to update checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-              ),
-              backgroundColor:
-                  success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-            ),
-          );
+          if (!success && context.mounted) {
+            _showRightSnackBar(
+              context,
+              message:
+                  "Failed to update checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+              isError: true,
+            );
+          }
         },
       ),
     );
@@ -159,19 +205,15 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
     );
 
     if (confirmed == true && context.mounted) {
-      final messenger = ScaffoldMessenger.of(context);
       final success = await provider.deleteItem(item.itemId);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? "Checklist item deleted successfully"
-                : "Failed to delete checklist item: ${provider.errorMessage ?? 'Unknown error'}",
-          ),
-          backgroundColor:
-              success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-        ),
-      );
+      if (!success && context.mounted) {
+        _showRightSnackBar(
+          context,
+          message:
+              "Failed to delete checklist item: ${provider.errorMessage ?? 'Unknown error'}",
+          isError: true,
+        );
+      }
     }
   }
 
@@ -406,21 +448,13 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                         onPressed: provider.isSavingOrder
                             ? null
                             : () async {
-                                final messenger = ScaffoldMessenger.of(context);
                                 final success = await provider.saveOrder();
-                                if (context.mounted) {
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        success
-                                            ? "Checklist order saved successfully"
-                                            : (provider.errorMessage ??
-                                                "Failed to save checklist order"),
-                                      ),
-                                      backgroundColor: success
-                                          ? const Color(0xFF10B981)
-                                          : const Color(0xFFEF4444),
-                                    ),
+                                if (!success && context.mounted) {
+                                  _showRightSnackBar(
+                                    context,
+                                    message: provider.errorMessage ??
+                                        "Failed to save checklist order",
+                                    isError: true,
                                   );
                                 }
                               },

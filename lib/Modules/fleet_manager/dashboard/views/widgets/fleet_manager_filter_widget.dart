@@ -326,10 +326,9 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         effectiveDateText,
                         dashboardProvider,
                       ),
-                      const SizedBox(width: 10),
+                      
 
-                      // Live data dropdown button
-                      _buildLiveDataButton(),
+                     
                     ],
                   ),
                 ],
@@ -375,7 +374,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         effectiveDateText,
                         dashboardProvider,
                       ),
-                      _buildLiveDataButton(),
+                      
                     ],
                   ),
                 ],
@@ -576,38 +575,6 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildLiveDataButton() {
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: const Color(0xFFE5E7EB),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text_Widget(
-            text: "Live data",
-            fontSize: font12,
-            fontweight: wt500,
-            color: grey7070,
-          ),
-          const SizedBox(width: 6),
-          const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 18,
-            color: grey8080,
-          ),
-        ],
       ),
     );
   }
