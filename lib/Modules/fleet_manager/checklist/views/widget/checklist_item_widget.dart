@@ -11,6 +11,7 @@ class ChecklistItemWidget extends StatelessWidget {
   final IconData icon;
   final bool isSelected;
   final VoidCallback onTap;
+  final int? dragIndex;
 
   const ChecklistItemWidget({
     super.key,
@@ -19,6 +20,7 @@ class ChecklistItemWidget extends StatelessWidget {
     required this.icon,
     required this.isSelected,
     required this.onTap,
+    this.dragIndex,
   });
 
   @override
@@ -44,12 +46,38 @@ class ChecklistItemWidget extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
-              Icons.drag_indicator,
-              size: 18,
-              color: Color(0xFFD1D5DB),
-            ),
-            const SizedBox(width: 12),
+            if (dragIndex != null)
+              ReorderableDragStartListener(
+                index: dragIndex!,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: Container(
+                    color: Colors.transparent,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: const Icon(
+                      Icons.drag_indicator,
+                      size: 18,
+                      color: Color(0xFFD1D5DB),
+                    ),
+                  ),
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 2,
+                  vertical: 4,
+                ),
+                child: Icon(
+                  Icons.drag_indicator,
+                  size: 18,
+                  color: Color(0xFFD1D5DB),
+                ),
+              ),
+            const SizedBox(width: 10),
 
             Container(
               height: 36,

@@ -381,6 +381,18 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                     ],
                   ),
                   const Spacer(),
+                  if (provider.isReordering)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 8),
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF0077D7),
+                        ),
+                      ),
+                    ),
                   IconButton(
                     onPressed: () {},
                     icon: const Icon(
@@ -443,24 +455,53 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                   ),
                 )
               else
-                ListView.separated(
+                ReorderableListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
                   itemCount: items.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 10),
+                  onReorder: (oldIndex, newIndex) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final success =
+                        await provider.reorderItems(oldIndex, newIndex);
+                    if (!success &&
+                        provider.errorMessage != null &&
+                        context.mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(provider.errorMessage!),
+                          backgroundColor: const Color(0xFFEF4444),
+                        ),
+                      );
+                    }
+                  },
+                  proxyDecorator:
+                      (Widget child, int index, Animation<double> animation) {
+                    return Material(
+                      elevation: 4,
+                      color: Colors.transparent,
+                      shadowColor: Colors.black.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      child: child,
+                    );
+                  },
                   itemBuilder: (context, index) {
                     final item = items[index];
 
-                    return ChecklistItemWidget(
-                      title: item.title,
-                      description: item.description,
-                      icon: item.icon,
-                      isSelected: index == provider.selectedItemIndex,
-                      onTap: () {
-                        provider.setSelectedItemIndex(index);
-                        provider.setViewingItem(item);
-                      },
+                    return Padding(
+                      key: ValueKey(item.itemId),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: ChecklistItemWidget(
+                        title: item.title,
+                        description: item.description,
+                        icon: item.icon,
+                        isSelected: index == provider.selectedItemIndex,
+                        dragIndex: provider.isReordering ? null : index,
+                        onTap: () {
+                          provider.setSelectedItemIndex(index);
+                          provider.setViewingItem(item);
+                        },
+                      ),
                     );
                   },
                 ),

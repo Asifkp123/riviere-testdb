@@ -49,6 +49,38 @@ class FleetManagerChecklistService {
     }
   }
 
+  /// Updates the SORT_ORDER field for multiple checklist items in Firestore using batch write.
+  /// Identifies documents using their ITEM_ID (document ID).
+  Future<void> updateItemsSortOrder(Map<String, int> itemSortOrders) async {
+    if (itemSortOrders.isEmpty) return;
+
+    try {
+      WriteBatch batch = _db.batch();
+      int opCount = 0;
+
+      for (final entry in itemSortOrders.entries) {
+        final docRef = _db.collection(collectionName).doc(entry.key);
+        batch.update(docRef, {
+          'SORT_ORDER': entry.value,
+        });
+        opCount++;
+
+        if (opCount >= 400) {
+          await batch.commit();
+          batch = _db.batch();
+          opCount = 0;
+        }
+      }
+
+      if (opCount > 0) {
+        await batch.commit();
+      }
+    } catch (e) {
+      debugPrint("Error updating checklist items sort order: $e");
+      rethrow;
+    }
+  }
+
   /// Uploads reference photo to Firebase Storage and returns download URL.
   Future<String> uploadPhoto(PlatformFile file, String itemId) async {
     try {
