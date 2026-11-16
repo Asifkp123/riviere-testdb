@@ -106,7 +106,7 @@ class DriverInspectionModel {
   }
 
   factory DriverInspectionModel.fromMap(Map<String, dynamic> map) {
-    final rawItems = map['FLEET_CHECK_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
+    final rawItems = map['FLEET_CHECKLIST_ITEMS'];
     final List<FleetCheckItem> items = [];
     if (rawItems is List) {
       for (final item in rawItems) {

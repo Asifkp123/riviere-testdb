@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 /// Model representing a fleet checklist definition item in Firestore.
-/// Collection: FLEET_CHECKLIST
+/// Collection: FLEET_CHECKLIST_ITEMS
 /// Document ID: ITEM_ID
 class FleetChecklistModel {
   final String itemId;

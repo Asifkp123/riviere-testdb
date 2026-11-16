@@ -149,7 +149,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Error fetching FLEET_CHECKLIST items: $e");
+      debugPrint("Error fetching FLEET_CHECKLIST_ITEMS items: $e");
       if (mounted) {
         setState(() {
           _checklistError = e.toString();
