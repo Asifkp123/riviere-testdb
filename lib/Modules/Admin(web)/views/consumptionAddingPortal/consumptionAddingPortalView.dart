@@ -18,6 +18,10 @@ import '../../../Salesman/controllers/salesManProvider.dart';
 import 'consumptionController.dart';
 
 /// Main Admin Web View for adding backfilled / missed consumption salessssssssss
+/// Main Admin Web View for adding backfilled / missed consumption salessssssssss
+/// Main Admin Web View for adding backfilled / missed consumption salessssssssss
+/// Main Admin Web View for adding backfilled / missed consumption salessssssssss
+/// Main Admin Web View for adding backfilled / missed consumption salessssssssss
 class ConsumptionAddingPortalView extends StatelessWidget {
   const ConsumptionAddingPortalView({super.key});
 
