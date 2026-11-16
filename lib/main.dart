@@ -155,6 +155,10 @@ import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
 import 'utils/performance_monitor.dart';
 import 'utils/firebase_perf_helpers.dart';
+import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
+import 'package:riviere/Modules/fleet_manager/checklist/controllers/fleet_manager_checklist_provider.dart';
+
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
@@ -644,6 +648,17 @@ void main() async {
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
     ChangeNotifierProvider(create: (context) => Damagecontroller()),
+
+     ChangeNotifierProvider(
+      create: (context) => AuthProviderFleetManager(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FleetManagerDashboardProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FleetManagerChecklistProvider(),
+    ),
+
   ], child: const MyApp()));
 }
 
@@ -761,7 +776,8 @@ class _MyAppState extends State<MyApp> {
             // home:StockSalesReportPage(),
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
-            home: const ConsumptionAddingPortalView(), // new
+            // home: const ConsumptionAddingPortalView(), 
+             home: SplashScreenFleetManager(),
           );
         });
   }
