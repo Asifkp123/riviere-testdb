@@ -1,0 +1,241 @@
+മനസ്സിലാക്കാൻ വളരെ എളുപ്പമുള്ള രീതിയിൽ, യഥാർത്ഥ കോഡും (Real Code), അത് WebP ആക്കുമ്പോൾ എവിടെയൊക്കെ മാറ്റണം എന്നതും കൃത്യമായി താഴെ വിശദീകരിക്കാം.
+
+1️⃣ നിങ്ങൾ ചോദിച്ച splash.gif ഉദാഹരണം (Example)
+നിങ്ങൾ splash.gif ഡൗൺലോഡ് ചെയ്ത് ezgif.com/gif-to-webp വഴി splash.webp ആക്കി മാറ്റിയാൽ:
+
+🔹 കോഡിൽ വരുന്നത് (Before ➡️ After):
+dart
+// ❌ പഴയ കോഡ് (Before)
+image: AssetImage('assets/splash.gif')
+// ✅ പുതിയ കോഡ് (After)
+image: AssetImage('assets/splash.webp')
+🔹 splash.gif മാറ്റുമ്പോൾ കോഡ് മാറ്റേണ്ട ഫയലുകൾ (Code Locations):
+
+
+updateScreen.dart (Line 34, 220)
+
+
+splashScreenForDriver.dart (Line 127)
+
+
+splashScreenForRiviere.dart (Line 65)
+
+
+splashScreenForSE.dart (Line 70)
+
+
+splashScreenForSalesMan.dart (Line 76)
+
+
+splashScreenForSalesManager.dart (Line 71)
+
+
+splashScreenForServiceTechnician.dart (Line 140)
+
+
+splashScreenForStoreOperator.dart (Line 166)
+2️⃣ ഏറ്റവും കൂടുതൽ സൈസ് ഉള്ള പ്രധാനപ്പെട്ട ഓരോ GIF-ഉം അവയുടെ Real Code-ഉം
+🚚 1. riveratruckcount_1-ezgif.com-loop-count.gif (2.95 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset("assets/images/riveratruckcount_1-ezgif.com-loop-count.gif")
+// After
+Image.asset("assets/images/riveratruckcount_1.webp")
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+truckanimation_widget.dart (Lines 55, 68)
+📱 2. customerAppbg.gif (1.87 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+image: AssetImage("assets/gif/customerAppbg.gif")
+// After
+image: AssetImage("assets/gif/customerAppbg.webp")
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+addLocationScreen.dart (Line 28)
+💧 3. waterDrop.gif (1.76 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+image: AssetImage("assets/web/waterDrop.gif")
+// After
+image: AssetImage("assets/web/waterDrop.webp")
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+HomeScreen_CustomerCare.dart (Lines 102, 136)
+🚛 4. truck_gif-ezgif.com-loop-count.gif (1.67 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+AssetImage("assets/images/truck_gif-ezgif.com-loop-count.gif")
+// After
+AssetImage("assets/images/truck_gif.webp")
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+truckanimation_widget.dart (Lines 51, 96)
+💬 5. chatWithUS.gif (1.36 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset('assets/gif/chatWithUS.gif', scale: 3)
+// After
+Image.asset('assets/gif/chatWithUS.webp', scale: 3)
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+
+
+chatWithUs.dart (Line 52)
+
+
+ChatWithUs.dart (Line 32)
+
+
+chatWithUSub.dart (Line 54)
+👥 6. refer.gif (1.32 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+image: DecorationImage(image: AssetImage("assets/gif/refer.gif"), fit: BoxFit.fill)
+// After
+image: DecorationImage(image: AssetImage("assets/gif/refer.webp"), fit: BoxFit.fill)
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+
+
+referandearn_customer.dart (Line 57)
+
+
+referandearn_subscriber.dart (Line 56)
+📝 7. complaintReg.gif (0.94 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset("assets/gif/complaintReg.gif")
+// After
+Image.asset("assets/gif/complaintReg.webp")
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+
+
+complaintRegistrationScreen.dart (Line 262)
+
+
+other_brand_cooler_service_request.dart (Line 68)
+
+
+service_request_for_customer.dart (Line 87)
+🎁 8. gift.gif (0.93 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset("assets/gif/gift.gif", scale: 4)
+// After
+Image.asset("assets/gif/gift.webp", scale: 4)
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+
+
+referandearn_customer.dart (Line 233)
+
+
+referandearn_subscriber.dart (Line 232)
+🌴 9. mark_vacation.gif (0.72 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+"assets/gif/mark_vacation.gif"
+// After
+"assets/gif/mark_vacation.webp"
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+markVacationScreen.dart (Line 79)
+📢 10. infrom.gif (0.60 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+image: AssetImage('assets/gif/infrom.gif')
+// After
+image: AssetImage('assets/gif/infrom.webp')
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+HomeScreenForLoginCustomerApp.dart (Line 257)
+⏳ 11. loading.gif (0.52 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset('assets/loading.gif', scale: 4.5)
+// After
+Image.asset('assets/loading.webp', scale: 4.5)
+കോഡ് മാറ്റേണ്ടത്:
+ഇത് ആപ്പിൽ ഉടനീളം 174-ൽ അധികം ഫയലുകളിലുണ്ട്. നിങ്ങൾ loading.webp മാറ്റിവെച്ചാൽ, ഞാൻ ഒരൊറ്റ ക്ലിക്കിൽ മുഴുവൻ ഫയലുകളിലെയും loading.gif മാറ്റി loading.webp ആക്കി മാറ്റിത്തരാം.
+📍 12. loc.gif (0.50 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+"assets/gif/loc.gif"
+// After
+"assets/gif/loc.webp"
+കോഡ് മാറ്റേണ്ട ഫയൽ:
+
+
+shiftloc_customer.dart (Line 85)
+✅ 13. Comfirm_Successfull.gif (0.47 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+" assets/images/Comfirm_Successfull.gif"
+// After
+"assets/images/Comfirm_Successfull.webp"
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+Salesman: 
+
+sales_details_screen.dart:1740
+Sales Executive: 
+
+salesDetails_Screen.dart:687
+Driver: 
+
+PhoneOrderScreen2_Driver.dart:249
+💳 14. payment_Fail.gif & payment_Success.gif (0.41 MB & 0.34 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+image: AssetImage("assets/gif/payment_Fail.gif")
+image: AssetImage("assets/gif/payment_Success.gif")
+// After
+image: AssetImage("assets/gif/payment_Fail.webp")
+image: AssetImage("assets/gif/payment_Success.webp")
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+
+
+paymentFailScreen.dart:23
+, 
+
+paymentSuccessScreen.dart:22
+
+
+paymentFailLC.dart:20
+, 
+
+paymentSuccessLC.dart:28
+🛒 15. cartLoading.gif (0.16 MB)
+യഥാർത്ഥ കോഡ് (Real Code):
+dart
+// Before
+Image.asset("assets/gif/cartLoading.gif")
+// After
+Image.asset("assets/gif/cartLoading.webp")
+കോഡ് മാറ്റേണ്ട ഫയലുകൾ:
+Customer App-ലെ പ്രൊഡക്റ്റ് പേജുകളിൽ (Coupon, 5 Gallon Bottle, Small Bottle, Dispenser മുതലായ 38 ഇടങ്ങളിൽ).
+💡 നിങ്ങൾ ചെയ്യേണ്ട ലളിതമായ വഴി:
+ezgif.com/gif-to-webp വഴി ഏത് GIF ആണോ നിങ്ങൾ കൺവേർട്ട് ചെയ്യുന്നത്, ആ .webp ഫയൽ അതേ ഫോൾഡറിൽ (ഉദാഹരണത്തിന് assets/ അല്ലെങ്കിൽ assets/gif/) സേവ് ചെയ്യുക.
+നിങ്ങൾ ഫയലുകൾ വെബ്പിയാക്കി (WebP) ഇട്ടുകഴിഞ്ഞാൽ എന്നോട് പറഞ്ഞാൽ മതി, ഞാൻ തന്നെ ഓട്ടോമാറ്റിക്കായി കോഡിലുള്ള മുഴുവൻ .gif എന്നതും .webp ആക്കി യാതൊരു പിഴവും കൂടാതെ അപ്ഡേറ്റ് ചെയ്തു തരാം!
+
+
+
+
+
