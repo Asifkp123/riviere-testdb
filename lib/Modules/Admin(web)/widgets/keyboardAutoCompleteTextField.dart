@@ -370,10 +370,8 @@ class _KeyboardAutocompleteTextFieldForRouteState extends State<KeyboardAutocomp
     }
 
     if (!listEquals(oldWidget.options, widget.options)) {
-      setState(() {
-        _filteredOptions = List.from(widget.options);
-        _selectedIndex = -1;
-      });
+      _filteredOptions = List.from(widget.options);
+      _selectedIndex = -1;
     }
   }
 
@@ -734,10 +732,8 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
     }
 
     if (!listEquals(oldWidget.options, widget.options)) {
-      setState(() {
-        _filteredOptions = widget.showOptionsWhenEmpty ? List.from(widget.options) : [];
-        _selectedIndex = -1;
-      });
+      _filteredOptions = widget.showOptionsWhenEmpty ? List.from(widget.options) : [];
+      _selectedIndex = -1;
     }
   }
 
@@ -1227,7 +1223,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
         _controller = widget.controller ?? TextEditingController();
         _controller.addListener(_filterOptions);
       }
-      _filterOptions();
+      _filterOptions(updateState: false);
     }
   }
 
@@ -1254,20 +1250,23 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
     }
   }
 
-  void _filterOptions() {
-    print("uuuuuuuuuuuuuuuuudfgd ");
-    if (mounted) {
-      setState(() {
-        if (_controller.text.isEmpty) {
-          _filteredOptions = List.from(widget.options);
-        } else {
-          _filteredOptions = widget.options
-              .where((option) =>
-              option.toLowerCase().contains(_controller.text.toLowerCase()))
-              .toList();
-        }
-        _selectedIndex = 0;
-      });
+  void _filterOptions({bool updateState = true}) {
+    void apply() {
+      if (_controller.text.isEmpty) {
+        _filteredOptions = List.from(widget.options);
+      } else {
+        _filteredOptions = widget.options
+            .where((option) =>
+            option.toLowerCase().contains(_controller.text.toLowerCase()))
+            .toList();
+      }
+      _selectedIndex = 0;
+    }
+
+    if (updateState && mounted) {
+      setState(apply);
+    } else {
+      apply();
     }
   }
 
@@ -1562,7 +1561,7 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
         _controller = widget.controller ?? TextEditingController();
         _controller.addListener(_filterOptions);
       }
-      _filterOptions();
+      _filterOptions(updateState: false);
     }
   }
 
@@ -1584,22 +1583,26 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
     }
   }
 
-  void _filterOptions() {
-    if (mounted) {
-      setState(() {
-        if (_controller.text.isEmpty) {
-          _filteredOptionsRoute = List.from(widget.options);
-          print("Empty text, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
-        } else {
-          _filteredOptionsRoute = widget.options
-              .where((option) => option.routeNo
-              .toLowerCase()
-              .contains(_controller.text.toLowerCase()))
-              .toList();
-          print("Filtered text: ${_controller.text}, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
-        }
-        _selectedIndex = 0;
-      });
+  void _filterOptions({bool updateState = true}) {
+    void apply() {
+      if (_controller.text.isEmpty) {
+        _filteredOptionsRoute = List.from(widget.options);
+        print("Empty text, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+      } else {
+        _filteredOptionsRoute = widget.options
+            .where((option) => option.routeNo
+            .toLowerCase()
+            .contains(_controller.text.toLowerCase()))
+            .toList();
+        print("Filtered text: ${_controller.text}, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+      }
+      _selectedIndex = 0;
+    }
+
+    if (updateState && mounted) {
+      setState(apply);
+    } else {
+      apply();
     }
   }
 
@@ -2597,7 +2600,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
         _controller = widget.controller ?? TextEditingController();
         _controller.addListener(_filterOptions);
       }
-      _filterOptions();
+      _filterOptions(updateState: false);
     }
   }
 
@@ -2620,12 +2623,10 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
     }
   }
 
-  void _filterOptions() {
+  void _filterOptions({bool updateState = true}) {
     if (!mounted) return;
 
-    final provider = context.read<CustomerCareWebMainProvider>();
-
-    setState(() {
+    void updateLogic() {
       if (_controller.text.isEmpty) {
         _filteredOptions = List.from(widget.options);
         _isDropdownOpen = false;
@@ -2641,7 +2642,13 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                 .contains(_controller.text.toLowerCase()))
             .toList();
       }
-    });
+    }
+
+    if (updateState) {
+      setState(updateLogic);
+    } else {
+      updateLogic();
+    }
   }
 
 
@@ -2978,7 +2985,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
         _controller = widget.controller ?? TextEditingController();
         _controller.addListener(_filterOptions);
       }
-      _filterOptions();
+      _filterOptions(updateState: false);
     }
   }
 
@@ -3001,28 +3008,34 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
     }
   }
 
-  void _filterOptions() {
-    if (mounted) {
-      setState(() {
-        if (_controller.text.isEmpty) {
-          _filteredOptions = List.from(widget.options);
-          print("Empty text, _filteredOptions length: ${_filteredOptions.length}");
-        } else {
-          _filteredOptions = widget.options
-              .where((option) => option.buildingNumber // Adjust to the appropriate property
-              .toLowerCase()
-              .contains(_controller.text.toLowerCase()))
-              .toList();
-          print(
-              "Filtered text: ${_controller.text}, _filteredOptions length: ${_filteredOptions.length}");
-        }
-        _selectedIndex = 0;
-        // Keep dropdown open if user is typing, even if no matches found
-        // This allows manual typing when no buildings are listed
-        if (_controller.text.isNotEmpty && _filteredOptions.isEmpty) {
-          _isDropdownOpen = false; // Close dropdown when no matches, but allow typing
-        }
-      });
+  void _filterOptions({bool updateState = true}) {
+    if (!mounted) return;
+
+    void updateLogic() {
+      if (_controller.text.isEmpty) {
+        _filteredOptions = List.from(widget.options);
+        print("Empty text, _filteredOptions length: ${_filteredOptions.length}");
+      } else {
+        _filteredOptions = widget.options
+            .where((option) => option.buildingNumber // Adjust to the appropriate property
+            .toLowerCase()
+            .contains(_controller.text.toLowerCase()))
+            .toList();
+        print(
+            "Filtered text: ${_controller.text}, _filteredOptions length: ${_filteredOptions.length}");
+      }
+      _selectedIndex = 0;
+      // Keep dropdown open if user is typing, even if no matches found
+      // This allows manual typing when no buildings are listed
+      if (_controller.text.isNotEmpty && _filteredOptions.isEmpty) {
+        _isDropdownOpen = false; // Close dropdown when no matches, but allow typing
+      }
+    }
+
+    if (updateState) {
+      setState(updateLogic);
+    } else {
+      updateLogic();
     }
   }
 

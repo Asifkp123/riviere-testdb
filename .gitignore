@@ -36,6 +36,9 @@ GeneratedPluginRegistrant.java
 # 2GIS SDK Key
 **/dgissdk.key
 dgissdk.key
+**/dgissdk_web.key
+dgissdk_web.key
+*.key
 
 lib/utils/api_urls.dart
 # Customer App
@@ -66,3 +69,6 @@ android/key.properties
 # 2GIS SDK Key
 **/dgissdk.key
 dgissdk.key
+**/dgissdk_web.key
+dgissdk_web.key
+*.key

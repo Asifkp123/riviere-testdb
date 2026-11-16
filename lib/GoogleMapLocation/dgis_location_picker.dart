@@ -775,10 +775,10 @@ class _DgisDetailedMapScreenState extends State<DgisDetailedMapScreen> {
                             Navigator.pop(dialogContext);
                             if (widget.onLocationPicked != null) {
                               widget.onLocationPicked!(_selectedLocation!, _address, streetName);
-                            } else {
+                            }
+                            if (mounted) {
                               Navigator.pop(context);
                             }
-                            _showSnackBar('Location picked successfully');
                           },
                           child: const Text(
                             'Confirm',

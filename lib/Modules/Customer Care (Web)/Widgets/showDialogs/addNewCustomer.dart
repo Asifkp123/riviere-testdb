@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../../../../Widgets/locationTextfield_Widget.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../../Models/productModel.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -87,7 +88,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   @override
   void initState() {
     super.initState();
-    loadInitialData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        loadInitialData();
+      }
+    });
     // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     // pro.fetchRoutes(context,_selectedRegion);
     // pro. fetchFiveGallonBottlePrice(_selectedRegion);
@@ -281,14 +286,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               size: 15,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              region.regionName,
-                              style: GoogleFonts.poppins(
-                                color: isSelected
-                                    ? Colors.white
-                                    : const Color(0xFF545454),
-                                fontWeight: FontWeight.w400,
-                                fontSize: 13,
+                            Flexible(
+                              child: Text(
+                                region.regionName,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: GoogleFonts.poppins(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : const Color(0xFF545454),
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],
@@ -1913,57 +1922,104 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 Expanded(
                                   child: Consumer<MapProvider>(
                                     builder: (context12, mapPro, child) {
-                                      return buildFormField(
-                                        controller:
-                                            log.customerBuildingLocation,
-                                        label: "Building Location",
-                                        hint: "Enter Building Location",
-                                        focusNode: _customerFormData
-                                            .buildingLocationFocus,
-                                        nextFocus: _customerFormData.floorFocus,
-                                        readOnly: false,
-                                        isRequired: false,
-                                        prefixIcon: IconButton(
-                                          icon: const Icon(
-                                            Icons.location_on,
-                                            color: Colors.red,
-                                          ),
-                                          onPressed: () async {
-                                            final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
-                                            final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+                                        // ============================================================================
+                                        // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
+                                        // ============================================================================
+                                        /*
+                                        return buildFormField(
+                                          controller:
+                                              log.customerBuildingLocation,
+                                          label: "Building Location",
+                                          hint: "Enter Building Location",
+                                          focusNode: _customerFormData
+                                              .buildingLocationFocus,
+                                          nextFocus: _customerFormData.floorFocus,
+                                          readOnly: false,
+                                          isRequired: false,
+                                          prefixIcon: IconButton(
+                                            icon: const Icon(
+                                              Icons.location_on,
+                                              color: Colors.red,
+                                            ),
+                                            onPressed: () async {
+                                              final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                              final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
 
-                                            if (mapPro.selectedLocation == null &&
-                                                savedLat != null &&
-                                                savedLng != null &&
-                                                savedLat != 0.0 &&
-                                                savedLng != 0.0) {
-                                              mapPro.setLocationAndAddress(
-                                                LatLng(savedLat, savedLng),
-                                                log.customerBuildingLocation.text,
+                                              if (mapPro.selectedLocation == null &&
+                                                  savedLat != null &&
+                                                  savedLng != null &&
+                                                  savedLat != 0.0 &&
+                                                  savedLng != 0.0) {
+                                                mapPro.setLocationAndAddress(
+                                                  LatLng(savedLat, savedLng),
+                                                  log.customerBuildingLocation.text,
+                                                );
+                                              } else if (mapPro.selectedLocation == null) {
+                                                await mapPro.clearMapControllers();
+                                              }
+
+                                              callNext(
+                                                DetailedMapWebScreen(
+                                                  onLocationPicked:
+                                                      (LatLng location,
+                                                          String address) {
+                                                    log.enquiryBuildingLocationLatitude =
+                                                        location.latitude.toString();
+                                                    log.enquiryBuildingLocationLongitude =
+                                                        location.longitude.toString();
+                                                    log.customerBuildingLocation
+                                                        .text = address;
+                                                    mapPro.setLocationAndAddress(location, address);
+                                                  },
+                                                ),
+                                                context,
                                               );
-                                            } else if (mapPro.selectedLocation == null) {
-                                              await mapPro.clearMapControllers();
-                                            }
+                                            },
+                                          ),
+                                        );
+                                        */
 
-                                            callNext(
-                                              DetailedMapWebScreen(
-                                                onLocationPicked:
-                                                    (LatLng location,
-                                                        String address) {
-                                                  log.enquiryBuildingLocationLatitude =
-                                                      location.latitude.toString();
-                                                  log.enquiryBuildingLocationLongitude =
-                                                      location.longitude.toString();
-                                                  log.customerBuildingLocation
-                                                      .text = address;
-                                                  mapPro.setLocationAndAddress(location, address);
-                                                },
+                                        // ============================================================================
+                                        // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
+                                        // Default selection: 2GIS.
+                                        // ============================================================================
+                                        final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                        final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const Padding(
+                                              padding: EdgeInsets.only(left: 4, bottom: 5),
+                                              child: Row(
+                                                children: [
+                                                  Text(
+                                                    "Building Location",
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: Color(0xFF545454),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              context,
-                                            );
-                                          },
-                                        ),
-                                      );
+                                            ),
+                                            LocationTextfield_Widget(
+                                              controller: log.customerBuildingLocation,
+                                              focusNode: _customerFormData.buildingLocationFocus,
+                                              showLinkIcon: true,
+                                              latitude: savedLat,
+                                              longitude: savedLng,
+                                              validator: (val) => null,
+                                              onLocationPicked: (location, address, street) {
+                                                log.enquiryBuildingLocationLatitude = location.latitude.toString();
+                                                log.enquiryBuildingLocationLongitude = location.longitude.toString();
+                                                log.customerBuildingLocation.text = address;
+                                                mapPro.setLocationAndAddress(location, address);
+                                              },
+                                            ),
+                                          ],
+                                        );
                                     },
                                   ),
                                 ),
