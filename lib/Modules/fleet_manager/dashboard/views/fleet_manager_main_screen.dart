@@ -94,6 +94,8 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
         backgroundColor: whiteFFFF,
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 0,
         leading: Builder(
           builder: (ctx) => IconButton(
             icon: const Icon(Icons.menu, color: Color(0xFF374151)),
@@ -103,46 +105,56 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
         ),
         title: SizedBox(
           height: 28,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'assets/images/agthia.png',
-                height: 28,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(width: 8),
-              Image.asset(
-                'assets/rivier_new.png',
-                height: 28,
-                fit: BoxFit.contain,
-              ),
-            ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  'assets/images/agthia.png',
+                  height: 28,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 8),
+                Image.asset(
+                  'assets/rivier_new.png',
+                  height: 28,
+                  fit: BoxFit.contain,
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: InkWell(
-              onTap: () async {
-                final authProvider = Provider.of<AuthProviderFleetManager>(
-                  context,
-                  listen: false,
-                );
-                await authProvider.fetchFleetManagerDetails(context: context);
-                if (!context.mounted) return;
-                FleetManagerProfileDialog.show(
-                  context,
-                  onLogout: () {
-                    authProvider.logOutAlert(context);
+          Flexible(
+            fit: FlexFit.loose,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: InkWell(
+                  onTap: () async {
+                    final authProvider = Provider.of<AuthProviderFleetManager>(
+                      context,
+                      listen: false,
+                    );
+                    await authProvider.fetchFleetManagerDetails(context: context);
+                    if (!context.mounted) return;
+                    FleetManagerProfileDialog.show(
+                      context,
+                      onLogout: () {
+                        authProvider.logOutAlert(context);
+                      },
+                    );
                   },
-                );
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFF1A3B8B),
-                child: Icon(Icons.person, size: 18, color: Colors.white),
+                  borderRadius: BorderRadius.circular(16),
+                  child: const CircleAvatar(
+                    radius: 16,
+                    backgroundColor: Color(0xFF1A3B8B),
+                    child: Icon(Icons.person, size: 18, color: Colors.white),
+                  ),
+                ),
               ),
             ),
           ),
