@@ -177,6 +177,7 @@ class LocationTextfield_Widget extends StatefulWidget {
   final IconData linkIcon;
   final double? latitude;
   final double? longitude;
+  final String? hint;
   final Function(LatLng location, String address, String streetName)? onLocationPicked;
 
   const LocationTextfield_Widget({
@@ -193,6 +194,7 @@ class LocationTextfield_Widget extends StatefulWidget {
     this.linkIcon = Icons.link,
     this.latitude,
     this.longitude,
+    this.hint,
     this.onLocationPicked,
   });
 
@@ -416,6 +418,11 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
               ),
             ),
             decoration: InputDecoration(
+              hintText: widget.hint ?? 'Enter Location',
+              hintStyle: GoogleFonts.poppins(
+                fontSize: font14,
+                color: Colors.grey[400],
+              ),
               filled: true,
               fillColor: whiteFFFF,
               focusedBorder: OutlineInputBorder(
