@@ -4,7 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../Driver/Provider/authProviderForDriver.dart';
+import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../Views/driver_inspection_screen.dart';
+
+export '../Models/driver_inspection_model.dart';
 
 class DriverInspectionProvider extends ChangeNotifier {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -136,7 +142,7 @@ class DriverInspectionProvider extends ChangeNotifier {
       if (!context.mounted) return;
 
       if (isInspectionCompleted && savedDate == today) {
-        navigateToHome(context);
+        await navigateToHome(context);
       } else {
         navigateToInspection(
           context,
@@ -192,7 +198,6 @@ class DriverInspectionProvider extends ChangeNotifier {
           '';
       final route = staffRoute ?? prefs.getString('route') ?? '';
       final regionId = staffRegionId ?? prefs.getString('regionId') ?? '';
-      final todayStr = getTodayUaeDate();
 
       if (id.isEmpty && phone.isNotEmpty) {
         final snap = await _firestore
@@ -206,21 +211,32 @@ class DriverInspectionProvider extends ChangeNotifier {
         }
       }
 
+      final uaeDateToday = DateFormat('dd/MM/yyyy').format(
+        DateTime.now().toUtc().add(const Duration(hours: 4)),
+      );
+
       if (id.isNotEmpty) {
         await _firestore.collection("STAFF_DETAILS").doc(id).update({
           "VEHICLE_INSPECTION": true,
-          "INSPECTION_DATE": Timestamp.now(),
-          "LAST_INSPECTION_DATE": todayStr,
+          "INSPECTION_DATE": uaeDateToday,
         });
       }
 
-      await _firestore.collection("DAILY_VEHICLE_INSPECTIONS").add({
+      final docId = (inspectionData['ID'] != null &&
+              inspectionData['ID'].toString().isNotEmpty)
+          ? inspectionData['ID'].toString()
+          : DateTime.now().millisecondsSinceEpoch.toString();
+
+      await _firestore.collection("DAILY_ROUTE_INSPECTION").doc(docId).set({
         ...inspectionData,
-        "driverId": id,
-        "driverPhone": phone,
-        "driverRouteNumber": route,
-        "driverRegionId": regionId,
-        "createdAt": FieldValue.serverTimestamp(),
+        "ID": docId,
+        "STAFF_ID": id,
+        "STAFF_PHONE": phone,
+        "ROUTE": route,
+        "REGION_ID": regionId,
+        "STATUS": inspectionData['STATUS'] ?? "Pending",
+        "CREATED_AT": FieldValue.serverTimestamp(),
+        "UPDATED_AT": FieldValue.serverTimestamp(),
       });
 
       return true;
@@ -232,17 +248,100 @@ class DriverInspectionProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// Submits DriverInspectionModel to DAILY_ROUTE_INSPECTION and updates STAFF_DETAILS.
+  Future<bool> submitInspectionModel(DriverInspectionModel model) async {
+    _isSubmitting = true;
+    notifyListeners();
+
+    try {
+      final docId = model.id.isNotEmpty
+          ? model.id
+          : DateTime.now().millisecondsSinceEpoch.toString();
+
+      await _firestore
+          .collection('DAILY_ROUTE_INSPECTION')
+          .doc(docId)
+          .set(model.toMap());
+
+      if (model.staffId.isNotEmpty) {
+        final uaeDate = model.inspectionDate ??
+            DateFormat('dd/MM/yyyy').format(
+              DateTime.now().toUtc().add(const Duration(hours: 4)),
+            );
+        await _firestore
+            .collection('STAFF_DETAILS')
+            .doc(model.staffId)
+            .update({
+          'VEHICLE_INSPECTION': true,
+          'INSPECTION_DATE': uaeDate,
+        });
+      }
+
+      return true;
+    } catch (e) {
+      debugPrint("Error submitting DriverInspectionModel: $e");
+      rethrow;
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
  
 
   /// Navigate to Driver Home Screen.
-  void navigateToHome(BuildContext context) {
+  Future<void> navigateToHome(BuildContext context) async {
     if (!context.mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const DriverHomeScreen(),
+    final prefs = await SharedPreferences.getInstance();
+    final phone = prefs.getString('commonPhoneNumber') ??
+        prefs.getString('phoneNumber') ??
+        '';
+    final role = (prefs.getString('job_role') ?? '').trim().toLowerCase();
+
+    if (phone.isNotEmpty && context.mounted) {
+      try {
+        if (role == 'salesman') {
+          final salesManPro =
+              Provider.of<AuthProviderForSalesMan>(context, listen: false);
+          await salesManPro.userAuthorizedForSalesMan(phone, context);
+          return;
+        } else {
+          final driverAuthPro =
+              Provider.of<AuthProviderForDriver>(context, listen: false);
+          await driverAuthPro.userAuthorizedForDriver(phone, 'DRIVER', context);
+          return;
+        }
+      } catch (e) {
+        debugPrint("navigateToHome authorization error: $e");
+      }
+    }
+
+    if (!context.mounted) return;
+
+    final driverId = prefs.getString('userId') ?? '';
+    final driverName = prefs.getString('userName') ?? '';
+    final driverPhone = prefs.getString('phoneNumber') ?? phone;
+    final driverRouteNumber = prefs.getString('route') ?? '';
+    final driverRegionId = prefs.getString('regionId') ?? '';
+    final driverRegion = prefs.getString('region') ?? '';
+    final staffDesignation = prefs.getString('job_role') ?? 'Driver';
+    final userRouteId = prefs.getString('driverrouteId') ??
+        prefs.getString('routeId') ??
+        '';
+
+    pushAndRemoveUntil(
+      NavBarScreen_Driver(
+        userName: driverName,
+        userId: driverId,
+        userPhone: driverPhone,
+        userRouteNumber: driverRouteNumber,
+        userRegionId: driverRegionId,
+        userRegion: driverRegion,
+        userDesignation: staffDesignation,
+        userRouteId: userRouteId,
       ),
+      context,
     );
   }
 
@@ -284,8 +383,8 @@ Future<void> checkVehicleInspection({
   }
 }
 
-void navigateToHome(BuildContext context) {
-  DriverInspectionProvider().navigateToHome(context);
+Future<void> navigateToHome(BuildContext context) async {
+  await DriverInspectionProvider().navigateToHome(context);
 }
 
 void navigateToInspection(BuildContext context, [Widget? screen]) {
