@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
@@ -7,6 +8,7 @@ import '../Constants/myColors.dart';
 import '../Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/map_utils.dart';
 import 'package:riviere/GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
 import 'package:riviere/GoogleMapLocation/dgis_location_picker_export.dart';
 
 // ============================================================================
@@ -175,6 +177,7 @@ class LocationTextfield_Widget extends StatefulWidget {
   final IconData linkIcon;
   final double? latitude;
   final double? longitude;
+  final String? hint;
   final Function(LatLng location, String address, String streetName)? onLocationPicked;
 
   const LocationTextfield_Widget({
@@ -191,6 +194,7 @@ class LocationTextfield_Widget extends StatefulWidget {
     this.linkIcon = Icons.link,
     this.latitude,
     this.longitude,
+    this.hint,
     this.onLocationPicked,
   });
 
@@ -261,11 +265,9 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
             onLocationPicked: (location, address, street) {
               if (widget.onLocationPicked != null) {
                 widget.onLocationPicked!(location, address, street);
-              } else {
-                if (widget.controller != null) {
-                  widget.controller!.text = address;
-                }
-                Navigator.pop(context);
+              }
+              if (widget.controller != null) {
+                widget.controller!.text = address;
               }
             },
           ),
@@ -278,25 +280,45 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
       } else if (widget.onPressed != null) {
         widget.onPressed!();
       } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DetailedMapScreen(
-              initialLocation: _resolveInitialLocation(),
-              initialAddress: widget.controller?.text,
-              onLocationPicked: (location, address, street) {
-                if (widget.onLocationPicked != null) {
-                  widget.onLocationPicked!(location, address, street);
-                } else {
-                  if (widget.controller != null) {
-                    widget.controller!.text = address;
+        if (kIsWeb) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DetailedMapWebScreen(
+                onLocationPicked: (location, address) {
+                  if (widget.onLocationPicked != null) {
+                    widget.onLocationPicked!(location, address, '');
+                  } else {
+                    if (widget.controller != null) {
+                      widget.controller!.text = address;
+                    }
+                    Navigator.pop(context);
                   }
-                  Navigator.pop(context);
-                }
-              },
+                },
+              ),
             ),
-          ),
-        );
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DetailedMapScreen(
+                initialLocation: _resolveInitialLocation(),
+                initialAddress: widget.controller?.text,
+                onLocationPicked: (location, address, street) {
+                  if (widget.onLocationPicked != null) {
+                    widget.onLocationPicked!(location, address, street);
+                  } else {
+                    if (widget.controller != null) {
+                      widget.controller!.text = address;
+                    }
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+            ),
+          );
+        }
       }
     }
   }
@@ -396,6 +418,11 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
               ),
             ),
             decoration: InputDecoration(
+              hintText: widget.hint ?? 'Enter Location',
+              hintStyle: GoogleFonts.poppins(
+                fontSize: font14,
+                color: Colors.grey[400],
+              ),
               filled: true,
               fillColor: whiteFFFF,
               focusedBorder: OutlineInputBorder(

@@ -32,6 +32,160 @@
   <!-- Add Google Maps JavaScript API -->
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDt5IYoohBMbd1acA5cv5Qd7kMQSTSREM4&libraries=places" async defer></script>
 
+  <!-- Add 2GIS MapGL API -->
+  <script src="https://mapgl.2gis.com/api/js/v1"></script>
+
+  <!-- 2GIS MapGL Helper for Flutter Web -->
+  <script>
+    (function() {
+      const activeMaps = {};
+
+      function create2GisMap(containerId, lng, lat, zoom, apiKey) {
+        if (!window.mapgl) {
+          console.error("2GIS MapGL library not loaded");
+          return null;
+        }
+
+        const containerEl = document.getElementById(containerId);
+        if (!containerEl) {
+          console.error("2GIS container element not found:", containerId);
+          return null;
+        }
+
+        if (activeMaps[containerId]) {
+          try { activeMaps[containerId].destroy(); } catch (_) {}
+          delete activeMaps[containerId];
+        }
+
+        const map = new window.mapgl.Map(containerId, {
+          center: [lng, lat],
+          zoom: zoom || 15,
+          key: apiKey,
+        });
+
+        const pinSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="48" viewBox="0 0 36 48"><path fill="#EA4335" stroke="#B31412" stroke-width="1.5" d="M18 1C8.6 1 1 8.6 1 18c0 13 17 29 17 29s17-16 17-29c0-9.4-7.6-17-17-17z"/><circle cx="18" cy="18" r="6" fill="#FFFFFF"/></svg>';
+        const base64Icon = 'data:image/svg+xml;base64,' + btoa(pinSvg);
+        const fallbackIcon = 'https://docs.2gis.com/img/mapgl/marker.svg';
+
+        let marker = null;
+
+        function updateMarkerPosition(mLat, mLng) {
+          if (marker && typeof marker.setCoordinates === 'function') {
+            marker.setCoordinates([mLng, mLat]);
+            return;
+          }
+
+          try {
+            marker = new window.mapgl.Marker(map, {
+              coordinates: [mLng, mLat],
+              icon: base64Icon,
+              size: [36, 48],
+              anchor: [18, 48],
+            });
+          } catch (e1) {
+            console.warn("Base64 2GIS marker creation error:", e1);
+            try {
+              marker = new window.mapgl.Marker(map, {
+                coordinates: [mLng, mLat],
+                icon: fallbackIcon,
+              });
+            } catch (e2) {
+              console.error("Fallback 2GIS marker creation error:", e2);
+            }
+          }
+        }
+
+        updateMarkerPosition(lat, lng);
+
+        function notifyLocationChange(mLat, mLng) {
+          window.dispatchEvent(new CustomEvent('dgis_web_location_change_' + containerId, {
+            detail: JSON.stringify({ lat: mLat, lng: mLng })
+          }));
+        }
+
+        let isDialogOpen = false;
+
+        map.on('click', function(ev) {
+          if (isDialogOpen) return;
+          if (ev && ev.lngLat) {
+            const mLng = ev.lngLat[0];
+            const mLat = ev.lngLat[1];
+            updateMarkerPosition(mLat, mLng);
+            notifyLocationChange(mLat, mLng);
+          }
+        });
+
+        const instance = {
+          map: map,
+          marker: marker,
+          setCenter: function(cLng, cLat, zoomLevel) {
+            try {
+              map.setCenter([cLng, cLat]);
+              if (zoomLevel) map.setZoom(zoomLevel);
+            } catch (err) {
+              console.error("2GIS setCenter error:", err);
+            }
+          },
+          setMarkerPosition: function(mLng, mLat) {
+            try {
+              updateMarkerPosition(mLat, mLng);
+            } catch (err) {
+              console.error("2GIS setMarkerPosition error:", err);
+            }
+          },
+          destroy: function() {
+            try { marker.destroy(); } catch (_) {}
+            try { map.destroy(); } catch (_) {}
+          }
+        };
+
+        activeMaps[containerId] = instance;
+
+        const cmdHandler = function(cmdEv) {
+          try {
+            const cmdData = typeof cmdEv.detail === 'string' ? JSON.parse(cmdEv.detail) : cmdEv.detail;
+            const current = activeMaps[containerId];
+            if (!current) return;
+
+            if (cmdData.action === 'setDialogOpen') {
+              isDialogOpen = !!cmdData.open;
+              if (containerEl) {
+                containerEl.style.pointerEvents = isDialogOpen ? 'none' : 'auto';
+              }
+            } else if (cmdData.action === 'setCenter') {
+              current.setCenter(cmdData.lng, cmdData.lat, cmdData.zoom);
+            } else if (cmdData.action === 'setMarkerPosition') {
+              current.setMarkerPosition(cmdData.lng, cmdData.lat);
+            } else if (cmdData.action === 'destroy') {
+              current.destroy();
+              delete activeMaps[containerId];
+              window.removeEventListener('dgis_web_cmd_' + containerId, cmdHandler);
+            }
+          } catch (err) {
+            console.error("2GIS command error:", err);
+          }
+        };
+
+        window.addEventListener('dgis_web_cmd_' + containerId, cmdHandler);
+        return instance;
+      }
+
+      window.addEventListener('dgis_web_init_map', function(ev) {
+        try {
+          const detail = typeof ev.detail === 'string' ? JSON.parse(ev.detail) : ev.detail;
+          create2GisMap(detail.containerId, detail.lng, detail.lat, detail.zoom, detail.apiKey);
+        } catch (e) {
+          console.error("Error handling dgis_web_init_map:", e);
+        }
+      });
+
+      // Legacy direct function reference
+      window._init2GisWebMap = function(containerId, lng, lat, zoom, apiKey, onLocationChange) {
+        return create2GisMap(containerId, lng, lat, zoom, apiKey);
+      };
+    })();
+  </script>
+
   <!-- Optional: Add a callback to ensure the API is loaded -->
   <script>
     function initMap() {

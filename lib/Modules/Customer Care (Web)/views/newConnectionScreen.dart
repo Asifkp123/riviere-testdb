@@ -64,7 +64,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   @override
   void initState() {
     super.initState();
-    loadInitialData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        loadInitialData();
+      }
+    });
 
     // When same as WhatsApp is checked, sync the numbers
     _customerFormData.mobileNumberController.addListener(() {
@@ -1299,6 +1303,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               Expanded(
                                 child: Consumer<MapProvider>(
                                   builder: (context12, mapPro, child) {
+                                    // ============================================================================
+                                    // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
+                                    // ============================================================================
+                                    /*
                                     final buildingLocText = log.customerBuildingLocation.text.trim();
                                     final isMapLink = isGoogleMapsUrl(buildingLocText);
 
@@ -1364,6 +1372,53 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                               },
                                             )
                                           : null,
+                                    );
+                                    */
+
+                                    // ============================================================================
+                                    // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
+                                    // Default selection: 2GIS.
+                                    // ============================================================================
+                                    final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                    final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 12),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Padding(
+                                            padding: EdgeInsets.only(left: 4, bottom: 5),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  "Building Location",
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: Color(0xFF545454),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          LocationTextfield_Widget(
+                                            controller: log.customerBuildingLocation,
+                                            focusNode: _customerFormData.buildingLocationFocus,
+                                            hint: "Enter Building Location",
+                                            showLinkIcon: true,
+                                            latitude: savedLat,
+                                            longitude: savedLng,
+                                            validator: (val) => null,
+                                            onLocationPicked: (location, address, street) {
+                                              log.enquiryBuildingLocationLatitude = location.latitude.toString();
+                                              log.enquiryBuildingLocationLongitude = location.longitude.toString();
+                                              log.customerBuildingLocation.text = address;
+                                              mapPro.setLocationAndAddress(location, address);
+                                            },
+                                          ),
+                                        ],
+                                      ),
                                     );
                                   },
                                 ),

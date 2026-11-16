@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvide
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 import 'package:riviere/Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 
 import '../../../../Models/newProductModel.dart';
 import '../../../Admin(web)/models/adminModels.dart';
@@ -771,6 +772,10 @@ class _ShiftCustomer_showDialogueState
                                           ],
                                         ),
                                         sizedBoxHT5,
+                                        // ============================================================================
+                                        // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
+                                        // ============================================================================
+                                        /*
                                         Container(
                                           height: height / 18,
                                           width: MediaQuery.of(context)
@@ -871,6 +876,26 @@ class _ShiftCustomer_showDialogueState
                                                 ],
                                               ),
                                             ),
+                                          ),
+                                        ),
+                                        */
+
+                                        // ============================================================================
+                                        // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
+                                        // Default selection: 2GIS.
+                                        // ============================================================================
+                                        SizedBox(
+                                          width: MediaQuery.of(context).size.width * 0.8,
+                                          child: LocationTextfield_Widget(
+                                            controller: mapPro.shiftLocationController,
+                                            hint: 'Enter location',
+                                            showLinkIcon: true,
+                                            latitude: mapPro.selectedLocation?.latitude,
+                                            longitude: mapPro.selectedLocation?.longitude,
+                                            validator: (val) => null,
+                                            onLocationPicked: (location, address, street) {
+                                              mapPro.setLocationAndAddress(location, address);
+                                            },
                                           ),
                                         ),
                                         // Container(
