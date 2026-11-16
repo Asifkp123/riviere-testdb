@@ -10332,6 +10332,89 @@ class AdminProvider with ChangeNotifier {
           "⏱️ [EditStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
       stageSw.reset();
 
+      // =========================================================================
+      // 🟢 REGION CHANGE DETECTED: UPDATE COUPONS IN STOCKS/PRODUCTS
+      // =========================================================================
+      final String oldRegionId = (oldData["STAFF_REGION_ID"] ?? "").toString();
+      final String oldRegionName = (oldData["STAFF_REGION"] ?? "").toString();
+
+      final bool isRegionChanged = oldRegionId.isNotEmpty &&
+          regionId.isNotEmpty &&
+          (oldRegionId != regionId || oldRegionName != _selectedRegion);
+      if (isStockRole && !isMultiRegionRole && isRegionChanged) {
+        try {
+          final staffProductsCollection = db
+              .collection("STOCKS")
+              .doc(staffId)
+              .collection("PRODUCTS");
+
+          final existingProductsSnap = await staffProductsCollection.get();
+
+          final couponDocsToDelete = existingProductsSnap.docs.where((pDoc) {
+            final data = pDoc.data();
+            return data.containsKey("COUPON_ID");
+          }).toList();
+
+          if (couponDocsToDelete.isNotEmpty) {
+            WriteBatch deleteBatch = db.batch();
+            int delOps = 0;
+            for (var cDoc in couponDocsToDelete) {
+              deleteBatch.delete(cDoc.reference);
+              delOps++;
+              if (delOps >= 400) {
+                await deleteBatch.commit();
+                deleteBatch = db.batch();
+                delOps = 0;
+              }
+            }
+            if (delOps > 0) {
+              await deleteBatch.commit();
+            }
+            print("🗑️ [EditStaff] Deleted ${couponDocsToDelete.length} old region coupons for staff: $staffId");
+          }
+
+          QuerySnapshot<Map<String, dynamic>> newCouponsSnap = await db
+              .collection("COUPONS")
+              .where("REGION_ID", isEqualTo: regionId)
+              .get();
+
+
+          if (newCouponsSnap.docs.isNotEmpty) {
+            WriteBatch addBatch = db.batch();
+            int addOps = 0;
+            for (var cDoc in newCouponsSnap.docs) {
+              final couponData = cDoc.data();
+              final String couponDocId = (couponData["COUPON_ID"] ?? cDoc.id).toString();
+              final newCouponRef = staffProductsCollection.doc(couponDocId);
+              addBatch.set(
+                newCouponRef,
+                {
+                  ...couponData,
+                  "STOCK": 0,
+                  "LAST_UPDATE": timestampNow,
+                },
+                SetOptions(merge: true),
+              );
+              addOps++;
+              if (addOps >= 400) {
+                await addBatch.commit();
+                addBatch = db.batch();
+                addOps = 0;
+              }
+            }
+            if (addOps > 0) {
+              await addBatch.commit();
+            }
+            print("✅ [EditStaff] Added ${newCouponsSnap.docs.length} new region coupons ($regionId - $_selectedRegion) for staff: $staffId");
+          }
+        } catch (e, st) {
+          print("❌ [EditStaff] Error updating coupons on region change: $e\n$st");
+        }
+      }
+
+
+
+
       // Delete old image asynchronously if replaced
       if (oldImageToDelete != null && oldImageToDelete.isNotEmpty) {
         try {
