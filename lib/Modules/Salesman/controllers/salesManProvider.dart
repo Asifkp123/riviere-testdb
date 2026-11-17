@@ -18734,6 +18734,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   /// go to driver function
+  String? activeDriverStaffId;
 
   Future<String?> fetchActiveDriverNumber(
       String routeNumber, String regionId) async {
@@ -18751,10 +18752,12 @@ class SalesManProvider extends ChangeNotifier {
     session.end();
 
     if (query.docs.isNotEmpty) {
+      activeDriverStaffId = query.docs.first.id;
       Map<String, dynamic> map = query.docs.first.data();
       return map["STAFF_PHONE_NUMBER"];
     }
 
+    activeDriverStaffId = null;
     return null;
   }
 

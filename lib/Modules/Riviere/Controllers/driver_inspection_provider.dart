@@ -142,7 +142,20 @@ class DriverInspectionProvider extends ChangeNotifier {
       if (!context.mounted) return;
 
       if (isInspectionCompleted && savedDate == today) {
-        await navigateToHome(context);
+        final driverPhone =
+            (data['STAFF_PHONE_NUMBER'] ?? '').toString().trim();
+        if (driverPhone.isNotEmpty && context.mounted) {
+          try {
+            final driverAuthPro =
+                Provider.of<AuthProviderForDriver>(context, listen: false);
+            await driverAuthPro.userAuthorizedForDriver(
+                driverPhone, 'DRIVER', context);
+            return;
+          } catch (e) {
+            debugPrint("Driver authorization error: $e");
+          }
+        }
+        if (context.mounted) await navigateToHome(context);
       } else {
         navigateToInspection(
           context,
