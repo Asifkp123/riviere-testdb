@@ -102,12 +102,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     iconBgColor: const Color(0xFFEDE9FE),
                     title: "Total Drivers",
                     count: dashboardProvider.totalDriversCount.toString(),
-                    onTap: () {
-                      dashboardProvider.setSelectedStatusTab("All");
-                      setState(() {
-                        _currentPage = 1;
-                      });
-                    },
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
@@ -115,12 +109,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     iconBgColor: const Color(0xFFFEF3C7),
                     title: "Pending Today's Checklist",
                     count: dashboardProvider.pendingTodayCount.toString(),
-                    onTap: () {
-                      dashboardProvider.setSelectedStatusTab("Pending");
-                      setState(() {
-                        _currentPage = 1;
-                      });
-                    },
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
@@ -129,13 +117,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     title: "Reported Faults Today",
                     count:
                         dashboardProvider.reportedFaultsTodayCount.toString(),
-                    onTap: () {
-                      dashboardProvider
-                          .setSelectedStatusTab("Failed Inspections");
-                      setState(() {
-                        _currentPage = 1;
-                      });
-                    },
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
@@ -143,12 +124,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     iconBgColor: const Color(0xFFE0F2FE),
                     title: "Extra Comments",
                     count: dashboardProvider.extraCommentsCount.toString(),
-                    onTap: () {
-                      dashboardProvider.setSelectedStatusTab("Extra Comments");
-                      setState(() {
-                        _currentPage = 1;
-                      });
-                    },
                   ),
                 ],
               )
@@ -162,12 +137,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         iconBgColor: const Color(0xFFEDE9FE),
                         title: "Total Drivers",
                         count: dashboardProvider.totalDriversCount.toString(),
-                        onTap: () {
-                          dashboardProvider.setSelectedStatusTab("All");
-                          setState(() {
-                            _currentPage = 1;
-                          });
-                        },
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(
@@ -175,12 +144,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         iconBgColor: const Color(0xFFFEF3C7),
                         title: "Pending Today's Checklist",
                         count: dashboardProvider.pendingTodayCount.toString(),
-                        onTap: () {
-                          dashboardProvider.setSelectedStatusTab("Pending");
-                          setState(() {
-                            _currentPage = 1;
-                          });
-                        },
                       ),
                     ],
                   ),
@@ -193,13 +156,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         title: "Reported Faults Today",
                         count: dashboardProvider.reportedFaultsTodayCount
                             .toString(),
-                        onTap: () {
-                          dashboardProvider
-                              .setSelectedStatusTab("Failed Inspections");
-                          setState(() {
-                            _currentPage = 1;
-                          });
-                        },
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(
@@ -207,12 +163,6 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         iconBgColor: const Color(0xFFE0F2FE),
                         title: "Extra Comments",
                         count: dashboardProvider.extraCommentsCount.toString(),
-                        onTap: () {
-                          dashboardProvider.setSelectedStatusTab("Extra Comments");
-                          setState(() {
-                            _currentPage = 1;
-                          });
-                        },
                       ),
                     ],
                   ),

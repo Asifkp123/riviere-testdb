@@ -14,7 +14,6 @@ class FleetManagerMetricCard extends StatelessWidget {
   final Color iconBgColor;
   final String title;
   final String count;
-  final VoidCallback? onTap;
 
   const FleetManagerMetricCard({
     super.key,
@@ -24,37 +23,31 @@ class FleetManagerMetricCard extends StatelessWidget {
     required this.iconBgColor,
     required this.title,
     required this.count,
-    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: whiteFFFF,
           borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFFE5E7EB),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: black0000.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+          border: Border.all(
+            color: const Color(0xFFE5E7EB),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: black0000.withValues(alpha: 0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               height: 38,
@@ -93,9 +86,7 @@ class FleetManagerMetricCard extends StatelessWidget {
           ],
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }
 
