@@ -6771,9 +6771,8 @@ class CombinedPdfExport {
                             ),
                           ),
                           pw.TextSpan(
-                            // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
+                                "Date of ${DateFormat('dd-MM-yyyy').format(customerData.createdAt ?? DateTime.now())}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
@@ -7439,9 +7438,8 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                           ),
                           pw.TextSpan(
-                            // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateTime.now().day}-${DateTime.now().month}-${DateTime.now().year}",
+                                "Date of ${DateFormat('dd-MM-yyyy').format(summaryData.addedDate)}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
@@ -8164,9 +8162,8 @@ class ServiceAgreementsPdfExportInDb {
                                 fontSize: 8, color: PdfColors.black),
                           ),
                           pw.TextSpan(
-                            // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateFormat('dd MM yy').format(summaryData.addedDate)}",
+                                "Date of ${DateFormat('dd-MM-yyyy').format(summaryData.addedDate)}",
                             style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -8536,9 +8533,8 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                           ),
                           pw.TextSpan(
-                            // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateFormat('dd MM yy').format(DateTime.now())}",
+                                "Date of ${DateFormat('dd-MM-yyyy').format(customerData.addedDate)}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
@@ -8924,7 +8920,7 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                             pw.TextSpan(
                               text:
-                                  "Date of ${DateFormat('dd MM yy').format(DateTime.now())}",
+                                  "Date of ${DateFormat('dd-MM-yyyy').format(customerData.addedDate)}",
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -9304,9 +9300,8 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                           ),
                           pw.TextSpan(
-                            // text: "Date of ${DateTime.now().toString()}",
                             text:
-                                "Date of ${DateFormat('dd MM yy').format(DateTime.now())}",
+                                "Date of ${DateFormat('dd-MM-yyyy').format(customerData.addedDate)}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
