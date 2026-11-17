@@ -316,7 +316,7 @@ class FleetManagerRouteTable extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isCompleted ? const Color(0xFFDEF7EC) : const Color(0xFFFEF08A),
+        color: isCompleted ? const Color(0xFFDEF7EC) : const Color(0xFFFEF3C7),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -327,7 +327,7 @@ class FleetManagerRouteTable extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isCompleted ? const Color(0xFF0E9F6E) : const Color(0xFFB45309),
+              color: isCompleted ? const Color(0xFF0E9F6E) : const Color(0xFFD97706),
             ),
           ),
           const SizedBox(width: 6),
@@ -336,7 +336,7 @@ class FleetManagerRouteTable extends StatelessWidget {
             style: TextStyle(
               fontSize: font10,
               fontWeight: wt600,
-              color: isCompleted ? const Color(0xFF03543F) : const Color(0xFF723B13),
+              color: isCompleted ? const Color(0xFF03543F) : const Color(0xFF92400E),
             ),
           ),
         ],
