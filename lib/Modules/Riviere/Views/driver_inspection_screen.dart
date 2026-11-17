@@ -90,6 +90,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
   String get _dayOfWeek => DateFormat('EEEE').format(_uaeNow);
 
+  String? _inspectionId;
+
   int get _passedCount =>
       _itemStatus.values.where((status) => status == 'Pass').length;
 
@@ -159,7 +161,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     }
   }
 
-  void _onStartInspectionTapped() {
+  Future<void> _onStartInspectionTapped() async {
     final plate = _vehiclePlateController.text.trim();
     final name = _driverNameController.text.trim();
 
@@ -183,9 +185,53 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       return;
     }
 
-    setState(() {
-      _currentStep = 1;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('vehicle_number', plate);
+
+    final uniqueId = DateTime.now().millisecondsSinceEpoch.toString();
+    _inspectionId = uniqueId;
+
+    final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
+    final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
+    final routeId = widget.userRouteId ??
+        prefs.getString('driverrouteId') ??
+        prefs.getString('routeId') ??
+        '';
+    final region = widget.driverRegion ?? prefs.getString('region') ?? '';
+    final nowTimestamp = Timestamp.now();
+
+    // Create initial inspection record with status = 'Pending'
+    final pendingModel = DriverInspectionModel(
+      id: uniqueId,
+      route: route,
+      routeId: routeId,
+      region: region,
+      day: _dayOfWeek,
+      status: 'Pending',
+      staffName: name,
+      staffId: staffId,
+      vehicleNumber: plate,
+      passedCount: 0,
+      failedCount: 0,
+      fleetCheckItems: const [],
+      createdAt: nowTimestamp,
+      updatedAt: nowTimestamp,
+      inspectionDate: _todayUaeDate,
+    );
+
+    FirebaseFirestore.instance
+        .collection('DAILY_ROUTE_INSPECTION')
+        .doc(uniqueId)
+        .set(pendingModel.toMap())
+        .catchError((e) {
+      debugPrint("Error creating pending inspection in DAILY_ROUTE_INSPECTION: $e");
     });
+
+    if (mounted) {
+      setState(() {
+        _currentStep = 1;
+      });
+    }
   }
 
   Future<void> _pickDefectPhoto(String itemId) async {
@@ -302,7 +348,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final uniqueId = DateTime.now().millisecondsSinceEpoch.toString();
+      final uniqueId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
@@ -360,7 +406,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         routeId: routeId,
         region: region,
         day: _dayOfWeek,
-        status: 'Pending',
+        status: 'Completed',
         staffName: driverName,
         staffId: staffId,
         vehicleNumber: vehiclePlate,

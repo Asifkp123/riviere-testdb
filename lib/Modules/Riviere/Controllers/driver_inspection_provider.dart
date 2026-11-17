@@ -234,7 +234,7 @@ class DriverInspectionProvider extends ChangeNotifier {
         "STAFF_PHONE": phone,
         "ROUTE": route,
         "REGION_ID": regionId,
-        "STATUS": inspectionData['STATUS'] ?? "Pending",
+        "STATUS": inspectionData['STATUS'] ?? "Completed",
         "CREATED_AT": FieldValue.serverTimestamp(),
         "UPDATED_AT": FieldValue.serverTimestamp(),
       });
