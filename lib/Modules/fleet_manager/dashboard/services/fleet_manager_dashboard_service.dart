@@ -97,5 +97,125 @@ class FleetManagerDashboardService {
       return prefs.getStringList('fmRegionNames') ?? [];
     }
   }
+
+  /// Fetches active driver documents from STAFF_DETAILS where STAFF_JOB_ROLE == 'Driver',
+  /// STATUS == 'ACTIVE', and REGION is within fmRegionNames.
+  Future<List<DocumentSnapshot>> fetchActiveDrivers({List<String>? regionNames}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      List<String> fmRegionNames = (regionNames != null && regionNames.isNotEmpty)
+          ? regionNames
+          : (prefs.getStringList('fmRegionNames') ?? []);
+
+      if (fmRegionNames.isEmpty) {
+        // Fallback: try fetching assigned regions fresh from STAFF_DETAILS for the current user
+        fmRegionNames = await fetchAssignedRegions();
+      }
+
+      List<DocumentSnapshot> allDriverDocs = [];
+
+      // Attempt 1: Query with field 'REGION' as requested
+      if (fmRegionNames.isNotEmpty) {
+        try {
+          for (var i = 0; i < fmRegionNames.length; i += 30) {
+            final chunk = fmRegionNames.sublist(
+              i,
+              (i + 30 > fmRegionNames.length) ? fmRegionNames.length : i + 30,
+            );
+            final snapshot = await _db
+                .collection('STAFF_DETAILS')
+                .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+                .where('STATUS', isEqualTo: 'ACTIVE')
+                .where('REGION', whereIn: chunk)
+                .get();
+
+            allDriverDocs.addAll(snapshot.docs);
+          }
+        } catch (e) {
+          debugPrint("Query by REGION failed: $e");
+        }
+      }
+
+      // Attempt 2: If no docs found, try querying with field 'STAFF_REGION'
+      // (which is the standard field name across STAFF_DETAILS in this codebase)
+      if (allDriverDocs.isEmpty && fmRegionNames.isNotEmpty) {
+        try {
+          for (var i = 0; i < fmRegionNames.length; i += 30) {
+            final chunk = fmRegionNames.sublist(
+              i,
+              (i + 30 > fmRegionNames.length) ? fmRegionNames.length : i + 30,
+            );
+            final snapshot = await _db
+                .collection('STAFF_DETAILS')
+                .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+                .where('STATUS', isEqualTo: 'ACTIVE')
+                .where('STAFF_REGION', whereIn: chunk)
+                .get();
+
+            allDriverDocs.addAll(snapshot.docs);
+          }
+        } catch (e) {
+          debugPrint("Query by STAFF_REGION failed: $e");
+        }
+      }
+
+      // Attempt 3: Robust fallback if composite index is missing or fields differ
+      if (allDriverDocs.isEmpty) {
+        try {
+          final snapshot = await _db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+              .get();
+
+          final regionSet = fmRegionNames
+              .map((r) => r.trim().toLowerCase())
+              .where((r) => r.isNotEmpty)
+              .toSet();
+
+          for (final doc in snapshot.docs) {
+            final data = doc.data();
+            final status = (data['STATUS'] ?? '').toString().trim().toUpperCase();
+            final isDeactivated = data['IS_DEACTIVATED'] == true;
+            final activeCustomer = (data['ACTIVE_CUSTOMER'] ?? '').toString().trim().toUpperCase();
+
+            final isActive = (status == 'ACTIVE' || status.isEmpty) &&
+                !isDeactivated &&
+                activeCustomer != 'NO';
+
+            if (!isActive) continue;
+
+            final regionStr = (data['REGION'] ?? data['STAFF_REGION'] ?? '').toString().trim().toLowerCase();
+            final regionIdStr = (data['STAFF_REGION_ID'] ?? '').toString().trim().toLowerCase();
+
+            bool matches = regionSet.isEmpty ||
+                regionSet.contains(regionStr) ||
+                regionSet.contains(regionIdStr);
+
+            if (!matches && data['STAFF_REGION'] is List) {
+              final list = (data['STAFF_REGION'] as List)
+                  .map((e) => e.toString().trim().toLowerCase());
+              matches = list.any((e) => regionSet.contains(e));
+            }
+
+            if (matches) {
+              allDriverDocs.add(doc);
+            }
+          }
+        } catch (e) {
+          debugPrint("Fallback query for drivers failed: $e");
+        }
+      }
+
+      final totalDrivers = allDriverDocs.length;
+      // ignore: avoid_print
+      print('Total Active Drivers: $totalDrivers');
+
+      return allDriverDocs;
+    } catch (e) {
+      debugPrint("Error fetching active drivers from STAFF_DETAILS: $e");
+      return [];
+    }
+  }
 }
+
 

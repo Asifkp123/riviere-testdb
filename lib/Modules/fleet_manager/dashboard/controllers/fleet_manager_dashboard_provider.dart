@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
@@ -23,6 +24,11 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   DateTime? _selectedDate;
   bool _isLoadingRegions = false;
 
+  // --- Active Drivers State ---
+  List<DocumentSnapshot> _activeDriverDocs = [];
+  int _totalActiveDriversCount = 0;
+  bool _isLoadingDrivers = false;
+
   // --- Inspection State ---
   List<DailyRouteInspectionModel> _allInspections = [];
   bool _isLoadingInspections = true;
@@ -35,6 +41,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   String? get selectedRegion => _selectedRegion;
   DateTime? get selectedDate => _selectedDate;
   bool get isLoadingRegions => _isLoadingRegions;
+  bool get isLoadingDrivers => _isLoadingDrivers;
 
   List<DailyRouteInspectionModel> get allInspections => _allInspections;
   bool get isLoading => _isLoadingInspections;
@@ -216,14 +223,37 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   }
 
   // --- KPI / Metric Card Computed Statistics ---
-  /// Total unique drivers associated with inspection records
+  /// Total active drivers count from STAFF_DETAILS for assigned regions
   int get totalDriversCount {
-    if (_allInspections.isEmpty) return 0;
-    final uniqueDrivers = _allInspections
-        .map((e) => e.staffId.isNotEmpty ? e.staffId : e.staffName)
-        .where((e) => e.isNotEmpty && e != "-")
-        .toSet();
-    return uniqueDrivers.isNotEmpty ? uniqueDrivers.length : _allInspections.length;
+    if (_selectedRegion != null &&
+        _selectedRegion != "All" &&
+        _selectedRegion!.isNotEmpty &&
+        _activeDriverDocs.isNotEmpty) {
+      final selectedLower = _selectedRegion!.toLowerCase();
+      return _activeDriverDocs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) return false;
+        final region = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        final regionId = (data['STAFF_REGION_ID'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        if (region == selectedLower || regionId == selectedLower) return true;
+        if (data['STAFF_REGION'] is List) {
+          final list = (data['STAFF_REGION'] as List)
+              .map((e) => e.toString().trim().toLowerCase());
+          return list.contains(selectedLower);
+        }
+        return false;
+      }).length;
+    }
+    if (_totalActiveDriversCount > 0) {
+      return _totalActiveDriversCount;
+    }
+    return _totalActiveDriversCount;
   }
 
   /// Count of pending inspections for today
@@ -263,18 +293,39 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return count;
   }
 
-  // --- Staff Assigned Regions Fetching ---
-  Future<void> loadAssignedRegions() async {
+  // --- Staff Assigned Regions & Active Drivers Fetching ---
+  Future<void> loadAssignedRegions([List<String>? regions]) async {
     _isLoadingRegions = true;
     notifyListeners();
 
     try {
-      final regions = await _service.fetchAssignedRegions();
-      _assignedRegions = regions;
+      final loadedRegions = (regions != null && regions.isNotEmpty)
+          ? regions
+          : await _service.fetchAssignedRegions();
+      _assignedRegions = loadedRegions;
+      await fetchTotalActiveDrivers(loadedRegions);
     } catch (e) {
       debugPrint("Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
       _isLoadingRegions = false;
+      notifyListeners();
+    }
+  }
+
+  /// Fetches total active drivers from STAFF_DETAILS for assigned regions
+  Future<void> fetchTotalActiveDrivers([List<String>? regions]) async {
+    _isLoadingDrivers = true;
+    try {
+      final docs = await _service.fetchActiveDrivers(
+        regionNames: regions ?? _assignedRegions,
+      );
+      _activeDriverDocs = docs;
+      _totalActiveDriversCount = docs.length;
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching active drivers in FleetManagerDashboardProvider: $e");
+    } finally {
+      _isLoadingDrivers = false;
       notifyListeners();
     }
   }

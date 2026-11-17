@@ -24,6 +24,19 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   RouteChecklistItem? _selectedRoute;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final provider = context.read<FleetManagerDashboardProvider>();
+        if (provider.assignedRegions.isEmpty) {
+          provider.refresh();
+        }
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
