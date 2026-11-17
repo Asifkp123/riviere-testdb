@@ -176,10 +176,32 @@ class FleetManagerDashboardProvider with ChangeNotifier {
       .where((e) => e.status.trim().toLowerCase() == "completed")
       .length;
 
+  int get failedInspectionsTabCount => baseFilteredInspections
+      .where((e) =>
+          e.failedCount > 0 ||
+          e.fleetCheckItems
+              .any((check) => check.status.trim().toLowerCase() == 'fail'))
+      .length;
+
+  int get extraCommentsTabCount => baseFilteredInspections
+      .where((e) => e.fleetCheckItems
+          .any((check) => check.driverNote.trim().isNotEmpty))
+      .length;
+
   /// Fully filtered inspections including the selected status tab
   List<DailyRouteInspectionModel> get filteredInspections {
     return baseFilteredInspections.where((item) {
       if (_selectedStatusTab == "All") return true;
+      if (_selectedStatusTab.toLowerCase() == "failed inspections" ||
+          _selectedStatusTab.toLowerCase() == "failed") {
+        return item.failedCount > 0 ||
+            item.fleetCheckItems.any(
+                (check) => check.status.trim().toLowerCase() == 'fail');
+      }
+      if (_selectedStatusTab.toLowerCase() == "extra comments") {
+        return item.fleetCheckItems
+            .any((check) => check.driverNote.trim().isNotEmpty);
+      }
       return item.status.trim().toLowerCase() ==
           _selectedStatusTab.toLowerCase();
     }).toList();
