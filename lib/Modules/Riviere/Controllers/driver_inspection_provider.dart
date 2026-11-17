@@ -1,5 +1,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,12 +15,116 @@ export '../Models/driver_inspection_model.dart';
 
 class DriverInspectionProvider extends ChangeNotifier {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final DatabaseReference _rtdbRef = FirebaseDatabase.instance.ref();
 
   bool _isChecking = false;
   bool get isChecking => _isChecking;
 
   bool _isSubmitting = false;
   bool get isSubmitting => _isSubmitting;
+
+  bool _isRtdbEnabled = false;
+  bool get isRtdbEnabled => _isRtdbEnabled;
+
+  DriverInspectionProvider() {
+    listenToRealtimeDbToggle();
+  }
+
+  /// Listens to `checkVehicleInspection` toggle in Firebase Realtime Database.
+  void listenToRealtimeDbToggle() {
+    try {
+      // Listen to root "checkVehicleInspection"
+      _rtdbRef.child("checkVehicleInspection").onValue.listen((event) {
+        if (event.snapshot.exists && event.snapshot.value != null) {
+          _isRtdbEnabled = _parseBoolValue(event.snapshot.value);
+          notifyListeners();
+        }
+      }, onError: (e) {
+        debugPrint("Error listening to checkVehicleInspection RTDB: $e");
+      });
+
+      // Listen to "0/checkVehicleInspection"
+      _rtdbRef.child("0").child("checkVehicleInspection").onValue.listen((event) {
+        if (event.snapshot.exists && event.snapshot.value != null) {
+          _isRtdbEnabled = _parseBoolValue(event.snapshot.value);
+          notifyListeners();
+        }
+      }, onError: (e) {
+        debugPrint("Error listening to 0/checkVehicleInspection RTDB: $e");
+      });
+    } catch (e) {
+      debugPrint("Error setting up Realtime Database listener: $e");
+    }
+  }
+
+  /// Checks whether vehicle inspection is enabled in Realtime Database.
+  /// If true -> function works (inspection is enforced).
+  /// If false -> function does not work (inspection is bypassed).
+  Future<bool> isVehicleInspectionEnabledInRealtimeDb() async {
+    try {
+      // 1. Check root "checkVehicleInspection"
+      try {
+        final snap = await _rtdbRef
+            .child("checkVehicleInspection")
+            .get()
+            .timeout(const Duration(seconds: 3));
+        if (snap.exists && snap.value != null) {
+          _isRtdbEnabled = _parseBoolValue(snap.value);
+          return _isRtdbEnabled;
+        }
+      } catch (_) {}
+
+      // 2. Check under "0/checkVehicleInspection"
+      try {
+        final snap = await _rtdbRef
+            .child("0")
+            .child("checkVehicleInspection")
+            .get()
+            .timeout(const Duration(seconds: 3));
+        if (snap.exists && snap.value != null) {
+          _isRtdbEnabled = _parseBoolValue(snap.value);
+          return _isRtdbEnabled;
+        }
+      } catch (_) {}
+
+      // 3. Check root "CHECK_VEHICLE_INSPECTION"
+      try {
+        final snap = await _rtdbRef
+            .child("CHECK_VEHICLE_INSPECTION")
+            .get()
+            .timeout(const Duration(seconds: 2));
+        if (snap.exists && snap.value != null) {
+          _isRtdbEnabled = _parseBoolValue(snap.value);
+          return _isRtdbEnabled;
+        }
+      } catch (_) {}
+
+      // 4. Check under "0/CHECK_VEHICLE_INSPECTION"
+      try {
+        final snap = await _rtdbRef
+            .child("0")
+            .child("CHECK_VEHICLE_INSPECTION")
+            .get()
+            .timeout(const Duration(seconds: 2));
+        if (snap.exists && snap.value != null) {
+          _isRtdbEnabled = _parseBoolValue(snap.value);
+          return _isRtdbEnabled;
+        }
+      } catch (_) {}
+
+      return _isRtdbEnabled;
+    } catch (e) {
+      debugPrint("Error checking checkVehicleInspection in Realtime Database: $e");
+      return _isRtdbEnabled;
+    }
+  }
+
+  static bool _parseBoolValue(dynamic val) {
+    if (val == null) return false;
+    if (val is bool) return val;
+    final str = val.toString().trim().toLowerCase();
+    return str == 'true' || str == '1' || str == 'yes';
+  }
 
   /// Today's date in UAE timezone (UTC+4).
   /// Format: dd/MM/yyyy
@@ -93,12 +198,14 @@ class DriverInspectionProvider extends ChangeNotifier {
 
   /// Core vehicle inspection check for Driver and Salesman.
   ///
-  /// Driver / Salesman:
-  /// VEHICLE_INSPECTION == true
-  /// AND INSPECTION_DATE == today's UAE date
-  /// -> Home Screen
-  ///
-  /// Otherwise -> Inspection Screen.
+  /// Controlled by Firebase Realtime Database (`checkVehicleInspection`):
+  /// - If `checkVehicleInspection == false`: feature is disabled/not working,
+  ///   driver bypasses inspection and is directly routed to Driver Home.
+  /// - If `checkVehicleInspection == true`: feature is working/active,
+  ///   checks Firestore:
+  ///     VEHICLE_INSPECTION == true AND INSPECTION_DATE == today's UAE date
+  ///     -> Home Screen
+  ///     Otherwise -> Inspection Screen.
   Future<void> checkVehicleInspection({
     required BuildContext context,
     required String staffId,
@@ -107,6 +214,13 @@ class DriverInspectionProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // 1. Check Realtime Database toggle: is vehicle inspection enabled?
+      final bool isInspectionActive =
+          await isVehicleInspectionEnabledInRealtimeDb();
+
+      debugPrint(
+          "Realtime Database checkVehicleInspection toggle is: $isInspectionActive");
+
       final staffDoc =
           await _firestore.collection('STAFF_DETAILS').doc(staffId).get();
 
@@ -120,6 +234,30 @@ class DriverInspectionProvider extends ChangeNotifier {
         throw Exception('Staff data is empty');
       }
 
+      final driverPhone =
+          (data['STAFF_PHONE_NUMBER'] ?? '').toString().trim();
+
+      // If checkVehicleInspection in RTDB is FALSE -> feature is OFF.
+      // Bypass inspection and route directly to Driver Home.
+      if (!isInspectionActive) {
+        debugPrint(
+            "Vehicle inspection is disabled in Realtime Database. Bypassing inspection.");
+        if (driverPhone.isNotEmpty && context.mounted) {
+          try {
+            final driverAuthPro =
+                Provider.of<AuthProviderForDriver>(context, listen: false);
+            await driverAuthPro.userAuthorizedForDriver(
+                driverPhone, 'DRIVER', context);
+            return;
+          } catch (e) {
+            debugPrint("Driver authorization bypass error: $e");
+          }
+        }
+        if (context.mounted) await navigateToHome(context);
+        return;
+      }
+
+      // If checkVehicleInspection in RTDB is TRUE -> feature is ON.
       final role = (data['STAFF_JOB_ROLE'] ?? '')
           .toString()
           .trim()
@@ -142,8 +280,6 @@ class DriverInspectionProvider extends ChangeNotifier {
       if (!context.mounted) return;
 
       if (isInspectionCompleted && savedDate == today) {
-        final driverPhone =
-            (data['STAFF_PHONE_NUMBER'] ?? '').toString().trim();
         if (driverPhone.isNotEmpty && context.mounted) {
           try {
             final driverAuthPro =
@@ -180,9 +316,13 @@ class DriverInspectionProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Inspection check error: $e');
 
-      // Fail safely: do not bypass inspection.
+      // Fail safely based on RTDB flag state
       if (context.mounted) {
-        navigateToInspection(context);
+        if (_isRtdbEnabled) {
+          navigateToInspection(context);
+        } else {
+          navigateToHome(context);
+        }
       }
     } finally {
       _isChecking = false;
