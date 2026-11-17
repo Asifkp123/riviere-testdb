@@ -80,10 +80,10 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
 
   Widget _buildProfileImage(String imageStr) {
     String finalUrl = imageStr;
-    if (imageStr.isNotEmpty) {
-      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
-        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
-      }
+    if (finalUrl.contains('cors-anywhere-master-wyynhb4exq-uc.a.run.app/')) {
+      finalUrl = finalUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', '');
+    }
+    if (finalUrl.isNotEmpty && finalUrl.startsWith('http')) {
       return Image.network(
         finalUrl,
         fit: BoxFit.cover,

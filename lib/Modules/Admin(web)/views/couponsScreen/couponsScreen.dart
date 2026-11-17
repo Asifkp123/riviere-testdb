@@ -372,7 +372,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                     ),
                                                     child: imageUrl.isNotEmpty
                                                         ? Image.network(
-                                                            "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
+                                                            imageUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                                             width:
                                                                 double.infinity,
                                                             fit: BoxFit.cover,

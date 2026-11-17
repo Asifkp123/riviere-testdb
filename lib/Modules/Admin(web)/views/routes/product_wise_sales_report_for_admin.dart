@@ -284,7 +284,7 @@ class _ProductWiseSalesReportForAdminState
                                   child: ProductStatusCard(
                                     text: item.productName,
                                     productImage:
-                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.imageUrl}",
+                                        item.imageUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                     count: item.count,
                                     total: item.productTotal,
                                   ),
@@ -319,7 +319,7 @@ class _ProductWiseSalesReportForAdminState
                                   child: ProductStatusCard(
                                     text: item.productName,
                                     productImage:
-                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.imageUrl}",
+                                        item.imageUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                     count: item.count,
                                     total: item.productTotal,
                                   ),

@@ -195,7 +195,7 @@ class RearrangeCouponsScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(8),
                                     child: imageUrl.isNotEmpty
                                         ? Image.network(
-                                            "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
+                                            imageUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                             width: 50,
                                             height: 50,
                                             fit: BoxFit.cover,

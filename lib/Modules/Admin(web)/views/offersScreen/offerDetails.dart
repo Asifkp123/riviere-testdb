@@ -143,7 +143,7 @@ class OfferDetails extends StatelessWidget {
                     borderRadius: BorderRadius.circular(34),
                     child: offerImage.isNotEmpty
                         ? Image.network(
-                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offerImage}",
+                      offerImage.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                       width: 495,
                       height: 200,
                       fit: BoxFit.cover,
