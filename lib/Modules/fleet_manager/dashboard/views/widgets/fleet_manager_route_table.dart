@@ -4,6 +4,27 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+/// Inspection detail item model for a driver checklist entry.
+class RouteInspectionItem {
+  final int number;
+  final String title;
+  final String note;
+  final String? time;
+  final String? secondaryStatus;
+  final bool isPass;
+  final String? photoAsset;
+
+  const RouteInspectionItem({
+    required this.number,
+    required this.title,
+    required this.note,
+    this.time,
+    this.secondaryStatus,
+    required this.isPass,
+    this.photoAsset,
+  });
+}
+
 /// Data model representing a route checklist entry.
 class RouteChecklistItem {
   final int slNo;
@@ -14,6 +35,11 @@ class RouteChecklistItem {
   final String vehicle;
   final String staff;
   final String region;
+  final String? id;
+  final int passedCount;
+  final int failedCount;
+  final DateTime? rawDate;
+  final List<RouteInspectionItem>? inspectionItems;
 
   const RouteChecklistItem({
     required this.slNo,
@@ -21,9 +47,14 @@ class RouteChecklistItem {
     required this.day,
     required this.date,
     required this.status,
-    this.vehicle = "D 12345",
+    this.vehicle = "",
     required this.staff,
     this.region = "",
+    this.id,
+    this.passedCount = 0,
+    this.failedCount = 0,
+    this.rawDate,
+    this.inspectionItems,
   });
 }
 
@@ -32,6 +63,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final List<RouteChecklistItem> items;
   final int currentPage;
   final int totalPages;
+  final int? totalCount;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<RouteChecklistItem>? onRouteTap;
 
@@ -39,7 +71,8 @@ class FleetManagerRouteTable extends StatelessWidget {
     super.key,
     required this.items,
     this.currentPage = 1,
-    this.totalPages = 2,
+    this.totalPages = 1,
+    this.totalCount,
     required this.onPageChanged,
     this.onRouteTap,
   });
@@ -77,9 +110,9 @@ class FleetManagerRouteTable extends StatelessWidget {
                     _buildHeaderCell("Route No.", flex: 2),
                     _buildHeaderCell("Day", flex: 2),
                     _buildHeaderCell("Date", flex: 2),
-                    _buildHeaderCell("Status", flex: 2),
                     _buildHeaderCell("Vehicle", flex: 2),
                     _buildHeaderCell("Staff", flex: 3),
+                    _buildHeaderCell("Status", flex: 2),
                   ],
                 ),
               ),
@@ -87,7 +120,32 @@ class FleetManagerRouteTable extends StatelessWidget {
               const SizedBox(height: 6),
 
               // Table Rows
-              ListView.separated(
+              if (items.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.inbox_outlined,
+                        size: 40,
+                        color: Color(0xFF9CA3AF),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        "No route inspections found",
+                        style: TextStyle(
+                          fontSize: font13,
+                          fontWeight: wt500,
+                          color: const Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: items.length,
@@ -146,13 +204,6 @@ class FleetManagerRouteTable extends StatelessWidget {
                           ),
                           Expanded(
                             flex: 2,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: _buildStatusBadge(item.status),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
                             child: Text_Widget(
                               text: item.vehicle,
                               fontSize: font12,
@@ -167,6 +218,13 @@ class FleetManagerRouteTable extends StatelessWidget {
                               fontSize: font12,
                               fontweight: wt400,
                               color: grey7070,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _buildStatusBadge(item.status),
                             ),
                           ),
                         ],
@@ -203,6 +261,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   }
 
   Widget _buildPaginationBar({required bool isNarrow}) {
+    final int pagesToShow = totalPages > 5 ? 5 : totalPages;
     final paginationButtons = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -229,13 +288,11 @@ class FleetManagerRouteTable extends StatelessWidget {
         ),
         const SizedBox(width: 6),
 
-        // Page 1
-        _buildPageButton(1),
-        const SizedBox(width: 6),
-
-        // Page 2
-        _buildPageButton(2),
-        const SizedBox(width: 6),
+        // Dynamic Pages
+        for (int p = 1; p <= pagesToShow; p++) ...[
+          _buildPageButton(p),
+          if (p < pagesToShow) const SizedBox(width: 6),
+        ],
 
         // Next Button >
         InkWell(
@@ -263,12 +320,17 @@ class FleetManagerRouteTable extends StatelessWidget {
       ],
     );
 
+    final int effectiveTotal = totalCount ?? items.length;
+    final countText = items.isEmpty
+        ? "Showing 0 routes"
+        : "Showing ${items.length} of $effectiveTotal routes";
+
     if (isNarrow) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text_Widget(
-            text: "Showing 1–${items.length} of 60 routes",
+            text: countText,
             fontSize: font11,
             fontweight: wt400,
             color: grey7070,
@@ -285,7 +347,7 @@ class FleetManagerRouteTable extends StatelessWidget {
     return Row(
       children: [
         Text_Widget(
-          text: "Showing 1–${items.length} of 60 routes",
+          text: countText,
           fontSize: font11,
           fontweight: wt400,
           color: grey7070,

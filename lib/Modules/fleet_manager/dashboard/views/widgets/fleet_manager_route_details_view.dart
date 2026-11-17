@@ -6,27 +6,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'fleet_manager_route_table.dart';
 import 'fleet_manager_responsive_helper.dart';
 
-/// Inspection detail item model for a driver checklist entry.
-class RouteInspectionItem {
-  final int number;
-  final String title;
-  final String note;
-  final String? time;
-  final String? secondaryStatus;
-  final bool isPass;
-  final String? photoAsset;
-
-  const RouteInspectionItem({
-    required this.number,
-    required this.title,
-    required this.note,
-    this.time,
-    this.secondaryStatus,
-    required this.isPass,
-    this.photoAsset = "assets/fleet_manager/inspection_thumb.jpg",
-  });
-}
-
 /// View showing Route Details and the driver's checklist updates.
 class FleetManagerRouteDetailsView extends StatelessWidget {
   final RouteChecklistItem route;
@@ -43,43 +22,46 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     final isDesktop = FleetResponsive.isDesktop(context);
     final isMobile = FleetResponsive.isMobile(context);
 
-    final inspections = [
-      const RouteInspectionItem(
-        number: 1,
-        title: "Vehicle exterior condition",
-        note: "Walk-around complete. No visible dents or damage found.",
-        time: "07:42 AM",
-        isPass: true,
-      ),
-      const RouteInspectionItem(
-        number: 2,
-        title: "Tyres & wheel pressure",
-        note: "All tyres checked. Front: 36 PSI, Rear: 38 PSI.",
-        time: "07:46 AM",
-        isPass: true,
-      ),
-      const RouteInspectionItem(
-        number: 3,
-        title: "Fuel & fluid levels",
-        note: "Fuel at 82%. Engine oil and coolant levels are normal.",
-        time: "07:51 AM",
-        isPass: true,
-      ),
-      const RouteInspectionItem(
-        number: 4,
-        title: "Safety equipment",
-        note: "Awaiting driver confirmation.",
-        secondaryStatus: "Not submitted",
-        isPass: false,
-      ),
-      const RouteInspectionItem(
-        number: 5,
-        title: "Lights & signals",
-        note: "Awaiting driver confirmation.",
-        secondaryStatus: "Not submitted",
-        isPass: false,
-      ),
-    ];
+    final inspections = (route.inspectionItems != null &&
+            route.inspectionItems!.isNotEmpty)
+        ? route.inspectionItems!
+        : const [
+            RouteInspectionItem(
+              number: 1,
+              title: "Vehicle exterior condition",
+              note: "Walk-around complete. No visible dents or damage found.",
+              time: "07:42 AM",
+              isPass: true,
+            ),
+            RouteInspectionItem(
+              number: 2,
+              title: "Tyres & wheel pressure",
+              note: "All tyres checked. Front: 36 PSI, Rear: 38 PSI.",
+              time: "07:46 AM",
+              isPass: true,
+            ),
+            RouteInspectionItem(
+              number: 3,
+              title: "Fuel & fluid levels",
+              note: "Fuel at 82%. Engine oil and coolant levels are normal.",
+              time: "07:51 AM",
+              isPass: true,
+            ),
+            RouteInspectionItem(
+              number: 4,
+              title: "Safety equipment",
+              note: "Awaiting driver confirmation.",
+              secondaryStatus: "Not submitted",
+              isPass: false,
+            ),
+            RouteInspectionItem(
+              number: 5,
+              title: "Lights & signals",
+              note: "Awaiting driver confirmation.",
+              secondaryStatus: "Not submitted",
+              isPass: false,
+            ),
+          ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -711,27 +693,47 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
   }
 
   Widget _buildThumbnail(String? photoAsset) {
+    if (photoAsset == null || photoAsset.trim().isEmpty) {
+      return _buildPlaceholder();
+    }
+
+    final trimmed = photoAsset.trim();
+    final bool isNetwork =
+        trimmed.startsWith("http://") || trimmed.startsWith("https://");
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      child: Image.asset(
-        photoAsset ?? "assets/fleet_manager/inspection_thumb.jpg",
-        width: 82,
-        height: 50,
-        fit: BoxFit.cover,
-        errorBuilder: (ctx, err, stack) => Container(
-          width: 82,
-          height: 50,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3F4F6),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.image_outlined,
-            color: Color(0xFF9CA3AF),
-            size: 20,
-          ),
-        ),
+      child: isNetwork
+          ? Image.network(
+              trimmed,
+              width: 82,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+            )
+          : Image.asset(
+              trimmed,
+              width: 82,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
+            ),
+    );
+  }
+
+  Widget _buildPlaceholder() {
+    return Container(
+      width: 82,
+      height: 50,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.image_outlined,
+        color: Color(0xFF9CA3AF),
+        size: 20,
       ),
     );
   }
