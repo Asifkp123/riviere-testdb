@@ -79,16 +79,12 @@ class SidebarForAdmin extends StatelessWidget {
                                   ? profile.designation
                                   : 'Admin';
                           final imageStr = profile?.imageStr ?? '';
-
-                          ImageProvider avatarImage;
                           String finalUrl = imageStr;
-                          if (finalUrl.isNotEmpty && finalUrl.startsWith('http')) {
-                            if (kIsWeb && !finalUrl.contains('cors-anywhere')) {
-                              finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
-                            }
-                            avatarImage = NetworkImage(finalUrl);
-                          } else {
-                            avatarImage = const AssetImage('assets/person.png');
+                          if (finalUrl.contains('cors-anywhere-master-wyynhb4exq-uc.a.run.app/')) {
+                            finalUrl = finalUrl.replaceAll(
+                              'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/',
+                              '',
+                            );
                           }
 
                           return InkWell(
@@ -115,7 +111,30 @@ class SidebarForAdmin extends StatelessWidget {
                                   CircleAvatar(
                                     radius: 20,
                                     backgroundColor: Colors.white,
-                                    backgroundImage: avatarImage,
+                                    child: ClipOval(
+                                      child: (finalUrl.isNotEmpty &&
+                                              finalUrl.startsWith('http'))
+                                          ? Image.network(
+                                              finalUrl,
+                                              width: 40,
+                                              height: 40,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (context, error,
+                                                      stackTrace) =>
+                                                  Image.asset(
+                                                'assets/person.png',
+                                                width: 40,
+                                                height: 40,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            )
+                                          : Image.asset(
+                                              'assets/person.png',
+                                              width: 40,
+                                              height: 40,
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
                                   ),
                                   const SizedBox(width: 8),
                                   Column(

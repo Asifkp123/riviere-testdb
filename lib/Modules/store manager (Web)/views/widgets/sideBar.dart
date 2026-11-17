@@ -341,9 +341,7 @@ class Sidebar extends StatelessWidget {
 
                         final String imageUrl = (image.isNotEmpty &&
                                 image.startsWith('http'))
-                            ? (kIsWeb && !image.contains('cors-anywhere')
-                                ? 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$image'
-                                : image)
+                            ? image.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', '')
                             : '';
 
                         return Container(

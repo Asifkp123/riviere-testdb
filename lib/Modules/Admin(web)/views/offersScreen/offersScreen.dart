@@ -117,7 +117,7 @@ class OffersScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(15),
                       child: offer.offerImage.isNotEmpty
                           ? Image.network(
-                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offer.offerImage}",
+                        offer.offerImage.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                         fit: BoxFit.fill,
                         errorBuilder: (context, error, stackTrace) {
                           print("Image load error: $error");

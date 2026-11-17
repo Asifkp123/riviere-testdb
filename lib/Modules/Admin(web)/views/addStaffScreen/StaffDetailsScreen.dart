@@ -55,8 +55,8 @@ class StaffDetailsPage extends StatelessWidget {
         );
       }
       String finalUrl = imageStr;
-      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
-        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
+      if (finalUrl.contains('cors-anywhere-master-wyynhb4exq-uc.a.run.app/')) {
+        finalUrl = finalUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', '');
       }
       if (finalUrl.startsWith('http')) {
         return Image.network(

@@ -177,7 +177,7 @@ class ProductDetailsScreen extends StatelessWidget {
                           ),
                           child: productImage.isNotEmpty
                               ? Image.network(
-                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                                  productImage.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                   fit: BoxFit.contain,
                                   errorBuilder: (context, error, stackTrace) {
                                     return Icon(
