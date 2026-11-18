@@ -1345,6 +1345,7 @@
 * **Files Affected**:
   - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
   - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+  - [`modals.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/modals.dart)
   - Backend: `index.js` (`/api/admin/customer-consumption-report-bigquery` and `/excel`)
   - Backend: `fetchCustomerConsumptionBigQuery.js`
 * **What was changed**:
@@ -1352,6 +1353,10 @@
     - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
     - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
     - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
+    - 3-Tier Fallback Hierarchy for `Added By Staff Type` and `Added By Staff Name`:
+      1. First (1st): `REFERAL_BY_STAFF_TYPE` and `REFERAL_BY_NAME`.
+      2. Then (2nd): `ADDED_ADMIN_TYPE` and `ADDED_BY_NAME` (from the customer / `CUSTOMERS` collection).
+      3. At last only (3rd): from the collection `BILLS` (`ADDED_BY_DESIGNATION` and `ADDED_BY_NAME`).
   2. **Separate Filters for Added By Staff**:
     - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
     - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
