@@ -1013,7 +1013,9 @@ class ActivityLogTaskCard extends StatelessWidget {
                     Icon(Icons.person, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      task.customerName.isNotEmpty ? task.customerName : "N/A",
+                      task.customerName.isNotEmpty && task.customerName != '-'
+                          ? task.customerName
+                          : "N/A",
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontWeight: FontWeight.w400,
@@ -1026,7 +1028,9 @@ class ActivityLogTaskCard extends StatelessWidget {
                     Icon(Icons.badge_outlined, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      task.customerCode.isNotEmpty ? task.customerCode : "N/A",
+                      task.customerCode.isNotEmpty && task.customerCode != '-'
+                          ? task.customerCode
+                          : "N/A",
                       style: GoogleFonts.poppins(
                         color: Colors.grey[600],
                         fontWeight: FontWeight.w400,
@@ -1039,9 +1043,11 @@ class ActivityLogTaskCard extends StatelessWidget {
                     Icon(Icons.phone, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      task.customerMainPhoneNumber.isNotEmpty
+                      task.customerMainPhoneNumber.isNotEmpty &&
+                              task.customerMainPhoneNumber != '-'
                           ? task.customerMainPhoneNumber
-                          : (task.customerPhoneNumber.isNotEmpty
+                          : (task.customerPhoneNumber.isNotEmpty &&
+                                  task.customerPhoneNumber.first.toString() != '-'
                               ? task.customerPhoneNumber.first.toString()
                               : "N/A"),
                       style: GoogleFonts.poppins(
@@ -1069,7 +1075,9 @@ class ActivityLogTaskCard extends StatelessWidget {
                   _buildInfoField(
                     Icons.person_add_outlined,
                     "Agent",
-                    task.addedAdminType.toLowerCase() != 'customer care'
+                    (task.addedAdminType.isNotEmpty &&
+                            task.addedAdminType != '-' &&
+                            task.addedAdminType.toLowerCase() != 'customer care')
                         ? task.addedAdminType
                         : task.agentName,
                     iconColor: Colors.red,

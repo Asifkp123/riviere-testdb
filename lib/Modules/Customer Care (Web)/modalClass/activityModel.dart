@@ -485,6 +485,8 @@ class ActivityModel {
       "orderNumber",
       "PHONE_ORDER_ID",
       "ORDER_NO",
+      "BILL_ID",
+      "billId",
       "order_id",
       "order_number"
     ]) {
@@ -1543,6 +1545,12 @@ class ActivityModel {
         map["ROUTE_NUMBER"].toString() != "null") {
       assignedRouteVal = map["ROUTE_NUMBER"].toString().trim();
     }
+    if (assignedRouteVal == "-" || assignedRouteVal.isEmpty) {
+      final rVal = (map["ASSIGNED_ROUTE"] ?? map["ROUTE_NUMBER"] ?? map["ROUTE"])?.toString().trim();
+      if (rVal != null && rVal.isNotEmpty && rVal != "-" && rVal != "null") {
+        assignedRouteVal = rVal;
+      }
+    }
 
     final activity = ActivityModel(
       sl,
@@ -1552,13 +1560,15 @@ class ActivityModel {
       createdAt,
       map["CUSTOMER_ID"]?.toString() ?? "-",
       map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
-      map["CUSTOMER_NAME"]?.toString() ?? "-",
-      map["CUSTOMER_WHATSAP"]?.toString() ?? "-",
-      map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic>
+      (map["CUSTOMER_NAME"] ?? map["NAME"])?.toString() ?? "-",
+      (map["CUSTOMER_WHATSAP"] ?? map["WHATSAPP_NUMBER"] ?? map["WHATSAPP"])?.toString() ?? "-",
+      map["CUSTOMER_PHONE_NUMBERS"] is List<dynamic> && (map["CUSTOMER_PHONE_NUMBERS"] as List).isNotEmpty
           ? map["CUSTOMER_PHONE_NUMBERS"]
-          : [],
-      map["REGION"]?.toString() ?? "-",
-      map["ROUTE_NUMBER"]?.toString() ?? "-",
+          : ((map["CUSTOMER_PHONE"] != null && map["CUSTOMER_PHONE"].toString() != "-")
+              ? [map["CUSTOMER_PHONE"]]
+              : ((map["PHONE"] != null && map["PHONE"].toString() != "-") ? [map["PHONE"]] : [])),
+      (map["REGION"] ?? map["CUSTOMER_REGION"])?.toString() ?? "-",
+      (map["ROUTE_NUMBER"] ?? map["ROUTE"])?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
       (map["ADDED_BY_NAME"]?.toString().trim().isNotEmpty == true &&
@@ -1573,8 +1583,8 @@ class ActivityModel {
       map["DELIVERY_DAY"] is List
           ? map["DELIVERY_DAY"]
           : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
-      map["FLOOR"]?.toString() ?? "-",
-      map["ROOM_NUMBER"]?.toString() ?? "-",
+      (map["FLOOR"] ?? map["FLOOR_NO"] ?? map["FLOOR_NUMBER"])?.toString() ?? "-",
+      (map["ROOM_NUMBER"] ?? map["ROOM_NO"] ?? map["ROOM"])?.toString() ?? "-",
       formattedVacationFromDate,
       formattedVacationToDate,
       vacationTo ?? DateTime.now(),
@@ -1596,7 +1606,7 @@ class ActivityModel {
       map["SHIFTED_REGION"]?.toString() ?? "-",
       map["SHIFTED_ROUTE"]?.toString() ?? "-",
       map["DSR_BOTTLES"]?.toString() ?? "-",
-      map["LOCATION"]?.toString() ?? "-",
+      (map["LOCATION"] ?? map["BUILDING_LOCATION"] ?? map["REGION"])?.toString() ?? "-",
       map["STREET_NAME"]?.toString() ?? "-",
       map["MAIN_ROAD"]?.toString() ?? "-",
       fiveGallonCount.toString(),
@@ -1628,7 +1638,7 @@ class ActivityModel {
       createdAtDateTime,
       phoneOrderDeliveryStatus,
       phoneOrderTransactionStatus,
-      map["CUSTOMER_PHONE"]?.toString() ?? "-",
+      (map["CUSTOMER_PHONE"] ?? map["PHONE"] ?? map["MOBILE_NUMBER"])?.toString() ?? "-",
       map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
       cancellationReason,
       shiftLocLat,
@@ -1658,7 +1668,7 @@ class ActivityModel {
       map["SELECTED_CHANNEL"]?.toString() ??
           "Call", // Default to "Call" if not specified
       orderedProductsList,
-      map["BUILDING_NUMBER"]?.toString() ?? "-",
+      (map["BUILDING_NUMBER"] ?? map["BUILDING_NO"] ?? map["BUILDING"])?.toString() ?? "-",
       map["BUILDING_LOCATION"]?.toString() ?? "-",
       map["EMAIL_ID"]?.toString() ?? "-",
       int.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0,
@@ -1679,7 +1689,9 @@ class ActivityModel {
       (map["ADDED_ADMIN_TYPE"] ??
               map["ADDED_BY_STAFF_TYPE"] ??
               map["STAFF_TYPE"] ??
-              map["ADDED_STAFF_TYPE"])
+              map["ADDED_STAFF_TYPE"] ??
+              map["ADDED_BY_DESIGNATION"] ??
+              map["CANCELLED_BY_DESIGNATION"])
               ?.toString() ??
           "-",
       map["CREDIT_LIMIT"]?.toString() ?? "-",
@@ -1714,7 +1726,8 @@ class ActivityModel {
         map["customer_code"] ??
         map["customerCode"] ??
         map["CUST_CODE"] ??
-        map["CODE"])
+        map["CODE"] ??
+        map["CUSTOMER_ID"])
         ?.toString()
         .trim() ??
         "";
