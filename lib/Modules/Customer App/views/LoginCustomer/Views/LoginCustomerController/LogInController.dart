@@ -997,7 +997,7 @@ class LoginProvider extends ChangeNotifier {
       /// SEND WHATSAPP OTP (YOUR API)
 
       final response = await dio.post(
-        "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
+        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
         data: {
           "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
@@ -1144,7 +1144,7 @@ class LoginProvider extends ChangeNotifier {
       String countryCode = whatsAppCountryCode; // from state
 
       final response = await dio.post(
-        "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
+        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
         data: {
           "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
@@ -1281,7 +1281,7 @@ class LoginProvider extends ChangeNotifier {
     final Dio dio = Dio();
 
     const String apiUrl =
-        "https://otpmaxco-395736832032.us-central1.run.app/verify-otp";
+        "https://otp-backend-riviere-286707382981.us-central1.run.app/verify-otp";
 
     try {
       final response = await dio.post(
