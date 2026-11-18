@@ -1,10 +1,13 @@
+import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'image_crop_screen.dart';
 
 /// Modal dialog matching the design mock for adding or editing a checklist item.
 class FleetManagerAddItemDialog extends StatefulWidget {
@@ -78,12 +81,86 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
         withData: true,
       );
       if (result != null && result.files.isNotEmpty) {
-        setState(() {
-          _pickedImage = result.files.first;
-        });
+        final file = result.files.first;
+        Uint8List? bytes = file.bytes;
+        if (bytes == null &&
+            !kIsWeb &&
+            file.path != null &&
+            file.path!.isNotEmpty) {
+          try {
+            bytes = await File(file.path!).readAsBytes();
+          } catch (e) {
+            debugPrint("Error reading bytes from file path: $e");
+          }
+        }
+        final nonNullBytes = bytes;
+        if (nonNullBytes != null && mounted) {
+          setState(() {
+            _pickedImage = PlatformFile(
+              name: file.name,
+              size: nonNullBytes.length,
+              bytes: nonNullBytes,
+              path: kIsWeb ? null : file.path,
+            );
+          });
+        }
       }
     } catch (e) {
       debugPrint("Error picking image: $e");
+    }
+  }
+
+  Future<void> _openCropScreen() async {
+    Uint8List? sourceBytes = _pickedImage?.bytes;
+
+    if (sourceBytes == null &&
+        _existingPhotoUrl != null &&
+        _existingPhotoUrl!.isNotEmpty) {
+      try {
+        final res =
+            await http.get(Uri.parse(_resolvePreviewUrl(_existingPhotoUrl!)));
+        if (res.statusCode == 200) {
+          sourceBytes = res.bodyBytes;
+        }
+      } catch (e) {
+        debugPrint("Error downloading existing photo for crop: $e");
+      }
+    }
+
+    if (sourceBytes == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("No image available to crop."),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (!mounted) return;
+
+    final croppedBytes = await ImageCropScreen.show(
+      context,
+      imageBytes: sourceBytes,
+      imageName: _pickedImage?.name ?? "checklist_item.jpg",
+    );
+
+    if (croppedBytes != null && mounted) {
+      final String originalName = _pickedImage?.name ?? "checklist_item.jpg";
+      final String newName = originalName.startsWith("cropped_")
+          ? originalName
+          : "cropped_$originalName";
+
+      setState(() {
+        _pickedImage = PlatformFile(
+          name: newName,
+          size: croppedBytes.length,
+          bytes: croppedBytes,
+          path: kIsWeb ? null : _pickedImage?.path,
+        );
+      });
     }
   }
 
@@ -355,157 +432,449 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                   ),
                   const SizedBox(height: 8),
 
-                  InkWell(
-                    onTap: _pickImage,
-                    borderRadius: BorderRadius.circular(12),
-                    child: DottedBorder(
-                      color: const Color(0xFFCBD5E1),
-                      strokeWidth: 1.2,
-                      dashPattern: const [5, 4],
-                      borderType: BorderType.RRect,
-                      radius: const Radius.circular(12),
+                  if (_pickedImage != null)
+                    // 2. Display the selected image in the image preview widget
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 22,
-                          horizontal: 16,
-                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF9FAFB),
+                          color: const Color(0xFFF3F4F6),
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFE5E7EB),
+                            width: 1.2,
+                          ),
                         ),
-                        child: _pickedImage != null
-                            ? Row(
-                                children: [
-                                  const Icon(
-                                    Icons.image,
-                                    color: Color(0xFF0077D7),
-                                    size: 28,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      _pickedImage!.name,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF111827),
+                        child: Stack(
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: 220,
+                                minHeight: 140,
+                              ),
+                              child: Container(
+                                width: double.infinity,
+                                alignment: Alignment.center,
+                                color: const Color(0xFFF9FAFB),
+                                child: _pickedImage!.bytes != null
+                                    ? Image.memory(
+                                        _pickedImage!.bytes!,
+                                        width: double.infinity,
+                                        height: 200,
+                                        fit: BoxFit.cover,
+                                      )
+                                    : const Icon(
+                                        Icons.broken_image,
+                                        size: 40,
+                                        color: Color(0xFF9CA3AF),
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+
+                            // Top gradient shadow for button contrast
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 56,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.6),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // 3. Show a Crop IconButton over the selected image
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Material(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: const CircleBorder(),
+                                    child: Tooltip(
+                                      message: "Crop and adjust image",
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: _openCropScreen,
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(7.0),
+                                          child: Icon(
+                                            Icons.crop,
+                                            color: Colors.white,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.close,
-                                      size: 18,
-                                      color: Colors.red,
+                                  const SizedBox(width: 8),
+                                  Material(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: const CircleBorder(),
+                                    child: Tooltip(
+                                      message: "Remove image",
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          setState(() {
+                                            _pickedImage = null;
+                                          });
+                                        },
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(7.0),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            color: Colors.white,
+                                            size: 18,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _pickedImage = null;
-                                      });
-                                    },
                                   ),
                                 ],
-                              )
-                            : (_existingPhotoUrl != null &&
-                                    _existingPhotoUrl!.isNotEmpty)
-                                ? Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(6),
-                                        child: Image.network(
-                                          _resolvePreviewUrl(
-                                              _existingPhotoUrl!),
-                                          width: 40,
-                                          height: 40,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (c, e, s) =>
-                                              Image.network(
-                                            _existingPhotoUrl!,
-                                            width: 40,
-                                            height: 40,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (c, e, s) =>
-                                                const Icon(
-                                              Icons.broken_image,
-                                              size: 24,
-                                              color: Color(0xFF9CA3AF),
+                              ),
+                            ),
+
+                            // Bottom file badge with quick Crop & Change triggers
+                            Positioned(
+                              bottom: 8,
+                              left: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.72),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 14,
+                                      color: Color(0xFF10B981),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        _pickedImage!.name,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: _openCropScreen,
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.crop,
+                                            size: 12,
+                                            color: Color(0xFF60A5FA),
+                                          ),
+                                          SizedBox(width: 3),
+                                          Text(
+                                            "Crop",
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: Color(0xFF60A5FA),
                                             ),
                                           ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    InkWell(
+                                      onTap: _pickImage,
+                                      child: const Text(
+                                        "Change",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white70,
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
-                                      const Expanded(
-                                        child: Text(
-                                          "Current image attached (tap to replace)",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: Color(0xFF374151),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (_existingPhotoUrl != null &&
+                      _existingPhotoUrl!.isNotEmpty)
+                    // Existing image preview with Crop and Remove options
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFE5E7EB),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Stack(
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: 220,
+                                minHeight: 140,
+                              ),
+                              child: Container(
+                                width: double.infinity,
+                                alignment: Alignment.center,
+                                color: const Color(0xFFF9FAFB),
+                                child: Image.network(
+                                  _resolvePreviewUrl(_existingPhotoUrl!),
+                                  width: double.infinity,
+                                  height: 200,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (c, e, s) => Image.network(
+                                    _existingPhotoUrl!,
+                                    width: double.infinity,
+                                    height: 200,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (c, e, s) => const Icon(
+                                      Icons.broken_image,
+                                      size: 40,
+                                      color: Color(0xFF9CA3AF),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Top gradient shadow
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 56,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.6),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Crop & Remove IconButtons
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Material(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: const CircleBorder(),
+                                    child: Tooltip(
+                                      message: "Crop and adjust image",
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: _openCropScreen,
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(7.0),
+                                          child: Icon(
+                                            Icons.crop,
+                                            color: Colors.white,
+                                            size: 18,
                                           ),
                                         ),
                                       ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.close,
-                                          size: 18,
-                                          color: Colors.red,
-                                        ),
-                                        onPressed: () {
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Material(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: const CircleBorder(),
+                                    child: Tooltip(
+                                      message: "Remove image",
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
                                           setState(() {
                                             _existingPhotoUrl = null;
                                           });
                                         },
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.image_outlined,
-                                        size: 34,
-                                        color: Color(0xFF0077D7),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      RichText(
-                                        textAlign: TextAlign.center,
-                                        text: const TextSpan(
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                            color: Color(0xFF374151),
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(7.0),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            color: Colors.white,
+                                            size: 18,
                                           ),
-                                          children: [
-                                            TextSpan(
-                                                text: "Drop an image here, or "),
-                                            TextSpan(
-                                              text: "browse",
-                                              style: TextStyle(
-                                                color: Color(0xFF0077D7),
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      const Text(
-                                        "PNG or JPG, up to 5 MB",
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Bottom badge
+                            Positioned(
+                              bottom: 8,
+                              left: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.72),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        "Current reference image",
                                         style: TextStyle(
                                           fontSize: 11,
-                                          fontWeight: FontWeight.w400,
-                                          color: Color(0xFF9CA3AF),
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white,
                                         ),
                                       ),
-                                    ],
+                                    ),
+                                    InkWell(
+                                      onTap: _openCropScreen,
+                                      child: const Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.crop,
+                                            size: 12,
+                                            color: Color(0xFF60A5FA),
+                                          ),
+                                          SizedBox(width: 3),
+                                          Text(
+                                            "Crop",
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: Color(0xFF60A5FA),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    InkWell(
+                                      onTap: _pickImage,
+                                      child: const Text(
+                                        "Replace",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white70,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    // 1. Click Upload Image button to select image from device
+                    InkWell(
+                      onTap: _pickImage,
+                      borderRadius: BorderRadius.circular(12),
+                      child: DottedBorder(
+                        color: const Color(0xFFCBD5E1),
+                        strokeWidth: 1.2,
+                        dashPattern: const [5, 4],
+                        borderType: BorderType.RRect,
+                        radius: const Radius.circular(12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 22,
+                            horizontal: 16,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF9FAFB),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.cloud_upload_outlined,
+                                size: 36,
+                                color: Color(0xFF0077D7),
+                              ),
+                              const SizedBox(height: 8),
+                              RichText(
+                                textAlign: TextAlign.center,
+                                text: const TextSpan(
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF374151),
                                   ),
+                                  children: [
+                                    TextSpan(text: "Drop an image here, or "),
+                                    TextSpan(
+                                      text: "browse",
+                                      style: TextStyle(
+                                        color: Color(0xFF0077D7),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                "PNG, JPG, or JPEG up to 5 MB",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF9CA3AF),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
 
                   const SizedBox(height: 24),
 
