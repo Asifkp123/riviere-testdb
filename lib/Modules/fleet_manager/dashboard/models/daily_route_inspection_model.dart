@@ -194,6 +194,17 @@ class DailyRouteInspectionModel {
       );
     }).toList();
 
+    int effectivePassed = passedCount;
+    int effectiveFailed = failedCount;
+    if (effectivePassed == 0 && effectiveFailed == 0 && fleetCheckItems.isNotEmpty) {
+      effectivePassed = fleetCheckItems
+          .where((c) => c.status.trim().toLowerCase() == 'pass')
+          .length;
+      effectiveFailed = fleetCheckItems
+          .where((c) => c.status.trim().toLowerCase() == 'fail')
+          .length;
+    }
+
     return RouteChecklistItem(
       slNo: slNo,
       routeNo: route.isNotEmpty ? route : (routeId.isNotEmpty ? routeId : "N/A"),
@@ -208,8 +219,8 @@ class DailyRouteInspectionModel {
       staff: staffName.isNotEmpty ? staffName : "-",
       region: region,
       id: id,
-      passedCount: passedCount,
-      failedCount: failedCount,
+      passedCount: effectivePassed,
+      failedCount: effectiveFailed,
       rawDate: createdAt?.toDate(),
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
     );

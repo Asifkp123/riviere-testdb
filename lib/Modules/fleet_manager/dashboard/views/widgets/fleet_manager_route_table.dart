@@ -66,6 +66,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final int? totalCount;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<RouteChecklistItem>? onRouteTap;
+  final bool showPagination;
 
   const FleetManagerRouteTable({
     super.key,
@@ -75,11 +76,12 @@ class FleetManagerRouteTable extends StatelessWidget {
     this.totalCount,
     required this.onPageChanged,
     this.onRouteTap,
+    this.showPagination = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    const double minTableWidth = 720.0;
+    const double minTableWidth = 840.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -112,6 +114,8 @@ class FleetManagerRouteTable extends StatelessWidget {
                     _buildHeaderCell("Date", flex: 2),
                     _buildHeaderCell("Vehicle", flex: 2),
                     _buildHeaderCell("Staff", flex: 3),
+                    _buildHeaderCell("Pass", flex: 1),
+                    _buildHeaderCell("Fail", flex: 1),
                     _buildHeaderCell("Status", flex: 2),
                   ],
                 ),
@@ -221,6 +225,26 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
+                            flex: 1,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _buildCountBadge(
+                                count: item.passedCount,
+                                isPass: true,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: _buildCountBadge(
+                                count: item.failedCount,
+                                isPass: false,
+                              ),
+                            ),
+                          ),
+                          Expanded(
                             flex: 2,
                             child: Align(
                               alignment: Alignment.centerLeft,
@@ -250,10 +274,11 @@ class FleetManagerRouteTable extends StatelessWidget {
             else
               tableContent,
 
-            const SizedBox(height: 16),
-
-            // Pagination Bar (Responsive for narrow screens)
-            _buildPaginationBar(isNarrow: constraints.maxWidth < 450),
+            if (showPagination) ...[
+              const SizedBox(height: 16),
+              // Pagination Bar (Responsive for narrow screens)
+              _buildPaginationBar(isNarrow: constraints.maxWidth < 450),
+            ],
           ],
         );
       },
@@ -402,6 +427,28 @@ class FleetManagerRouteTable extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCountBadge({
+    required int count,
+    required bool isPass,
+  }) {
+    final bool hasCount = count > 0;
+    final Color bgColor = isPass
+        ? (hasCount ? const Color(0xFFDEF7EC) : const Color(0xFFF3F4F6))
+        : (hasCount ? const Color(0xFFFDE8E8) : const Color(0xFFF3F4F6));
+    final Color textColor = isPass
+        ? (hasCount ? const Color(0xFF03543F) : const Color(0xFF9CA3AF))
+        : (hasCount ? const Color(0xFF9B1C1C) : const Color(0xFF9CA3AF));
+
+    return Text(
+      count.toString(),
+      style: TextStyle(
+        fontSize: font11,
+        fontWeight: wt600,
+        color: textColor,
       ),
     );
   }

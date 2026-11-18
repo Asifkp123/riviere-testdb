@@ -1659,24 +1659,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   /// Helper to fetch OAuth2 Access Token for FCM v1 API
+  /// NOTE: Service account credentials have been revoked and removed to adhere to GCP security policies.
+  /// Push notifications should be dispatched via Firebase Cloud Functions rather than embedding client-side credentials.
   Future<String> getAccessToken() async {
-    final Map<String, dynamic> serviceAccountJson = json.decode(r'''
-{
-  "type": "service_account",
-  "project_id": "riviere-a1ff4",
-  "private_key_id": "a5e92a80eb1226b486a6fa9d9c41e1c156a0ff01",
-  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDNp3ynwi4CiQ/H\n6IyK6oF0PDDk8FbKcUyxCApEDp+B0wgUXI/iaVc2YoJof24yrhkv0QzptV0+aPuL\njFvXpMgN32BolDk3PHCqaKUdpNkVD47r7ECn7fB7oBJ6A3RMthaNadod5MWbR32y\nj4g3XsiKXddrI/mimp43ZNZbrcXQF16GgjfpWPetpCHU+7Ra9lLzBlrCM1VqsdBI\nBTkQzaIP/SVU5j/2833za09YFTYf7SCtAK1XpVuhwsi+ZZ+Sy3QHVrtVEMqKVhl9\n58dTIZ+Np6fyRQ8mSE3DA5Eqn2O64rDIU39yqORK6uUDVeQHiFwO6BNeI9z/IiDw\nB0tLGLmbAgMBAAECggEAIeZQ6wpcMTjMrCROPnvnePSPDr37YIWKocf0gUFz05+o\nvkp/wU+h+6oDWxxeWuZN6o7oNQIba7U8ecVaQlK8U2UV7Ec6oztISx7S0O8ihZE5\n+vPHuKbFNGuvgANfwWFmmErxlGnolO8U7kEwsAfkwMI1R0j31nDsUa9Cknwzllho\nE7J3GBLGIuUWtzPn2w6wHskBxz3wu1Mf7pMy+nQc8MfpNdo8c7jpoboQdljZBI1P\nOLqCOv1HhpYdD1RO6pgkUsgl893pep3ZaU8NV51friORG7yxBybaL6GnLacyokCY\nNjM1/7HUp6giBwNb3q93UBYAmPCGRTliCZrHoC9gaQKBgQDxS8wWmNtCEUdm7ZYf\nMa1qZd21x7jljHL2+X8NO/yYmMN6871IK6lIrfZ8veli5LoMXl0X8zm3k1RIEiG2\nzdVmL1Di+ZmedCu0m+zLN+5IYHHKX6HHjOpSTqXmUn4AjJwU7NvUR82vkOPTgl6e\nf/eJ5t2ggmUTRbeGUz9Eq9fyxQKBgQDaL63vlcjZF93FKGgwHhxOY/JLKRLPYozI\nWMIWjz1Y4JYPkmRekcrBr2/joXZqPlfvB9yx0SeL+7gvc89caeRIfvtIU2llX6qS\nNipQ8yi9rZ6Ho8yc76azYVE1CeKtlD02uQyZrmEcMEgBh0isijY6FDLoO0oG/L+H\nOn1yEM9A3wKBgDwHT06P2HwnMEw67w3zneDKVs3SUf1JY5BtoV35fm24E2mTGZPK\nyOJ75MZDuLwRivdowmAi8kjpLh5/5ENGEcDKJKVS0xTIcdcMs2wbDfyTgbuG7whl\n1iWDy2HxQ8d/M5VBF69H7bOvp/4GgOONkleMR7aWue6BeZbBPwwmdCLBAoGAM20f\niyP71ieI7wqKHCVMuLFYD50bwOPSmPpKrPSQGh29YOg5XgzxBFvsfHO3LG2LXly1\nCPhqYNUw4YZjbr3Kv8emRLLcWbeFxbacnL3jcWm1vvS9qpPV79vVPzIYSp9xGi/d\np29xlipPHoUbfQeKpn/SS+iFl0YFgsMnhDYwE3MCgYB3lWXDuQLWy3R6y0ydcJ1O\nZBa71rU0+AkADsW9Qb3uIIub+s1RiGot+K0K5NRbXjMFJJKHTBjZwmsbauACwrfG\n98IJ2wp0Gnc9LDI1yybli0LYV1fRTz1oH5eH2G8QzGl6mNANzU8iMxyBtJcPV9GM\nmtp3T7Nh/QO9MfyIeVrgXQ==\n-----END PRIVATE KEY-----\n",
-  "client_email": "firebase-adminsdk-yv9hk@riviere-a1ff4.iam.gserviceaccount.com",
-  "client_id": "109900152373700668606",
-  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-  "token_uri": "https://oauth2.googleapis.com/token",
-  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-yv9hk%40riviere-a1ff4.iam.gserviceaccount.com",
-  "universe_domain": "googleapis.com"
-}
-''');
-
-    return getFcmAccessToken(serviceAccountJson);
+    return "";
   }
 
   ///dont remove
