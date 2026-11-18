@@ -7,10 +7,11 @@ import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_d
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
 
 /// Provider managing Fleet Manager dashboard state, live DAILY_ROUTE_INSPECTION stream,
-/// assigned regions, search queries, status tabs, and date filters.
+/// active drivers real-time stream, assigned regions, search queries, status tabs, and date filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
   final FleetManagerDashboardService _service;
   StreamSubscription<List<DailyRouteInspectionModel>>? _inspectionSubscription;
+  StreamSubscription<List<DocumentSnapshot>>? _driversSubscription;
 
   FleetManagerDashboardProvider({FleetManagerDashboardService? service})
       : _service = service ?? FleetManagerDashboardService() {
@@ -21,7 +22,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   // --- Region State ---
   List<String> _assignedRegions = [];
   String? _selectedRegion;
-  DateTime? _selectedDate;
+  DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
 
   // --- Active Drivers State ---
@@ -73,7 +74,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     );
   }
 
-  /// Re-triggers fetching of regions and inspections
+  /// Re-triggers fetching of regions and live inspection stream
   Future<void> refresh() async {
     await loadAssignedRegions();
     listenToDailyInspections();
@@ -112,7 +113,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   void resetFilters() {
     _selectedStatusTab = "All";
     _selectedRegion = null;
-    _selectedDate = null;
+    _selectedDate = DateTime.now();
     _searchQuery = "";
     notifyListeners();
   }
@@ -146,6 +147,19 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return false;
   }
 
+  /// Returns all inspections belonging to the regions assigned to the logged-in Fleet Manager.
+  /// If assignedRegions is empty (or not yet loaded), falls back to all inspections.
+  List<DailyRouteInspectionModel> get assignedInspections {
+    if (_assignedRegions.isEmpty) return _allInspections;
+    final assignedSet = _assignedRegions
+        .map((r) => r.trim().toLowerCase())
+        .where((r) => r.isNotEmpty)
+        .toSet();
+    return _allInspections.where((item) {
+      return assignedSet.contains(item.region.trim().toLowerCase());
+    }).toList();
+  }
+
   /// Base filtered inspections (matching search, region, and date; ignoring status tab).
   /// Used to compute badge count indicators for "All", "Pending", and "Completed" tabs.
   List<DailyRouteInspectionModel> get baseFilteredInspections {
@@ -158,11 +172,26 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           item.vehicleNumber.toLowerCase().contains(q) ||
           item.staffName.toLowerCase().contains(q);
 
-      // 2. Region Filter
-      final matchesRegion = _selectedRegion == null ||
-          _selectedRegion == "All" ||
-          _selectedRegion!.isEmpty ||
-          item.region.toLowerCase() == _selectedRegion!.toLowerCase();
+      // 2. Region Filter:
+      // When a specific region is selected, filter by that region.
+      // When "All" is selected (or null), filter to show all regions assigned to the logged-in Fleet Manager.
+      bool matchesRegion;
+      if (_selectedRegion != null &&
+          _selectedRegion != "All" &&
+          _selectedRegion!.trim().isNotEmpty) {
+        matchesRegion = item.region.trim().toLowerCase() ==
+            _selectedRegion!.trim().toLowerCase();
+      } else {
+        if (_assignedRegions.isNotEmpty) {
+          final assignedSet = _assignedRegions
+              .map((r) => r.trim().toLowerCase())
+              .where((r) => r.isNotEmpty)
+              .toSet();
+          matchesRegion = assignedSet.contains(item.region.trim().toLowerCase());
+        } else {
+          matchesRegion = true;
+        }
+      }
 
       // 3. Date Filter
       final matchesDate = _selectedDate == null ||
@@ -223,52 +252,41 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   }
 
   // --- KPI / Metric Card Computed Statistics ---
-  /// Total active drivers count from STAFF_DETAILS for assigned regions
-  int get totalDriversCount {
-    if (_selectedRegion != null &&
-        _selectedRegion != "All" &&
-        _selectedRegion!.isNotEmpty &&
-        _activeDriverDocs.isNotEmpty) {
-      final selectedLower = _selectedRegion!.toLowerCase();
-      return _activeDriverDocs.where((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        if (data == null) return false;
-        final region = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
-            .toString()
-            .trim()
-            .toLowerCase();
-        final regionId = (data['STAFF_REGION_ID'] ?? '')
-            .toString()
-            .trim()
-            .toLowerCase();
-        if (region == selectedLower || regionId == selectedLower) return true;
-        if (data['STAFF_REGION'] is List) {
-          final list = (data['STAFF_REGION'] as List)
-              .map((e) => e.toString().trim().toLowerCase());
-          return list.contains(selectedLower);
-        }
-        return false;
-      }).length;
-    }
-    if (_totalActiveDriversCount > 0) {
-      return _totalActiveDriversCount;
-    }
-    return _totalActiveDriversCount;
-  }
+  /// Total active drivers count from STAFF_DETAILS for all assigned regions.
+  /// Kept fixed / unchanged when table region filter is applied.
+  int get totalDriversCount =>
+      _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
 
-  /// Count of pending inspections for today
-  int get pendingTodayCount {
+  /// Number of completed inspections today for assigned regions
+  int get completedTodayCount {
     final now = DateTime.now();
-    final todayInspections = _allInspections.where((e) => _isDateMatching(e, now));
-    return todayInspections
-        .where((e) => e.status.trim().toLowerCase() == "pending")
-        .length;
+    final todayInspections =
+        assignedInspections.where((e) => _isDateMatching(e, now));
+
+    final completedStaff = todayInspections
+        .where((e) => e.status.trim().toLowerCase() == "completed")
+        .map((e) => e.staffId.trim().isNotEmpty
+            ? e.staffId.trim()
+            : (e.staffName.trim().isNotEmpty ? e.staffName.trim() : e.id))
+        .toSet();
+
+    return completedStaff.length;
   }
 
-  /// Total reported faults (failed checks) for today
+  /// Count of pending inspections for today across all assigned regions:
+  /// Total Drivers - Inspection Completed Today
+  /// (e.g. Total Drivers: 10, Inspection Completed: 2 => Pending Today's Checklist: 8)
+  int get pendingTodayCount {
+    final total = totalDriversCount;
+    final completed = completedTodayCount;
+    final pending = total - completed;
+    return pending < 0 ? 0 : pending;
+  }
+
+  /// Total reported faults (failed checks) for today across all assigned regions
   int get reportedFaultsTodayCount {
     final now = DateTime.now();
-    final todayInspections = _allInspections.where((e) => _isDateMatching(e, now));
+    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
     int faults = 0;
     for (final item in todayInspections) {
       faults += item.failedCount;
@@ -282,10 +300,10 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return faults;
   }
 
-  /// Inspections where driver left additional notes or comments
+  /// Inspections where driver left additional notes or comments across all assigned regions
   int get extraCommentsCount {
     int count = 0;
-    for (final item in _allInspections) {
+    for (final item in assignedInspections) {
       final hasNote = item.fleetCheckItems
           .any((check) => check.driverNote.trim().isNotEmpty);
       if (hasNote) count++;
@@ -293,7 +311,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return count;
   }
 
-  // --- Staff Assigned Regions & Active Drivers Fetching ---
+  // --- Staff Assigned Regions Fetching & Active Drivers Stream ---
   Future<void> loadAssignedRegions([List<String>? regions]) async {
     _isLoadingRegions = true;
     notifyListeners();
@@ -303,7 +321,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           ? regions
           : await _service.fetchAssignedRegions();
       _assignedRegions = loadedRegions;
-      await fetchTotalActiveDrivers(loadedRegions);
+      listenToActiveDrivers(loadedRegions);
     } catch (e) {
       debugPrint("Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
@@ -312,27 +330,36 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     }
   }
 
-  /// Fetches total active drivers from STAFF_DETAILS for assigned regions
-  Future<void> fetchTotalActiveDrivers([List<String>? regions]) async {
+  /// Subscribes to real-time active drivers stream from STAFF_DETAILS for assigned regions
+  void listenToActiveDrivers([List<String>? regions]) {
+    final effectiveRegions = regions ?? _assignedRegions;
     _isLoadingDrivers = true;
-    try {
-      final docs = await _service.fetchActiveDrivers(
-        regionNames: regions ?? _assignedRegions,
-      );
+    notifyListeners();
+
+    _driversSubscription?.cancel();
+    _driversSubscription = _service
+        .streamActiveDrivers(regionNames: effectiveRegions)
+        .listen((docs) {
       _activeDriverDocs = docs;
       _totalActiveDriversCount = docs.length;
-      notifyListeners();
-    } catch (e) {
-      debugPrint("Error fetching active drivers in FleetManagerDashboardProvider: $e");
-    } finally {
       _isLoadingDrivers = false;
       notifyListeners();
-    }
+    }, onError: (e) {
+      debugPrint("Error in streamActiveDrivers: $e");
+      _isLoadingDrivers = false;
+      notifyListeners();
+    });
+  }
+
+  /// Compatibility wrapper for fetchTotalActiveDrivers
+  Future<void> fetchTotalActiveDrivers([List<String>? regions]) async {
+    listenToActiveDrivers(regions);
   }
 
   @override
   void dispose() {
     _inspectionSubscription?.cancel();
+    _driversSubscription?.cancel();
     super.dispose();
   }
 }

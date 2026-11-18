@@ -98,6 +98,57 @@ class FleetManagerDashboardService {
     }
   }
 
+  /// Returns a real-time stream of active driver documents from STAFF_DETAILS for the given regions.
+  Stream<List<DocumentSnapshot>> streamActiveDrivers({List<String>? regionNames}) {
+    return _db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+        .snapshots()
+        .map((snapshot) {
+      final regionSet = (regionNames ?? [])
+          .map((r) => r.trim().toLowerCase())
+          .where((r) => r.isNotEmpty)
+          .toSet();
+
+      final List<DocumentSnapshot> matches = [];
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final status = (data['STATUS'] ?? '').toString().trim().toUpperCase();
+        final isDeactivated = data['IS_DEACTIVATED'] == true;
+        final activeCustomer =
+            (data['ACTIVE_CUSTOMER'] ?? '').toString().trim().toUpperCase();
+
+        final isActive = (status == 'ACTIVE' || status.isEmpty) &&
+            !isDeactivated &&
+            activeCustomer != 'NO';
+
+        if (!isActive) continue;
+
+        final regionStr = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        final regionIdStr =
+            (data['STAFF_REGION_ID'] ?? '').toString().trim().toLowerCase();
+
+        bool matchRegion = regionSet.isEmpty ||
+            regionSet.contains(regionStr) ||
+            regionSet.contains(regionIdStr);
+
+        if (!matchRegion && data['STAFF_REGION'] is List) {
+          final list = (data['STAFF_REGION'] as List)
+              .map((e) => e.toString().trim().toLowerCase());
+          matchRegion = list.any((e) => regionSet.contains(e));
+        }
+
+        if (matchRegion) {
+          matches.add(doc);
+        }
+      }
+      return matches;
+    });
+  }
+
   /// Fetches active driver documents from STAFF_DETAILS where STAFF_JOB_ROLE == 'Driver',
   /// STATUS == 'ACTIVE', and REGION is within fmRegionNames.
   Future<List<DocumentSnapshot>> fetchActiveDrivers({List<String>? regionNames}) async {

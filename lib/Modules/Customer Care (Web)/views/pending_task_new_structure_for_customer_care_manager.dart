@@ -19,6 +19,8 @@ import '../Controllers/pendingTaskProviderNew.dart';
 import '../Controllers/pendingTasksProvider.dart';
 import '../Widgets/appbarWidget/navigation_row_widget.dart';
 import 'PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 
 // Data model for pending tasks
 class PendingTask {
@@ -640,975 +642,638 @@ class LeftSidebar extends StatelessWidget {
   }
 }
 
-// Top Header
-class TopHeader extends StatelessWidget {
-  const TopHeader({super.key});
+// =============================================================================
+// FILTER RESULT MODEL
+// =============================================================================
+class CustomerCarePendingTasksFilterResult {
+  final DateTimeRange? dateRange;
+  final String? region;
+  final String? route;
+  final String? status;
+  final String? channel;
+  final String? staff;
+  final String? product;
+
+  CustomerCarePendingTasksFilterResult({
+    this.dateRange,
+    this.region,
+    this.route,
+    this.status,
+    this.channel,
+    this.staff,
+    this.product,
+  });
+}
+
+// =============================================================================
+// FILTER DIALOG (Matches Image 2)
+// =============================================================================
+class CustomerCarePendingTasksFilterDialog extends StatefulWidget {
+  final DateTimeRange? initialDateRange;
+  final String? initialRegion;
+  final String? initialRoute;
+  final String? initialStatus;
+  final String? initialChannel;
+  final String? initialStaff;
+  final String? initialProduct;
+
+  final List<String> regions;
+  final List<String> routes;
+  final List<String> statusList;
+  final List<String> channelList;
+  final List<String> staffList;
+  final List<String> productList;
+  final bool showProduct;
+
+  final ValueChanged<String?> onRegionChanged;
+  final VoidCallback onReset;
+
+  const CustomerCarePendingTasksFilterDialog({
+    super.key,
+    this.initialDateRange,
+    this.initialRegion,
+    this.initialRoute,
+    this.initialStatus,
+    this.initialChannel,
+    this.initialStaff,
+    this.initialProduct,
+    required this.regions,
+    required this.routes,
+    required this.statusList,
+    required this.channelList,
+    required this.staffList,
+    required this.productList,
+    required this.showProduct,
+    required this.onRegionChanged,
+    required this.onReset,
+  });
+
+  @override
+  State<CustomerCarePendingTasksFilterDialog> createState() =>
+      _CustomerCarePendingTasksFilterDialogState();
+}
+
+class _CustomerCarePendingTasksFilterDialogState
+    extends State<CustomerCarePendingTasksFilterDialog> {
+  DateTimeRange? selectedDateRange;
+  String? selectedRegion;
+  String? selectedRoute;
+  String? selectedStatus;
+  String? selectedChannel;
+  String? selectedStaff;
+  String? selectedProduct;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedDateRange = widget.initialDateRange;
+    selectedRegion = widget.initialRegion;
+    selectedRoute = widget.initialRoute;
+    selectedStatus = widget.initialStatus;
+    selectedChannel = widget.initialChannel;
+    selectedStaff = widget.initialStaff;
+    selectedProduct = widget.initialProduct;
+  }
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-
-    double baseFontSize = (screenWidth / 1920) * 14;
-
-    double width = MediaQuery.of(context).size.width;
-    double height = MediaQuery.of(context).size.height;
-    return Consumer4<PendingTasksProvider, CustomerCareWebMainProvider,
-        MainProvider, PendingTaskProviderNew>(
-      builder: (context, care2, val4, mProvider, proNew, child) {
-        return Container(
-          padding: const EdgeInsets.all(16),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 15,
+      ),
+      child: Container(
+        width: 820,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        decoration: BoxDecoration(
           color: Colors.white,
-          child: Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      // Search bar
-                      Container(
-                        width: width / 7.4,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: const Color(0xfff9B9B9B)),
-                        ),
-                        child: TextFormField(
-                          controller: care2.pendingSearchController,
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.zero,
-                            prefixIcon: Icon(Icons.search,
-                                color: Colors.grey, size: width / 70),
-                            hintText: "Search Customer Name, ID,Code",
-                            hintStyle: const TextStyle(
-                                color: Colors.grey, fontSize: 14),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide: BorderSide.none),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-
-                      Consumer<PendingTasksProvider>(
-                          builder: (context, pendPro, child) {
-                        return Row(
-                          children: [
-                            // GestureDetector(
-                            //   onTap: () {
-                            //     showDialog(
-                            //       context: context,
-                            //       builder: (context) => AlertDialog(
-                            //         title: const Text(" Date ",
-                            //             style: TextStyle(
-                            //               fontWeight: FontWeight.w400,
-                            //               fontSize: 14,
-                            //               color: Colors.black,
-                            //             )),
-                            //         content: SizedBox(
-                            //           height: 300,
-                            //           width: 300,
-                            //           child: SfDateRangePicker(
-                            //             // maxDate: mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="New Customer"?DateTime.now():DateTime(2100),
-                            //             selectionMode:
-                            //                 DateRangePickerSelectionMode.range,
-                            //             onSelectionChanged:
-                            //                 (DateRangePickerSelectionChangedArgs
-                            //                     args) {
-                            //               if (args.value is PickerDateRange) {
-                            //                 pendPro.setActivityAllDate(args);
-                            //               }
-                            //             },
-                            //             initialSelectedRange: PickerDateRange(
-                            //                 pendPro.fromDate, pendPro.toDate),
-                            //             maxDate: DateTime.now(),
-                            //           ),
-                            //         ),
-                            //         actions: [
-                            //           TextButton(
-                            //             onPressed: () => Navigator.pop(context),
-                            //             child: const Text("OK"),
-                            //           ),
-                            //           TextButton(
-                            //             onPressed: () {
-                            //               pendPro.setActivityAllDateClear();
-                            //             },
-                            //             child: const Text("Clear"),
-                            //           ),
-                            //         ],
-                            //       ),
-                            //     );
-                            //   },
-                            //   child: Container(
-                            //     height: 40,
-                            //     padding: const EdgeInsets.symmetric(
-                            //         horizontal: 10, vertical: 8),
-                            //     decoration: BoxDecoration(
-                            //       border: Border.all(
-                            //           color: const Color(0xfff9B9B9B)),
-                            //       borderRadius: BorderRadius.circular(30),
-                            //     ),
-                            //     child: Row(
-                            //       children: [
-                            //         const Icon(Icons.calendar_month,
-                            //             size: 16, color: Colors.black),
-                            //         const SizedBox(width: 5),
-                            //         Text(
-                            //           pendPro.fromDate != null &&
-                            //                   pendPro.toDate != null
-                            //               ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                            //               : " Date ",
-                            //           style: TextStyle(
-                            //             fontSize: 14,
-                            //             color: pendPro.fromDate != null &&
-                            //                     pendPro.toDate != null
-                            //                 ? Colors.black
-                            //                 : myColors.grey9B9B,
-                            //           ),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-
-                            GestureDetector(
-                              onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) {
-                                    bool isManual = false;
-
-                                    final startController =
-                                        TextEditingController(
-                                      text: pendPro.fromDate != null
-                                          ? "${pendPro.fromDate!.day.toString().padLeft(2, '0')}/${pendPro.fromDate!.month.toString().padLeft(2, '0')}/${pendPro.fromDate!.year}"
-                                          : "",
-                                    );
-                                    final endController = TextEditingController(
-                                      text: pendPro.toDate != null
-                                          ? "${pendPro.toDate!.day.toString().padLeft(2, '0')}/${pendPro.toDate!.month.toString().padLeft(2, '0')}/${pendPro.toDate!.year}"
-                                          : "",
-                                    );
-
-                                    String? startError;
-                                    String? endError;
-
-                                    return StatefulBuilder(
-                                        builder: (context, setState) {
-                                      // ✅ DD/MM/YYYY auto-format helper
-                                      void autoFormat(
-                                          TextEditingController controller,
-                                          String value) {
-                                        String digits =
-                                            value.replaceAll('/', '');
-                                        if (digits.length > 8)
-                                          digits = digits.substring(0, 8);
-
-                                        String formatted = '';
-                                        for (int i = 0;
-                                            i < digits.length;
-                                            i++) {
-                                          if (i == 2 || i == 4)
-                                            formatted += '/';
-                                          formatted += digits[i];
-                                        }
-
-                                        if (formatted != controller.text) {
-                                          controller.value = TextEditingValue(
-                                            text: formatted,
-                                            selection: TextSelection.collapsed(
-                                                offset: formatted.length),
-                                          );
-                                        }
-                                      }
-
-                                      // ✅ Validate date string DD/MM/YYYY
-                                      DateTime? parseDate(String text) {
-                                        try {
-                                          final parts = text.trim().split('/');
-                                          if (parts.length != 3) return null;
-                                          final day = int.parse(parts[0]);
-                                          final month = int.parse(parts[1]);
-                                          final year = int.parse(parts[2]);
-                                          if (month < 1 || month > 12)
-                                            return null;
-                                          if (day < 1 || day > 31) return null;
-                                          if (year < 2000 || year > 2100)
-                                            return null;
-                                          return DateTime(year, month, day);
-                                        } catch (_) {
-                                          return null;
-                                        }
-                                      }
-
-                                      return AlertDialog(
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(20)),
-                                        title: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              isManual
-                                                  ? "Enter Dates"
-                                                  : "Select Date",
-                                              style:
-                                                  const TextStyle(fontSize: 16),
-                                            ),
-                                            IconButton(
-                                              icon: Icon(
-                                                isManual
-                                                    ? Icons.calendar_month
-                                                    : Icons.edit,
-                                                color: Colors.blue,
-                                              ),
-                                              onPressed: () {
-                                                setState(() {
-                                                  isManual = !isManual;
-                                                  startError = null;
-                                                  endError = null;
-                                                });
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                        content: SizedBox(
-                                          height: 300,
-                                          width: 320,
-                                          child: isManual
-                                              ? Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    const SizedBox(height: 20),
-
-                                                    // ✅ From Date field
-                                                    TextField(
-                                                      controller:
-                                                          startController,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      inputFormatters: [
-                                                        FilteringTextInputFormatter
-                                                            .digitsOnly,
-                                                        LengthLimitingTextInputFormatter(
-                                                            8),
-                                                        DateInputFormatter(),
-                                                      ],
-                                                      decoration:
-                                                          InputDecoration(
-                                                        labelText:
-                                                            "From Date (DD/MM/YYYY)",
-                                                        hintText: "01/01/2025",
-                                                        errorText: startError,
-                                                        border:
-                                                            OutlineInputBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(12),
-                                                        ),
-                                                      ),
-                                                      onChanged: (value) {
-                                                        setState(() => startError =
-                                                            null); // ✅ Keep only this
-                                                      },
-                                                    ),
-
-                                                    const SizedBox(height: 20),
-
-                                                    // ✅ To Date field
-                                                    TextField(
-                                                      controller: endController,
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      inputFormatters: [
-                                                        FilteringTextInputFormatter
-                                                            .digitsOnly,
-                                                        LengthLimitingTextInputFormatter(
-                                                            8),
-                                                        DateInputFormatter(),
-                                                      ],
-                                                      decoration:
-                                                          InputDecoration(
-                                                        labelText:
-                                                            "To Date (DD/MM/YYYY)",
-                                                        hintText: "30/01/2025",
-                                                        errorText: endError,
-                                                        border:
-                                                            OutlineInputBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(12),
-                                                        ),
-                                                      ),
-                                                      onChanged: (value) {
-                                                        setState(() => endError =
-                                                            null); // ✅ Keep only this
-                                                      },
-                                                    ),
-                                                  ],
-                                                )
-                                              : SfDateRangePicker(
-                                                  selectionMode:
-                                                      DateRangePickerSelectionMode
-                                                          .range,
-                                                  onSelectionChanged: (args) {
-                                                    if (args.value
-                                                        is PickerDateRange) {
-                                                      pendPro
-                                                          .setActivityAllDate(
-                                                              args);
-                                                    }
-                                                  },
-                                                  initialSelectedRange:
-                                                      PickerDateRange(
-                                                          pendPro.fromDate,
-                                                          pendPro.toDate),
-                                                  maxDate: DateTime(2100),
-                                                ),
-                                        ),
-                                        actions: [
-                                          // Clear button
-                                          TextButton(
-                                            onPressed: () {
-                                              pendPro.setActivityAllDateClear();
-                                              Navigator.pop(context);
-                                            },
-                                            child: const Text("Clear",
-                                                style: TextStyle(
-                                                    color: Colors.red)),
-                                          ),
-
-                                          // OK button
-                                          TextButton(
-                                            onPressed: () {
-                                              if (isManual) {
-                                                final start = parseDate(
-                                                    startController.text);
-                                                final end = parseDate(
-                                                    endController.text);
-
-                                                bool hasError = false;
-
-                                                if (start == null) {
-                                                  setState(() => startError =
-                                                      "Invalid date (DD/MM/YYYY)");
-                                                  hasError = true;
-                                                }
-                                                if (end == null) {
-                                                  setState(() => endError =
-                                                      "Invalid date (DD/MM/YYYY)");
-                                                  hasError = true;
-                                                }
-                                                if (!hasError &&
-                                                    end!.isBefore(start!)) {
-                                                  setState(() => endError =
-                                                      "End date must be after start date");
-                                                  hasError = true;
-                                                }
-
-                                                if (hasError) return;
-
-                                                pendPro.setActivityAllDate(
-                                                  DateRangePickerSelectionChangedArgs(
-                                                    PickerDateRange(
-                                                        start!, end!),
-                                                  ),
-                                                );
-                                              }
-                                              Navigator.pop(context);
-                                            },
-                                            child: const Text("OK",
-                                                style: TextStyle(
-                                                    color: Colors.blue)),
-                                          ),
-                                        ],
-                                      );
-                                    });
-                                  },
-                                );
-                              },
-                              child: Container(
-                                height: 40,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 8),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                      color: const Color(0xfff9B9B9B)),
-                                  borderRadius: BorderRadius.circular(30),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(Icons.calendar_month,
-                                        size: 16, color: Colors.black),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      pendPro.fromDate != null &&
-                                              pendPro.toDate != null
-                                          ? "${pendPro.fromDate!.day.toString().padLeft(2, '0')}/${pendPro.fromDate!.month.toString().padLeft(2, '0')}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day.toString().padLeft(2, '0')}/${pendPro.toDate!.month.toString().padLeft(2, '0')}/${pendPro.toDate!.year}"
-                                          : "Date",
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: pendPro.fromDate != null &&
-                                                pendPro.toDate != null
-                                            ? Colors.black
-                                            : const Color(0xfff9B9B9B),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            // Consumer<PendingTasksProvider>(
-                            //     builder: (context1, value10, child) {
-                            //   if (value10.dateRanges.isNotEmpty &&
-                            //       !value10.dateRanges
-                            //           .contains(value10.selectedWeek)) {
-                            //     WidgetsBinding.instance
-                            //         .addPostFrameCallback((_) {
-                            //       value10.selectCusWeekDate(
-                            //           value10.dateRanges.first);
-                            //     });
-                            //   }
-                            //   if (![
-                            //     "Select Month",
-                            //     "January",
-                            //     "February",
-                            //     "March",
-                            //     "April",
-                            //     "May",
-                            //     "June",
-                            //     "July",
-                            //     "August",
-                            //     "September",
-                            //     "October",
-                            //     "November",
-                            //     "December"
-                            //   ].contains(value10.selectedMonth)) {
-                            //     WidgetsBinding.instance
-                            //         .addPostFrameCallback((_) {
-                            //       value10.selectMonth("Select Month");
-                            //     });
-                            //   }
-
-                            //   return Container(
-                            //     width: 142,
-                            //     height: 40,
-                            //     decoration: BoxDecoration(
-                            //       color: Colors.white,
-                            //       borderRadius: BorderRadius.circular(30),
-                            //       border: Border.all(
-                            //           color: Colors.grey.shade400, width: 1),
-                            //       // boxShadow: [
-                            //       //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            //       //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            //       // ],
-                            //     ),
-                            //     child: Padding(
-                            //       padding: const EdgeInsets.symmetric(
-                            //           horizontal: 10),
-                            //       child: Center(
-                            //         child: DropdownButtonHideUnderline(
-                            //           child: DropdownButton2<dynamic>(
-                            //             iconStyleData: const IconStyleData(
-                            //               icon: Icon(
-                            //                   Icons
-                            //                       .keyboard_arrow_down_outlined,
-                            //                   color: Colors.black,
-                            //                   size: 16),
-                            //             ),
-                            //             isExpanded: true,
-                            //             items: value10.dateRanges.map((item) {
-                            //               return DropdownMenuItem(
-                            //                 value: item,
-                            //                 child: Column(
-                            //                   mainAxisAlignment:
-                            //                       MainAxisAlignment
-                            //                           .spaceBetween,
-                            //                   crossAxisAlignment:
-                            //                       CrossAxisAlignment.start,
-                            //                   children: [
-                            //                     Text(item,
-                            //                         style: TextStyle(
-                            //                             fontSize: width / 125,
-                            //                             color: cl000000)),
-                            //                     const Divider(
-                            //                         color: clF2F2F2,
-                            //                         thickness: 1),
-                            //                   ],
-                            //                 ),
-                            //               );
-                            //             }).toList(),
-                            //             value: value10.selectedWeek,
-                            //             onChanged: (value) {
-                            //               value10.selectCusWeekDate(value);
-                            //               // value10.weekClear();
-                            //             },
-                            //             buttonStyleData:
-                            //                 ButtonStyleData(width: width / 8),
-                            //             dropdownStyleData: DropdownStyleData(
-                            //                 maxHeight: height / 3),
-                            //             menuItemStyleData: MenuItemStyleData(
-                            //                 height: height / 12),
-                            //             selectedItemBuilder:
-                            //                 (BuildContext context) {
-                            //               return value10.dateRanges.map((item) {
-                            //                 return Container(
-                            //                   alignment: Alignment.centerLeft,
-                            //                   child: Text(
-                            //                     item,
-                            //                     style: GoogleFonts.poppins(
-                            //                       color: value10.selectedWeek ==
-                            //                               "Select Week"
-                            //                           ? const Color(0xFF545454)
-                            //                           : Colors.black,
-                            //                       fontWeight: FontWeight.w500,
-                            //                       fontSize: width / 125,
-                            //                     ),
-                            //                   ),
-                            //                 );
-                            //               }).toList();
-                            //             },
-                            //             onMenuStateChange: (isOpen) {
-                            //               if (!isOpen) {}
-                            //             },
-                            //           ),
-                            //         ),
-                            //       ),
-                            //     ),
-                            //   );
-                            // }),
-                            // sizedBoxWT10,
-                            // Consumer<PendingTasksProvider>(
-                            //     builder: (context, value10, child) {
-                            //   return Container(
-                            //     width: width / 9.3,
-                            //     height: 40,
-                            //     decoration: BoxDecoration(
-                            //       color: Colors.white,
-                            //       borderRadius: BorderRadius.circular(30),
-                            //       border: Border.all(
-                            //           color: Colors.grey.shade400, width: 1),
-                            //       // boxShadow: [
-                            //       //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                            //       //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                            //       // ],
-                            //     ),
-                            //     child: Padding(
-                            //       padding: const EdgeInsets.symmetric(
-                            //           horizontal: 10),
-                            //       child: Center(
-                            //         child: DropdownButtonHideUnderline(
-                            //           child: DropdownButton2<dynamic>(
-                            //             iconStyleData: const IconStyleData(
-                            //               icon: Icon(
-                            //                   Icons
-                            //                       .keyboard_arrow_down_outlined,
-                            //                   color: Colors.black,
-                            //                   size: 16),
-                            //             ),
-                            //             isExpanded: true,
-                            //             items: [
-                            //               "Select Month",
-                            //               "January",
-                            //               "February",
-                            //               "March",
-                            //               "April",
-                            //               "May",
-                            //               "June",
-                            //               "July",
-                            //               "August",
-                            //               "September",
-                            //               "October",
-                            //               "November",
-                            //               "December"
-                            //             ].map((item) {
-                            //               return DropdownMenuItem(
-                            //                 value: item,
-                            //                 child: Column(
-                            //                   mainAxisAlignment:
-                            //                       MainAxisAlignment
-                            //                           .spaceBetween,
-                            //                   crossAxisAlignment:
-                            //                       CrossAxisAlignment.start,
-                            //                   children: [
-                            //                     Text(item,
-                            //                         style: TextStyle(
-                            //                             fontSize: width / 125,
-                            //                             color: Colors.black)),
-                            //                     const Divider(
-                            //                         color: clF2F2F2,
-                            //                         thickness: 1),
-                            //                   ],
-                            //                 ),
-                            //               );
-                            //             }).toList(),
-                            //             value: value10.selectedMonth,
-                            //             style: GoogleFonts.poppins(
-                            //                 color: value10.selectedMonth ==
-                            //                         "Select Month"
-                            //                     ? const Color(0xFF545454)
-                            //                     : Colors.black),
-                            //             onChanged: (value) {
-                            //               value10.selectMonth(value);
-                            //               value10.monthClear();
-                            //             },
-                            //             buttonStyleData: ButtonStyleData(
-                            //                 height: height / 5,
-                            //                 width: width / 8),
-                            //             dropdownStyleData: DropdownStyleData(
-                            //                 maxHeight: height / 3),
-                            //             menuItemStyleData:
-                            //                 const MenuItemStyleData(),
-                            //             selectedItemBuilder:
-                            //                 (BuildContext context) {
-                            //               return [
-                            //                 "Select Month",
-                            //                 "January",
-                            //                 "February",
-                            //                 "March",
-                            //                 "April",
-                            //                 "May",
-                            //                 "June",
-                            //                 "July",
-                            //                 "August",
-                            //                 "September",
-                            //                 "October",
-                            //                 "November",
-                            //                 "December"
-                            //               ].map((item) {
-                            //                 return Container(
-                            //                   height: height / 18,
-                            //                   alignment: Alignment.centerLeft,
-                            //                   child: Text(
-                            //                     item,
-                            //                     style: GoogleFonts.poppins(
-                            //                       color: value10
-                            //                                   .selectedMonth ==
-                            //                               "Select Month"
-                            //                           ? const Color(0xFF545454)
-                            //                           : Colors.black,
-                            //                       fontWeight: FontWeight.w500,
-                            //                       fontSize: width / 125,
-                            //                     ),
-                            //                   ),
-                            //                 );
-                            //               }).toList();
-                            //             },
-                            //             onMenuStateChange: (isOpen) {
-                            //               if (!isOpen) {}
-                            //             },
-                            //           ),
-                            //         ),
-                            //       ),
-                            //     ),
-                            //   );
-                            // }),
-                            Row(
-                              children: [
-                                const SizedBox(width: 5),
-                                // sizedBoxWT5,
-                                Consumer<PendingTasksProvider>(
-                                  builder: (context, value100, child) {
-                                    return buildDropdownField(
-                                        isSearchable: true,
-                                        'Region',
-                                        value100.regionModelList
-                                            .map((e) => e.regionName)
-                                            .toList(),
-                                        value100.selectedPendingTaskRegion,
-                                        (value) {
-                                      value100.selectedPendingTaskRegion.value =
-                                          value;
-                                      value100.fetchRoutesByRegion(value!);
-                                      // print("Selected status: $value");
-                                    }, 120, 40, baseFontSize, 20 //baseIconSize,
-                                        );
-                                  },
-                                ),
-                                // sizedBoxWT5,
-
-                                const SizedBox(width: 5),
-                                Consumer<PendingTasksProvider>(
-                                  builder: (context, value123, child) {
-                                    return buildDropdownField(
-                                        isSearchable: true,
-                                        'Route',
-                                        value123.routeList,
-                                        value123.selectedPendingTaskRoute,
-                                        (value) {
-                                      value123.setSelectedRoute(
-                                          value); // Use the provider method to update the value
-                                      // print("Selected status: $value");
-                                    }, 120, 40, baseFontSize, 20 //baseIconSize,
-
-                                        );
-                                  },
-                                ),
-                                const SizedBox(width: 5),
-
-                                // Status Filter
-                                Consumer2<CustomerCareWebMainProvider,
-                                    PendingTaskProviderNew>(
-                                  builder: (context, careProvider, pendingPro,
-                                      child) {
-                                    final selectedValueNotifier =
-                                        ValueNotifier<String>(
-                                      careProvider.selectedStatusFilter ??
-                                          'Status',
-                                    );
-
-                                    return pendingPro.selectedCategory ==
-                                            "Phone Orders"
-                                        ? buildDropdownFieldService(
-                                            label: 'Status',
-                                            items: [
-                                              'Status',
-                                              'Pending',
-                                              'Attending'
-                                            ],
-                                            selectedValueNotifier:
-                                                selectedValueNotifier,
-                                            onChanged: (String? value) {
-                                              selectedValueNotifier.value =
-                                                  value!;
-                                              careProvider.setStatusFilter(
-                                                  value == 'Status'
-                                                      ? null
-                                                      : value);
-                                            },
-                                            width: 120,
-                                            height: 40,
-                                            fontSize: baseFontSize,
-                                            iconSize: 20,
-                                          )
-                                        : buildDropdownFieldService(
-                                            label: 'Status',
-                                            items: [
-                                              'Status',
-                                              'Pending',
-                                              'Attending',
-                                              'Completed'
-                                            ],
-                                            selectedValueNotifier:
-                                                selectedValueNotifier,
-                                            onChanged: (String? value) {
-                                              selectedValueNotifier.value =
-                                                  value!;
-                                              careProvider.setStatusFilter(
-                                                  value == 'Status'
-                                                      ? null
-                                                      : value);
-                                            },
-                                            width: 120,
-                                            height: 40,
-                                            fontSize: baseFontSize,
-                                            iconSize: 20,
-                                          );
-                                  },
-                                ),
-                                const SizedBox(width: 5),
-
-                                // Channel Filter
-                                Consumer<PendingTasksProvider>(
-                                  builder: (context, pendingProvider, child) {
-                                    final selectedValueNotifier =
-                                        ValueNotifier<String>(
-                                      pendingProvider.selectedChannelFilter ??
-                                          'Channel',
-                                    );
-
-                                    return buildDropdownFieldService(
-                                      label: 'Channel',
-                                      items: const [
-                                        'Channel',
-                                        'Call',
-                                        'Wati',
-                                        'Mail',
-                                        'App',
-                                        'Other'
-                                      ],
-                                      selectedValueNotifier:
-                                          selectedValueNotifier,
-                                      onChanged: (String? value) {
-                                        selectedValueNotifier.value = value!;
-                                        pendingProvider.setChannelFilter(
-                                            value == 'Channel' ? null : value);
-                                      },
-                                      width: 120,
-                                      height: 40,
-                                      fontSize: baseFontSize,
-                                      iconSize: 20,
-                                    );
-                                  },
-                                ),
-                                const SizedBox(width: 10),
-
-                                // Agent Filter
-                                Consumer2<PendingTasksProvider,
-                                    CustomerCareWebMainProvider>(
-                                  builder: (context, pendingProvider,
-                                      careProvider, child) {
-                                    final selectedValueNotifier =
-                                        ValueNotifier<String>(
-                                      pendingProvider.selectedAgentFilter ??
-                                          'Agent',
-                                    );
-
-                                    // Create dynamic items list from fetched agents
-                                    final List<String> agentItems = ['Agent'] +
-                                        careProvider.agentsList
-                                            .map((agent) => agent.agentName)
-                                            .toList();
-
-                                    return buildDropdownFieldService(
-                                      label: 'Agent',
-                                      items: agentItems,
-                                      selectedValueNotifier:
-                                          selectedValueNotifier,
-                                      onChanged: (String? value) {
-                                        selectedValueNotifier.value = value!;
-                                        pendingProvider.setAgentFilter(
-                                            value == 'Agent' ? null : value);
-                                      },
-                                      width: 140,
-                                      height: 40,
-                                      fontSize: baseFontSize,
-                                      iconSize: 20,
-                                    );
-                                  },
-                                ),
-
-                                Consumer4<
-                                        PendingTasksProvider,
-                                        CustomerCareWebMainProvider,
-                                        MainProvider,
-                                        PendingTaskProviderNew>(
-                                    builder: (context, care2, val4, mProvider,
-                                        provider, child) {
-                                  print(mProvider.selectedCategory);
-                                  print(
-                                      " mProvider.selectedCategory 11111111111");
-                                  return
-                                      // mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
-                                      // mProvider.selectedSecondNotifier.value == "Phone Orders" ?
-                                      provider.selectedCategory ==
-                                              "Phone Orders"
-                                          ? Row(
-                                              children: [
-                                                const SizedBox(width: 10),
-                                                buildProductDropdownField(
-                                                  'Products',
-                                                  val4.allProductNames, // List of categories
-                                                  val4.selectedProductName, // ValueNotifier for selected category
-                                                  (value) {
-                                                    // val4.selectedProductName.value = value; // Update selected category
-                                                    val4.selectedProductName
-                                                            .value =
-                                                        value; // Update selected category
-                                                  },
-                                                  110, // Width
-                                                  40, // Height
-                                                  baseFontSize, // Font size
-                                                  16, // Icon size
-                                                ),
-                                              ],
-                                            )
-                                          : const SizedBox();
-                                })
-                              ],
-                            ),
-                          ],
-                        );
-                      }),
-                    ],
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ========================================================
+            // HEADER (Close icon left, centered title)
+            // ========================================================
+            Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: Color(0xFFE5E5E5),
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
-
-              Row(
+              child: Row(
                 children: [
-                  // sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30)),
-                    ),
-                    onPressed: () {
-                      care2.fetchInitalPendingTasks(
-                          proNew.selectedCategory, context);
-                    },
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      width: 100,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: care2.isPendingTskFilterActive
-                            ? myColors.blue3F9D
-                            : myColors.clr818181,
-                        borderRadius: BorderRadius.circular(28),
-                        // boxShadow: [
-                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        // ],
+                      height: 28,
+                      width: 28,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF1F3F5),
+                        shape: BoxShape.circle,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Icon(Icons.search, color: whiteFFFF,size: 15, ),
-                          // sizedBoxWT5,
-                          Text_Widget(
-                              text: "Apply",
-                              fontSize: 14,
-                              fontweight: wt500,
-                              color: Colors.white),
-                        ],
+                      child: const Icon(
+                        Icons.close,
+                        size: 17,
+                        color: Color(0xFF364152),
                       ),
                     ),
                   ),
-                  sizedBoxWT5,
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        shape: const CircleBorder()),
-                    onPressed: () {
-                      try {
-                        care2.resetAndFetchPendingTaskProvider(
-                            proNew.selectedCategory, context,
-                            resetDate: true);
-                      } catch (e, stack) {
-                        print('Error in resetPendingFilters: $e\n$stack');
-                      }
-                    },
-                    child: Container(
-                      width: 40,
-                      height: height / 17,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: myColors.blue3F9D,
-                        // boxShadow: [
-                        //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                        //   BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                        // ],
+                  const Spacer(),
+                  const Text(
+                    'Filters',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const Spacer(),
+                  const SizedBox(width: 28),
+                ],
+              ),
+            ),
+
+            // ========================================================
+            // FILTER CONTENT (Scrollable)
+            // ========================================================
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(35, 20, 35, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. DATE
+                    DateFilterWidget(
+                      width: 175,
+                      heading: 'Date',
+                      hintText: 'Select Date Range',
+                      selectedDateRange: selectedDateRange,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedDateRange = value;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 18),
+
+                    // 2. REGION
+                    if (widget.regions.isNotEmpty) ...[
+                      ChipFilterWidget(
+                        heading: 'Region',
+                        items: widget.regions,
+                        selectedValue: selectedRegion,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedRegion = value;
+                            selectedRoute = null;
+                          });
+                          widget.onRegionChanged(value);
+                        },
                       ),
-                      child: const Icon(Icons.replay,
-                          color: myColors.whiteFFFF, size: 20),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 3. ROUTE
+                    Consumer<PendingTasksProvider>(
+                      builder: (context, pendPro, child) {
+                        final routes = pendPro.routeList.isNotEmpty
+                            ? pendPro.routeList
+                            : widget.routes;
+                        return SearchableDropdownFilterWidget(
+                          width: 170,
+                          heading: 'Route',
+                          hintText: 'Select Route',
+                          items: routes,
+                          selectedValue: selectedRoute,
+                          onChanged: (value) {
+                            setState(() {
+                              selectedRoute = value;
+                            });
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 18),
+
+                    // 4. STATUS
+                    if (widget.statusList.isNotEmpty) ...[
+                      ChipFilterWidget(
+                        heading: 'Status',
+                        items: widget.statusList,
+                        selectedValue: selectedStatus,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 5. CHANNEL
+                    if (widget.channelList.isNotEmpty) ...[
+                      ChipFilterWidget(
+                        heading: 'Channel',
+                        items: widget.channelList,
+                        selectedValue: selectedChannel,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedChannel = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 6. SELECT STAFF & PRODUCTS
+                    if (widget.staffList.isNotEmpty ||
+                        (widget.showProduct && widget.productList.isNotEmpty)) ...[
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 16,
+                        children: [
+                          if (widget.staffList.isNotEmpty)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: 'Select Staff',
+                              hintText: 'Select Staff',
+                              items: widget.staffList,
+                              selectedValue: selectedStaff,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedStaff = value;
+                                });
+                              },
+                            ),
+                          if (widget.showProduct &&
+                              widget.productList.isNotEmpty)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: 'Products',
+                              hintText: 'Select Product',
+                              items: widget.productList,
+                              selectedValue: selectedProduct,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedProduct = value;
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // ========================================================
+            // BOTTOM BUTTONS (Clear All, Cancel, Apply)
+            // ========================================================
+            Container(
+              height: 68,
+              padding: const EdgeInsets.symmetric(horizontal: 26),
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Color(0xFFE5E5E5),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        selectedDateRange = null;
+                        selectedRegion = null;
+                        selectedRoute = null;
+                        selectedStatus = null;
+                        selectedChannel = null;
+                        selectedStaff = null;
+                        selectedProduct = null;
+                      });
+                      widget.onReset();
+                    },
+                    child: const Text(
+                      'Clear All',
+                      style: TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  // CANCEL
+                  SizedBox(
+                    height: 43,
+                    width: 108,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: Color(0xFF304BA5),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color: Color(0xFF304BA5),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // APPLY
+                  SizedBox(
+                    height: 43,
+                    width: 108,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(
+                          context,
+                          CustomerCarePendingTasksFilterResult(
+                            dateRange: selectedDateRange,
+                            region: selectedRegion,
+                            route: selectedRoute,
+                            status: selectedStatus,
+                            channel: selectedChannel,
+                            staff: selectedStaff,
+                            product: selectedProduct,
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF304BA5),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Apply',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-              // Filter buttons
+// =============================================================================
+// TOP HEADER (Matches Image 1)
+// =============================================================================
+class TopHeader extends StatelessWidget {
+  const TopHeader({super.key});
 
-              // const SizedBox(width: 16),
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    PendingTasksProvider care2,
+    CustomerCareWebMainProvider val4,
+    PendingTaskProviderNew proNew,
+  ) async {
+    final regionsList = care2.regionModelList
+        .map((e) => e.regionName)
+        .where((r) => r.isNotEmpty && r != 'Region' && r != 'All')
+        .toList();
+
+    final statusList = proNew.selectedCategory == "Phone Orders"
+        ? const ['Pending', 'Attending']
+        : const ['Pending', 'Attending', 'Completed'];
+
+    final channelList = const [
+      'Call',
+      'Wati',
+      'Mail',
+      'App',
+      'Other',
+    ];
+
+    final staffList = val4.agentsList.map((a) => a.agentName).toList();
+
+    final productList = val4.allProductNames.map((p) => p.productName).toList();
+
+    final initialDateRange = (care2.fromDate != null && care2.toDate != null)
+        ? DateTimeRange(start: care2.fromDate!, end: care2.toDate!)
+        : null;
+
+    final result = await showDialog<CustomerCarePendingTasksFilterResult>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (dialogCtx) {
+        return CustomerCarePendingTasksFilterDialog(
+          initialDateRange: initialDateRange,
+          initialRegion: care2.selectedPendingTaskRegion.value,
+          initialRoute: care2.selectedPendingTaskRoute.value,
+          initialStatus: val4.selectedStatusFilter,
+          initialChannel: care2.selectedChannelFilter,
+          initialStaff: care2.selectedAgentFilter,
+          initialProduct: val4.selectedProductName.value?.productName,
+          regions: regionsList,
+          routes: care2.routeList,
+          statusList: statusList,
+          channelList: channelList,
+          staffList: staffList,
+          productList: productList,
+          showProduct: proNew.selectedCategory == "Phone Orders",
+          onRegionChanged: (region) {
+            if (region != null && region.isNotEmpty) {
+              care2.fetchRoutesByRegion(region);
+            } else {
+              care2.routeList.clear();
+            }
+          },
+          onReset: () {
+            try {
+              care2.resetPendingFilters(context, resetDate: true);
+            } catch (e, stack) {
+              print('Error in resetPendingFilters: $e\n$stack');
+            }
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      // 1. Date
+      if (result.dateRange != null) {
+        care2.setFromDate(result.dateRange!.start);
+        care2.setToDate(result.dateRange!.end);
+      } else {
+        care2.setActivityAllDateClear();
+      }
+
+      // 2. Region
+      care2.selectedPendingTaskRegion.value = result.region;
+      if (result.region != null && result.region!.isNotEmpty) {
+        care2.fetchRoutesByRegion(result.region!);
+      }
+
+      // 3. Route
+      care2.setSelectedRoute(result.route);
+
+      // 4. Status
+      val4.setStatusFilter(result.status);
+
+      // 5. Channel
+      care2.setChannelFilter(result.channel);
+
+      // 6. Agent / Staff
+      care2.setAgentFilter(result.staff);
+
+      // 7. Product (if Phone Orders)
+      if (proNew.selectedCategory == "Phone Orders") {
+        if (result.product != null && result.product!.isNotEmpty) {
+          try {
+            final match = val4.allProductNames
+                .firstWhere((p) => p.productName == result.product);
+            val4.selectedProductName.value = match;
+          } catch (_) {
+            val4.selectedProductName.value = null;
+          }
+        } else {
+          val4.selectedProductName.value = null;
+        }
+      }
+
+      // Trigger fetch
+      care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer4<PendingTasksProvider, CustomerCareWebMainProvider,
+        MainProvider, PendingTaskProviderNew>(
+      builder: (context, care2, val4, mProvider, proNew, child) {
+        final hasDate = care2.fromDate != null && care2.toDate != null;
+        final hasRegion = care2.selectedPendingTaskRegion.value != null &&
+            care2.selectedPendingTaskRegion.value!.isNotEmpty &&
+            care2.selectedPendingTaskRegion.value != 'Select Region' &&
+            care2.selectedPendingTaskRegion.value != 'Region' &&
+            care2.selectedPendingTaskRegion.value != 'All';
+        final hasRoute = care2.selectedPendingTaskRoute.value != null &&
+            care2.selectedPendingTaskRoute.value!.isNotEmpty &&
+            care2.selectedPendingTaskRoute.value != 'Select Route' &&
+            care2.selectedPendingTaskRoute.value != 'Route' &&
+            care2.selectedPendingTaskRoute.value != 'All';
+        final hasStatus = val4.selectedStatusFilter != null &&
+            val4.selectedStatusFilter!.isNotEmpty &&
+            val4.selectedStatusFilter != 'Status' &&
+            val4.selectedStatusFilter != 'All';
+        final hasChannel = care2.selectedChannelFilter != null &&
+            care2.selectedChannelFilter!.isNotEmpty &&
+            care2.selectedChannelFilter != 'Channel' &&
+            care2.selectedChannelFilter != 'All';
+        final hasAgent = care2.selectedAgentFilter != null &&
+            care2.selectedAgentFilter!.isNotEmpty &&
+            care2.selectedAgentFilter != 'Agent' &&
+            care2.selectedAgentFilter != 'All';
+        final hasProduct = val4.selectedProductName.value != null &&
+            val4.selectedProductName.value?.productName != null &&
+            val4.selectedProductName.value!.productName.isNotEmpty &&
+            val4.selectedProductName.value!.productName != 'Select Product' &&
+            val4.selectedProductName.value!.productName != 'Product';
+
+        final hasActiveFilters = hasDate ||
+            hasRegion ||
+            hasRoute ||
+            hasStatus ||
+            hasChannel ||
+            hasAgent ||
+            hasProduct ||
+            care2.isPendingTskFilterActive;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          color: Colors.white,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Search, Filter, Search Button & Action
+              Row(
+                children: [
+                  CustomSearchFieldForReports(
+                    controller: care2.pendingSearchController,
+                    width: 250,
+                    hintText: 'Search here',
+                    onSubmitted: (_) {
+                      care2.fetchInitalPendingTasks(
+                        proNew.selectedCategory,
+                        context,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  ReportFilterButton(
+                    onTap: () => _openFilterDialog(
+                      context,
+                      care2,
+                      val4,
+                      proNew,
+                    ),
+                    hasActiveFilters: hasActiveFilters,
+                  ),
+                  const SizedBox(width: 10),
+                  ReportSearchButton(
+                    onTap: () {
+                      care2.fetchInitalPendingTasks(
+                        proNew.selectedCategory,
+                        context,
+                      );
+                    },
+                  ),
+                  const Spacer(),
+                  ReportActionButton(
+                    icon: Icons.refresh,
+                    tooltip: 'Reset Filters',
+                    onTap: () {
+                      try {
+                        care2.resetAndFetchPendingTaskProvider(
+                          proNew.selectedCategory,
+                          context,
+                          resetDate: true,
+                        );
+                      } catch (e, stack) {
+                        print('Error in resetPendingFilters: $e\n$stack');
+                      }
+                    },
+                  ),
+                ],
+              ),
+
+              // Applied Filter Chips
+              if (hasActiveFilters) ...[
+                const SizedBox(height: 10),
+                _buildAppliedFilters(context, care2, val4, proNew),
+              ],
             ],
           ),
         );
@@ -1616,35 +1281,159 @@ class TopHeader extends StatelessWidget {
     );
   }
 
-  Future<void> selectDateRange(BuildContext context) async {
-    final pendPro = Provider.of<PendingTasksProvider>(context, listen: false);
+  Widget _buildAppliedFilters(
+    BuildContext context,
+    PendingTasksProvider care2,
+    CustomerCareWebMainProvider val4,
+    PendingTaskProviderNew proNew,
+  ) {
+    final List<Widget> filterChips = [];
 
-    DateTimeRange? pickedRange = await showDateRangePicker(
-      context: context,
-      initialDateRange: pendPro.fromDate != null && pendPro.toDate != null
-          ? DateTimeRange(start: pendPro.fromDate!, end: pendPro.toDate!)
-          : null,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: Colors.blue, // header background color
-              onPrimary: Colors.white, // header text color
-              onSurface: Colors.black, // body text color
+    if (care2.fromDate != null && care2.toDate != null) {
+      final s = care2.fromDate!;
+      final e = care2.toDate!;
+      filterChips.add(
+        _buildFilterChip(
+          label:
+              'Date: ${s.day.toString().padLeft(2, '0')}/${s.month.toString().padLeft(2, '0')}/${s.year} - ${e.day.toString().padLeft(2, '0')}/${e.month.toString().padLeft(2, '0')}/${e.year}',
+          onRemove: () {
+            care2.setActivityAllDateClear();
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (care2.selectedPendingTaskRegion.value != null &&
+        care2.selectedPendingTaskRegion.value!.isNotEmpty &&
+        care2.selectedPendingTaskRegion.value != 'Select Region') {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Region: ${care2.selectedPendingTaskRegion.value}',
+          onRemove: () {
+            care2.selectedPendingTaskRegion.value = null;
+            care2.setSelectedRoute(null);
+            care2.routeList.clear();
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (care2.selectedPendingTaskRoute.value != null &&
+        care2.selectedPendingTaskRoute.value!.isNotEmpty &&
+        care2.selectedPendingTaskRoute.value != 'Select Route') {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Route: ${care2.selectedPendingTaskRoute.value}',
+          onRemove: () {
+            care2.setSelectedRoute(null);
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (val4.selectedStatusFilter != null &&
+        val4.selectedStatusFilter!.isNotEmpty &&
+        val4.selectedStatusFilter != 'Status') {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Status: ${val4.selectedStatusFilter}',
+          onRemove: () {
+            val4.setStatusFilter(null);
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (care2.selectedChannelFilter != null &&
+        care2.selectedChannelFilter!.isNotEmpty &&
+        care2.selectedChannelFilter != 'Channel') {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Channel: ${care2.selectedChannelFilter}',
+          onRemove: () {
+            care2.setChannelFilter(null);
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (care2.selectedAgentFilter != null &&
+        care2.selectedAgentFilter!.isNotEmpty &&
+        care2.selectedAgentFilter != 'Agent') {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Staff: ${care2.selectedAgentFilter}',
+          onRemove: () {
+            care2.setAgentFilter(null);
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (val4.selectedProductName.value != null &&
+        val4.selectedProductName.value?.productName != null &&
+        val4.selectedProductName.value!.productName.isNotEmpty) {
+      filterChips.add(
+        _buildFilterChip(
+          label: 'Product: ${val4.selectedProductName.value!.productName}',
+          onRemove: () {
+            val4.selectedProductName.value = null;
+            care2.fetchInitalPendingTasks(proNew.selectedCategory, context);
+          },
+        ),
+      );
+    }
+
+    if (filterChips.isEmpty) return const SizedBox.shrink();
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: filterChips),
+    );
+  }
+
+  Widget _buildFilterChip({
+    required String label,
+    required VoidCallback onRemove,
+  }) {
+    return Container(
+      height: 28,
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F3F5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFD5D9DF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF364152),
+              fontWeight: FontWeight.w500,
             ),
           ),
-          child: child!,
-        );
-      },
+          const SizedBox(width: 4),
+          InkWell(
+            onTap: onRemove,
+            child: const Icon(
+              Icons.close,
+              size: 14,
+              color: Color(0xFF364152),
+            ),
+          ),
+        ],
+      ),
     );
-
-    if (pickedRange != null) {
-      pendPro.setActivityAllDate(DateRangePickerSelectionChangedArgs(
-        PickerDateRange(pickedRange.start, pickedRange.end),
-      ));
-    }
   }
 }
 

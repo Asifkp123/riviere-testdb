@@ -1258,6 +1258,67 @@ class CustomerConsumptionReportModel {
         ? safeInt(map["TOTAL_CONSUMPTION"])
         : (normalSold + focSold + mFocSold);
 
+    final String billAddedByName =
+        (map['ADDED_BY_NAME'] ?? '').toString().trim();
+    final String billAddedByDesignation =
+        (map['ADDED_BY_DESIGNATION'] ?? '').toString().trim();
+
+    String cleanVal(dynamic val) {
+      if (val == null) return '';
+      final s = val.toString().trim();
+      return (s.toLowerCase() == 'null') ? '' : s;
+    }
+
+    String resolveFallbackHierarchy(List<dynamic> firstCandidates,
+        List<dynamic> secondCandidates, String thirdLastFallback) {
+      for (final item in firstCandidates) {
+        final s = cleanVal(item);
+        if (s.isNotEmpty) return s;
+      }
+      for (final item in secondCandidates) {
+        final s = cleanVal(item);
+        if (s.isNotEmpty) return s;
+      }
+      return cleanVal(thirdLastFallback);
+    }
+
+    // 1st: REFERAL_BY_STAFF_TYPE / REFERAL_BY_NAME
+    // 2nd: ADDED_ADMIN_TYPE / ADDED_BY_NAME (from customer)
+    // 3rd: At last only from collection BILLS (ADDED_BY_DESIGNATION / ADDED_BY_NAME)
+    final String finalReferralByStaffType = resolveFallbackHierarchy(
+      [
+        map['REFERAL_BY_STAFF_TYPE'],
+        map['referalByStaffType'],
+        map['REFERRAL_BY_STAFF_TYPE'],
+        map['referralByStaffType'],
+      ],
+      [
+        map['CUSTOMER_ADDED_ADMIN_TYPE'],
+        map['CUSTOMER_ADDED_TYPE'],
+        map['ADDED_ADMIN_TYPE'],
+        map['addedAdminType'],
+      ],
+      billAddedByDesignation.isNotEmpty
+          ? billAddedByDesignation
+          : cleanVal(map['ADDED_ADMIN_TYPE']),
+    );
+
+    final String finalReferralByName = resolveFallbackHierarchy(
+      [
+        map['REFERAL_BY_NAME'],
+        map['referalByName'],
+        map['REFERRAL_BY_NAME'],
+        map['referralByName'],
+      ],
+      [
+        map['CUSTOMER_ADDED_BY_NAME'],
+        map['CUSTOMER_ADDED_NAME'],
+        map['CUSTOMER_ADDED_BY'],
+        map['customerAddedByName'],
+      ],
+      billAddedByName,
+    );
+
     return CustomerConsumptionReportModel(
       productCategories: map['PRODUCT_CATEGORIES'] is List
           ? List<String>.from(map['PRODUCT_CATEGORIES'])
@@ -1314,16 +1375,12 @@ class CustomerConsumptionReportModel {
       fiveGallonBottle: fiveGallon,
       products: productList,
       coupons: couponList,
-      addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
-      addedByDesignation: map['ADDED_BY_DESIGNATION']?.toString() ?? '',
-      referralByName: map['REFERAL_BY_NAME']?.toString() ??
-          map['referalByName']?.toString() ??
-          map['REFERRAL_BY_NAME']?.toString() ??
-          '',
-      referralByStaffType: map['REFERAL_BY_STAFF_TYPE']?.toString() ??
-          map['referalByStaffType']?.toString() ??
-          map['REFERRAL_BY_STAFF_TYPE']?.toString() ??
-          '',
+      addedByName: billAddedByName,
+      addedByDesignation: billAddedByDesignation.isNotEmpty
+          ? billAddedByDesignation
+          : cleanVal(map['ADDED_ADMIN_TYPE']),
+      referralByName: finalReferralByName,
+      referralByStaffType: finalReferralByStaffType,
     );
   }
 }

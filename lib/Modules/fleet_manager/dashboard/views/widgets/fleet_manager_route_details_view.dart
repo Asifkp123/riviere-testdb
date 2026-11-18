@@ -21,127 +21,114 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDesktop = FleetResponsive.isDesktop(context);
     final isMobile = FleetResponsive.isMobile(context);
+    final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
+    final topPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-    final inspections = (route.inspectionItems != null &&
-            route.inspectionItems!.isNotEmpty)
-        ? route.inspectionItems!
-        : const [
-            RouteInspectionItem(
-              number: 1,
-              title: "Vehicle exterior condition",
-              note: "Walk-around complete. No visible dents or damage found.",
-              time: "07:42 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 2,
-              title: "Tyres & wheel pressure",
-              note: "All tyres checked. Front: 36 PSI, Rear: 38 PSI.",
-              time: "07:46 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 3,
-              title: "Fuel & fluid levels",
-              note: "Fuel at 82%. Engine oil and coolant levels are normal.",
-              time: "07:51 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 4,
-              title: "Safety equipment",
-              note: "Awaiting driver confirmation.",
-              secondaryStatus: "Not submitted",
-              isPass: false,
-            ),
-            RouteInspectionItem(
-              number: 5,
-              title: "Lights & signals",
-              note: "Awaiting driver confirmation.",
-              secondaryStatus: "Not submitted",
-              isPass: false,
-            ),
-          ];
+    final List<RouteInspectionItem> inspections = route.inspectionItems ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Back Header Bar
-        Row(
-          children: [
-            InkWell(
-              onTap: onBack,
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFE5E7EB),
-                    width: 1,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.chevron_left_rounded,
-                  size: 18,
-                  color: Color(0xFF4B5563),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        // 1. Fixed Top App Bar / Header
+        Container(
+          color: whiteFFFF,
+          padding: EdgeInsets.only(
+            left: horizontalPadding,
+            right: horizontalPadding,
+            top: topPadding,
+            bottom: 14,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
                 children: [
-                  const Text(
-                    "Route Details",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
+                  InkWell(
+                    onTap: onBack,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFE5E7EB),
+                          width: 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        size: 18,
+                        color: Color(0xFF4B5563),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "Review route information and the driver's checklist updates.",
-                    style: TextStyle(
-                      fontSize: font12,
-                      fontWeight: wt400,
-                      color: const Color(0xFF6B7280),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Route Details",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          "Review route information and the driver's checklist updates.",
+                          style: TextStyle(
+                            fontSize: font12,
+                            fontWeight: wt400,
+                            color: const Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 18),
-        const Divider(
-          height: 1,
-          thickness: 1,
-          color: Color(0xFFE5E7EB),
-        ),
-
-        const SizedBox(height: 24),
-
-        // 2. Route Summary Banner Card
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 24 : 16,
-            vertical: isDesktop ? 18 : 16,
+              const SizedBox(height: 14),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: Color(0xFFE5E7EB),
+              ),
+            ],
           ),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFFE5E7EB),
-              width: 1,
+        ),
+
+        // 2. Scrollable Body Content
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(
+              left: horizontalPadding,
+              right: horizontalPadding,
+              top: 10,
+              bottom: 24,
             ),
-            boxShadow: [
-              BoxShadow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Route Summary Banner Card
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 24 : 16,
+                    vertical: isDesktop ? 18 : 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFFE5E7EB),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
                 color: black0000.withValues(alpha: 0.02),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
@@ -425,16 +412,64 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Inspection Items List
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: inspections.length,
-                separatorBuilder: (context, index) => const Divider(
-                  height: 32,
-                  thickness: 1,
-                  color: Color(0xFFF3F4F6),
-                ),
-                itemBuilder: (context, index) {
+              if (inspections.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 36,
+                    horizontal: 16,
+                  ),
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.checklist_rtl_rounded,
+                          size: 24,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        "No inspection items recorded",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        route.status.toLowerCase() == "pending"
+                            ? "This route's checklist inspection is currently pending submission by the driver."
+                            : "No checklist items were submitted for this inspection.",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: inspections.length,
+                  separatorBuilder: (context, index) => const Divider(
+                    height: 32,
+                    thickness: 1,
+                    color: Color(0xFFF3F4F6),
+                  ),
+                  itemBuilder: (context, index) {
                   final item = inspections[index];
                   if (isMobile) {
                     return Column(
@@ -576,6 +611,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                 },
               ),
             ],
+          ),
+        ),
+              ],
+            ),
           ),
         ),
       ],

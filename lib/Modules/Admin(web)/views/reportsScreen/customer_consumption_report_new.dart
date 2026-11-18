@@ -935,7 +935,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 Text(
                                     model.referralByStaffType.isNotEmpty
                                         ? model.referralByStaffType
-                                        : '-',
+                                        : (model.addedByDesignation.isNotEmpty
+                                            ? model.addedByDesignation
+                                            : '-'),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[7],
@@ -943,7 +945,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 Text(
                                     model.referralByName.isNotEmpty
                                         ? model.referralByName
-                                        : '-',
+                                        : (model.addedByName.isNotEmpty
+                                            ? model.addedByName
+                                            : '-'),
                                     style: tableTextStyle)),
                             _buildCell(
                                 colWidths[8],

@@ -53117,6 +53117,83 @@ $st
           final startSerial = (page * limit) + 1;
           assignSerialNumbersCustomerConsumptionReport(results,
               start: startSerial);
+
+          // Enrich referral and added-by details from CUSTOMERS collection if not resolved on the bill
+          final candidatesForEnrichment = results
+              .where((r) =>
+                  r.customerID.trim().isNotEmpty &&
+                  (r.referralByName.isEmpty ||
+                      r.referralByName == r.addedByName ||
+                      r.referralByStaffType.isEmpty ||
+                      r.referralByStaffType == r.addedByDesignation))
+              .toList();
+
+          if (candidatesForEnrichment.isNotEmpty) {
+            final uniqueCustIds = candidatesForEnrichment
+                .map((r) => r.customerID.trim())
+                .toSet();
+
+            final futures = uniqueCustIds.map((cid) async {
+              try {
+                final doc = await db.collection("CUSTOMERS").doc(cid).get();
+                if (doc.exists && doc.data() != null) {
+                  return MapEntry(cid, doc.data()!);
+                }
+              } catch (_) {}
+              return null;
+            });
+
+            final entries = await Future.wait(futures);
+            final customerMap = Map.fromEntries(
+                entries.whereType<MapEntry<String, Map<String, dynamic>>>());
+
+            for (final r in candidatesForEnrichment) {
+              final cData = customerMap[r.customerID.trim()];
+              if (cData != null) {
+                // 1st: REFERAL_BY_STAFF_TYPE and REFERAL_BY_NAME
+                String refType = (cData['REFERAL_BY_STAFF_TYPE'] ??
+                        cData['referalByStaffType'] ??
+                        cData['REFERRAL_BY_STAFF_TYPE'] ??
+                        '')
+                    .toString()
+                    .trim();
+                String refName = (cData['REFERAL_BY_NAME'] ??
+                        cData['referalByName'] ??
+                        cData['REFERRAL_BY_NAME'] ??
+                        '')
+                    .toString()
+                    .trim();
+
+                // 2nd: ADDED_ADMIN_TYPE and ADDED_BY_NAME from CUSTOMERS
+                if (refType.isEmpty || refType.toLowerCase() == 'null') {
+                  refType = (cData['ADDED_ADMIN_TYPE'] ??
+                          cData['ADDED_BY_DESIGNATION'] ??
+                          '')
+                      .toString()
+                      .trim();
+                }
+                if (refName.isEmpty || refName.toLowerCase() == 'null') {
+                  refName = (cData['ADDED_BY_NAME'] ?? '').toString().trim();
+                }
+
+                // 3rd: at last only from collection BILLS
+                if (refType.isEmpty || refType.toLowerCase() == 'null') {
+                  refType = r.addedByDesignation;
+                }
+                if (refName.isEmpty || refName.toLowerCase() == 'null') {
+                  refName = r.addedByName;
+                }
+
+                if (refType.isNotEmpty && refType.toLowerCase() != 'null') {
+                  r.referralByStaffType = refType;
+                }
+                if (refName.isNotEmpty && refName.toLowerCase() != 'null') {
+                  r.referralByName = refName;
+                }
+              }
+            }
+          }
+
           _processFetchedDataForCustomerConsumptionReport(results);
         } else {
           throw Exception(jsonResponse['message'] ?? 'Failed to load report');
@@ -55086,10 +55163,14 @@ $st
           settlement.addedByName ?? '',
           settlement.referralByStaffType.isNotEmpty
               ? settlement.referralByStaffType
-              : '-',
+              : (settlement.addedByDesignation.isNotEmpty
+                  ? settlement.addedByDesignation
+                  : '-'),
           settlement.referralByName.isNotEmpty
               ? settlement.referralByName
-              : '-',
+              : (settlement.addedByName.isNotEmpty
+                  ? settlement.addedByName
+                  : '-'),
           settlement.totalConsumption.toString(),
           settlement.customerJoinedDate ?? '',
           settlement.customerType ?? '',
