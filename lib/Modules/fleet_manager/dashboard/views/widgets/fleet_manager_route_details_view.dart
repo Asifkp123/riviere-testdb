@@ -535,7 +535,8 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               _buildPassFailBadge(item.isPass),
-                              _buildThumbnail(item.photoAsset),
+                              if (!item.isPass && item.effectivePhotos.isNotEmpty)
+                                _buildImageList(context, item.effectivePhotos),
                             ],
                           ),
                         ),
@@ -602,10 +603,11 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                       // Right Badge (Pass / Fail)
                       _buildPassFailBadge(item.isPass),
 
-                      const SizedBox(width: 14),
-
-                      // Photo Evidence Thumbnail
-                      _buildThumbnail(item.photoAsset),
+                      // Photo Evidence Thumbnail List (only shown for Fail items with photos)
+                      if (!item.isPass && item.effectivePhotos.isNotEmpty) ...[
+                        const SizedBox(width: 14),
+                        _buildImageList(context, item.effectivePhotos),
+                      ],
                     ],
                   );
                 },
@@ -713,49 +715,190 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     );
   }
 
-  Widget _buildThumbnail(String? photoAsset) {
-    if (photoAsset == null || photoAsset.trim().isEmpty) {
-      return _buildPlaceholder();
-    }
+  Widget _buildImageList(BuildContext context, List<String> photos) {
+    if (photos.isEmpty) return const SizedBox.shrink();
 
-    final trimmed = photoAsset.trim();
-    final bool isNetwork =
-        trimmed.startsWith("http://") || trimmed.startsWith("https://");
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: isNetwork
-          ? Image.network(
-              trimmed,
-              width: 82,
-              height: 50,
-              fit: BoxFit.cover,
-              errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
-            )
-          : Image.asset(
-              trimmed,
-              width: 82,
-              height: 50,
-              fit: BoxFit.cover,
-              errorBuilder: (ctx, err, stack) => _buildPlaceholder(),
-            ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: photos
+          .map((url) => _buildClickableThumbnail(context, url))
+          .toList(),
     );
   }
 
-  Widget _buildPlaceholder() {
-    return Container(
-      width: 82,
-      height: 50,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(8),
+  Widget _buildClickableThumbnail(BuildContext context, String photoUrl) {
+    final trimmed = photoUrl.trim();
+    if (trimmed.isEmpty) return const SizedBox.shrink();
+
+    final bool isNetwork =
+        trimmed.startsWith("http://") || trimmed.startsWith("https://");
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _showImagePopup(context, trimmed),
+        child: Tooltip(
+          message: "Click to preview image",
+          child: Container(
+            width: 82,
+            height: 50,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: const Color(0xFFE5E7EB),
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: isNetwork
+                  ? Image.network(
+                      trimmed,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (ctx, child, progress) {
+                        if (progress == null) return child;
+                        return Container(
+                          color: const Color(0xFFF3F4F6),
+                          alignment: Alignment.center,
+                          child: const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF3B82F6),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      errorBuilder: (ctx, err, stack) => Container(
+                        color: const Color(0xFFFEE2E2),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.broken_image_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 18,
+                        ),
+                      ),
+                    )
+                  : Image.asset(
+                      trimmed,
+                      fit: BoxFit.cover,
+                      errorBuilder: (ctx, err, stack) => const SizedBox.shrink(),
+                    ),
+            ),
+          ),
+        ),
       ),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_outlined,
-        color: Color(0xFF9CA3AF),
-        size: 20,
-      ),
+    );
+  }
+
+  void _showImagePopup(BuildContext context, String imageUrl) {
+    final bool isNetwork =
+        imageUrl.startsWith("http://") || imageUrl.startsWith("https://");
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.75),
+      builder: (ctx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Stack(
+            alignment: Alignment.topRight,
+            children: [
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      maxWidth: 800,
+                      maxHeight: 650,
+                    ),
+                    color: Colors.black,
+                    child: InteractiveViewer(
+                      panEnabled: true,
+                      minScale: 0.8,
+                      maxScale: 4.0,
+                      child: isNetwork
+                          ? Image.network(
+                              imageUrl,
+                              fit: BoxFit.contain,
+                              loadingBuilder: (context, child, progress) {
+                                if (progress == null) return child;
+                                return const SizedBox(
+                                  width: 200,
+                                  height: 200,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                              errorBuilder: (_, __, ___) => const Padding(
+                                padding: EdgeInsets.all(32),
+                                child: Text(
+                                  'Image failed to load',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            )
+                          : Image.asset(
+                              imageUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Padding(
+                                padding: EdgeInsets.all(32),
+                                child: Text(
+                                  'Image failed to load',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(ctx).pop(),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

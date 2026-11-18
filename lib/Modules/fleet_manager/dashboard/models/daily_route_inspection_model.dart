@@ -8,6 +8,7 @@ class DailyFleetCheckItem {
   final String title;
   final String status; // 'Pass', 'Fail'
   final String photo;
+  final List<String> photos;
   final Timestamp? submittedTime;
   final String driverNote;
 
@@ -16,9 +17,16 @@ class DailyFleetCheckItem {
     required this.title,
     required this.status,
     this.photo = '',
+    this.photos = const [],
     this.submittedTime,
     this.driverNote = '',
   });
+
+  List<String> get effectivePhotos {
+    if (photos.isNotEmpty) return photos;
+    if (photo.trim().isNotEmpty) return [photo.trim()];
+    return const [];
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -26,6 +34,7 @@ class DailyFleetCheckItem {
       'TITLE': title,
       'STATUS': status,
       'PHOTO': photo,
+      'PHOTOS': photos,
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       'DRIVER_NOTE': driverNote,
     };
@@ -40,11 +49,26 @@ class DailyFleetCheckItem {
       parsedTime = Timestamp.fromDate(rawTime);
     }
 
+    final rawPhoto = map['PHOTO'] ?? map['PHOTO_URL'] ?? map['IMAGE_URL'] ?? map['IMAGE'];
+    final rawPhotos = map['PHOTOS'] ?? map['IMAGES'] ?? map['PHOTO_URLS'];
+    final List<String> parsedPhotos = [];
+    if (rawPhotos is List) {
+      for (final p in rawPhotos) {
+        if (p != null && p.toString().trim().isNotEmpty) {
+          parsedPhotos.add(p.toString().trim());
+        }
+      }
+    }
+    if (parsedPhotos.isEmpty && rawPhoto != null && rawPhoto.toString().trim().isNotEmpty) {
+      parsedPhotos.add(rawPhoto.toString().trim());
+    }
+
     return DailyFleetCheckItem(
       itemId: map['ITEM_ID']?.toString() ?? '',
       title: map['TITLE']?.toString() ?? '',
       status: map['STATUS']?.toString() ?? 'Pass',
-      photo: map['PHOTO']?.toString() ?? '',
+      photo: rawPhoto?.toString() ?? (parsedPhotos.isNotEmpty ? parsedPhotos.first : ''),
+      photos: parsedPhotos,
       submittedTime: parsedTime,
       driverNote: map['DRIVER_NOTE']?.toString() ?? '',
     );
@@ -183,6 +207,8 @@ class DailyRouteInspectionModel {
           ? check.driverNote.trim()
           : (isPass ? 'Check passed.' : 'Check failed.');
 
+      final effectivePhotoList = check.effectivePhotos;
+
       return RouteInspectionItem(
         number: index,
         title: check.title.isNotEmpty ? check.title : 'Checklist Item $index',
@@ -190,7 +216,10 @@ class DailyRouteInspectionModel {
         time: timeStr,
         secondaryStatus: check.status,
         isPass: isPass,
-        photoAsset: check.photo.isNotEmpty ? check.photo : null,
+        photoAsset: check.photo.isNotEmpty
+            ? check.photo
+            : (effectivePhotoList.isNotEmpty ? effectivePhotoList.first : null),
+        photos: effectivePhotoList,
       );
     }).toList();
 
