@@ -22,7 +22,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   // --- Region State ---
   List<String> _assignedRegions = [];
   String? _selectedRegion;
-  DateTime? _selectedDate;
+  DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
 
   // --- Active Drivers State ---
@@ -113,7 +113,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   void resetFilters() {
     _selectedStatusTab = "All";
     _selectedRegion = null;
-    _selectedDate = null;
+    _selectedDate = DateTime.now();
     _searchQuery = "";
     notifyListeners();
   }
@@ -257,13 +257,30 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   int get totalDriversCount =>
       _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
 
-  /// Count of pending inspections for today across all assigned regions
-  int get pendingTodayCount {
+  /// Number of completed inspections today for assigned regions
+  int get completedTodayCount {
     final now = DateTime.now();
-    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
-    return todayInspections
-        .where((e) => e.status.trim().toLowerCase() == "pending")
-        .length;
+    final todayInspections =
+        assignedInspections.where((e) => _isDateMatching(e, now));
+
+    final completedStaff = todayInspections
+        .where((e) => e.status.trim().toLowerCase() == "completed")
+        .map((e) => e.staffId.trim().isNotEmpty
+            ? e.staffId.trim()
+            : (e.staffName.trim().isNotEmpty ? e.staffName.trim() : e.id))
+        .toSet();
+
+    return completedStaff.length;
+  }
+
+  /// Count of pending inspections for today across all assigned regions:
+  /// Total Drivers - Inspection Completed Today
+  /// (e.g. Total Drivers: 10, Inspection Completed: 2 => Pending Today's Checklist: 8)
+  int get pendingTodayCount {
+    final total = totalDriversCount;
+    final completed = completedTodayCount;
+    final pending = total - completed;
+    return pending < 0 ? 0 : pending;
   }
 
   /// Total reported faults (failed checks) for today across all assigned regions
