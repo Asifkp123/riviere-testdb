@@ -76,7 +76,7 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
                 child: IndexedStack(
                   index: _selectedIndex,
                   children: const [
-                    FleetManagerDashboardView(),
+                    FleetManagerDashboardScreen(),
                     FleetManagerChecklistView(),
                   ],
                 ),
@@ -241,7 +241,7 @@ class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
         child: IndexedStack(
           index: _selectedIndex,
           children: const [
-            FleetManagerDashboardView(),
+            FleetManagerDashboardScreen(),
             FleetManagerChecklistView(),
           ],
         ),

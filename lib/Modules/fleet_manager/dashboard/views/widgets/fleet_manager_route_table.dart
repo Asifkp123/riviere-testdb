@@ -66,6 +66,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final int? totalCount;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<RouteChecklistItem>? onRouteTap;
+  final bool showPagination;
 
   const FleetManagerRouteTable({
     super.key,
@@ -75,6 +76,7 @@ class FleetManagerRouteTable extends StatelessWidget {
     this.totalCount,
     required this.onPageChanged,
     this.onRouteTap,
+    this.showPagination = true,
   });
 
   @override
@@ -250,10 +252,11 @@ class FleetManagerRouteTable extends StatelessWidget {
             else
               tableContent,
 
-            const SizedBox(height: 16),
-
-            // Pagination Bar (Responsive for narrow screens)
-            _buildPaginationBar(isNarrow: constraints.maxWidth < 450),
+            if (showPagination) ...[
+              const SizedBox(height: 16),
+              // Pagination Bar (Responsive for narrow screens)
+              _buildPaginationBar(isNarrow: constraints.maxWidth < 450),
+            ],
           ],
         );
       },

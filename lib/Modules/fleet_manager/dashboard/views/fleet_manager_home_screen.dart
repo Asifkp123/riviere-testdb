@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
@@ -9,18 +10,19 @@ import 'widgets/fleet_manager_route_table.dart';
 import 'widgets/fleet_manager_route_details_view.dart';
 import 'widgets/fleet_manager_responsive_helper.dart';
 
-class FleetManagerDashboardView extends StatefulWidget {
-  const FleetManagerDashboardView({super.key});
+class FleetManagerDashboardScreen extends StatefulWidget {
+  const FleetManagerDashboardScreen({super.key});
 
   @override
-  State<FleetManagerDashboardView> createState() =>
-      _FleetManagerDashboardViewState();
+  State<FleetManagerDashboardScreen> createState() =>
+      _FleetManagerDashboardScreenState();
 }
 
-class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
+class _FleetManagerDashboardScreenState
+    extends State<FleetManagerDashboardScreen> {
   final TextEditingController _searchController = TextEditingController();
-  int _currentPage = 1;
-  static const int _pageSize = 10;
+  int currentPage = 1;
+  int rowsPerPage = 50;
   RouteChecklistItem? _selectedRoute;
 
   @override
@@ -40,6 +42,54 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+      }
+    });
   }
 
   @override
@@ -81,18 +131,18 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
     final allFilteredItems = dashboardProvider.filteredRouteChecklistItems;
     final int totalPages = allFilteredItems.isEmpty
         ? 1
-        : ((allFilteredItems.length - 1) ~/ _pageSize) + 1;
+        : ((allFilteredItems.length - 1) ~/ rowsPerPage) + 1;
 
     // Reset current page if it exceeds total pages after filter change
-    if (_currentPage > totalPages) {
-      _currentPage = 1;
+    if (currentPage > totalPages) {
+      currentPage = 1;
     }
 
-    final int startIndex = (_currentPage - 1) * _pageSize;
+    final int startIndex = (currentPage - 1) * rowsPerPage;
     final displayedItems = allFilteredItems.isNotEmpty
         ? allFilteredItems
             .skip(startIndex)
-            .take(_pageSize)
+            .take(rowsPerPage)
             .toList()
         : <RouteChecklistItem>[];
 
@@ -214,7 +264,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     onSearchChanged: (val) {
                       dashboardProvider.setSearchQuery(val);
                       setState(() {
-                        _currentPage = 1;
+                        currentPage = 1;
                       });
                     },
                     regions: dashboardProvider.assignedRegions,
@@ -222,20 +272,20 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     onRegionChanged: (region) {
                       dashboardProvider.setSelectedRegion(region);
                       setState(() {
-                        _currentPage = 1;
+                        currentPage = 1;
                       });
                     },
                     selectedDate: dashboardProvider.selectedDate,
                     onDateSelected: (date) {
                       dashboardProvider.setSelectedDate(date);
                       setState(() {
-                        _currentPage = 1;
+                        currentPage = 1;
                       });
                     },
                     onClearDate: () {
                       dashboardProvider.clearSelectedDate();
                       setState(() {
-                        _currentPage = 1;
+                        currentPage = 1;
                       });
                     },
                     onDateFilterPressed: () async {
@@ -250,7 +300,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                       if (picked != null) {
                         dashboardProvider.setSelectedDate(picked);
                         setState(() {
-                          _currentPage = 1;
+                          currentPage = 1;
                         });
                       }
                     },
@@ -258,7 +308,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                     onStatusTabSelected: (tab) {
                       dashboardProvider.setSelectedStatusTab(tab);
                       setState(() {
-                        _currentPage = 1;
+                        currentPage = 1;
                       });
                     },
                     totalCount: dashboardProvider.totalCount,
@@ -325,15 +375,16 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         ],
                       ),
                     )
-                  else
+                  else ...[
                     FleetManagerRouteTable(
                       items: displayedItems,
                       totalCount: allFilteredItems.length,
-                      currentPage: _currentPage,
+                      currentPage: currentPage,
                       totalPages: totalPages,
+                      showPagination: false,
                       onPageChanged: (page) {
                         setState(() {
-                          _currentPage = page;
+                          currentPage = page;
                         });
                       },
                       onRouteTap: (route) {
@@ -342,6 +393,21 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         });
                       },
                     ),
+                    const SizedBox(height: 12),
+                    ReportPaginationWidget(
+                      currentPage: currentPage,
+                      totalPages: totalPages,
+                      rowsPerPage: rowsPerPage,
+                      onPageChanged: (page) {
+                        setState(() {
+                          currentPage = page;
+                        });
+                      },
+                      onRowsPerPageTap: (details) {
+                        _showRowsPerPageMenu(context, details);
+                      },
+                    ),
+                  ],
                 ],
               ),
             ),
