@@ -493,14 +493,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    item.note,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w400,
-                                      color: Color(0xFF6B7280),
-                                    ),
-                                  ),
+                                  _buildInspectionReason(item),
                                   if (item.time != null) ...[
                                     const SizedBox(height: 3),
                                     Text(
@@ -564,14 +557,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              item.note,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: Color(0xFF6B7280),
-                              ),
-                            ),
+                            _buildInspectionReason(item),
                             if (item.time != null) ...[
                               const SizedBox(height: 3),
                               Text(
@@ -620,6 +606,55 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildInspectionReason(RouteInspectionItem item) {
+    final note = item.note.trim();
+    if (note.isEmpty) return const SizedBox.shrink();
+
+    String displayReason = note;
+    final lower = note.toLowerCase();
+    if (lower.startsWith('reason :')) {
+      displayReason = note.substring(8).trim();
+    } else if (lower.startsWith('reason:')) {
+      displayReason = note.substring(7).trim();
+    }
+
+    if (!item.isPass || lower != 'check passed.') {
+      return Text.rich(
+        TextSpan(
+          children: [
+            const TextSpan(
+              text: "Reason : ",
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF111827),
+              ),
+            ),
+            TextSpan(
+              text: displayReason.isNotEmpty
+                  ? displayReason
+                  : (item.isPass ? "Check passed." : "Check failed."),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF6B7280),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Text(
+      note,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: Color(0xFF6B7280),
+      ),
     );
   }
 
