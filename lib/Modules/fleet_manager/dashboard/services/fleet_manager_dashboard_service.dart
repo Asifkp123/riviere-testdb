@@ -52,6 +52,33 @@ class FleetManagerDashboardService {
     }
   }
 
+  /// Returns a real-time stream of assigned regions from STAFF_DETAILS for the authenticated staff.
+  Stream<List<String>> streamAssignedRegions(String userId) {
+    if (userId.isEmpty) {
+      return Stream.value([]);
+    }
+    return _db.collection('STAFF_DETAILS').doc(userId).snapshots().map((doc) {
+      if (!doc.exists || doc.data() == null) return <String>[];
+      final data = doc.data()!;
+      final dynamic raw = data['STAFF_REGION'];
+      List<String> loadedList = [];
+      if (raw is List) {
+        loadedList = raw
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (raw != null && raw.toString().trim().isNotEmpty) {
+        loadedList = raw
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+      return loadedList;
+    });
+  }
+
   /// Fetches assigned regions from STAFF_DETAILS collection for the authenticated staff.
   /// Uses docId from SharedPreferences 'userId' and reads the 'STAFF_REGION' array.
   Future<List<String>> fetchAssignedRegions() async {
@@ -96,6 +123,57 @@ class FleetManagerDashboardService {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getStringList('fmRegionNames') ?? [];
     }
+  }
+
+  /// Returns a real-time stream of active driver documents from STAFF_DETAILS for the given regions.
+  Stream<List<DocumentSnapshot>> streamActiveDrivers({List<String>? regionNames}) {
+    return _db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+        .snapshots()
+        .map((snapshot) {
+      final regionSet = (regionNames ?? [])
+          .map((r) => r.trim().toLowerCase())
+          .where((r) => r.isNotEmpty)
+          .toSet();
+
+      final List<DocumentSnapshot> matches = [];
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final status = (data['STATUS'] ?? '').toString().trim().toUpperCase();
+        final isDeactivated = data['IS_DEACTIVATED'] == true;
+        final activeCustomer =
+            (data['ACTIVE_CUSTOMER'] ?? '').toString().trim().toUpperCase();
+
+        final isActive = (status == 'ACTIVE' || status.isEmpty) &&
+            !isDeactivated &&
+            activeCustomer != 'NO';
+
+        if (!isActive) continue;
+
+        final regionStr = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+        final regionIdStr =
+            (data['STAFF_REGION_ID'] ?? '').toString().trim().toLowerCase();
+
+        bool matchRegion = regionSet.isEmpty ||
+            regionSet.contains(regionStr) ||
+            regionSet.contains(regionIdStr);
+
+        if (!matchRegion && data['STAFF_REGION'] is List) {
+          final list = (data['STAFF_REGION'] as List)
+              .map((e) => e.toString().trim().toLowerCase());
+          matchRegion = list.any((e) => regionSet.contains(e));
+        }
+
+        if (matchRegion) {
+          matches.add(doc);
+        }
+      }
+      return matches;
+    });
   }
 
   /// Fetches active driver documents from STAFF_DETAILS where STAFF_JOB_ROLE == 'Driver',
