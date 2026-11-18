@@ -21,88 +21,114 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDesktop = FleetResponsive.isDesktop(context);
     final isMobile = FleetResponsive.isMobile(context);
+    final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
+    final topPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
     final List<RouteInspectionItem> inspections = route.inspectionItems ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Back Header Bar
-        Row(
-          children: [
-            InkWell(
-              onTap: onBack,
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFE5E7EB),
-                    width: 1,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.chevron_left_rounded,
-                  size: 18,
-                  color: Color(0xFF4B5563),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        // 1. Fixed Top App Bar / Header
+        Container(
+          color: whiteFFFF,
+          padding: EdgeInsets.only(
+            left: horizontalPadding,
+            right: horizontalPadding,
+            top: topPadding,
+            bottom: 14,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
                 children: [
-                  const Text(
-                    "Route Details",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
+                  InkWell(
+                    onTap: onBack,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFE5E7EB),
+                          width: 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        size: 18,
+                        color: Color(0xFF4B5563),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "Review route information and the driver's checklist updates.",
-                    style: TextStyle(
-                      fontSize: font12,
-                      fontWeight: wt400,
-                      color: const Color(0xFF6B7280),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Route Details",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          "Review route information and the driver's checklist updates.",
+                          style: TextStyle(
+                            fontSize: font12,
+                            fontWeight: wt400,
+                            color: const Color(0xFF6B7280),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 18),
-        const Divider(
-          height: 1,
-          thickness: 1,
-          color: Color(0xFFE5E7EB),
-        ),
-
-        const SizedBox(height: 24),
-
-        // 2. Route Summary Banner Card
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 24 : 16,
-            vertical: isDesktop ? 18 : 16,
+              const SizedBox(height: 14),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: Color(0xFFE5E7EB),
+              ),
+            ],
           ),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFFE5E7EB),
-              width: 1,
+        ),
+
+        // 2. Scrollable Body Content
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(
+              left: horizontalPadding,
+              right: horizontalPadding,
+              top: 10,
+              bottom: 24,
             ),
-            boxShadow: [
-              BoxShadow(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Route Summary Banner Card
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 24 : 16,
+                    vertical: isDesktop ? 18 : 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFFE5E7EB),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
                 color: black0000.withValues(alpha: 0.02),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
@@ -585,6 +611,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                 },
               ),
             ],
+          ),
+        ),
+              ],
+            ),
           ),
         ),
       ],

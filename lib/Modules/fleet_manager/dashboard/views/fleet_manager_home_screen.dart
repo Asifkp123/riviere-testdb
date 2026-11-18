@@ -49,23 +49,25 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
         final isDesktop = FleetResponsive.isDesktop(context);
         final isMobile = FleetResponsive.isMobile(context);
         final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
-        final verticalPadding = isDesktop ? 28.0 : (isMobile ? 16.0 : 20.0);
+        final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
+
+        if (_selectedRoute != null) {
+          return FleetManagerRouteDetailsView(
+            route: _selectedRoute!,
+            onBack: () {
+              setState(() {
+                _selectedRoute = null;
+              });
+            },
+          );
+        }
 
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: horizontalPadding,
             vertical: verticalPadding,
           ),
-          child: _selectedRoute != null
-              ? FleetManagerRouteDetailsView(
-                  route: _selectedRoute!,
-                  onBack: () {
-                    setState(() {
-                      _selectedRoute = null;
-                    });
-                  },
-                )
-              : _buildDashboardHome(dashboardProvider, isDesktop, isMobile),
+          child: _buildDashboardHome(dashboardProvider, isDesktop, isMobile),
         );
       },
     );
