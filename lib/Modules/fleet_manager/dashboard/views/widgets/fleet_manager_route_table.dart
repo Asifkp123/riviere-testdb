@@ -13,6 +13,7 @@ class RouteInspectionItem {
   final String? secondaryStatus;
   final bool isPass;
   final String? photoAsset;
+  final List<String> photos;
 
   const RouteInspectionItem({
     required this.number,
@@ -22,7 +23,16 @@ class RouteInspectionItem {
     this.secondaryStatus,
     required this.isPass,
     this.photoAsset,
+    this.photos = const [],
   });
+
+  List<String> get effectivePhotos {
+    if (photos.isNotEmpty) return photos;
+    if (photoAsset != null && photoAsset!.trim().isNotEmpty) {
+      return [photoAsset!.trim()];
+    }
+    return const [];
+  }
 }
 
 /// Data model representing a route checklist entry.
@@ -436,9 +446,6 @@ class FleetManagerRouteTable extends StatelessWidget {
     required bool isPass,
   }) {
     final bool hasCount = count > 0;
-    final Color bgColor = isPass
-        ? (hasCount ? const Color(0xFFDEF7EC) : const Color(0xFFF3F4F6))
-        : (hasCount ? const Color(0xFFFDE8E8) : const Color(0xFFF3F4F6));
     final Color textColor = isPass
         ? (hasCount ? const Color(0xFF03543F) : const Color(0xFF9CA3AF))
         : (hasCount ? const Color(0xFF9B1C1C) : const Color(0xFF9CA3AF));
