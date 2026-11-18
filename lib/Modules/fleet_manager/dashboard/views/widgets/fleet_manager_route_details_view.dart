@@ -22,46 +22,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     final isDesktop = FleetResponsive.isDesktop(context);
     final isMobile = FleetResponsive.isMobile(context);
 
-    final inspections = (route.inspectionItems != null &&
-            route.inspectionItems!.isNotEmpty)
-        ? route.inspectionItems!
-        : const [
-            RouteInspectionItem(
-              number: 1,
-              title: "Vehicle exterior condition",
-              note: "Walk-around complete. No visible dents or damage found.",
-              time: "07:42 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 2,
-              title: "Tyres & wheel pressure",
-              note: "All tyres checked. Front: 36 PSI, Rear: 38 PSI.",
-              time: "07:46 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 3,
-              title: "Fuel & fluid levels",
-              note: "Fuel at 82%. Engine oil and coolant levels are normal.",
-              time: "07:51 AM",
-              isPass: true,
-            ),
-            RouteInspectionItem(
-              number: 4,
-              title: "Safety equipment",
-              note: "Awaiting driver confirmation.",
-              secondaryStatus: "Not submitted",
-              isPass: false,
-            ),
-            RouteInspectionItem(
-              number: 5,
-              title: "Lights & signals",
-              note: "Awaiting driver confirmation.",
-              secondaryStatus: "Not submitted",
-              isPass: false,
-            ),
-          ];
+    final List<RouteInspectionItem> inspections = route.inspectionItems ?? [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,16 +386,64 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Inspection Items List
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: inspections.length,
-                separatorBuilder: (context, index) => const Divider(
-                  height: 32,
-                  thickness: 1,
-                  color: Color(0xFFF3F4F6),
-                ),
-                itemBuilder: (context, index) {
+              if (inspections.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 36,
+                    horizontal: 16,
+                  ),
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.checklist_rtl_rounded,
+                          size: 24,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        "No inspection items recorded",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        route.status.toLowerCase() == "pending"
+                            ? "This route's checklist inspection is currently pending submission by the driver."
+                            : "No checklist items were submitted for this inspection.",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: inspections.length,
+                  separatorBuilder: (context, index) => const Divider(
+                    height: 32,
+                    thickness: 1,
+                    color: Color(0xFFF3F4F6),
+                  ),
+                  itemBuilder: (context, index) {
                   final item = inspections[index];
                   if (isMobile) {
                     return Column(

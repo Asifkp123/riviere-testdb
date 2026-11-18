@@ -215,6 +215,7 @@ class _FleetManagerDashboardViewState extends State<FleetManagerDashboardView> {
                         _currentPage = 1;
                       });
                     },
+                    regions: dashboardProvider.assignedRegions,
                     selectedRegion: dashboardProvider.selectedRegion,
                     onRegionChanged: (region) {
                       dashboardProvider.setSelectedRegion(region);
