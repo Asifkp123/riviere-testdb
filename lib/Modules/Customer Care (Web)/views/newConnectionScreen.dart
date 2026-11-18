@@ -1306,7 +1306,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     // ============================================================================
                                     // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
                                     // ============================================================================
-                                    /*
+                                   
                                     final buildingLocText = log.customerBuildingLocation.text.trim();
                                     final isMapLink = isGoogleMapsUrl(buildingLocText);
 
@@ -1373,12 +1373,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                             )
                                           : null,
                                     );
-                                    */
+                                    
 
                                     // ============================================================================
                                     // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
                                     // Default selection: 2GIS.
                                     // ============================================================================
+                                    /*
                                     final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
                                     final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
 
@@ -1419,7 +1420,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           ),
                                         ],
                                       ),
-                                    );
+                                    );*/
                                   },
                                 ),
                               ),

@@ -1925,7 +1925,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         // ============================================================================
                                         // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
                                         // ============================================================================
-                                        /*
+                                       
                                         return buildFormField(
                                           controller:
                                               log.customerBuildingLocation,
@@ -1977,12 +1977,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             },
                                           ),
                                         );
-                                        */
+                                      
 
                                         // ============================================================================
                                         // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
                                         // Default selection: 2GIS.
                                         // ============================================================================
+                                        /*
                                         final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
                                         final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
 
@@ -2020,6 +2021,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             ),
                                           ],
                                         );
+                                        */
                                     },
                                   ),
                                 ),
