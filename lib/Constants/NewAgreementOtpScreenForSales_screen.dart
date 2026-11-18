@@ -171,88 +171,663 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                         )),
                     pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                     showCursor: true,
+                    // onChanged: (String pin) async {
+                    //   final timestampMillis =
+                    //       DateTime.now().microsecondsSinceEpoch;
+                    //   String billId = timestampMillis.toString();
+                    //   if (pin.length == 6) {
+                    //     mainPro.updateTabHome('Enquiries');
+                    //     showCustomBottomSheetAndNavigate(context);
+                    //     provider.localSerialNumbers.removeWhere(
+                    //             (serial) => serial.productCategory == "COUPON");
+                    //     // salesmanPro.verifyNewAgreement(context);
+                    //     if (provider.localSerialNumbers.isNotEmpty) {
+                    //       await provider.allSerialNumbersAdd(
+                    //         customerId: customerId,
+                    //         customerName: provider.enquiryCustomerNameCt.text,
+                    //         customerPhone: provider.enquiryCustomerPhoneCt.text,
+                    //         // customerPhone: phoneNumbers.isNotEmpty ? phoneNumbers.first : '',
+                    //         route: route,
+                    //         routeId: route,
+                    //         region: region,
+                    //         regionId: regionId,
+                    //         saleDate: DateTime.now().toString(),
+                    //         saleDateMilli:
+                    //             DateTime.now().millisecondsSinceEpoch,
+                    //       );
+                    //     }
+                    //     if (fromWhere == "EnquiryDetails") {
+                    //       print("entered to if condition");
+                    //       print(docId);
+                    //       print(customerId);
+                    //       await provider.addNewCustomerFromEnquiriesList(
+                    //         docId,
+                    //         customerId,
+                    //       );
+                    //       await provider.addEnquiryFromContinue(
+                    //           docId, customerId, context);
+                    //       await provider.addToCustomerOrders(
+                    //           docId, customerId, billId);
+                    //       print("docId: $docId");
+                    //     } else {
+                    //       print("entered to els condition");
+                    //       List<String> phoneNumbers = provider
+                    //           .customerPhoneControllers
+                    //           .map((controller) => controller.text.trim())
+                    //           .toList();
+                    //       await provider.addEnquiry(
+                    //         context,
+                    //         callType,
+                    //         route,
+                    //         region,
+                    //         regionId,
+                    //         userName,
+                    //         userId,
+                    //         userPhone,
+                    //         docId,
+                    //         'Continue',
+                    //         fromWhere,
+                    //         '',
+                    //         '',
+                    //         isFromTask,
+                    //         false,
+                    //       );
+                    //       await provider.addEnquiryFromContinue(
+                    //           docId, customerId, context);
+                    //     }
+                    //
+                    //     Future.delayed(const Duration(seconds: 2), () async {
+                    //       final customerDetailsModel = await provider
+                    //           .getCustomerDetailsFromEnquiries(docId);
+                    //       if (customerDetailsModel != null) {
+                    //         // final timestampMillis =
+                    //         //     DateTime.now().microsecondsSinceEpoch;
+                    //         // String billId = timestampMillis.toString();
+                    //         String agreementId = "Nw$billId";
+                    //
+                    //         print(
+                    //             '${provider.selectedCoupons.length}  RMFKMRFRN ');
+                    //         await provider.enquiryToBillsFromContinue(
+                    //           billId,
+                    //           customerDetailsModel,
+                    //           taskId,
+                    //           provider
+                    //               .selectedCoupons, // <-- send list instead of 3 strings
+                    //           enquiryId,
+                    //           context,
+                    //         );
+                    //
+                    //         String computeCustomerTypeForBill(CustomerDetailsModel customer) {
+                    //           List<String> types = [];
+                    //           if (customer.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+                    //             types.add('One Time');
+                    //           }
+                    //           if (customer.isCreditCustomer.trim().toUpperCase() == 'YES' ||
+                    //               customer.approvedCreditCustomer.trim().toUpperCase() == 'YES') {
+                    //             types.add('Credit');
+                    //           }
+                    //           if (customer.isPetBottleCustomer.trim().toUpperCase() == 'YES') {
+                    //             types.add('PET Bottle');
+                    //           }
+                    //           if (types.isNotEmpty) {
+                    //             return types.join(', ');
+                    //           }
+                    //           final cat = customer.classification.trim();
+                    //           final catLower = cat.toLowerCase();
+                    //           if (catLower.contains('one time') || catLower.contains('one - time')) return 'One Time';
+                    //           if (catLower.contains('credit')) return 'Credit';
+                    //           if (catLower.contains('pet')) return 'PET Bottle';
+                    //
+                    //           if (customer.customerType.trim().isNotEmpty && customer.customerType.trim() != '-') {
+                    //             return customer.customerType.trim();
+                    //           }
+                    //
+                    //           return '-';
+                    //         }
+                    //
+                    //         FirebaseFirestore.instance
+                    //             .collection('BILLS')
+                    //             .doc("${customerDetailsModel.route}_$billId")
+                    //             .set({'CUSTOMER_TYPE': computeCustomerTypeForBill(customerDetailsModel)}, SetOptions(merge: true))
+                    //             .catchError((_) => Future.value());
+                    //         provider.freshCoolerIdInDb();
+                    //         List<Map<String, dynamic>> items = [];
+                    //         List<Map<String, dynamic>> agreementItems = [];
+                    //
+                    //         // Fetch standalone cooler price from DB for the specific region
+                    //         double dbCoolerPrice = 0.0;
+                    //         bool foundCoolerPackage =
+                    //             customerDetailsModel.coupons.values.any((v) {
+                    //                   final matches = salesmanPro.couponsDataList
+                    //                       .where((c) => c.couponId == v.couponId);
+                    //                   if (matches.isNotEmpty) {
+                    //                     return matches.first.couponProducts
+                    //                         .isNotEmpty;
+                    //                   }
+                    //                   final nameLower = v.name.toLowerCase();
+                    //                   return v.couponId == "1774249286458" ||
+                    //                       (nameLower.contains("cooler") &&
+                    //                           (nameLower.contains("coupon") ||
+                    //                               nameLower
+                    //                                   .contains("coupen")));
+                    //                 }) ??
+                    //                 false;
+                    //
+                    //         if (foundCoolerPackage) {
+                    //           try {
+                    //             DocumentSnapshot coolerDoc =
+                    //                 await FirebaseFirestore.instance
+                    //                     .collection('PRODUCTS')
+                    //                     .doc('1774249286458')
+                    //                     .get();
+                    //             if (coolerDoc.exists) {
+                    //               Map<String, dynamic> data =
+                    //                   coolerDoc.data() as Map<String, dynamic>;
+                    //               Map<String, dynamic> regionPrices =
+                    //                   data['PRODUCT_PRICE'] ?? {};
+                    //               String regionName =
+                    //                   customerDetailsModel.region;
+                    //
+                    //               if (regionPrices.containsKey(regionName)) {
+                    //                 dbCoolerPrice = (regionPrices[regionName]
+                    //                             ['PRICE'] ??
+                    //                         0.0)
+                    //                     .toDouble();
+                    //               } else if (regionPrices.isNotEmpty) {
+                    //                 // Fallback to first available region price if specific region not found
+                    //                 dbCoolerPrice =
+                    //                     (regionPrices.values.first['PRICE'] ??
+                    //                             0.0)
+                    //                         .toDouble();
+                    //               }
+                    //             }
+                    //           } catch (e) {
+                    //             print("Error fetching live cooler price: $e");
+                    //           }
+                    //         }
+                    //
+                    //         final totalRedeemedCouponQty =
+                    //             provider.selectedCoupons.fold<int>(
+                    //           0,
+                    //           (sum, c) => sum + c.redeemedCount,
+                    //         );
+                    //
+                    //         final totalCount = provider.depositQuantity +
+                    //             provider.facilityQuantity -
+                    //             totalRedeemedCouponQty;
+                    //
+                    //         final totalWaterPrice =
+                    //             provider.waterPrice * totalCount;
+                    //         // if(totalCount>0){
+                    //         items.add({
+                    //           'name': 'Water',
+                    //           'type': 'Sale',
+                    //           'quantity': totalCount,
+                    //           'rate': double.parse(
+                    //               provider.enquiryCustomerWaterPriceCt.text),
+                    //           // 'rate': customerDetailsModel.currentPrice.toString(),
+                    //           'amount': totalWaterPrice.toString(),
+                    //         });
+                    //         // }
+                    //
+                    //         /// foc bottles
+                    //         if (provider.approvedFocBottles > 0) {
+                    //           items.add({
+                    //             'name': 'FOC Water',
+                    //             'type': 'Facility',
+                    //             'quantity': provider.approvedFocBottles,
+                    //             'rate': '0.0',
+                    //             'amount': '0.0',
+                    //           });
+                    //         }
+                    //
+                    //         /// Marketing foc bottles
+                    //         if (provider.approvedMarketingFocBottles > 0) {
+                    //           items.add({
+                    //             'name': 'M-FOC Water',
+                    //             'type': 'Facility',
+                    //             'quantity':
+                    //                 provider.approvedMarketingFocBottles,
+                    //             'rate': '0.0',
+                    //             'amount': '0.0',
+                    //           });
+                    //         }
+                    //
+                    //         /// Pet Bottle FOC
+                    //         for (var p in provider.petBottleList) {
+                    //           if (p.focCount > 0) {
+                    //             final focItem = {
+                    //               'name': '${p.productName} (FOC)',
+                    //               'type': 'FOC',
+                    //               'quantity': p.focCount,
+                    //               'rate': '0.0',
+                    //               'amount': '0.0',
+                    //             };
+                    //             items.add(focItem);
+                    //           }
+                    //         }
+                    //
+                    //         // -- Five Gallon Bottle Deposit --
+                    //         final bottle =
+                    //             customerDetailsModel.fiveGallonBottle;
+                    //
+                    //         if (bottle.deposit != 0) {
+                    //           final depositRate =
+                    //               provider.fiveGallonBottlePrice;
+                    //           final depositAmount =
+                    //               bottle.deposit * depositRate;
+                    //
+                    //           final depositItem = {
+                    //             'name': 'Five Gallon Bottle',
+                    //             'type': 'Deposit',
+                    //             'quantity': bottle.deposit,
+                    //             'rate': depositRate.toString(),
+                    //             'amount': depositAmount.toString(),
+                    //           };
+                    //
+                    //           items.add(depositItem);
+                    //           agreementItems
+                    //               .add(depositItem); // Add to agreementItems
+                    //         }
+                    //
+                    //         // -- Five Gallon Bottle Facility --
+                    //         int totalFacilityBottles = bottle.facility +
+                    //             provider.approvedFocBottles +
+                    //             provider.approvedMarketingFocBottles;
+                    //         if (totalFacilityBottles > 0) {
+                    //           agreementItems.add({
+                    //             'name': 'Five Gallon Bottle',
+                    //             'type': 'Facility',
+                    //             'quantity': totalFacilityBottles,
+                    //             'rate': '0.0',
+                    //             'amount': '0.0',
+                    //           });
+                    //         }
+                    //         // if (bottle.facility != 0) {
+                    //         //   const facilityAmount = 0.0;
+                    //         //
+                    //         //   final facilityItem = {
+                    //         //     'name': 'Five Gallon Bottle',
+                    //         //     'type': 'Facility',
+                    //         //     'quantity': bottle.facility,
+                    //         //     'rate': '0.0',
+                    //         //     'amount': facilityAmount.toString(),
+                    //         //   };
+                    //         //
+                    //         //   // items.add(facilityItem);
+                    //         //   agreementItems
+                    //         //       .add(facilityItem); // Add to agreementItems
+                    //         // }
+                    //         /// foc bottle
+                    //
+                    //         // if(provider.approvedFocBottles>0){
+                    //         //   agreementItems.add({
+                    //         //     'name': 'FOC Bottle',
+                    //         //     'type': 'Facility',
+                    //         //     'quantity': provider.approvedFocBottles,
+                    //         //     'rate': '0.0',
+                    //         //     'amount': '0.0',
+                    //         //   });
+                    //         // }
+                    //         //
+                    //         // /// Marketing foc bottle
+                    //         // if(provider.approvedMarketingFocBottles>0){
+                    //         //   agreementItems.add({
+                    //         //     'name': 'M-FOC Bottle',
+                    //         //     'type': 'Facility',
+                    //         //     'quantity': provider.approvedMarketingFocBottles,
+                    //         //     'rate': '0.0',
+                    //         //     'amount': '0.0',
+                    //         //   });
+                    //         // }
+                    //
+                    //         // -- Other Products -
+                    //
+                    //         if (customerDetailsModel.products.isNotEmpty) {
+                    //           customerDetailsModel.products
+                    //               .forEach((key, value) {
+                    //             final planType = (value.plans == 'Sale' ||
+                    //                     value.plans == 'Facility')
+                    //                 ? value.plans
+                    //                 : 'Sale';
+                    //             final amount = value.plans == 'Facility'
+                    //                 ? '0.0'
+                    //                 : (value.price * value.quantity).toString();
+                    //             final rate = value.plans == 'Facility'
+                    //                 ? '0.0'
+                    //                 : value.price?.toString();
+                    //
+                    //             final item = {
+                    //               'name': value.productName,
+                    //               'type': value.productCategory != "Accessories"
+                    //                   ? planType
+                    //                   : value.plans,
+                    //               'quantity': value.quantity,
+                    //               'rate': rate,
+                    //               'amount': amount,
+                    //               'productStatus': value.productStatus,
+                    //               'taxType': value.taxType,
+                    //             };
+                    //
+                    //             if (value.productCategory == "Accessories") {
+                    //               if (value.plans == 'Sale') {
+                    //                 items.add(item);
+                    //               } else {
+                    //                 agreementItems.add(item);
+                    //               }
+                    //             } else {
+                    //               items.add(item);
+                    //             }
+                    //           });
+                    //         }
+                    //
+                    //         if (customerDetailsModel.products.isNotEmpty) {
+                    //           final purchasedCouponsList = salesmanPro.getSelectedCouponItems();
+                    //           double couponPriceVal = 0.0;
+                    //           if (purchasedCouponsList.isNotEmpty) {
+                    //             for (var coupon in purchasedCouponsList) {
+                    //               final isCoolerCoupon = coupon.couponId == "1774249286458" ||
+                    //                   salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
+                    //               final double p = (isCoolerCoupon && dbCoolerPrice > 0)
+                    //                   ? dbCoolerPrice
+                    //                   : coupon.couponPrice.toDouble();
+                    //               if (p > 0) {
+                    //                 couponPriceVal = p;
+                    //                 break;
+                    //               }
+                    //             }
+                    //           }
+                    //
+                    //           customerDetailsModel.products
+                    //               .forEach((key, value) {
+                    //             if (value.productCategory == "Accessories" &&
+                    //                 value.plans == 'Sale') {
+                    //               double itemRate = (value.productStatus == "COUPON_PRODUCT" && couponPriceVal > 0)
+                    //                   ? couponPriceVal
+                    //                   : (value.price ?? 0.0);
+                    //
+                    //               final item = {
+                    //                 'name': value.productName,
+                    //                 'type': value.plans,
+                    //                 'quantity': value.quantity,
+                    //                 'rate': itemRate.toString(),
+                    //                 'amount': (itemRate * value.quantity)
+                    //                     .toString(),
+                    //                 'productStatus': value.productStatus,
+                    //                 'COUPON_PRICE': couponPriceVal > 0 ? couponPriceVal : null,
+                    //               };
+                    //
+                    //               agreementItems.add(item);
+                    //             }
+                    //           });
+                    //         }
+                    //
+                    //         /// Add purchased coupons
+                    //         final purchasedCoupons =
+                    //             salesmanPro.getSelectedCouponItems();
+                    //         if (purchasedCoupons.isNotEmpty) {
+                    //           for (var coupon in purchasedCoupons) {
+                    //             // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
+                    //             final isCoolerCoupon =
+                    //                 coupon.couponId == "1774249286458" ||
+                    //                     salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
+                    //
+                    //             int qty = coupon.selectedQuantity > 0
+                    //                 ? coupon.selectedQuantity
+                    //                 : 1;
+                    //
+                    //             // Use the DB-fetched cooler price if available, otherwise fallback to the selected coupon's price
+                    //             final double rateValue =
+                    //                 (isCoolerCoupon && dbCoolerPrice > 0)
+                    //                     ? dbCoolerPrice
+                    //                     : coupon.couponPrice.toDouble();
+                    //             final double totalAmount = qty * rateValue;
+                    //
+                    //             if (isCoolerCoupon) {
+                    //               // 1. Add to items (Tax Invoice) using the ORIGINAL coupon name (e.g., J Coupon...)
+                    //               if (rateValue > 0) {
+                    //                 items.add({
+                    //                   'name': coupon
+                    //                       .couponName, // Keep original j-coupon name here
+                    //                   'type': 'Purchase',
+                    //                   'rate': rateValue.toString(),
+                    //                   'quantity': qty,
+                    //                   'amount': totalAmount.toString(),
+                    //                 });
+                    //
+                    //                 // 2. Add to agreementItems using the "Coupon cooler" name ONLY if no COUPON_PRODUCT item was added
+                    //                 bool hasCouponProductInAgreement = agreementItems.any(
+                    //                     (item) => item['productStatus'] == "COUPON_PRODUCT" || item['PRODUCT_STATUS'] == "COUPON_PRODUCT");
+                    //                 if (!hasCouponProductInAgreement) {
+                    //                   agreementItems.add({
+                    //                     'name': "Coupon cooler",
+                    //                     'type': 'Sale',
+                    //                     'rate': rateValue.toString(),
+                    //                     'quantity': qty,
+                    //                     'amount': totalAmount.toString(),
+                    //                   });
+                    //                 }
+                    //               }
+                    //             } else {
+                    //               // Regular purchased coupons added to BOTH
+                    //               items.add({
+                    //                 'name': coupon.couponName,
+                    //                 'type': 'Purchase',
+                    //                 'rate': rateValue.toString(),
+                    //                 'quantity': qty,
+                    //                 'amount': totalAmount.toString(),
+                    //               });
+                    //
+                    //               agreementItems.add({
+                    //                 'name': coupon.couponName,
+                    //                 'type': 'Purchase',
+                    //                 'rate': rateValue.toString(),
+                    //                 'quantity': qty,
+                    //                 'amount': totalAmount.toString(),
+                    //               });
+                    //             }
+                    //           }
+                    //         }
+                    //
+                    //         print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
+                    //
+                    //         agreementPro.updateIndex(1);
+                    //         agreementPro.notifyAgreementPdf(true);
+                    //
+                    //         // double totalAmount = items.fold(
+                    //         //     0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+                    //         final String taxCat =
+                    //             customerDetailsModel.customerTaxCategory ??
+                    //                 "EXCLUDING";
+                    //         double totalAmount = items
+                    //             .where((item) => !((item['name'] ?? '')
+                    //                     .toString()
+                    //                     .toLowerCase()
+                    //                     .contains('five gallon') &&
+                    //                 (item['type'] ?? '')
+                    //                         .toString()
+                    //                         .toLowerCase() ==
+                    //                     'deposit'))
+                    //             .fold(0.0, (price, item) {
+                    //           double qty = (item['quantity'] is num)
+                    //               ? item['quantity'].toDouble()
+                    //               : double.tryParse(
+                    //                       item['quantity'].toString()) ??
+                    //                   0;
+                    //           double rate =
+                    //               double.tryParse(item['rate'].toString()) ?? 0;
+                    //           // double unitPrice =
+                    //           //     taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                    //           double unitPrice =
+                    //           (taxCat == "INCLUDING" &&
+                    //               (item['taxType'] ?? '').toString() != "EXCLUDING")
+                    //               ? rate / 1.05
+                    //               : rate;
+                    //           double gross = qty * unitPrice;
+                    //           double vat = gross * 0.05;
+                    //           return price + gross + vat;
+                    //         });
+                    //         final prefs = await SharedPreferences.getInstance();
+                    //         String? staffPhone = prefs.getString("phoneNumber");
+                    //         String? jobRole = prefs.getString("job_role");
+                    //         print("jobRoleASDSDASDASD: $jobRole");
+                    //
+                    //         if (jobRole == "Salesman") {
+                    //           String routeDriverId = prefs.getString('routeDriverId') ?? userId;
+                    //           print("routeDriverIdasfaSDFASDFASD: $routeDriverId");
+                    //           provider.updateFiveGallonStock(
+                    //               loginUserId: routeDriverId,
+                    //               billId: "${route}_$billId",
+                    //               driverId: routeDriverId,
+                    //               context: context);
+                    //         } else {
+                    //           provider.updateFiveGallonStock(
+                    //               loginUserId: userId,
+                    //               billId: "${route}_$billId",
+                    //               context: context);
+                    //         }
+                    //         // provider.updateFiveGallonStock(
+                    //         //     loginUserId: userId,
+                    //         //     billId: "${route}_$billId",
+                    //         //     context: context);
+                    //
+                    //         if (provider.multiQRSerialData.isNotEmpty) {
+                    //           await provider.addScannedCouponToDb(
+                    //             customerId: customerDetailsModel.customerId,
+                    //             customerName: customerDetailsModel.customerName,
+                    //             customerPhone:
+                    //                 customerDetailsModel.customerPhone,
+                    //             route: route,
+                    //             routeId: customerDetailsModel.routeId,
+                    //             region: customerDetailsModel.region,
+                    //             regionId: customerDetailsModel.regionId,
+                    //             saleDate: DateTime.now().toString(),
+                    //             saleDateMilli:
+                    //                 DateTime.now().millisecondsSinceEpoch,
+                    //           );
+                    //         }
+                    //         print("agremenettffffff");
+                    //         print("ITEMS CHECK: $items");
+                    //         callNextReplacement(
+                    //           AgreementReceiptScreenSE(
+                    //             customerData: customerDetailsModel,
+                    //             items: items,
+                    //             totalAmount: totalAmount,
+                    //             userId: userId,
+                    //             userName: userName,
+                    //             userPhone: userPhone,
+                    //             region: region,
+                    //             regionId: regionId,
+                    //             route: route,
+                    //             loginUserType: '',
+                    //             docId: billId,
+                    //             staffPhone: staffPhone!,
+                    //             agreementItems: agreementItems,
+                    //             agreementId: agreementId,
+                    //           ),
+                    //           context,
+                    //         );
+                    //       } else {
+                    //         ScaffoldMessenger.of(context).showSnackBar(
+                    //           const SnackBar(
+                    //               content: Text('Customer details not found')),
+                    //         );
+                    //       }
+                    //     });
+                    //
+                    //
+                    //     salesmanPro.isResendOtpLoader(false);
+                    //   }
+                    // },
                     onChanged: (String pin) async {
-                      final timestampMillis =
-                          DateTime.now().microsecondsSinceEpoch;
-                      String billId = timestampMillis.toString();
                       if (pin.length == 6) {
-                        mainPro.updateTabHome('Enquiries');
-                        showCustomBottomSheetAndNavigate(context);
-                        provider.localSerialNumbers.removeWhere(
-                                (serial) => serial.productCategory == "COUPON");
-                        // salesmanPro.verifyNewAgreement(context);
-                        if (provider.localSerialNumbers.isNotEmpty) {
-                          await provider.allSerialNumbersAdd(
-                            customerId: customerId,
-                            customerName: provider.enquiryCustomerNameCt.text,
-                            customerPhone: provider.enquiryCustomerPhoneCt.text,
-                            // customerPhone: phoneNumbers.isNotEmpty ? phoneNumbers.first : '',
-                            route: route,
-                            routeId: route,
-                            region: region,
-                            regionId: regionId,
-                            saleDate: DateTime.now().toString(),
-                            saleDateMilli:
-                                DateTime.now().millisecondsSinceEpoch,
-                          );
-                        }
-                        if (fromWhere == "EnquiryDetails") {
-                          print("entered to if condition");
-                          print(docId);
-                          print(customerId);
-                          await provider.addNewCustomerFromEnquiriesList(
-                            docId,
-                            customerId,
-                          );
-                          await provider.addEnquiryFromContinue(
-                              docId, customerId, context);
-                          await provider.addToCustomerOrders(
-                              docId, customerId, billId);
-                          print("docId: $docId");
-                        } else {
-                          print("entered to els condition");
-                          List<String> phoneNumbers = provider
-                              .customerPhoneControllers
-                              .map((controller) => controller.text.trim())
-                              .toList();
-                          await provider.addEnquiry(
-                            context,
-                            callType,
-                            route,
-                            region,
-                            regionId,
-                            userName,
-                            userId,
-                            userPhone,
-                            docId,
-                            'Continue',
-                            fromWhere,
-                            '',
-                            '',
-                            isFromTask,
-                            false,
-                          );
-                          await provider.addEnquiryFromContinue(
-                              docId, customerId, context);
-                        }
 
-                        Future.delayed(const Duration(seconds: 2), () async {
-                          final customerDetailsModel = await provider
-                              .getCustomerDetailsFromEnquiries(docId);
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (ctx) => PopScope(
+                            canPop: false,
+                            child: Center(
+                                child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp', scale: 5),
+                            ),
+                          ),
+                        );
+
+                        try {
+                          final timestampMillis =
+                              DateTime.now().microsecondsSinceEpoch;
+                          String billId = timestampMillis.toString();
+
+                          mainPro.updateTabHome('Enquiries');
+                          provider.localSerialNumbers.removeWhere(
+                                  (serial) => serial.productCategory == "COUPON");
+
+                          if (provider.localSerialNumbers.isNotEmpty) {
+                            await provider.allSerialNumbersAdd(
+                              customerId: customerId,
+                              customerName: provider.enquiryCustomerNameCt.text,
+                              customerPhone: provider.enquiryCustomerPhoneCt.text,
+                              route: route,
+                              routeId: route,
+                              region: region,
+                              regionId: regionId,
+                              saleDate: DateTime.now().toString(),
+                              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                            );
+                          }
+
+
+                          if (fromWhere == "EnquiryDetails") {
+                            await provider.addNewCustomerFromEnquiriesList(
+                              docId,
+                              customerId,
+                            );
+                            await provider.addEnquiryFromContinue(
+                                docId, customerId, context);
+                            await provider.addToCustomerOrders(
+                                docId, customerId, billId);
+                          } else {
+                            await provider.addEnquiry(
+                              context,
+                              callType,
+                              route,
+                              region,
+                              regionId,
+                              userName,
+                              userId,
+                              userPhone,
+                              docId,
+                              'Continue',
+                              fromWhere,
+                              '',
+                              '',
+                              isFromTask,
+                              false,
+                            );
+                            await provider.addEnquiryFromContinue(
+                                docId, customerId, context);
+                          }
+
+
+                          CustomerDetailsModel? customerDetailsModel =
+                          await provider.getCustomerDetailsFromEnquiries(docId);
+
+
+                          if (customerDetailsModel == null) {
+                            await Future.delayed(const Duration(milliseconds: 800));
+                            customerDetailsModel =
+                            await provider.getCustomerDetailsFromEnquiries(docId);
+                          }
+
                           if (customerDetailsModel != null) {
-                            // final timestampMillis =
-                            //     DateTime.now().microsecondsSinceEpoch;
-                            // String billId = timestampMillis.toString();
                             String agreementId = "Nw$billId";
 
-                            print(
-                                '${provider.selectedCoupons.length}  RMFKMRFRN ');
+
                             await provider.enquiryToBillsFromContinue(
                               billId,
                               customerDetailsModel,
                               taskId,
-                              provider
-                                  .selectedCoupons, // <-- send list instead of 3 strings
+                              provider.selectedCoupons,
                               enquiryId,
                               context,
                             );
@@ -290,55 +865,46 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 .doc("${customerDetailsModel.route}_$billId")
                                 .set({'CUSTOMER_TYPE': computeCustomerTypeForBill(customerDetailsModel)}, SetOptions(merge: true))
                                 .catchError((_) => Future.value());
+
                             provider.freshCoolerIdInDb();
                             List<Map<String, dynamic>> items = [];
                             List<Map<String, dynamic>> agreementItems = [];
 
-                            // Fetch standalone cooler price from DB for the specific region
                             double dbCoolerPrice = 0.0;
                             bool foundCoolerPackage =
                                 customerDetailsModel.coupons.values.any((v) {
-                                      final matches = salesmanPro.couponsDataList
-                                          .where((c) => c.couponId == v.couponId);
-                                      if (matches.isNotEmpty) {
-                                        return matches.first.couponProducts
-                                            .isNotEmpty;
-                                      }
-                                      final nameLower = v.name.toLowerCase();
-                                      return v.couponId == "1774249286458" ||
-                                          (nameLower.contains("cooler") &&
-                                              (nameLower.contains("coupon") ||
-                                                  nameLower
-                                                      .contains("coupen")));
-                                    }) ??
+                                  final matches = salesmanPro.couponsDataList
+                                      .where((c) => c.couponId == v.couponId);
+                                  if (matches.isNotEmpty) {
+                                    return matches.first.couponProducts.isNotEmpty;
+                                  }
+                                  final nameLower = v.name.toLowerCase();
+                                  return v.couponId == "1774249286458" ||
+                                      (nameLower.contains("cooler") &&
+                                          (nameLower.contains("coupon") ||
+                                              nameLower.contains("coupen")));
+                                }) ??
                                     false;
 
                             if (foundCoolerPackage) {
                               try {
                                 DocumentSnapshot coolerDoc =
-                                    await FirebaseFirestore.instance
-                                        .collection('PRODUCTS')
-                                        .doc('1774249286458')
-                                        .get();
+                                await FirebaseFirestore.instance
+                                    .collection('PRODUCTS')
+                                    .doc('1774249286458')
+                                    .get();
                                 if (coolerDoc.exists) {
                                   Map<String, dynamic> data =
-                                      coolerDoc.data() as Map<String, dynamic>;
+                                  coolerDoc.data() as Map<String, dynamic>;
                                   Map<String, dynamic> regionPrices =
                                       data['PRODUCT_PRICE'] ?? {};
                                   String regionName =
                                       customerDetailsModel.region;
 
                                   if (regionPrices.containsKey(regionName)) {
-                                    dbCoolerPrice = (regionPrices[regionName]
-                                                ['PRICE'] ??
-                                            0.0)
-                                        .toDouble();
+                                    dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
                                   } else if (regionPrices.isNotEmpty) {
-                                    // Fallback to first available region price if specific region not found
-                                    dbCoolerPrice =
-                                        (regionPrices.values.first['PRICE'] ??
-                                                0.0)
-                                            .toDouble();
+                                    dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
                                   }
                                 }
                               } catch (e) {
@@ -347,9 +913,9 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
                             final totalRedeemedCouponQty =
-                                provider.selectedCoupons.fold<int>(
+                            provider.selectedCoupons.fold<int>(
                               0,
-                              (sum, c) => sum + c.redeemedCount,
+                                  (sum, c) => sum + c.redeemedCount,
                             );
 
                             final totalCount = provider.depositQuantity +
@@ -358,19 +924,15 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                             final totalWaterPrice =
                                 provider.waterPrice * totalCount;
-                            // if(totalCount>0){
                             items.add({
                               'name': 'Water',
                               'type': 'Sale',
                               'quantity': totalCount,
                               'rate': double.parse(
                                   provider.enquiryCustomerWaterPriceCt.text),
-                              // 'rate': customerDetailsModel.currentPrice.toString(),
                               'amount': totalWaterPrice.toString(),
                             });
-                            // }
 
-                            /// foc bottles
                             if (provider.approvedFocBottles > 0) {
                               items.add({
                                 'name': 'FOC Water',
@@ -381,42 +943,32 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               });
                             }
 
-                            /// Marketing foc bottles
                             if (provider.approvedMarketingFocBottles > 0) {
                               items.add({
                                 'name': 'M-FOC Water',
                                 'type': 'Facility',
-                                'quantity':
-                                    provider.approvedMarketingFocBottles,
+                                'quantity': provider.approvedMarketingFocBottles,
                                 'rate': '0.0',
                                 'amount': '0.0',
                               });
                             }
 
-                            /// Pet Bottle FOC
                             for (var p in provider.petBottleList) {
                               if (p.focCount > 0) {
-                                final focItem = {
+                                items.add({
                                   'name': '${p.productName} (FOC)',
                                   'type': 'FOC',
                                   'quantity': p.focCount,
                                   'rate': '0.0',
                                   'amount': '0.0',
-                                };
-                                items.add(focItem);
+                                });
                               }
                             }
 
-                            // -- Five Gallon Bottle Deposit --
-                            final bottle =
-                                customerDetailsModel.fiveGallonBottle;
-
+                            final bottle = customerDetailsModel.fiveGallonBottle;
                             if (bottle.deposit != 0) {
-                              final depositRate =
-                                  provider.fiveGallonBottlePrice;
-                              final depositAmount =
-                                  bottle.deposit * depositRate;
-
+                              final depositRate = provider.fiveGallonBottlePrice;
+                              final depositAmount = bottle.deposit * depositRate;
                               final depositItem = {
                                 'name': 'Five Gallon Bottle',
                                 'type': 'Deposit',
@@ -424,13 +976,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'rate': depositRate.toString(),
                                 'amount': depositAmount.toString(),
                               };
-
                               items.add(depositItem);
-                              agreementItems
-                                  .add(depositItem); // Add to agreementItems
+                              agreementItems.add(depositItem);
                             }
 
-                            // -- Five Gallon Bottle Facility --
                             int totalFacilityBottles = bottle.facility +
                                 provider.approvedFocBottles +
                                 provider.approvedMarketingFocBottles;
@@ -443,51 +992,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 'amount': '0.0',
                               });
                             }
-                            // if (bottle.facility != 0) {
-                            //   const facilityAmount = 0.0;
-                            //
-                            //   final facilityItem = {
-                            //     'name': 'Five Gallon Bottle',
-                            //     'type': 'Facility',
-                            //     'quantity': bottle.facility,
-                            //     'rate': '0.0',
-                            //     'amount': facilityAmount.toString(),
-                            //   };
-                            //
-                            //   // items.add(facilityItem);
-                            //   agreementItems
-                            //       .add(facilityItem); // Add to agreementItems
-                            // }
-                            /// foc bottle
-
-                            // if(provider.approvedFocBottles>0){
-                            //   agreementItems.add({
-                            //     'name': 'FOC Bottle',
-                            //     'type': 'Facility',
-                            //     'quantity': provider.approvedFocBottles,
-                            //     'rate': '0.0',
-                            //     'amount': '0.0',
-                            //   });
-                            // }
-                            //
-                            // /// Marketing foc bottle
-                            // if(provider.approvedMarketingFocBottles>0){
-                            //   agreementItems.add({
-                            //     'name': 'M-FOC Bottle',
-                            //     'type': 'Facility',
-                            //     'quantity': provider.approvedMarketingFocBottles,
-                            //     'rate': '0.0',
-                            //     'amount': '0.0',
-                            //   });
-                            // }
-
-                            // -- Other Products -
 
                             if (customerDetailsModel.products.isNotEmpty) {
-                              customerDetailsModel.products
-                                  .forEach((key, value) {
-                                final planType = (value.plans == 'Sale' ||
-                                        value.plans == 'Facility')
+                              customerDetailsModel.products.forEach((key, value) {
+                                final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                     ? value.plans
                                     : 'Sale';
                                 final amount = value.plans == 'Facility'
@@ -538,10 +1046,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 }
                               }
 
-                              customerDetailsModel.products
-                                  .forEach((key, value) {
-                                if (value.productCategory == "Accessories" &&
-                                    value.plans == 'Sale') {
+                              customerDetailsModel.products.forEach((key, value) {
+                                if (value.productCategory == "Accessories" && value.plans == 'Sale') {
                                   double itemRate = (value.productStatus == "COUPON_PRODUCT" && couponPriceVal > 0)
                                       ? couponPriceVal
                                       : (value.price ?? 0.0);
@@ -551,53 +1057,39 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     'type': value.plans,
                                     'quantity': value.quantity,
                                     'rate': itemRate.toString(),
-                                    'amount': (itemRate * value.quantity)
-                                        .toString(),
+                                    'amount': (itemRate * value.quantity).toString(),
                                     'productStatus': value.productStatus,
                                     'COUPON_PRICE': couponPriceVal > 0 ? couponPriceVal : null,
                                   };
-
                                   agreementItems.add(item);
                                 }
                               });
                             }
 
-                            /// Add purchased coupons
-                            final purchasedCoupons =
-                                salesmanPro.getSelectedCouponItems();
+                            final purchasedCoupons = salesmanPro.getSelectedCouponItems();
                             if (purchasedCoupons.isNotEmpty) {
                               for (var coupon in purchasedCoupons) {
-                                // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
-                                final isCoolerCoupon =
-                                    coupon.couponId == "1774249286458" ||
-                                        salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
+                                final isCoolerCoupon = coupon.couponId == "1774249286458" ||
+                                    salesmanPro.hasCoolerProductInCoupon(coupon.couponProducts);
 
-                                int qty = coupon.selectedQuantity > 0
-                                    ? coupon.selectedQuantity
-                                    : 1;
-
-                                // Use the DB-fetched cooler price if available, otherwise fallback to the selected coupon's price
-                                final double rateValue =
-                                    (isCoolerCoupon && dbCoolerPrice > 0)
-                                        ? dbCoolerPrice
-                                        : coupon.couponPrice.toDouble();
+                                int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
+                                final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0)
+                                    ? dbCoolerPrice
+                                    : coupon.couponPrice.toDouble();
                                 final double totalAmount = qty * rateValue;
 
                                 if (isCoolerCoupon) {
-                                  // 1. Add to items (Tax Invoice) using the ORIGINAL coupon name (e.g., J Coupon...)
                                   if (rateValue > 0) {
                                     items.add({
-                                      'name': coupon
-                                          .couponName, // Keep original j-coupon name here
+                                      'name': coupon.couponName,
                                       'type': 'Purchase',
                                       'rate': rateValue.toString(),
                                       'quantity': qty,
                                       'amount': totalAmount.toString(),
                                     });
 
-                                    // 2. Add to agreementItems using the "Coupon cooler" name ONLY if no COUPON_PRODUCT item was added
                                     bool hasCouponProductInAgreement = agreementItems.any(
-                                        (item) => item['productStatus'] == "COUPON_PRODUCT" || item['PRODUCT_STATUS'] == "COUPON_PRODUCT");
+                                            (item) => item['productStatus'] == "COUPON_PRODUCT" || item['PRODUCT_STATUS'] == "COUPON_PRODUCT");
                                     if (!hasCouponProductInAgreement) {
                                       agreementItems.add({
                                         'name': "Coupon cooler",
@@ -609,7 +1101,6 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     }
                                   }
                                 } else {
-                                  // Regular purchased coupons added to BOTH
                                   items.add({
                                     'name': coupon.couponName,
                                     'type': 'Purchase',
@@ -629,37 +1120,19 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               }
                             }
 
-                            print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
-
                             agreementPro.updateIndex(1);
                             agreementPro.notifyAgreementPdf(true);
 
-                            // double totalAmount = items.fold(
-                            //     0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-                            final String taxCat =
-                                customerDetailsModel.customerTaxCategory ??
-                                    "EXCLUDING";
+                            final String taxCat = customerDetailsModel.customerTaxCategory ?? "EXCLUDING";
                             double totalAmount = items
-                                .where((item) => !((item['name'] ?? '')
-                                        .toString()
-                                        .toLowerCase()
-                                        .contains('five gallon') &&
-                                    (item['type'] ?? '')
-                                            .toString()
-                                            .toLowerCase() ==
-                                        'deposit'))
+                                .where((item) => !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
                                 .fold(0.0, (price, item) {
                               double qty = (item['quantity'] is num)
                                   ? item['quantity'].toDouble()
-                                  : double.tryParse(
-                                          item['quantity'].toString()) ??
-                                      0;
-                              double rate =
-                                  double.tryParse(item['rate'].toString()) ?? 0;
-                              // double unitPrice =
-                              //     taxCat == "INCLUDING" ? rate / 1.05 : rate;
-                              double unitPrice =
-                              (taxCat == "INCLUDING" &&
+                                  : double.tryParse(item['quantity'].toString()) ?? 0;
+                              double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                              double unitPrice = (taxCat == "INCLUDING" &&
                                   (item['taxType'] ?? '').toString() != "EXCLUDING")
                                   ? rate / 1.05
                                   : rate;
@@ -667,14 +1140,13 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               double vat = gross * 0.05;
                               return price + gross + vat;
                             });
+
                             final prefs = await SharedPreferences.getInstance();
-                            String? staffPhone = prefs.getString("phoneNumber");
+                            String? staffPhone = prefs.getString("phoneNumber") ?? '';
                             String? jobRole = prefs.getString("job_role");
-                            print("jobRoleASDSDASDASD: $jobRole");
 
                             if (jobRole == "Salesman") {
                               String routeDriverId = prefs.getString('routeDriverId') ?? userId;
-                              print("routeDriverIdasfaSDFASDFASD: $routeDriverId");
                               provider.updateFiveGallonStock(
                                   loginUserId: routeDriverId,
                                   billId: "${route}_$billId",
@@ -686,55 +1158,71 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   billId: "${route}_$billId",
                                   context: context);
                             }
-                            // provider.updateFiveGallonStock(
-                            //     loginUserId: userId,
-                            //     billId: "${route}_$billId",
-                            //     context: context);
 
                             if (provider.multiQRSerialData.isNotEmpty) {
                               await provider.addScannedCouponToDb(
                                 customerId: customerDetailsModel.customerId,
                                 customerName: customerDetailsModel.customerName,
-                                customerPhone:
-                                    customerDetailsModel.customerPhone,
+                                customerPhone: customerDetailsModel.customerPhone,
                                 route: route,
                                 routeId: customerDetailsModel.routeId,
                                 region: customerDetailsModel.region,
                                 regionId: customerDetailsModel.regionId,
                                 saleDate: DateTime.now().toString(),
-                                saleDateMilli:
-                                    DateTime.now().millisecondsSinceEpoch,
+                                saleDateMilli: DateTime.now().millisecondsSinceEpoch,
                               );
                             }
-                            print("agremenettffffff");
-                            print("ITEMS CHECK: $items");
-                            callNextReplacement(
-                              AgreementReceiptScreenSE(
-                                customerData: customerDetailsModel,
-                                items: items,
-                                totalAmount: totalAmount,
-                                userId: userId,
-                                userName: userName,
-                                userPhone: userPhone,
-                                region: region,
-                                regionId: regionId,
-                                route: route,
-                                loginUserType: '',
-                                docId: billId,
-                                staffPhone: staffPhone!,
-                                agreementItems: agreementItems,
-                                agreementId: agreementId,
-                              ),
-                              context,
-                            );
+
+
+                            if (context.mounted) {
+                              Navigator.of(context, rootNavigator: true).pop();
+                            }
+
+
+                            if (context.mounted) {
+                              callNextReplacement(
+                                AgreementReceiptScreenSE(
+                                  customerData: customerDetailsModel,
+                                  items: items,
+                                  totalAmount: totalAmount,
+                                  userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  region: region,
+                                  regionId: regionId,
+                                  route: route,
+                                  loginUserType: '',
+                                  docId: billId,
+                                  staffPhone: staffPhone,
+                                  agreementItems: agreementItems,
+                                  agreementId: agreementId,
+                                ),
+                                context,
+                              );
+                            }
                           } else {
+                            if (context.mounted) {
+                              Navigator.of(context, rootNavigator: true).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Customer details not found. Please retry.'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        } catch (e, st) {
+                          print("❌ [OTP ERROR] $e\n$st");
+                          if (context.mounted) {
+                            Navigator.of(context, rootNavigator: true).pop();
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text('Customer details not found')),
+                              SnackBar(
+                                content: Text('Error completing agreement: $e'),
+                                backgroundColor: Colors.red,
+                              ),
                             );
                           }
-                        });
-
+                        }
 
                         salesmanPro.isResendOtpLoader(false);
                       }

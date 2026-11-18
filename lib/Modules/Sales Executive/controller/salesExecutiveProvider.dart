@@ -9019,7 +9019,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     salesMap["CUSTOMER_TYPE"] = customerTypeResolved;
 
-    await db.collection("CUSTOMERS").doc(customerDocId).update(customerUpdates);
+    // await db.collection("CUSTOMERS").doc(customerDocId).update(customerUpdates);
+    await db.collection("CUSTOMERS").doc(customerDocId).set(customerUpdates, SetOptions(merge: true));
     await db
         .collection("BILLS")
         .doc("${customerData.route}_$documentId")
