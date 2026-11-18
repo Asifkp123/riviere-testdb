@@ -146,6 +146,19 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return false;
   }
 
+  /// Returns all inspections belonging to the regions assigned to the logged-in Fleet Manager.
+  /// If assignedRegions is empty (or not yet loaded), falls back to all inspections.
+  List<DailyRouteInspectionModel> get assignedInspections {
+    if (_assignedRegions.isEmpty) return _allInspections;
+    final assignedSet = _assignedRegions
+        .map((r) => r.trim().toLowerCase())
+        .where((r) => r.isNotEmpty)
+        .toSet();
+    return _allInspections.where((item) {
+      return assignedSet.contains(item.region.trim().toLowerCase());
+    }).toList();
+  }
+
   /// Base filtered inspections (matching search, region, and date; ignoring status tab).
   /// Used to compute badge count indicators for "All", "Pending", and "Completed" tabs.
   List<DailyRouteInspectionModel> get baseFilteredInspections {
@@ -158,11 +171,26 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           item.vehicleNumber.toLowerCase().contains(q) ||
           item.staffName.toLowerCase().contains(q);
 
-      // 2. Region Filter
-      final matchesRegion = _selectedRegion == null ||
-          _selectedRegion == "All" ||
-          _selectedRegion!.isEmpty ||
-          item.region.toLowerCase() == _selectedRegion!.toLowerCase();
+      // 2. Region Filter:
+      // When a specific region is selected, filter by that region.
+      // When "All" is selected (or null), filter to show all regions assigned to the logged-in Fleet Manager.
+      bool matchesRegion;
+      if (_selectedRegion != null &&
+          _selectedRegion != "All" &&
+          _selectedRegion!.trim().isNotEmpty) {
+        matchesRegion = item.region.trim().toLowerCase() ==
+            _selectedRegion!.trim().toLowerCase();
+      } else {
+        if (_assignedRegions.isNotEmpty) {
+          final assignedSet = _assignedRegions
+              .map((r) => r.trim().toLowerCase())
+              .where((r) => r.isNotEmpty)
+              .toSet();
+          matchesRegion = assignedSet.contains(item.region.trim().toLowerCase());
+        } else {
+          matchesRegion = true;
+        }
+      }
 
       // 3. Date Filter
       final matchesDate = _selectedDate == null ||
@@ -228,19 +256,19 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   int get totalDriversCount =>
       _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
 
-  /// Count of pending inspections for today
+  /// Count of pending inspections for today across all assigned regions
   int get pendingTodayCount {
     final now = DateTime.now();
-    final todayInspections = _allInspections.where((e) => _isDateMatching(e, now));
+    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
     return todayInspections
         .where((e) => e.status.trim().toLowerCase() == "pending")
         .length;
   }
 
-  /// Total reported faults (failed checks) for today
+  /// Total reported faults (failed checks) for today across all assigned regions
   int get reportedFaultsTodayCount {
     final now = DateTime.now();
-    final todayInspections = _allInspections.where((e) => _isDateMatching(e, now));
+    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
     int faults = 0;
     for (final item in todayInspections) {
       faults += item.failedCount;
@@ -254,10 +282,10 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return faults;
   }
 
-  /// Inspections where driver left additional notes or comments
+  /// Inspections where driver left additional notes or comments across all assigned regions
   int get extraCommentsCount {
     int count = 0;
-    for (final item in _allInspections) {
+    for (final item in assignedInspections) {
       final hasNote = item.fleetCheckItems
           .any((check) => check.driverNote.trim().isNotEmpty);
       if (hasNote) count++;
