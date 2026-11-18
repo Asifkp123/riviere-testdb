@@ -1,0 +1,707 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../Driver/Provider/authProviderForDriver.dart';
+import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
+import '../../fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
+import '../Models/driver_inspection_model.dart';
+import 'widgets/checklist_item_card_widget.dart';
+import 'widgets/image_preview_dialog.dart';
+import 'widgets/inspection_start_card_widget.dart';
+import 'widgets/inspection_summary_bar_widget.dart';
+
+export '../Controllers/driver_inspection_provider.dart';
+export '../Models/driver_inspection_model.dart';
+
+class DriverInspectionScreen extends StatefulWidget {
+  final String driverName;
+  final String? driverId;
+  final String? driverPhone;
+  final String? driverRouteNumber;
+  final String? driverRegionId;
+  final String? driverRegion;
+  final String? staffDesignation;
+  final String? userRouteId;
+  final String? vehicleNumber;
+  final Future<void> Function(Map<String, dynamic> data)? onSubmit;
+
+  const DriverInspectionScreen({
+    super.key,
+    this.driverName = '',
+    this.driverId,
+    this.driverPhone,
+    this.driverRouteNumber,
+    this.driverRegionId,
+    this.driverRegion,
+    this.staffDesignation,
+    this.userRouteId,
+    this.vehicleNumber,
+    this.onSubmit,
+  });
+
+  @override
+  State<DriverInspectionScreen> createState() => _DriverInspectionScreenState();
+}
+
+// Backward compatibility aliases
+// ignore: camel_case_types
+typedef driver_inspection_screen = DriverInspectionScreen;
+typedef DriverHomeScreen = DriverInspectionScreen;
+
+class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
+  // Step 0: Start Inspection Card
+  // Step 1: Inspection Checklist
+  int _currentStep = 0;
+
+  final TextEditingController _vehiclePlateController =
+      TextEditingController();
+  final TextEditingController _driverNameController = TextEditingController();
+
+  final Map<String, String> _itemStatus = {}; // 'Pass' or 'Fail'
+  final Map<String, TextEditingController> _defectNotes = {};
+  final Map<String, XFile> _defectPhotos = {};
+
+  final ImagePicker _imagePicker = ImagePicker();
+  final FleetManagerChecklistService _checklistService =
+      FleetManagerChecklistService();
+
+  List<FleetChecklistModel> _checklistItems = [];
+  bool _isLoadingChecklist = true;
+  String? _checklistError;
+
+  bool _isSubmitting = false;
+
+  DateTime get _uaeNow =>
+      DateTime.now().toUtc().add(const Duration(hours: 4));
+
+  String get _todayUaeDate => DateFormat('dd/MM/yyyy').format(_uaeNow);
+
+  String get _displayDate => DateFormat('EEEE, dd/MM/yyyy').format(_uaeNow);
+
+  String get _dayOfWeek => DateFormat('EEEE').format(_uaeNow);
+
+  String? _inspectionId;
+
+  int get _passedCount =>
+      _itemStatus.values.where((status) => status == 'Pass').length;
+
+  int get _failedCount =>
+      _itemStatus.values.where((status) => status == 'Fail').length;
+
+  @override
+  void initState() {
+    super.initState();
+    _initPrefilledData();
+    _fetchChecklistItems();
+  }
+
+  @override
+  void dispose() {
+    _vehiclePlateController.dispose();
+    _driverNameController.dispose();
+    for (final controller in _defectNotes.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _initPrefilledData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final prefilledName = widget.driverName.isNotEmpty
+        ? widget.driverName
+        : (prefs.getString('userName') ?? '');
+    final prefilledVehicle = widget.vehicleNumber ??
+        prefs.getString('vehicle_number') ??
+        prefs.getString('VEHICLE_NUMBER') ??
+        '';
+
+    if (_driverNameController.text.isEmpty && prefilledName.isNotEmpty) {
+      _driverNameController.text = prefilledName;
+    }
+    if (_vehiclePlateController.text.isEmpty && prefilledVehicle.isNotEmpty) {
+      _vehiclePlateController.text = prefilledVehicle;
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _fetchChecklistItems() async {
+    setState(() {
+      _isLoadingChecklist = true;
+      _checklistError = null;
+    });
+
+    try {
+      final items = await _checklistService.fetchChecklist();
+      items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      if (mounted) {
+        setState(() {
+          _checklistItems = items;
+          _isLoadingChecklist = false;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error fetching FLEET_CHECKLIST_ITEMS items: $e");
+      if (mounted) {
+        setState(() {
+          _checklistError = e.toString();
+          _isLoadingChecklist = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _onStartInspectionTapped() async {
+    final plate = _vehiclePlateController.text.trim();
+    final name = _driverNameController.text.trim();
+
+    if (plate.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter your vehicle plate number to begin'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter driver name'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('vehicle_number', plate);
+
+    final uniqueId = DateTime.now().millisecondsSinceEpoch.toString();
+    _inspectionId = uniqueId;
+
+    final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
+    final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
+    final routeId = widget.userRouteId ??
+        prefs.getString('driverrouteId') ??
+        prefs.getString('routeId') ??
+        '';
+    final region = widget.driverRegion ?? prefs.getString('region') ?? '';
+    final nowTimestamp = Timestamp.now();
+
+    // Create initial inspection record with status = 'Pending'
+    final pendingModel = DriverInspectionModel(
+      id: uniqueId,
+      route: route,
+      routeId: routeId,
+      region: region,
+      day: _dayOfWeek,
+      status: 'Pending',
+      staffName: name,
+      staffId: staffId,
+      vehicleNumber: plate,
+      passedCount: 0,
+      failedCount: 0,
+      fleetCheckItems: const [],
+      createdAt: nowTimestamp,
+      updatedAt: nowTimestamp,
+      inspectionDate: _todayUaeDate,
+    );
+
+    FirebaseFirestore.instance
+        .collection('DAILY_ROUTE_INSPECTION')
+        .doc(uniqueId)
+        .set(pendingModel.toMap())
+        .catchError((e) {
+      debugPrint("Error creating pending inspection in DAILY_ROUTE_INSPECTION: $e");
+    });
+
+    if (mounted) {
+      setState(() {
+        _currentStep = 1;
+      });
+    }
+  }
+
+  Future<void> _pickDefectPhoto(String itemId) async {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: whiteFFFF,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Add Defect Photo',
+                  style: GoogleFonts.poppins(
+                    fontSize: font16,
+                    fontWeight: wt600,
+                    color: black1111,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(Icons.camera_alt, color: blue4E9E),
+                  title: Text(
+                    'Take a Photo',
+                    style: GoogleFonts.poppins(
+                      fontSize: font14,
+                      fontWeight: wt500,
+                      color: black1111,
+                    ),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final photo = await _imagePicker.pickImage(
+                      source: ImageSource.camera,
+                      maxWidth: 1200,
+                      maxHeight: 1200,
+                      imageQuality: 80,
+                    );
+                    if (photo != null && mounted) {
+                      setState(() {
+                        _defectPhotos[itemId] = photo;
+                      });
+                    }
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library, color: blue4E9E),
+                  title: Text(
+                    'Choose from Gallery',
+                    style: GoogleFonts.poppins(
+                      fontSize: font14,
+                      fontWeight: wt500,
+                      color: black1111,
+                    ),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final photo = await _imagePicker.pickImage(
+                      source: ImageSource.gallery,
+                      maxWidth: 1200,
+                      maxHeight: 1200,
+                      imageQuality: 80,
+                    );
+                    if (photo != null && mounted) {
+                      setState(() {
+                        _defectPhotos[itemId] = photo;
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _submitInspection() async {
+    if (_isSubmitting) return;
+
+    if (_checklistItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No checklist items found to submit'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final unanswered = _checklistItems
+        .where((item) => !_itemStatus.containsKey(item.itemId))
+        .toList();
+
+    if (unanswered.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please complete all inspection items (${unanswered.length} remaining)',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final uniqueId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
+
+      final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
+      final driverName = _driverNameController.text.trim();
+      final vehiclePlate = _vehiclePlateController.text.trim();
+      final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
+      final routeId = widget.userRouteId ??
+          prefs.getString('driverrouteId') ??
+          prefs.getString('routeId') ??
+          '';
+      final region = widget.driverRegion ?? prefs.getString('region') ?? '';
+
+      final nowTimestamp = Timestamp.now();
+      final List<FleetCheckItem> checkItems = [];
+
+      for (final item in _checklistItems) {
+        final status = _itemStatus[item.itemId] ?? 'Pass';
+        final note = _defectNotes[item.itemId]?.text.trim() ?? '';
+        String photoUrl = '';
+
+        if (status == 'Fail' && _defectPhotos.containsKey(item.itemId)) {
+          final xFile = _defectPhotos[item.itemId]!;
+          try {
+            final storageRef = FirebaseStorage.instance
+                .ref()
+                .child('DAILY_ROUTE_INSPECTION')
+                .child(uniqueId)
+                .child('${item.itemId}.jpg');
+
+            final bytes = await xFile.readAsBytes();
+            final uploadTask = await storageRef.putData(
+              bytes,
+              SettableMetadata(contentType: 'image/jpeg'),
+            );
+            photoUrl = await uploadTask.ref.getDownloadURL();
+          } catch (e) {
+            debugPrint("Error uploading photo for item ${item.itemId}: $e");
+          }
+        }
+
+        checkItems.add(
+          FleetCheckItem(
+            itemId: item.itemId,
+            title: item.title,
+            status: status,
+            photo: photoUrl,
+            submittedTime: nowTimestamp,
+            driverNote: note,
+          ),
+        );
+      }
+
+      final inspectionModel = DriverInspectionModel(
+        id: uniqueId,
+        route: route,
+        routeId: routeId,
+        region: region,
+        day: _dayOfWeek,
+        status: 'Completed',
+        staffName: driverName,
+        staffId: staffId,
+        vehicleNumber: vehiclePlate,
+        passedCount: _passedCount,
+        failedCount: _failedCount,
+        fleetCheckItems: checkItems,
+        createdAt: nowTimestamp,
+        updatedAt: nowTimestamp,
+        inspectionDate: _todayUaeDate,
+      );
+
+      final inspectionPayload = inspectionModel.toMap();
+
+      // 1. Save to DAILY_ROUTE_INSPECTION
+      await FirebaseFirestore.instance
+          .collection('DAILY_ROUTE_INSPECTION')
+          .doc(uniqueId)
+          .set(inspectionPayload);
+
+      // 2. Update STAFF_DETAILS
+      if (staffId.isNotEmpty) {
+        await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .doc(staffId)
+            .update({
+          'VEHICLE_INSPECTION': true,
+          'INSPECTION_DATE': _todayUaeDate,
+        });
+      }
+
+      // Persist vehicle number locally
+      await prefs.setString('vehicle_number', vehiclePlate);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vehicle inspection submitted successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      if (widget.onSubmit != null) {
+        await widget.onSubmit!(inspectionPayload);
+      } else {
+        await _navigateToDriverHome();
+      }
+    } catch (e) {
+      debugPrint("Error submitting inspection: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Submission failed: $e. Please retry.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+  }
+
+  Future<void> _navigateToDriverHome() async {
+    final prefs = await SharedPreferences.getInstance();
+    final driverId = widget.driverId ?? prefs.getString('userId') ?? '';
+    final driverName = _driverNameController.text.trim().isNotEmpty
+        ? _driverNameController.text.trim()
+        : (widget.driverName.isNotEmpty
+            ? widget.driverName
+            : (prefs.getString('userName') ?? ''));
+    final driverPhone = widget.driverPhone ??
+        prefs.getString('phoneNumber') ??
+        prefs.getString('commonPhoneNumber') ??
+        '';
+    final driverRouteNumber =
+        widget.driverRouteNumber ?? prefs.getString('route') ?? '';
+    final driverRegionId =
+        widget.driverRegionId ?? prefs.getString('regionId') ?? '';
+    final driverRegion =
+        widget.driverRegion ?? prefs.getString('region') ?? '';
+    final staffDesignation =
+        widget.staffDesignation ?? prefs.getString('job_role') ?? 'Driver';
+    final userRouteId = widget.userRouteId ??
+        prefs.getString('driverrouteId') ??
+        prefs.getString('routeId') ??
+        '';
+
+    if (!mounted) return;
+
+    if (driverPhone.isNotEmpty) {
+      try {
+        final driverAuthPro =
+            Provider.of<AuthProviderForDriver>(context, listen: false);
+        await driverAuthPro.userAuthorizedForDriver(
+          driverPhone,
+          'DRIVER',
+          context,
+        );
+        return;
+      } catch (e) {
+        debugPrint("Error in userAuthorizedForDriver post-inspection: $e");
+      }
+    }
+
+    if (!mounted) return;
+    pushAndRemoveUntil(
+      NavBarScreen_Driver(
+        userName: driverName,
+        userId: driverId,
+        userPhone: driverPhone,
+        userRouteNumber: driverRouteNumber,
+        userRegionId: driverRegionId,
+        userRegion: driverRegion,
+        userDesignation: staffDesignation,
+        userRouteId: userRouteId,
+      ),
+      context,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xffF8FAFC),
+      appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: whiteFFFF,
+        elevation: 0,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        leading: _currentStep == 1
+            ? IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: black1111,
+                  size: 20,
+                ),
+                onPressed: () => setState(() => _currentStep = 0),
+              )
+            : null,
+        title: Text(
+          _currentStep == 0
+              ? 'Daily Vehicle Inspection'
+              : 'Pre-Trip Checklist',
+          style: GoogleFonts.poppins(
+            fontSize: font16,
+            fontWeight: wt600,
+            color: black1111,
+          ),
+        ),
+      ),
+      body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
+      bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
+          ? InspectionSummaryBarWidget(
+              totalItems: _checklistItems.length,
+              passedCount: _passedCount,
+              failedCount: _failedCount,
+              isSubmitting: _isSubmitting,
+              onSubmit: _submitInspection,
+            )
+          : null,
+    );
+  }
+
+  Widget _buildStartStep() {
+    return InspectionStartCardWidget(
+      vehiclePlateController: _vehiclePlateController,
+      driverNameController: _driverNameController,
+      onStartInspection: _onStartInspectionTapped,
+      displayDate: _displayDate,
+    );
+  }
+
+  Widget _buildChecklistStep() {
+    if (_isLoadingChecklist) {
+      return const Center(
+        child: CircularProgressIndicator(
+          valueColor: AlwaysStoppedAnimation<Color>(blue4E9E),
+        ),
+      );
+    }
+
+    if (_checklistError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: Color(0xffDC2626),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Failed to load checklist',
+                style: GoogleFonts.poppins(
+                  fontSize: font16,
+                  fontWeight: wt600,
+                  color: black1111,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _checklistError!,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  fontSize: font13,
+                  color: grey5A5A,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: _fetchChecklistItems,
+                icon: const Icon(Icons.refresh, color: whiteFFFF, size: 18),
+                label: Text(
+                  'Retry',
+                  style: GoogleFonts.poppins(
+                    fontSize: font14,
+                    fontWeight: wt500,
+                    color: whiteFFFF,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue4E9E,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_checklistItems.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.checklist_rounded,
+              size: 48,
+              color: grey8080,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No checklist items configured',
+              style: GoogleFonts.poppins(
+                fontSize: font15,
+                fontWeight: wt500,
+                color: grey5A5A,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      itemCount: _checklistItems.length,
+      itemBuilder: (context, index) {
+        final item = _checklistItems[index];
+        _defectNotes.putIfAbsent(
+          item.itemId,
+          () => TextEditingController(),
+        );
+
+        return ChecklistItemCardWidget(
+          item: item,
+          index: index,
+          status: _itemStatus[item.itemId],
+          onStatusChanged: (newStatus) {
+            setState(() {
+              _itemStatus[item.itemId] = newStatus;
+            });
+          },
+          defectNoteController: _defectNotes[item.itemId]!,
+          defectPhoto: _defectPhotos[item.itemId],
+          onAddPhoto: () => _pickDefectPhoto(item.itemId),
+          onRemovePhoto: () {
+            setState(() {
+              _defectPhotos.remove(item.itemId);
+            });
+          },
+          onViewPhoto: (photoUrl) {
+            ImagePreviewDialog.show(context, photoUrl);
+          },
+        );
+      },
+    );
+  }
+}

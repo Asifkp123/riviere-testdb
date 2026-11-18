@@ -33,11 +33,11 @@ class _SidebarForBMState extends State<SidebarForBM> {
   }
 
   Widget _buildSidebarImage(String imageStr) {
-    if (imageStr.isNotEmpty) {
-      String finalUrl = imageStr;
-      if (kIsWeb && finalUrl.startsWith('http') && !finalUrl.contains('cors-anywhere')) {
-        finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
-      }
+    String finalUrl = imageStr;
+    if (finalUrl.contains('cors-anywhere-master-wyynhb4exq-uc.a.run.app/')) {
+      finalUrl = finalUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', '');
+    }
+    if (finalUrl.isNotEmpty && finalUrl.startsWith('http')) {
       return SizedBox(
         width: 40,
         height: 40,

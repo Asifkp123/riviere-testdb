@@ -229,7 +229,7 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
                                   child: CachedNetworkImage(
-                                    imageUrl: "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${addValue.editingCouponImageUrl}",
+                                    imageUrl: addValue.editingCouponImageUrl.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                     height: 250,
                                     width: 250,
                                     fit: BoxFit.contain,
@@ -1263,7 +1263,7 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(6),
                                       child: Image.network(
-                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${product['PRODUCT_IMAGE'] ?? ''}",
+                                        (product['PRODUCT_IMAGE'] ?? '').toString().replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                         width: 40,
                                         height: 40,
                                         fit: BoxFit.cover,

@@ -19,8 +19,6 @@ class SplashScreenForRiviere extends StatefulWidget {
 }
 
 class _SplashScreenForRiviereState extends State<SplashScreenForRiviere> {
-  @override
-
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();

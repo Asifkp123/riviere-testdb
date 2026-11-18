@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
+import 'package:riviere/Modules/Riviere/Controllers/driver_inspection_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/splash_screen_fleet_manager.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
@@ -480,6 +481,7 @@ void main() async {
       create: (context) => SalesManagerReportProvider(),
     ),
     ChangeNotifierProvider(create: (context) => AuthProviderForRiviere()),
+    ChangeNotifierProvider(create: (context) => DriverInspectionProvider()),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForAdmin(),
     ),
@@ -745,14 +747,14 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
-            // home: SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoopScreen(),
 
             //   home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: const SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home:const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
@@ -775,8 +777,8 @@ class _MyAppState extends State<MyApp> {
             // home:StockSalesReportPage(),
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
-            // home: const ConsumptionAddingPortalView(), // bdadasdd
-            //  home: SplashScreenFleetManager(),
+            // home: const ConsumptionAddingPortalView(), // bdadasd
+             home: SplashScreenFleetManager(),
           );
         });
   }

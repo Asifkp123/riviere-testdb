@@ -5,7 +5,7 @@ import 'package:riviere/Modules/fleet_manager/checklist/models/fleet_checklist_m
 import 'package:riviere/Modules/fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
 
 /// Provider managing checklist items state, listening to live Firestore updates,
-/// and executing add, edit, and soft-delete operations for Fleet Manager.
+/// and executing add, edit, and delete operations for Fleet Manager.
 class FleetManagerChecklistProvider with ChangeNotifier {
   final FleetManagerChecklistService _service;
   StreamSubscription<List<FleetChecklistModel>>? _subscription;
@@ -66,7 +66,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
         notifyListeners();
       },
       onError: (error) {
-        debugPrint("Error listening to FLEET_CHECKLIST stream: $error");
+        debugPrint("Error listening to FLEET_CHECKLIST_ITEMS stream: $error");
         _errorMessage = error.toString();
         _isLoading = false;
         notifyListeners();
@@ -151,7 +151,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
     }
   }
 
-  /// Soft deletes a checklist item by setting IS_DELETE = true
+  /// Deletes a checklist item from Firestore
   Future<bool> deleteItem(String itemId) async {
     _isSaving = true;
     notifyListeners();

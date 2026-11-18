@@ -17,6 +17,8 @@ class FleetManagerFilterWidget extends StatefulWidget {
   final int totalCount;
   final int pendingCount;
   final int completedCount;
+  final int failedCount;
+  final int extraCommentsCount;
 
   // Region filter props (optional overrides; if omitted, provider state is used)
   final List<String>? regions;
@@ -38,6 +40,8 @@ class FleetManagerFilterWidget extends StatefulWidget {
     this.totalCount = 128,
     this.pendingCount = 36,
     this.completedCount = 92,
+    this.failedCount = 0,
+    this.extraCommentsCount = 0,
     this.regions,
     this.selectedRegion,
     this.onRegionChanged,
@@ -382,7 +386,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
 
             const SizedBox(height: 20),
 
-            // Status Tabs: All, Pending, Completed (Horizontally scrollable if needed)
+            // Status Tabs: All, Pending, Completed, Failed Inspections, Extra Comments
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
@@ -393,6 +397,10 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                   _buildStatusTab("Pending", widget.pendingCount),
                   const SizedBox(width: 10),
                   _buildStatusTab("Completed", widget.completedCount),
+                  const SizedBox(width: 10),
+                  _buildStatusTab("Failed Inspections", widget.failedCount),
+                  const SizedBox(width: 10),
+                  _buildStatusTab("Extra Comments", widget.extraCommentsCount),
                 ],
               ),
             ),

@@ -2929,7 +2929,7 @@ Widget _buildCategory(
                               border: Border.all(color: Colors.black26),
                               borderRadius: BorderRadius.circular(15)),
                           child: Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}",
+                              item.productImage.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                               width: 30,
                               height: 30,
                             errorBuilder: (context, error, stackTrace) {
@@ -3045,7 +3045,7 @@ Widget _buildCategoryForCoupon(
                               border: Border.all(color: Colors.black26),
                               borderRadius: BorderRadius.circular(15)),
                           child: Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
+                              item.couponImage.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                               width: 30,
                               height: 30,
                             errorBuilder: (context, error, stackTrace) {

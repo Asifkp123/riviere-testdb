@@ -127,7 +127,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(30),
                                   child: Image.network(
-                                    "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staffValue.staffImageUrl!}" ,
+                                    staffValue.staffImageUrl!.replaceAll('https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/', ''),
                                     width: 120,
                                     height: 120,
                                     fit: BoxFit.cover,

@@ -29,6 +29,7 @@ import '../../Service Technician/controllers/authProviderForServiceTechnician.da
 import '../../Store Operator/Provider/authProviderForStoreOperator.dart';
 import '../Views/loginScreenForRiviere.dart';
 import '../Views/otpVerificationForRiviere.dart';
+import '../Views/driver_inspection_screen.dart';
 
 class AuthProviderForRiviere with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -309,7 +310,7 @@ class AuthProviderForRiviere with ChangeNotifier {
 
       case "Driver":
         prefs.setString('commonPhoneNumber', phoneNumber);
-          FirestoreLogger.I.setLocalContext(
+        FirestoreLogger.I.setLocalContext(
           moduleName: 'Driver',
           screenName: 'Driver Home Screen',
         );
@@ -322,7 +323,11 @@ class AuthProviderForRiviere with ChangeNotifier {
           region: prefs.getString('region'),
           deviceInfo: 'Mobile',
         );
-        await driverAuthPro.userAuthorizedForDriver(phoneNumber,'DRIVER', context);
+        // call inspection method after authorize driver for daily vehicle inspection
+        await checkVehicleInspection(
+          context: context,
+          staffId: staffDoc.id,
+        );
         break;
 
       case "Sales Executive":

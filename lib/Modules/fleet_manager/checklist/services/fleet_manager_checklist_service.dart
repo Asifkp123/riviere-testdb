@@ -7,7 +7,7 @@ import 'package:riviere/Modules/fleet_manager/checklist/models/fleet_checklist_m
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service class handling Firestore & Firebase Storage operations
-/// for the FLEET_CHECKLIST and FLEET_CHECKLIST_DELETED collections.
+/// for the FLEET_CHECKLIST_ITEMS collection.
 class FleetManagerChecklistService {
   final FirebaseFirestore _db;
   final FirebaseStorage _storage;
@@ -18,8 +18,7 @@ class FleetManagerChecklistService {
   })  : _db = firestore ?? FirebaseFirestore.instance,
         _storage = storage ?? FirebaseStorage.instance;
 
-  static const String collectionName = 'FLEET_CHECKLIST';
-  static const String deletedCollectionName = 'FLEET_CHECKLIST_DELETED';
+  static const String collectionName = 'FLEET_CHECKLIST_ITEMS';
 
   /// Returns a real-time stream of checklist items sorted by SORT_ORDER.
   Stream<List<FleetChecklistModel>> streamChecklist() {
@@ -124,7 +123,7 @@ class FleetManagerChecklistService {
     }
   }
 
-  /// Adds a new checklist item to FLEET_CHECKLIST.
+  /// Adds a new checklist item to FLEET_CHECKLIST_ITEMS.
   /// Generates ITEM_ID using DateTime.now().millisecondsSinceEpoch.toString()
   Future<void> addChecklistItem({
     required String title,
@@ -220,32 +219,10 @@ class FleetManagerChecklistService {
     }
   }
 
-  /// Deletes a checklist item:
-  /// Copies the record to FLEET_CHECKLIST_DELETED with deletion metadata,
-  /// and deletes the active document from FLEET_CHECKLIST.
+  /// Deletes a checklist item directly from FLEET_CHECKLIST_ITEMS.
   Future<void> deleteChecklistItem({required String itemId}) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String jobRole = prefs.getString('job_role') ?? "";
-      final String userName = prefs.getString('userName') ?? '';
-      final String userId = prefs.getString('userId') ?? '';
-
-      final docRef = _db.collection(collectionName).doc(itemId);
-      final docSnap = await docRef.get();
-
-      if (docSnap.exists && docSnap.data() != null) {
-        final data = Map<String, dynamic>.from(docSnap.data()!);
-        data['DELETED_TIME'] = FieldValue.serverTimestamp();
-        data['DELETED_BY'] = jobRole;
-        data['DELETED_BY_NAME'] = userName;
-        data['DELETED_BY_ID'] = userId;
-
-        // Save into FLEET_CHECKLIST_DELETED
-        await _db.collection(deletedCollectionName).doc(itemId).set(data);
-      }
-
-      // Delete from active FLEET_CHECKLIST
-      await docRef.delete();
+      await _db.collection(collectionName).doc(itemId).delete();
     } catch (e) {
       debugPrint("Error deleting checklist item $itemId: $e");
       rethrow;

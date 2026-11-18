@@ -67,80 +67,100 @@ class SidebarForAdmin extends StatelessWidget {
               children: [
                 Column(
                   children: [
-                   Consumer<AdminProfileProvider>(
-                        builder: (context, profileProvider, child) {
-                          final profile = profileProvider.profileModel;
-                          final displayName =
-                              (profile != null && profile.displayName.isNotEmpty)
-                                  ? profile.displayName
-                                  : (adminName.isNotEmpty ? adminName : 'Admin');
-                          final designation =
-                              (profile != null && profile.designation.isNotEmpty)
-                                  ? profile.designation
-                                  : 'Admin';
-                          final imageStr = profile?.imageStr ?? '';
-
-                          ImageProvider avatarImage;
-                          String finalUrl = imageStr;
-                          if (finalUrl.isNotEmpty && finalUrl.startsWith('http')) {
-                            if (kIsWeb && !finalUrl.contains('cors-anywhere')) {
-                              finalUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$finalUrl';
-                            }
-                            avatarImage = NetworkImage(finalUrl);
-                          } else {
-                            avatarImage = const AssetImage('assets/person.png');
-                          }
-
-                          return InkWell(
-                            onTap: () {
-                              sidebarProvider.setSelectedIndex(30);
-                            },
-                            child: Container(
-                              width: 250,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: sidebarProvider.selectedIndex == 30
-                                    ? blueF3FF
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
-                                border: sidebarProvider.selectedIndex == 30
-                                    ? Border.all(color: blue3F9D.withOpacity(0.4))
-                                    : null,
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: Colors.white,
-                                    backgroundImage: avatarImage,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: displayName,
-                                        fontSize: font14,
-                                        color: blue3F9D,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: designation,
-                                        fontSize: font14,
-                                        color: grey5454,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
+                    Consumer<AdminProfileProvider>(
+                      builder: (context, profileProvider, child) {
+                        final profile = profileProvider.profileModel;
+                        final displayName =
+                            (profile != null && profile.displayName.isNotEmpty)
+                                ? profile.displayName
+                                : (adminName.isNotEmpty ? adminName : 'Admin');
+                        final designation =
+                            (profile != null && profile.designation.isNotEmpty)
+                                ? profile.designation
+                                : 'Admin';
+                        final imageStr = profile?.imageStr ?? '';
+                        String finalUrl = imageStr;
+                        if (finalUrl.contains(
+                            'cors-anywhere-master-wyynhb4exq-uc.a.run.app/')) {
+                          finalUrl = finalUrl.replaceAll(
+                            'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/',
+                            '',
                           );
-                        },
-                      ),
+                        }
+
+                        return InkWell(
+                          onTap: () {
+                            sidebarProvider.setSelectedIndex(30);
+                          },
+                          child: Container(
+                            width: 250,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sidebarProvider.selectedIndex == 30
+                                  ? blueF3FF
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                              border: sidebarProvider.selectedIndex == 30
+                                  ? Border.all(color: blue3F9D.withOpacity(0.4))
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: Colors.white,
+                                  child: ClipOval(
+                                    child: (finalUrl.isNotEmpty &&
+                                            finalUrl.startsWith('http'))
+                                        ? Image.network(
+                                            finalUrl,
+                                            width: 40,
+                                            height: 40,
+                                            fit: BoxFit.cover,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Image.asset(
+                                              'assets/person.png',
+                                              width: 40,
+                                              height: 40,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        : Image.asset(
+                                            'assets/person.png',
+                                            width: 40,
+                                            height: 40,
+                                            fit: BoxFit.cover,
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: displayName,
+                                      fontSize: font14,
+                                      color: blue3F9D,
+                                      fontweight: wt600,
+                                    ),
+                                    Text_Widget(
+                                      text: designation,
+                                      fontSize: font14,
+                                      color: grey5454,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                     FutureBuilder<DataSnapshot>(
                       future: FirebaseDatabase.instance
                           .ref()
@@ -242,12 +262,14 @@ class SidebarForAdmin extends StatelessWidget {
                         executiveQuery: adminWebProvider.selectedExecutive,
                         toDate: adminWebProvider.toEnquiryDate,
                         statusQuery: adminProvider.selectedSameCustomerStatus,
-                        queryText: adminProvider.searchSameCustomerController.text,
+                        queryText:
+                            adminProvider.searchSameCustomerController.text,
                         regionQuery: adminProvider.selectedCity,
                         fromDate: adminWebProvider.fromEnquiryDate,
-                        routeQuery: adminProvider.selectedRouteNoForReport != "Route"
-                            ? adminProvider.selectedRouteNoForReport
-                            : null,
+                        routeQuery:
+                            adminProvider.selectedRouteNoForReport != "Route"
+                                ? adminProvider.selectedRouteNoForReport
+                                : null,
                       );
                     },
                   );
@@ -329,8 +351,7 @@ class SidebarForAdmin extends StatelessWidget {
                     sidebarProvider.setSelectedIndex(9);
                     adminProvider.showAddCustomer = false;
                     adminProvider.refreshCustomerReport();
-                  }
-                  ),
+                  }),
             if (adminProvider.canView('reports'))
               SidebarItemForAdmin(
                 unselectedicon: "assets/adminImages/report.png",
@@ -734,7 +755,6 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
                 adminProvider.fetchAllRegions();
-
               },
             ),
             IconSidebarItemForAdmin(
@@ -782,7 +802,6 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.getComplaintCategory();
               },
             ),
-
             if (adminProvider.canView('region'))
               IconSidebarItemForAdmin(
                 unselectedicon: "assets/web/adminImages/addregion.png",
@@ -800,8 +819,8 @@ class IconSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(14);
                   adminProvider.getRegionsForAddRoute();
                   // adminProvider.getLocationsForAdmin();
-              },
-            ),
+                },
+              ),
             if (adminProvider.canView('buildings'))
               IconSidebarItemForAdmin(
                 unselectedicon: "assets/web/adminImages/building (3).png",
@@ -810,8 +829,8 @@ class IconSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(15);
                   adminProvider.clearBuildingScreen();
                   // adminProvider.getBuildingDetails();
-              },
-            ),
+                },
+              ),
             if (adminProvider.canView('customer_type'))
               IconSidebarItemForAdmin(
                 unselectedicon: "assets/adminImages/customer.png",
@@ -1030,7 +1049,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   }
 
                   adminPro.fetchServiceAgreementsFromBigQuery(
-                    serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                    serviceAgreementType:
+                        adminPro.selectedServiceAgreementFilter,
                     regionQuery: (effRegion != null && effRegion.isNotEmpty)
                         ? effRegion
                         : null,
@@ -1058,11 +1078,12 @@ class ReportSidebarForAdmin extends StatelessWidget {
               ReportSidebarItemForAdmin(
                 label: 'Company Adjustment Report',
                 selected: sidebarProvider.selectedReportIndex == 3,
-              onTap: () {sidebarProvider.setSelectedReportIndex(3);
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(3);
                   reportsPro.refreshMissingAdjustmentReport(adminPro);
                 },
               ),
-                    // ReportSidebarItemForAdmin(
+            // ReportSidebarItemForAdmin(
             //   label: 'Customer Consumption Report',
             //   selected: sidebarProvider.selectedReportIndex == 4,
             //   onTap: () {
@@ -1081,8 +1102,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedReportIndex(4);
                 },
               ),
-            if (userRole != 'admin' ||
-                adminPro.canViewReport('deposit_report'))
+            if (userRole != 'admin' || adminPro.canViewReport('deposit_report'))
               ReportSidebarItemForAdmin(
                 label: 'Deposit Report',
                 selected: sidebarProvider.selectedReportIndex == 5,
@@ -1120,13 +1140,12 @@ class ReportSidebarForAdmin extends StatelessWidget {
                     adminPro.refreshNewEnquiryReport();
                     sidebarProvider.setSelectedReportIndex(8);
                   }),
-                      // ReportSidebarItemForAdmin(
+            // ReportSidebarItemForAdmin(
             //   label: 'New Refferals Report',
             //   selected: sidebarProvider.selectedReportIndex == 8,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(8),
             // ),
-            if (userRole != 'admin' ||
-                adminPro.canViewReport('service_report'))
+            if (userRole != 'admin' || adminPro.canViewReport('service_report'))
               ReportSidebarItemForAdmin(
                 label: 'Service Report',
                 selected: sidebarProvider.selectedReportIndex == 9,
@@ -1151,7 +1170,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   custCare.fetchComplaintTypes();
                   adminPro.fetchInitialComplaintReport();
                 },
-              ),  // ReportSidebarItemForAdmin(
+              ), // ReportSidebarItemForAdmin(
             //   label: 'Accessories Tracking Report',
             //   selected: sidebarProvider.selectedReportIndex == 11,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(11),
@@ -1192,8 +1211,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                     sidebarProvider.setSelectedReportIndex(14);
                     reportsPro.clearDsrClearanceFilters(adminPro);
                   }),
-            if (userRole != 'admin' ||
-                adminPro.canViewReport('store_report'))
+            if (userRole != 'admin' || adminPro.canViewReport('store_report'))
               ReportSidebarItemForAdmin(
                 label: 'Store Report',
                 selected: sidebarProvider.selectedReportIndex == 15,
@@ -1209,7 +1227,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   adminPro2.getAllProductsForCurrentReport();
                   adminPro2.fetchRegions();
                   adminPro2.fetchProductionUnits();
-                // sidebarProvider.setSelectedIndex(3);
+                  // sidebarProvider.setSelectedIndex(3);
                 },
               ),
             if (userRole != 'admin' ||
@@ -1221,7 +1239,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedReportIndex(16);
                   reportsPro.refreshLostAdjustmentReport(adminPro);
 
-                // sidebarProvider.setSelectedIndex(3);
+                  // sidebarProvider.setSelectedIndex(3);
                 },
               ),
             if (userRole == 'Branch Manager') ...[
@@ -1240,9 +1258,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedReportIndex == 18,
                 onTap: () {
                   sidebarProvider.setSelectedReportIndex(18);
-                  context
-                      .read<BranchManagerProvider>()
-                      .refreshFOCReport();
+                  context.read<BranchManagerProvider>().refreshFOCReport();
                 },
               ),
             ] else if (userRole == 'General Manager') ...[
@@ -1308,7 +1324,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedReportIndex(21);
                 },
               ),
-           
 
             // ReportSidebarItemForAdmin(
             //   label: 'Customer Details Changes Report',

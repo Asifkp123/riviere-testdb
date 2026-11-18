@@ -19,6 +19,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Driver/Provider/authProviderForDriver.dart';
+import '../../../Riviere/Controllers/driver_inspection_provider.dart';
 import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/saleReportScreenController.dart';
@@ -451,23 +452,35 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           String? phoneNumber =
                               await salesManPro.fetchActiveDriverNumber(
                                   widget.route, widget.regionId);
+                          String? staffId = salesManPro.activeDriverStaffId;
 
                           if (phoneNumber != null) {
                             await salesManPro.switchToDriver();
-                            await driverAuthPro.userAuthorizedForDriver(
-                                phoneNumber, 'SALESMAN', context);
-                          } else {
-                            showSnackbar(context,
-                                'No active driver found for this route');
 
+                            // Close loader dialog before navigation
                             if (context.mounted) Navigator.of(context).pop();
+
+                            if (context.mounted) {
+                              if (staffId != null && staffId.isNotEmpty) {
+                                await checkVehicleInspection(
+                                  context: context,
+                                  staffId: staffId,
+                                );
+                              } else {
+                                await driverAuthPro.userAuthorizedForDriver(
+                                    phoneNumber, 'SALESMAN', context);
+                              }
+                            }
+                          } else {
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              showSnackbar(context,
+                                  'No active driver found for this route');
+                            }
                           }
                         } catch (e) {
-                          debugPrint("Error: $e");
+                          debugPrint("Error switching to driver: $e");
                           if (context.mounted) Navigator.of(context).pop();
-                        } finally {
-                          // Close loader
-                          // if (context.mounted) Navigator.of(context).pop();
                         }
                       },
                       icon: Image.asset("assets/icons/truck.png", scale: 3));
