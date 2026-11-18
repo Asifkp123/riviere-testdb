@@ -223,38 +223,10 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   }
 
   // --- KPI / Metric Card Computed Statistics ---
-  /// Total active drivers count from STAFF_DETAILS for assigned regions
-  int get totalDriversCount {
-    if (_selectedRegion != null &&
-        _selectedRegion != "All" &&
-        _selectedRegion!.isNotEmpty &&
-        _activeDriverDocs.isNotEmpty) {
-      final selectedLower = _selectedRegion!.toLowerCase();
-      return _activeDriverDocs.where((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        if (data == null) return false;
-        final region = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
-            .toString()
-            .trim()
-            .toLowerCase();
-        final regionId = (data['STAFF_REGION_ID'] ?? '')
-            .toString()
-            .trim()
-            .toLowerCase();
-        if (region == selectedLower || regionId == selectedLower) return true;
-        if (data['STAFF_REGION'] is List) {
-          final list = (data['STAFF_REGION'] as List)
-              .map((e) => e.toString().trim().toLowerCase());
-          return list.contains(selectedLower);
-        }
-        return false;
-      }).length;
-    }
-    if (_totalActiveDriversCount > 0) {
-      return _totalActiveDriversCount;
-    }
-    return _totalActiveDriversCount;
-  }
+  /// Total active drivers count from STAFF_DETAILS for all assigned regions.
+  /// Kept fixed / unchanged when table region filter is applied.
+  int get totalDriversCount =>
+      _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
 
   /// Count of pending inspections for today
   int get pendingTodayCount {
