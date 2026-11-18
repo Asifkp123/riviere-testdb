@@ -52,33 +52,6 @@ class FleetManagerDashboardService {
     }
   }
 
-  /// Returns a real-time stream of assigned regions from STAFF_DETAILS for the authenticated staff.
-  Stream<List<String>> streamAssignedRegions(String userId) {
-    if (userId.isEmpty) {
-      return Stream.value([]);
-    }
-    return _db.collection('STAFF_DETAILS').doc(userId).snapshots().map((doc) {
-      if (!doc.exists || doc.data() == null) return <String>[];
-      final data = doc.data()!;
-      final dynamic raw = data['STAFF_REGION'];
-      List<String> loadedList = [];
-      if (raw is List) {
-        loadedList = raw
-            .map((e) => e.toString().trim())
-            .where((e) => e.isNotEmpty)
-            .toList();
-      } else if (raw != null && raw.toString().trim().isNotEmpty) {
-        loadedList = raw
-            .toString()
-            .split(',')
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty)
-            .toList();
-      }
-      return loadedList;
-    });
-  }
-
   /// Fetches assigned regions from STAFF_DETAILS collection for the authenticated staff.
   /// Uses docId from SharedPreferences 'userId' and reads the 'STAFF_REGION' array.
   Future<List<String>> fetchAssignedRegions() async {

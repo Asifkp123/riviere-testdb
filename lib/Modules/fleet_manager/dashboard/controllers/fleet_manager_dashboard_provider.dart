@@ -5,20 +5,17 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Provider managing Fleet Manager dashboard state, live DAILY_ROUTE_INSPECTION stream,
-/// assigned regions real-time stream, active drivers real-time stream,
-/// search queries, status tabs, and date filters.
+/// active drivers real-time stream, assigned regions, search queries, status tabs, and date filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
   final FleetManagerDashboardService _service;
   StreamSubscription<List<DailyRouteInspectionModel>>? _inspectionSubscription;
-  StreamSubscription<List<String>>? _regionsSubscription;
   StreamSubscription<List<DocumentSnapshot>>? _driversSubscription;
 
   FleetManagerDashboardProvider({FleetManagerDashboardService? service})
       : _service = service ?? FleetManagerDashboardService() {
-    listenToAssignedRegions();
+    loadAssignedRegions();
     listenToDailyInspections();
   }
 
@@ -77,9 +74,9 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     );
   }
 
-  /// Re-triggers real-time streams for assigned regions, active drivers, and inspections
+  /// Re-triggers fetching of regions and live inspection stream
   Future<void> refresh() async {
-    await listenToAssignedRegions();
+    await loadAssignedRegions();
     listenToDailyInspections();
   }
 
@@ -297,51 +294,20 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return count;
   }
 
-  // --- Real-time Streams for Assigned Regions & Active Drivers ---
-  /// Subscribes to real-time assigned regions stream from STAFF_DETAILS for current user
-  Future<void> listenToAssignedRegions([List<String>? initialRegions]) async {
+  // --- Staff Assigned Regions Fetching & Active Drivers Stream ---
+  Future<void> loadAssignedRegions([List<String>? regions]) async {
     _isLoadingRegions = true;
     notifyListeners();
 
-    if (initialRegions != null && initialRegions.isNotEmpty) {
-      _assignedRegions = initialRegions;
-      listenToActiveDrivers(initialRegions);
-      _isLoadingRegions = false;
-      notifyListeners();
-    }
-
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final userId = prefs.getString('userId') ?? '';
-
-      // Instant cached display
-      if (_assignedRegions.isEmpty) {
-        final cached = prefs.getStringList('fmRegionNames');
-        if (cached != null && cached.isNotEmpty) {
-          _assignedRegions = cached;
-          listenToActiveDrivers(cached);
-          _isLoadingRegions = false;
-          notifyListeners();
-        }
-      }
-
-      _regionsSubscription?.cancel();
-      _regionsSubscription =
-          _service.streamAssignedRegions(userId).listen((regions) {
-        if (regions.isNotEmpty) {
-          _assignedRegions = regions;
-          prefs.setStringList('fmRegionNames', regions);
-        }
-        _isLoadingRegions = false;
-        listenToActiveDrivers(_assignedRegions);
-        notifyListeners();
-      }, onError: (e) {
-        debugPrint("Error in streamAssignedRegions: $e");
-        _isLoadingRegions = false;
-        notifyListeners();
-      });
+      final loadedRegions = (regions != null && regions.isNotEmpty)
+          ? regions
+          : await _service.fetchAssignedRegions();
+      _assignedRegions = loadedRegions;
+      listenToActiveDrivers(loadedRegions);
     } catch (e) {
-      debugPrint("Error setting up streamAssignedRegions: $e");
+      debugPrint("Error loading assigned regions in FleetManagerDashboardProvider: $e");
+    } finally {
       _isLoadingRegions = false;
       notifyListeners();
     }
@@ -368,11 +334,6 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     });
   }
 
-  /// Compatibility wrapper for loadAssignedRegions
-  Future<void> loadAssignedRegions([List<String>? regions]) async {
-    await listenToAssignedRegions(regions);
-  }
-
   /// Compatibility wrapper for fetchTotalActiveDrivers
   Future<void> fetchTotalActiveDrivers([List<String>? regions]) async {
     listenToActiveDrivers(regions);
@@ -381,7 +342,6 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   @override
   void dispose() {
     _inspectionSubscription?.cancel();
-    _regionsSubscription?.cancel();
     _driversSubscription?.cancel();
     super.dispose();
   }
