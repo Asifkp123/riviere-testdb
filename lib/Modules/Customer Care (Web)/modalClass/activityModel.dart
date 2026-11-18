@@ -1561,7 +1561,10 @@ class ActivityModel {
       map["ROUTE_NUMBER"]?.toString() ?? "-",
       formattedDate,
       map["FORWARDED_BY_ID"]?.toString() ?? "-",
-      map["ORDER_BY_NAME"]?.toString() ?? "-",
+      (map["ADDED_BY_NAME"]?.toString().trim().isNotEmpty == true &&
+              map["ADDED_BY_NAME"]?.toString().trim() != "-")
+          ? map["ADDED_BY_NAME"].toString().trim()
+          : (map["ORDER_BY_NAME"]?.toString() ?? "-"),
       map["ISSUE"]?.toString() ?? "-",
       map["ROLE"]?.toString() ?? "-",
       formattedTime,

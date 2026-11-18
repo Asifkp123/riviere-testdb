@@ -2636,6 +2636,21 @@
   - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
 
 ---
+### 40. Activity Logs Added Agent Display Across All Call Types (`ActivityLogs_Widget.dart`, `activityModel.dart`)
+* **Files**:
+  - [`lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart)
+  - [`lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart)
+* **What was changed**:
+  1. **ActivityModel Agent Name Resolution**:
+     - Updated `ActivityModel.fromMap` to take `agentName` from the field `ADDED_BY_NAME` (falling back to `ORDER_BY_NAME` if empty or missing, for legacy phone orders).
+  2. **ActivityLogs_Widget Added Agent Display**:
+     - Reverted card widgets to directly check and display `log.agentName`, which now consistently contains the agent name from `ADDED_BY_NAME` across all call types.
+* **Impact**:
+  - Ensures the "Added Agent" row displays consistently across all call types, exactly as it does for Phone Orders, sourced cleanly from `ADDED_BY_NAME`.
+* **How to Revert**:
+  - In `activityModel.dart`, change `agentName` back to `map["ORDER_BY_NAME"]?.toString() ?? "-"`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
