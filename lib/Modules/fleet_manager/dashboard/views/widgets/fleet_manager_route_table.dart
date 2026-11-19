@@ -50,6 +50,8 @@ class RouteChecklistItem {
   final int failedCount;
   final DateTime? rawDate;
   final List<RouteInspectionItem>? inspectionItems;
+  final String? submittedTime;
+  final String? driverNote;
 
   const RouteChecklistItem({
     required this.slNo,
@@ -65,6 +67,8 @@ class RouteChecklistItem {
     this.failedCount = 0,
     this.rawDate,
     this.inspectionItems,
+    this.submittedTime,
+    this.driverNote,
   });
 }
 

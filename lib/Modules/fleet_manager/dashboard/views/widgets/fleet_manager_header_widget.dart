@@ -11,6 +11,8 @@ class FleetManagerHeaderWidget extends StatelessWidget {
   final bool showDivider;
   final VoidCallback? onRefresh;
   final bool isRefreshing;
+  final VoidCallback? onExportExcel;
+  final bool isExporting;
 
   const FleetManagerHeaderWidget({
     super.key,
@@ -19,6 +21,8 @@ class FleetManagerHeaderWidget extends StatelessWidget {
     this.showDivider = true,
     this.onRefresh,
     this.isRefreshing = false,
+    this.onExportExcel,
+    this.isExporting = false,
   });
 
   @override
@@ -106,6 +110,68 @@ class FleetManagerHeaderWidget extends StatelessWidget {
                   ),
                 ),
               ),
+            if (onExportExcel != null) ...[
+              const SizedBox(width: 10),
+              Tooltip(
+                message: "Export to Excel (.xlsx)",
+                child: InkWell(
+                  onTap: isExporting ? null : onExportExcel,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: const Color(0xFFE5E7EB),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: black0000.withValues(alpha: 0.02),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        isExporting
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFF107569),
+                                ),
+                              )
+                            : Image.asset(
+                                "assets/icons/excel.png",
+                                width: 16,
+                                height: 16,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.table_view_outlined,
+                                  size: 16,
+                                  color: Color(0xFF107569),
+                                ),
+                              ),
+                        const SizedBox(width: 7),
+                        Text(
+                          isExporting ? "Exporting..." : "Export to Excel",
+                          style: TextStyle(
+                            fontSize: font12,
+                            fontWeight: wt600,
+                            color: const Color(0xFF374151),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         if (showDivider) ...[

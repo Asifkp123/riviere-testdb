@@ -30,6 +30,8 @@ class FleetManagerFilterWidget extends StatefulWidget {
   final ValueChanged<DateTime?>? onDateSelected;
   final VoidCallback? onClearDate;
   final VoidCallback? onRefresh;
+  final VoidCallback? onExportExcel;
+  final bool isExporting;
 
   const FleetManagerFilterWidget({
     super.key,
@@ -50,6 +52,8 @@ class FleetManagerFilterWidget extends StatefulWidget {
     this.onDateSelected,
     this.onClearDate,
     this.onRefresh,
+    this.onExportExcel,
+    this.isExporting = false,
   });
 
   /// Opens the Date Picker with a clean white base color and no surface tint
@@ -336,6 +340,10 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
 
                       // Refresh button
                       _buildRefreshButton(dashboardProvider),
+                      const SizedBox(width: 10),
+
+                      // Export to Excel button
+                      _buildExportExcelButton(dashboardProvider),
                     ],
                   ),
                 ],
@@ -382,6 +390,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         dashboardProvider,
                       ),
                       _buildRefreshButton(dashboardProvider),
+                      _buildExportExcelButton(dashboardProvider),
                     ],
                   ),
                 ],
@@ -636,6 +645,59 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
               const SizedBox(width: 6),
               Text_Widget(
                 text: "Refresh",
+                fontSize: font12,
+                fontweight: wt500,
+                color: black1111,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExportExcelButton(FleetManagerDashboardProvider? provider) {
+    return Tooltip(
+      message: "Export to Excel (.xlsx)",
+      child: InkWell(
+        onTap: widget.isExporting ? null : widget.onExportExcel,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: const Color(0xFFE5E7EB),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              widget.isExporting
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF107569),
+                      ),
+                    )
+                  : Image.asset(
+                      "assets/icons/excel.png",
+                      width: 16,
+                      height: 16,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.table_view_outlined,
+                        size: 16,
+                        color: Color(0xFF107569),
+                      ),
+                    ),
+              const SizedBox(width: 6),
+              Text_Widget(
+                text: widget.isExporting ? "Exporting..." : "Export to Excel",
                 fontSize: font12,
                 fontweight: wt500,
                 color: black1111,

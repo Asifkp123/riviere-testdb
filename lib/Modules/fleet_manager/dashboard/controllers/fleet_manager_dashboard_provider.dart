@@ -436,6 +436,22 @@ class FleetManagerDashboardProvider with ChangeNotifier {
       }).toList();
     }
 
+    String submittedTimeStr = '-';
+    String driverNoteStr = '-';
+
+    if (inspection != null) {
+      final rawSub = inspection.submittedTime ?? inspection.createdAt;
+      if (rawSub != null) {
+        try {
+          submittedTimeStr = DateFormat('hh:mm a').format(rawSub.toDate());
+        } catch (_) {}
+      }
+
+      if (inspection.driverNote.trim().isNotEmpty) {
+        driverNoteStr = inspection.driverNote.trim();
+      }
+    }
+
     return RouteChecklistItem(
       slNo: slNo,
       routeNo: displayRouteNo,
@@ -455,6 +471,8 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           mappedInspections != null && mappedInspections.isNotEmpty
               ? mappedInspections
               : null,
+      submittedTime: submittedTimeStr,
+      driverNote: driverNoteStr,
     );
   }
 
@@ -600,6 +618,8 @@ class FleetManagerDashboardProvider with ChangeNotifier {
         failedCount: item.failedCount,
         rawDate: item.rawDate,
         inspectionItems: item.inspectionItems,
+        submittedTime: item.submittedTime,
+        driverNote: item.driverNote,
       );
     }).toList();
   }

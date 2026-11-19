@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_excel_service.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
@@ -24,6 +25,75 @@ class _FleetManagerDashboardScreenState
   int currentPage = 1;
   int rowsPerPage = 50;
   RouteChecklistItem? _selectedRoute;
+  bool _isExporting = false;
+
+  Future<void> _handleExportExcel(
+      FleetManagerDashboardProvider provider) async {
+    final allFilteredItems = provider.filteredRouteChecklistItems;
+    if (allFilteredItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No route records to export."),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isExporting = true;
+    });
+
+    try {
+      final success = await FleetManagerExcelService.exportRouteChecklistToExcel(
+        items: allFilteredItems,
+        selectedRegion: provider.selectedRegion,
+        selectedDate: provider.selectedDate,
+        selectedStatusTab: provider.selectedStatusTab,
+        searchQuery: provider.searchQuery,
+      );
+
+      if (mounted) {
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Exported ${allFilteredItems.length} route records to Excel successfully.",
+              ),
+              backgroundColor: const Color(0xFF059669),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Failed to export Excel file."),
+              backgroundColor: Color(0xFFEF4444),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Export error: $e"),
+            backgroundColor: const Color(0xFFEF4444),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isExporting = false;
+        });
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -157,6 +227,8 @@ class _FleetManagerDashboardScreenState
             FleetManagerHeaderWidget(
               onRefresh: () => dashboardProvider.refresh(),
               isRefreshing: dashboardProvider.isLoading,
+              onExportExcel: () => _handleExportExcel(dashboardProvider),
+              isExporting: _isExporting,
             ),
 
             const SizedBox(height: 24),
@@ -320,6 +392,8 @@ class _FleetManagerDashboardScreenState
                     failedCount: dashboardProvider.failedInspectionsTabCount,
                     extraCommentsCount: dashboardProvider.extraCommentsTabCount,
                     onRefresh: () => dashboardProvider.refresh(),
+                    onExportExcel: () => _handleExportExcel(dashboardProvider),
+                    isExporting: _isExporting,
                   ),
 
                   const SizedBox(height: 16),

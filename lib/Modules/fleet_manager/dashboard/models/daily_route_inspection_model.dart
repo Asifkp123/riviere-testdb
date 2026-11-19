@@ -92,6 +92,8 @@ class DailyRouteInspectionModel {
   final int passedCount;
   final int failedCount;
   final List<DailyFleetCheckItem> fleetCheckItems;
+  final Timestamp? submittedTime;
+  final String driverNote;
 
   DailyRouteInspectionModel({
     required this.id,
@@ -109,6 +111,8 @@ class DailyRouteInspectionModel {
     this.passedCount = 0,
     this.failedCount = 0,
     this.fleetCheckItems = const [],
+    this.submittedTime,
+    this.driverNote = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -128,6 +132,8 @@ class DailyRouteInspectionModel {
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
       'FLEET_CHECK_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
+      if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
+      if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
     };
   }
 
@@ -152,6 +158,43 @@ class DailyRouteInspectionModel {
       }
     }
 
+    Timestamp? parsedSubmittedTime = parseTimestamp(map['SUBMITTED_TIME']) ??
+        parseTimestamp(map['SUBMITTED_AT']);
+
+    String parsedDriverNote = (map['DRIVER_NOTE'] ??
+            map['DRIVER_NOTES'] ??
+            map['NOTE'] ??
+            map['NOTES'] ??
+            map['COMMENTS'] ??
+            '')
+        .toString()
+        .trim();
+
+    if (parsedDriverNote.isEmpty && items.isNotEmpty) {
+      final itemNotes = items
+          .where((i) => i.driverNote.trim().isNotEmpty)
+          .map((i) {
+            final title = i.title.trim();
+            final note = i.driverNote.trim();
+            return title.isNotEmpty ? '$title: $note' : note;
+          })
+          .toList();
+      if (itemNotes.isNotEmpty) {
+        parsedDriverNote = itemNotes.join('; ');
+      }
+    }
+
+    if (parsedSubmittedTime == null && items.isNotEmpty) {
+      for (final item in items) {
+        if (item.submittedTime != null) {
+          if (parsedSubmittedTime == null ||
+              item.submittedTime!.compareTo(parsedSubmittedTime) > 0) {
+            parsedSubmittedTime = item.submittedTime;
+          }
+        }
+      }
+    }
+
     return DailyRouteInspectionModel(
       id: map['ID']?.toString().isNotEmpty == true
           ? map['ID'].toString()
@@ -172,6 +215,8 @@ class DailyRouteInspectionModel {
       passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ?? 0,
       failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ?? 0,
       fleetCheckItems: items,
+      submittedTime: parsedSubmittedTime,
+      driverNote: parsedDriverNote,
     );
   }
 
@@ -234,6 +279,15 @@ class DailyRouteInspectionModel {
           .length;
     }
 
+    String effectiveSubmittedTime = '-';
+    final rawSubmitted = submittedTime ?? createdAt;
+    if (rawSubmitted != null) {
+      try {
+        effectiveSubmittedTime =
+            DateFormat('hh:mm a').format(rawSubmitted.toDate());
+      } catch (_) {}
+    }
+
     return RouteChecklistItem(
       slNo: slNo,
       routeNo: route.isNotEmpty ? route : (routeId.isNotEmpty ? routeId : "N/A"),
@@ -252,6 +306,8 @@ class DailyRouteInspectionModel {
       failedCount: effectiveFailed,
       rawDate: createdAt?.toDate(),
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
+      submittedTime: effectiveSubmittedTime,
+      driverNote: driverNote.isNotEmpty ? driverNote : "-",
     );
   }
 }
