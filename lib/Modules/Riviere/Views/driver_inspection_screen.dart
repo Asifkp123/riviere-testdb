@@ -83,6 +83,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   String? _checklistError;
 
   bool _isSubmitting = false;
+  bool _hasAttemptedSubmit = false;
+  final ScrollController _scrollController = ScrollController();
 
   DateTime get _uaeNow =>
       DateTime.now().toUtc().add(const Duration(hours: 4));
@@ -115,6 +117,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     for (final controller in _defectNotes.values) {
       controller.dispose();
     }
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -407,6 +410,38 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           backgroundColor: Colors.orange,
         ),
       );
+      return;
+    }
+
+    // Validate that all failed items have a defect description
+    final missingDescriptionIndex = _checklistItems.indexWhere((item) {
+      final status = _itemStatus[item.itemId];
+      if (status != 'Fail') return false;
+      final note = _defectNotes[item.itemId]?.text.trim() ?? '';
+      return note.isEmpty;
+    });
+
+    if (missingDescriptionIndex != -1) {
+      setState(() => _hasAttemptedSubmit = true);
+      final item = _checklistItems[missingDescriptionIndex];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Defect description is required for "${item.title}"',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          (missingDescriptionIndex * 240.0).clamp(
+            0.0,
+            _scrollController.position.maxScrollExtent,
+          ),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
       return;
     }
 
@@ -754,6 +789,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     }
 
     return ListView.builder(
+      controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: _checklistItems.length,
       itemBuilder: (context, index) {
@@ -762,6 +798,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           item.itemId,
           () => TextEditingController(),
         );
+
+        final isFail = _itemStatus[item.itemId] == 'Fail';
+        final noteText = _defectNotes[item.itemId]?.text.trim() ?? '';
+        final noteError = (_hasAttemptedSubmit && isFail && noteText.isEmpty)
+            ? 'Defect description is required'
+            : null;
 
         return ChecklistItemCardWidget(
           item: item,
@@ -773,6 +815,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
             });
           },
           defectNoteController: _defectNotes[item.itemId]!,
+          noteError: noteError,
+          onNoteChanged: (val) {
+            if (_hasAttemptedSubmit) {
+              setState(() {});
+            }
+          },
           defectPhoto: _defectPhotos[item.itemId],
           isUploadingPhoto: _uploadingItemIds.contains(item.itemId),
           isPhotoUploaded: _defectPhotoUrls.containsKey(item.itemId),
