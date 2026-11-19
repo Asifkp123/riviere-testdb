@@ -29,6 +29,7 @@ class FleetManagerFilterWidget extends StatefulWidget {
   final DateTime? selectedDate;
   final ValueChanged<DateTime?>? onDateSelected;
   final VoidCallback? onClearDate;
+  final VoidCallback? onRefresh;
 
   const FleetManagerFilterWidget({
     super.key,
@@ -48,6 +49,7 @@ class FleetManagerFilterWidget extends StatefulWidget {
     this.selectedDate,
     this.onDateSelected,
     this.onClearDate,
+    this.onRefresh,
   });
 
   /// Opens the Date Picker with a clean white base color and no surface tint
@@ -330,9 +332,10 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         effectiveDateText,
                         dashboardProvider,
                       ),
-                      
+                      const SizedBox(width: 10),
 
-                     
+                      // Refresh button
+                      _buildRefreshButton(dashboardProvider),
                     ],
                   ),
                 ],
@@ -378,7 +381,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         effectiveDateText,
                         dashboardProvider,
                       ),
-                      
+                      _buildRefreshButton(dashboardProvider),
                     ],
                   ),
                 ],
@@ -582,6 +585,63 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRefreshButton(FleetManagerDashboardProvider? provider) {
+    final isRefreshing = provider?.isLoading == true;
+    return Tooltip(
+      message: "Refresh dashboard",
+      child: InkWell(
+        onTap: isRefreshing
+            ? null
+            : () {
+                if (widget.onRefresh != null) {
+                  widget.onRefresh!();
+                } else {
+                  provider?.refresh();
+                }
+              },
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: const Color(0xFFE5E7EB),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              isRefreshing
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF0077D7),
+                      ),
+                    )
+                  : const Icon(
+                      Icons.refresh_rounded,
+                      size: 16,
+                      color: grey8080,
+                    ),
+              const SizedBox(width: 6),
+              Text_Widget(
+                text: "Refresh",
+                fontSize: font12,
+                fontweight: wt500,
+                color: black1111,
+              ),
+            ],
+          ),
         ),
       ),
     );

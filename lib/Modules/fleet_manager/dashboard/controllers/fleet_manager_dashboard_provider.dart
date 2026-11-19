@@ -6,8 +6,9 @@ import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspe
 import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
 
-/// Provider managing Fleet Manager dashboard state, live DAILY_ROUTE_INSPECTION stream,
-/// active drivers real-time stream, assigned regions, search queries, status tabs, and date filters.
+/// Provider managing Fleet Manager dashboard state, live ROUTES stream,
+/// live DAILY_ROUTE_INSPECTION stream, active drivers real-time stream,
+/// assigned regions, search queries, status tabs, and date filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
   final FleetManagerDashboardService _service;
   StreamSubscription<List<DailyRouteInspectionModel>>? _inspectionSubscription;
@@ -16,6 +17,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   FleetManagerDashboardProvider({FleetManagerDashboardService? service})
       : _service = service ?? FleetManagerDashboardService() {
     loadAssignedRegions();
+    fetchRoutes();
     listenToDailyInspections();
   }
 
@@ -30,10 +32,17 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   int _totalActiveDriversCount = 0;
   bool _isLoadingDrivers = false;
 
-  // --- Inspection State ---
+  // --- Routes Master State (from ROUTES collection) ---
+  List<FleetRouteMasterModel> _allMasterRoutes = [];
+  bool _isLoadingRoutes = true;
+  String? _routesError;
+
+  // --- Inspection State (from DAILY_ROUTE_INSPECTION collection) ---
   List<DailyRouteInspectionModel> _allInspections = [];
   bool _isLoadingInspections = true;
   String? _inspectionsError;
+
+  // --- UI Filter State ---
   String _selectedStatusTab = "All";
   String _searchQuery = "";
 
@@ -44,14 +53,40 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   bool get isLoadingRegions => _isLoadingRegions;
   bool get isLoadingDrivers => _isLoadingDrivers;
 
+  List<FleetRouteMasterModel> get allMasterRoutes => _allMasterRoutes;
   List<DailyRouteInspectionModel> get allInspections => _allInspections;
-  bool get isLoading => _isLoadingInspections;
+  bool get isLoading =>
+      (_isLoadingRoutes && _allMasterRoutes.isEmpty) ||
+      (_isLoadingInspections && _allInspections.isEmpty);
+  bool get isLoadingRoutes => _isLoadingRoutes;
   bool get isLoadingInspections => _isLoadingInspections;
-  String? get inspectionsError => _inspectionsError;
+  String? get inspectionsError => _routesError ?? _inspectionsError;
   String get selectedStatusTab => _selectedStatusTab;
   String get searchQuery => _searchQuery;
 
-  // --- Live Stream Subscription ---
+  // --- Route Fetching & Live Stream Subscriptions ---
+
+  /// Fetches routes from ROUTES collection via .get() one-shot fetch for assigned regions
+  Future<void> fetchRoutes([List<String>? regions]) async {
+    _isLoadingRoutes = true;
+    notifyListeners();
+
+    try {
+      final routes = await _service.fetchRoutes(
+        regionNames: regions ?? _assignedRegions,
+      );
+      _allMasterRoutes = routes;
+      _isLoadingRoutes = false;
+      _routesError = null;
+    } catch (error) {
+      debugPrint("Error fetching ROUTES: $error");
+      _isLoadingRoutes = false;
+      _routesError = error.toString();
+    } finally {
+      notifyListeners();
+    }
+  }
+
   /// Listens to real-time updates from DAILY_ROUTE_INSPECTION in Firestore
   void listenToDailyInspections() {
     _isLoadingInspections = true;
@@ -74,9 +109,10 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     );
   }
 
-  /// Re-triggers fetching of regions and live inspection stream
+  /// Re-triggers fetching of regions, routes, and live inspection stream
   Future<void> refresh() async {
     await loadAssignedRegions();
+    await fetchRoutes();
     listenToDailyInspections();
   }
 
@@ -118,7 +154,8 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Filter Logic ---
+  // --- Matching Helpers ---
+
   bool _isDateMatching(DailyRouteInspectionModel item, DateTime targetDate) {
     // 1. Check CREATED_AT timestamp
     if (item.createdAt != null) {
@@ -130,16 +167,30 @@ class FleetManagerDashboardProvider with ChangeNotifier {
       }
     }
 
-    // 2. Check INSPECTION_DATE string (e.g. "16/11/2026" or "16-11-2026")
+    // 2. Check UPDATED_AT timestamp
+    if (item.updatedAt != null) {
+      final dt = item.updatedAt!.toDate();
+      if (dt.year == targetDate.year &&
+          dt.month == targetDate.month &&
+          dt.day == targetDate.day) {
+        return true;
+      }
+    }
+
+    // 3. Check INSPECTION_DATE string formats
     if (item.inspectionDate != null && item.inspectionDate!.isNotEmpty) {
-      final dateStr = item.inspectionDate!.trim();
-      final targetFormatted1 = DateFormat('dd/MM/yyyy').format(targetDate);
-      final targetFormatted2 = DateFormat('d/M/yyyy').format(targetDate);
+      final dateStr = item.inspectionDate!.trim().toLowerCase();
+      final targetFormatted1 = DateFormat('dd/MM/yyyy').format(targetDate).toLowerCase();
+      final targetFormatted2 = DateFormat('d/M/yyyy').format(targetDate).toLowerCase();
       final targetFormatted3 = DateFormat('d MMM').format(targetDate).toLowerCase();
+      final targetFormatted4 = DateFormat('yyyy-MM-dd').format(targetDate).toLowerCase();
+      final targetFormatted5 = DateFormat('dd-MM-yyyy').format(targetDate).toLowerCase();
 
       if (dateStr == targetFormatted1 ||
           dateStr == targetFormatted2 ||
-          dateStr.toLowerCase().contains(targetFormatted3)) {
+          dateStr == targetFormatted4 ||
+          dateStr == targetFormatted5 ||
+          dateStr.contains(targetFormatted3)) {
         return true;
       }
     }
@@ -147,137 +198,437 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     return false;
   }
 
-  /// Returns all inspections belonging to the regions assigned to the logged-in Fleet Manager.
-  /// If assignedRegions is empty (or not yet loaded), falls back to all inspections.
+  bool _isRouteMatching(
+    FleetRouteMasterModel masterRoute,
+    DailyRouteInspectionModel inspection,
+  ) {
+    // Check region match if both have regions specified
+    if (masterRoute.regionName.isNotEmpty && inspection.region.isNotEmpty) {
+      final rMaster = masterRoute.regionName.trim().toLowerCase();
+      final rInsp = inspection.region.trim().toLowerCase();
+      if (rMaster != rInsp) return false;
+    }
+
+    // 1. Direct ID match
+    if (masterRoute.id.isNotEmpty && inspection.routeId.isNotEmpty) {
+      if (masterRoute.id.trim().toLowerCase() ==
+          inspection.routeId.trim().toLowerCase()) {
+        return true;
+      }
+    }
+
+    // 2. Normalization: strip "route", "#", "-", spaces
+    String clean(String s) {
+      return s
+          .toLowerCase()
+          .replaceAll('route', '')
+          .replaceAll('#', '')
+          .replaceAll('-', '')
+          .trim();
+    }
+
+    final cleanMaster = clean(masterRoute.routeNo);
+    final cleanInspRoute = clean(inspection.route);
+    final cleanInspId = clean(inspection.routeId);
+
+    if (cleanMaster.isNotEmpty) {
+      if (cleanMaster == cleanInspRoute || cleanMaster == cleanInspId) {
+        return true;
+      }
+    }
+
+    // 3. Direct lowercase match
+    final masterLower = masterRoute.routeNo.trim().toLowerCase();
+    final inspRouteLower = inspection.route.trim().toLowerCase();
+    return masterLower.isNotEmpty && (masterLower == inspRouteLower);
+  }
+
+  /// Finds the best matching inspection for a route on the target date.
+  /// If any inspection for this route is completed, prioritizes the completed one.
+  DailyRouteInspectionModel? _findInspectionForRoute(
+    FleetRouteMasterModel masterRoute,
+    DateTime? targetDate,
+  ) {
+    final matching = _allInspections.where((insp) {
+      if (!_isRouteMatching(masterRoute, insp)) return false;
+      if (targetDate != null && !_isDateMatching(insp, targetDate)) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    if (matching.isEmpty) return null;
+
+    // Prioritize completed inspection
+    final completed = matching
+        .where((i) => i.status.trim().toLowerCase() == 'completed');
+    if (completed.isNotEmpty) {
+      return completed.first;
+    }
+
+    // Return the first inspection (which will be pending)
+    return matching.first;
+  }
+
+  /// Looks up active driver for this route from STAFF_DETAILS cache
+  DocumentSnapshot? _findDriverForRoute(FleetRouteMasterModel route) {
+    final cleanRoute =
+        route.routeNo.toLowerCase().replaceAll('route', '').trim();
+    for (final doc in _activeDriverDocs) {
+      final data = doc.data() as Map<String, dynamic>?;
+      if (data == null) continue;
+      final r = data['STAFF_ROUTE'] ?? data['ROUTE'] ?? data['ROUTES'];
+      if (r is List) {
+        final matches = r.any((item) {
+          final s =
+              item.toString().toLowerCase().replaceAll('route', '').trim();
+          return s == cleanRoute ||
+              item.toString().trim().toLowerCase() ==
+                  route.routeNo.trim().toLowerCase();
+        });
+        if (matches) return doc;
+      } else if (r != null) {
+        final s = r.toString().toLowerCase().replaceAll('route', '').trim();
+        if (s == cleanRoute ||
+            r.toString().trim().toLowerCase() ==
+                route.routeNo.trim().toLowerCase()) {
+          return doc;
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Builds a UI RouteChecklistItem representing an assigned route and its inspection state
+  RouteChecklistItem _buildRouteChecklistItem({
+    required int slNo,
+    required FleetRouteMasterModel masterRoute,
+    required DailyRouteInspectionModel? inspection,
+    required DateTime targetDate,
+  }) {
+    // Status Logic:
+    // - No inspection -> Pending
+    // - Inspection pending -> Pending
+    // - Inspection completed -> Completed
+    final isCompleted = inspection != null &&
+        inspection.status.trim().toLowerCase() == 'completed';
+    final status = isCompleted ? 'Completed' : 'Pending';
+
+    // Format Route No
+    String displayRouteNo = masterRoute.routeNo;
+    if (!displayRouteNo.toLowerCase().startsWith('route')) {
+      displayRouteNo = 'Route $displayRouteNo';
+    }
+
+    // Day & Date strings
+    String day;
+    String date;
+    DateTime? rawDate;
+
+    if (inspection != null) {
+      day = inspection.day.isNotEmpty
+          ? inspection.day
+          : (inspection.createdAt != null
+              ? DateFormat('EEEE').format(inspection.createdAt!.toDate())
+              : DateFormat('EEEE').format(targetDate));
+
+      if (inspection.inspectionDate != null &&
+          inspection.inspectionDate!.isNotEmpty) {
+        date = inspection.inspectionDate!;
+      } else if (inspection.createdAt != null) {
+        date = DateFormat('d MMM, yyyy')
+            .format(inspection.createdAt!.toDate());
+      } else {
+        date = DateFormat('d MMM, yyyy').format(targetDate);
+      }
+
+      rawDate = inspection.createdAt?.toDate() ?? targetDate;
+    } else {
+      day = DateFormat('EEEE').format(targetDate);
+      date = DateFormat('d MMM, yyyy').format(targetDate);
+      rawDate = targetDate;
+    }
+
+    // Driver / Staff & Vehicle
+    String vehicle = '-';
+    String staff = '-';
+
+    if (inspection != null) {
+      if (inspection.vehicleNumber.trim().isNotEmpty) {
+        vehicle = inspection.vehicleNumber.trim();
+      }
+      if (inspection.staffName.trim().isNotEmpty) {
+        staff = inspection.staffName.trim();
+      }
+    }
+
+    // Fallback to active driver mapped to this route if empty
+    if (vehicle == '-' || staff == '-') {
+      final driverDoc = _findDriverForRoute(masterRoute);
+      if (driverDoc != null) {
+        final dData = driverDoc.data() as Map<String, dynamic>? ?? {};
+        if (staff == '-') {
+          final dName = (dData['STAFF_NAME'] ?? '').toString().trim();
+          if (dName.isNotEmpty) staff = dName;
+        }
+        if (vehicle == '-') {
+          final dVeh = (dData['STAFF_VEHICLE'] ??
+                  dData['VEHICLE_NUMBER'] ??
+                  dData['VEHICLE'] ??
+                  '')
+              .toString()
+              .trim();
+          if (dVeh.isNotEmpty) vehicle = dVeh;
+        }
+      }
+    }
+
+    // Check items / inspection items for details view
+    List<RouteInspectionItem>? mappedInspections;
+    int passedCount = 0;
+    int failedCount = 0;
+
+    if (inspection != null) {
+      passedCount = inspection.passedCount;
+      failedCount = inspection.failedCount;
+
+      if (passedCount == 0 &&
+          failedCount == 0 &&
+          inspection.fleetCheckItems.isNotEmpty) {
+        passedCount = inspection.fleetCheckItems
+            .where((c) => c.status.trim().toLowerCase() == 'pass')
+            .length;
+        failedCount = inspection.fleetCheckItems
+            .where((c) => c.status.trim().toLowerCase() == 'fail')
+            .length;
+      }
+
+      mappedInspections = inspection.fleetCheckItems.asMap().entries.map((entry) {
+        final index = entry.key + 1;
+        final check = entry.value;
+        String? timeStr;
+        if (check.submittedTime != null) {
+          try {
+            timeStr =
+                DateFormat('hh:mm a').format(check.submittedTime!.toDate());
+          } catch (_) {}
+        }
+
+        final isPass = check.status.trim().toLowerCase() == 'pass';
+        final noteText = check.driverNote.trim().isNotEmpty
+            ? check.driverNote.trim()
+            : (isPass ? 'Check passed.' : 'Check failed.');
+
+        final effectivePhotos = check.effectivePhotos;
+
+        return RouteInspectionItem(
+          number: index,
+          title: check.title.isNotEmpty ? check.title : 'Checklist Item $index',
+          note: noteText,
+          time: timeStr,
+          secondaryStatus: check.status,
+          isPass: isPass,
+          photoAsset: check.photo.isNotEmpty
+              ? check.photo
+              : (effectivePhotos.isNotEmpty ? effectivePhotos.first : null),
+          photos: effectivePhotos,
+        );
+      }).toList();
+    }
+
+    return RouteChecklistItem(
+      slNo: slNo,
+      routeNo: displayRouteNo,
+      day: day,
+      date: date,
+      status: status,
+      vehicle: vehicle,
+      staff: staff,
+      region: masterRoute.regionName.isNotEmpty
+          ? masterRoute.regionName
+          : (inspection?.region ?? ''),
+      id: inspection?.id ?? masterRoute.id,
+      passedCount: passedCount,
+      failedCount: failedCount,
+      rawDate: rawDate,
+      inspectionItems:
+          mappedInspections != null && mappedInspections.isNotEmpty
+              ? mappedInspections
+              : null,
+    );
+  }
+
+  // --- Filtering & Route Aggregation ---
+
+  /// All routes from ROUTES belonging to the Fleet Manager's assigned regions.
+  List<FleetRouteMasterModel> get assignedRoutes {
+    if (_assignedRegions.isEmpty) return _allMasterRoutes;
+    final assignedSet = _assignedRegions
+        .map((r) => r.trim().toLowerCase())
+        .where((r) => r.isNotEmpty)
+        .toSet();
+
+    return _allMasterRoutes.where((item) {
+      return assignedSet.contains(item.regionName.trim().toLowerCase()) ||
+          assignedSet.contains(item.regionId.trim().toLowerCase());
+    }).toList();
+  }
+
+  /// All inspections belonging to the logged-in Fleet Manager's assigned regions.
   List<DailyRouteInspectionModel> get assignedInspections {
     if (_assignedRegions.isEmpty) return _allInspections;
     final assignedSet = _assignedRegions
         .map((r) => r.trim().toLowerCase())
         .where((r) => r.isNotEmpty)
         .toSet();
+
     return _allInspections.where((item) {
       return assignedSet.contains(item.region.trim().toLowerCase());
     }).toList();
   }
 
-  /// Base filtered inspections (matching search, region, and date; ignoring status tab).
-  /// Used to compute badge count indicators for "All", "Pending", and "Completed" tabs.
-  List<DailyRouteInspectionModel> get baseFilteredInspections {
-    return _allInspections.where((item) {
-      // 1. Search Query
-      final q = _searchQuery.trim().toLowerCase();
-      final matchesSearch = q.isEmpty ||
-          item.route.toLowerCase().contains(q) ||
-          item.routeId.toLowerCase().contains(q) ||
-          item.vehicleNumber.toLowerCase().contains(q) ||
-          item.staffName.toLowerCase().contains(q);
+  /// Base filtered routes mapped to RouteChecklistItem matching selected region, date, and search query.
+  /// (Does not apply selectedStatusTab so tab badge counts stay accurate)
+  List<RouteChecklistItem> get baseFilteredRouteItems {
+    final targetDate = _selectedDate ?? DateTime.now();
 
-      // 2. Region Filter:
-      // When a specific region is selected, filter by that region.
-      // When "All" is selected (or null), filter to show all regions assigned to the logged-in Fleet Manager.
-      bool matchesRegion;
-      if (_selectedRegion != null &&
-          _selectedRegion != "All" &&
-          _selectedRegion!.trim().isNotEmpty) {
-        matchesRegion = item.region.trim().toLowerCase() ==
-            _selectedRegion!.trim().toLowerCase();
-      } else {
-        if (_assignedRegions.isNotEmpty) {
-          final assignedSet = _assignedRegions
-              .map((r) => r.trim().toLowerCase())
-              .where((r) => r.isNotEmpty)
-              .toSet();
-          matchesRegion = assignedSet.contains(item.region.trim().toLowerCase());
-        } else {
-          matchesRegion = true;
-        }
-      }
+    // 1. Filter master routes by region dropdown
+    List<FleetRouteMasterModel> routesToProcess;
+    if (_selectedRegion != null &&
+        _selectedRegion != "All" &&
+        _selectedRegion!.trim().isNotEmpty) {
+      final regLower = _selectedRegion!.trim().toLowerCase();
+      routesToProcess = assignedRoutes.where((r) {
+        return r.regionName.trim().toLowerCase() == regLower ||
+            r.regionId.trim().toLowerCase() == regLower;
+      }).toList();
+    } else {
+      routesToProcess = assignedRoutes;
+    }
 
-      // 3. Date Filter
-      final matchesDate = _selectedDate == null ||
-          _isDateMatching(item, _selectedDate!);
+    // 2. Map each route to RouteChecklistItem with inspection status
+    final allMapped = <RouteChecklistItem>[];
+    for (int i = 0; i < routesToProcess.length; i++) {
+      final route = routesToProcess[i];
+      final inspection = _findInspectionForRoute(route, _selectedDate);
+      allMapped.add(_buildRouteChecklistItem(
+        slNo: i + 1,
+        masterRoute: route,
+        inspection: inspection,
+        targetDate: targetDate,
+      ));
+    }
 
-      return matchesSearch && matchesRegion && matchesDate;
+    // 3. Search query filter
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) {
+      return allMapped;
+    }
+
+    return allMapped.where((item) {
+      return item.routeNo.toLowerCase().contains(q) ||
+          item.vehicle.toLowerCase().contains(q) ||
+          item.staff.toLowerCase().contains(q) ||
+          item.region.toLowerCase().contains(q);
     }).toList();
   }
 
   /// Tab Counts for the filter bar
-  int get totalCount => baseFilteredInspections.length;
+  int get totalCount => baseFilteredRouteItems.length;
 
-  int get pendingCount => baseFilteredInspections
+  int get pendingCount => baseFilteredRouteItems
       .where((e) => e.status.trim().toLowerCase() == "pending")
       .length;
 
-  int get completedCount => baseFilteredInspections
+  int get completedCount => baseFilteredRouteItems
       .where((e) => e.status.trim().toLowerCase() == "completed")
       .length;
 
-  int get failedInspectionsTabCount => baseFilteredInspections
+  int get failedInspectionsTabCount =>
+      baseFilteredRouteItems.where((e) => e.failedCount > 0).length;
+
+  int get extraCommentsTabCount => baseFilteredRouteItems
       .where((e) =>
-          e.failedCount > 0 ||
-          e.fleetCheckItems
-              .any((check) => check.status.trim().toLowerCase() == 'fail'))
+          e.inspectionItems?.any((check) => check.note.isNotEmpty) == true)
       .length;
 
-  int get extraCommentsTabCount => baseFilteredInspections
-      .where((e) => e.fleetCheckItems
-          .any((check) => check.driverNote.trim().isNotEmpty))
-      .length;
-
-  /// Fully filtered inspections including the selected status tab
-  List<DailyRouteInspectionModel> get filteredInspections {
-    return baseFilteredInspections.where((item) {
-      if (_selectedStatusTab == "All") return true;
-      if (_selectedStatusTab.toLowerCase() == "failed inspections" ||
-          _selectedStatusTab.toLowerCase() == "failed") {
-        return item.failedCount > 0 ||
-            item.fleetCheckItems.any(
-                (check) => check.status.trim().toLowerCase() == 'fail');
-      }
-      if (_selectedStatusTab.toLowerCase() == "extra comments") {
-        return item.fleetCheckItems
-            .any((check) => check.driverNote.trim().isNotEmpty);
-      }
-      return item.status.trim().toLowerCase() ==
-          _selectedStatusTab.toLowerCase();
-    }).toList();
-  }
-
-  /// Converts filtered inspections to UI RouteChecklistItem objects
+  /// Fully filtered route checklist items including the selected status tab
   List<RouteChecklistItem> get filteredRouteChecklistItems {
-    final list = filteredInspections;
-    return list.asMap().entries.map((entry) {
-      return entry.value.toRouteChecklistItem(entry.key + 1);
+    final base = baseFilteredRouteItems;
+    List<RouteChecklistItem> filtered;
+
+    if (_selectedStatusTab == "All") {
+      filtered = base;
+    } else if (_selectedStatusTab.toLowerCase() == "completed") {
+      filtered = base
+          .where((e) => e.status.trim().toLowerCase() == "completed")
+          .toList();
+    } else if (_selectedStatusTab.toLowerCase() == "pending") {
+      filtered = base
+          .where((e) => e.status.trim().toLowerCase() == "pending")
+          .toList();
+    } else if (_selectedStatusTab.toLowerCase() == "failed inspections" ||
+        _selectedStatusTab.toLowerCase() == "failed") {
+      filtered = base.where((e) => e.failedCount > 0).toList();
+    } else if (_selectedStatusTab.toLowerCase() == "extra comments") {
+      filtered = base
+          .where((e) =>
+              e.inspectionItems?.any((check) => check.note.isNotEmpty) == true)
+          .toList();
+    } else {
+      filtered = base
+          .where((e) =>
+              e.status.trim().toLowerCase() ==
+              _selectedStatusTab.trim().toLowerCase())
+          .toList();
+    }
+
+    // Re-index slNo sequentially
+    return filtered.asMap().entries.map((entry) {
+      final item = entry.value;
+      return RouteChecklistItem(
+        slNo: entry.key + 1,
+        routeNo: item.routeNo,
+        day: item.day,
+        date: item.date,
+        status: item.status,
+        vehicle: item.vehicle,
+        staff: item.staff,
+        region: item.region,
+        id: item.id,
+        passedCount: item.passedCount,
+        failedCount: item.failedCount,
+        rawDate: item.rawDate,
+        inspectionItems: item.inspectionItems,
+      );
     }).toList();
   }
 
   // --- KPI / Metric Card Computed Statistics ---
-  /// Total active drivers count from STAFF_DETAILS for all assigned regions.
-  /// Kept fixed / unchanged when table region filter is applied.
-  int get totalDriversCount =>
-      _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
 
-  /// Number of completed inspections today for assigned regions
+  /// Total active drivers count from STAFF_DETAILS for all assigned regions.
+  int get totalDriversCount => _totalActiveDriversCount > 0
+      ? _totalActiveDriversCount
+      : _activeDriverDocs.length;
+
+  /// Number of completed route inspections today for assigned regions
   int get completedTodayCount {
     final now = DateTime.now();
-    final todayInspections =
-        assignedInspections.where((e) => _isDateMatching(e, now));
-
-    final completedStaff = todayInspections
-        .where((e) => e.status.trim().toLowerCase() == "completed")
-        .map((e) => e.staffId.trim().isNotEmpty
-            ? e.staffId.trim()
-            : (e.staffName.trim().isNotEmpty ? e.staffName.trim() : e.id))
-        .toSet();
-
-    return completedStaff.length;
+    int completed = 0;
+    for (final route in assignedRoutes) {
+      final hasCompleted = _allInspections.any((insp) =>
+          _isRouteMatching(route, insp) &&
+          _isDateMatching(insp, now) &&
+          insp.status.trim().toLowerCase() == 'completed');
+      if (hasCompleted) completed++;
+    }
+    return completed;
   }
 
-  /// Count of pending inspections for today across all assigned regions:
-  /// Total Drivers - Inspection Completed Today
-  /// (e.g. Total Drivers: 10, Inspection Completed: 2 => Pending Today's Checklist: 8)
+  /// Count of pending route inspections for today across all assigned regions:
+  /// Total Assigned Routes - Routes Completed Today
   int get pendingTodayCount {
-    final total = totalDriversCount;
+    final total = assignedRoutes.length;
     final completed = completedTodayCount;
     final pending = total - completed;
     return pending < 0 ? 0 : pending;
@@ -286,11 +637,11 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   /// Total reported faults (failed checks) for today across all assigned regions
   int get reportedFaultsTodayCount {
     final now = DateTime.now();
-    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
+    final todayInspections =
+        assignedInspections.where((e) => _isDateMatching(e, now));
     int faults = 0;
     for (final item in todayInspections) {
       faults += item.failedCount;
-      // Also count any failed item in fleetCheckItems if failedCount was 0
       if (item.failedCount == 0 && item.fleetCheckItems.isNotEmpty) {
         faults += item.fleetCheckItems
             .where((check) => check.status.trim().toLowerCase() == 'fail')
@@ -312,6 +663,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   }
 
   // --- Staff Assigned Regions Fetching & Active Drivers Stream ---
+
   Future<void> loadAssignedRegions([List<String>? regions]) async {
     _isLoadingRegions = true;
     notifyListeners();
@@ -322,8 +674,10 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           : await _service.fetchAssignedRegions();
       _assignedRegions = loadedRegions;
       listenToActiveDrivers(loadedRegions);
+      await fetchRoutes(loadedRegions);
     } catch (e) {
-      debugPrint("Error loading assigned regions in FleetManagerDashboardProvider: $e");
+      debugPrint(
+          "Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
       _isLoadingRegions = false;
       notifyListeners();

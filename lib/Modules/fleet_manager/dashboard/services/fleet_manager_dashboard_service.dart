@@ -12,6 +12,65 @@ class FleetManagerDashboardService {
       : _db = firestore ?? FirebaseFirestore.instance;
 
   static const String dailyInspectionCollection = 'DAILY_ROUTE_INSPECTION';
+  static const String routesCollection = 'ROUTES';
+
+  static List<FleetRouteMasterModel>? _cachedMasterRoutes;
+
+  /// Invalidation helper for cached static routes master data
+  static void clearRoutesCache() {
+    _cachedMasterRoutes = null;
+  }
+
+  /// One-shot fetch for routes from the ROUTES collection using .get().
+  /// Filters routes by assigned regionNames if provided.
+  Future<List<FleetRouteMasterModel>> fetchRoutes({List<String>? regionNames}) async {
+    try {
+      List<FleetRouteMasterModel> allRoutes;
+      if (_cachedMasterRoutes != null) {
+        allRoutes = _cachedMasterRoutes!;
+      } else {
+        final snapshot = await _db.collection(routesCollection).get();
+        allRoutes = snapshot.docs
+            .map((doc) => FleetRouteMasterModel.fromSnapshot(doc))
+            .where((r) => r.routeNo.isNotEmpty)
+            .toList();
+        allRoutes.sort((a, b) => _naturalCompare(a.routeNo, b.routeNo));
+        _cachedMasterRoutes = allRoutes;
+      }
+
+      final regionSet = (regionNames ?? [])
+          .map((r) => r.trim().toLowerCase())
+          .where((r) => r.isNotEmpty)
+          .toSet();
+
+      if (regionSet.isEmpty) {
+        return List.from(allRoutes);
+      }
+
+      return allRoutes.where((route) {
+        return regionSet.contains(route.regionName.toLowerCase()) ||
+            regionSet.contains(route.regionId.toLowerCase());
+      }).toList();
+    } catch (e) {
+      debugPrint("Error fetching ROUTES records: $e");
+      rethrow;
+    }
+  }
+
+  /// Natural route comparison (e.g. "Route 2" < "Route 10", "8086" < "8087")
+  static int _naturalCompare(String a, String b) {
+    final reg = RegExp(r'\d+');
+    final matchA = reg.firstMatch(a);
+    final matchB = reg.firstMatch(b);
+    if (matchA != null && matchB != null) {
+      final numA = int.tryParse(matchA.group(0)!);
+      final numB = int.tryParse(matchB.group(0)!);
+      if (numA != null && numB != null && numA != numB) {
+        return numA.compareTo(numB);
+      }
+    }
+    return a.compareTo(b);
+  }
 
   /// Returns a real-time stream of daily route inspections from DAILY_ROUTE_INSPECTION.
   /// Sorts records by CREATED_AT descending in memory.

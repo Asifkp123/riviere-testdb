@@ -154,7 +154,10 @@ class _FleetManagerDashboardScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Dashboard Header
-            const FleetManagerHeaderWidget(),
+            FleetManagerHeaderWidget(
+              onRefresh: () => dashboardProvider.refresh(),
+              isRefreshing: dashboardProvider.isLoading,
+            ),
 
             const SizedBox(height: 24),
 
@@ -316,6 +319,7 @@ class _FleetManagerDashboardScreenState
                     completedCount: dashboardProvider.completedCount,
                     failedCount: dashboardProvider.failedInspectionsTabCount,
                     extraCommentsCount: dashboardProvider.extraCommentsTabCount,
+                    onRefresh: () => dashboardProvider.refresh(),
                   ),
 
                   const SizedBox(height: 16),
