@@ -161,6 +161,21 @@ class AuthProviderForCashier with ChangeNotifier {
 
     _startTimer();
 
+    // 🔹 If number has fixed OTP, skip sending OTP via API
+    if (fixedOtpList.contains(_mobileNumber)) {
+      print("ℹ️ Number $_mobileNumber is in FIXED_OTP list - skipping OTP API");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter your fixed OTP"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      _isLoading = false;
+      notifyOtpSendValue(true);
+      notifyListeners();
+      return;
+    }
+
     try {
       final dio = Dio();
       String formattedPhone = _mobileNumber.trim();
