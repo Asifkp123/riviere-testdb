@@ -70,6 +70,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final Map<String, String> _itemStatus = {}; // 'Pass' or 'Fail'
   final Map<String, TextEditingController> _defectNotes = {};
   final Map<String, XFile> _defectPhotos = {};
+  final Map<String, String> _defectPhotoUrls = {};
+  final Set<String> _uploadingItemIds = {};
+  final Map<String, String> _uploadErrors = {};
 
   final ImagePicker _imagePicker = ImagePicker();
   final FleetManagerChecklistService _checklistService =
@@ -276,9 +279,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                       imageQuality: 80,
                     );
                     if (photo != null && mounted) {
-                      setState(() {
-                        _defectPhotos[itemId] = photo;
-                      });
+                      _uploadFailureImage(itemId, photo);
                     }
                   },
                 ),
@@ -301,9 +302,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                       imageQuality: 80,
                     );
                     if (photo != null && mounted) {
-                      setState(() {
-                        _defectPhotos[itemId] = photo;
-                      });
+                      _uploadFailureImage(itemId, photo);
                     }
                   },
                 ),
@@ -315,7 +314,74 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     );
   }
 
+  /// Immediately uploads the selected failure image to Firebase Storage in advance.
+  Future<void> _uploadFailureImage(String itemId, XFile photo) async {
+    setState(() {
+      _defectPhotos[itemId] = photo;
+      _defectPhotoUrls.remove(itemId);
+      _uploadErrors.remove(itemId);
+      _uploadingItemIds.add(itemId);
+    });
+
+    _inspectionId ??= DateTime.now().millisecondsSinceEpoch.toString();
+    final inspectionId = _inspectionId!;
+
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('DAILY_ROUTE_INSPECTION')
+          .child(inspectionId)
+          .child('$itemId.jpg');
+
+      final bytes = await photo.readAsBytes();
+      final uploadTask = await storageRef.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
+
+      if (!mounted) return;
+
+      // Verify that this photo is still the selected one for this item
+      if (_defectPhotos[itemId]?.path == photo.path) {
+        setState(() {
+          _defectPhotoUrls[itemId] = downloadUrl;
+          _uploadingItemIds.remove(itemId);
+          _uploadErrors.remove(itemId);
+        });
+      }
+    } catch (e) {
+      debugPrint("Error uploading failure image for item $itemId: $e");
+      if (!mounted) return;
+      if (_defectPhotos[itemId]?.path == photo.path) {
+        setState(() {
+          _uploadingItemIds.remove(itemId);
+          _uploadErrors[itemId] = e.toString();
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to upload image: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            action: SnackBarAction(
+              label: 'Retry',
+              textColor: Colors.white,
+              onPressed: () => _retryPhotoUpload(itemId),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  void _retryPhotoUpload(String itemId) {
+    final photo = _defectPhotos[itemId];
+    if (photo != null) {
+      _uploadFailureImage(itemId, photo);
+    }
+  }
+
   Future<void> _submitInspection() async {
+    // Prevent duplicate submissions
     if (_isSubmitting) return;
 
     if (_checklistItems.isEmpty) {
@@ -344,11 +410,45 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       return;
     }
 
+    // Validate that image upload is completed before allowing submission
+    if (_uploadingItemIds.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please wait for image upload to complete before submitting',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // Validate that any attached failure images uploaded successfully
+    final failedUploadItems = _checklistItems.where((item) {
+      final status = _itemStatus[item.itemId];
+      return status == 'Fail' &&
+          _defectPhotos.containsKey(item.itemId) &&
+          !_defectPhotoUrls.containsKey(item.itemId);
+    }).toList();
+
+    if (failedUploadItems.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Some defect images failed to upload. Please retry or remove them before submitting.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final uniqueId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
+      final uniqueId =
+          _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
@@ -366,27 +466,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       for (final item in _checklistItems) {
         final status = _itemStatus[item.itemId] ?? 'Pass';
         final note = _defectNotes[item.itemId]?.text.trim() ?? '';
-        String photoUrl = '';
-
-        if (status == 'Fail' && _defectPhotos.containsKey(item.itemId)) {
-          final xFile = _defectPhotos[item.itemId]!;
-          try {
-            final storageRef = FirebaseStorage.instance
-                .ref()
-                .child('DAILY_ROUTE_INSPECTION')
-                .child(uniqueId)
-                .child('${item.itemId}.jpg');
-
-            final bytes = await xFile.readAsBytes();
-            final uploadTask = await storageRef.putData(
-              bytes,
-              SettableMetadata(contentType: 'image/jpeg'),
-            );
-            photoUrl = await uploadTask.ref.getDownloadURL();
-          } catch (e) {
-            debugPrint("Error uploading photo for item ${item.itemId}: $e");
-          }
-        }
+        // Use previously uploaded image URL directly without uploading again
+        final photoUrl =
+            status == 'Fail' ? (_defectPhotoUrls[item.itemId] ?? '') : '';
 
         checkItems.add(
           FleetCheckItem(
@@ -420,7 +502,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
       final inspectionPayload = inspectionModel.toMap();
 
-      // 1. Save to DAILY_ROUTE_INSPECTION
+      // 1. Save form data to DAILY_ROUTE_INSPECTION
       await FirebaseFirestore.instance
           .collection('DAILY_ROUTE_INSPECTION')
           .doc(uniqueId)
@@ -455,7 +537,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         await _navigateToDriverHome();
       }
     } catch (e) {
-      debugPrint("Error submitting inspection: $e");
+      debugPrint("Error submitting inspection to Firestore: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -567,6 +649,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
               passedCount: _passedCount,
               failedCount: _failedCount,
               isSubmitting: _isSubmitting,
+              isUploading: _uploadingItemIds.isNotEmpty,
               onSubmit: _submitInspection,
             )
           : null,
@@ -691,12 +774,19 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           },
           defectNoteController: _defectNotes[item.itemId]!,
           defectPhoto: _defectPhotos[item.itemId],
+          isUploadingPhoto: _uploadingItemIds.contains(item.itemId),
+          isPhotoUploaded: _defectPhotoUrls.containsKey(item.itemId),
+          uploadError: _uploadErrors[item.itemId],
           onAddPhoto: () => _pickDefectPhoto(item.itemId),
           onRemovePhoto: () {
             setState(() {
               _defectPhotos.remove(item.itemId);
+              _defectPhotoUrls.remove(item.itemId);
+              _uploadingItemIds.remove(item.itemId);
+              _uploadErrors.remove(item.itemId);
             });
           },
+          onRetryPhoto: () => _retryPhotoUpload(item.itemId),
           onViewPhoto: (photoUrl) {
             ImagePreviewDialog.show(context, photoUrl);
           },
