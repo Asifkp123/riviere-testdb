@@ -3299,7 +3299,12 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  final Map<String, Map<String, dynamic>> _stockStatusCache = {};
+  final Map<String, Map<String, dynamic>> _stockCacheByRegion = {};
+
+  bool hasCachedStockStatus(String regionId) {
+    return _stockCacheByRegion.containsKey(regionId);
+  }
+
 
   Future<void> fetchCurrentStockStatus(
       {String? regionId, String? regionName}) async {
@@ -3466,6 +3471,23 @@ class BranchManagerProvider extends ChangeNotifier {
         selectedRegionNameForSalesAndStock = regionName;
       }
 
+      final gmCacheKey = selectedRegionIdForSalesAndStock.isNotEmpty ? selectedRegionIdForSalesAndStock : "all";
+      if (_stockCacheByRegion.containsKey(gmCacheKey)) {
+        final cached = _stockCacheByRegion[gmCacheKey]!;
+        fiveGallonData['filled'] = cached['filled'] ?? 0;
+        fiveGallonData['empty'] = cached['empty'] ?? 0;
+        fiveGallonData['damaged'] = cached['damaged'] ?? 0;
+        fiveGallonData['scrapped'] = cached['scrapped'] ?? 0;
+        fiveGallonData['damageRemaining'] = cached['damageRemaining'] ?? 0;
+        petBottlesData = Map<String, dynamic>.from(cached['petBottlesData'] ?? {});
+        accessoriesData = Map<String, dynamic>.from(cached['accessoriesData'] ?? {});
+        othersData = Map<String, dynamic>.from(cached['othersData'] ?? {});
+        couponsData = Map<String, dynamic>.from(cached['couponsData'] ?? {});
+        isLoadingCurrent = false;
+        notifyListeners();
+        return;
+      }
+
       isLoadingCurrent = true;
       notifyListeners();
 
@@ -3523,9 +3545,23 @@ class BranchManagerProvider extends ChangeNotifier {
       fiveGallonData['filled'] = totalFilledFiveGallon;
       fiveGallonData['empty'] = totalEmptyFiveGallon;
 
-      await fetchScrapStockGM();
-      await fetchDamageStockGM();
-      await _setupProductsSubscriptionGM();
+      await Future.wait([
+        fetchScrapStockGM(),
+        fetchDamageStockGM(),
+        _setupProductsSubscriptionGM(),
+      ]);
+
+      _stockCacheByRegion[gmCacheKey] = {
+        'filled': fiveGallonData['filled'] ?? 0,
+        'empty': fiveGallonData['empty'] ?? 0,
+        'damaged': fiveGallonData['damaged'] ?? 0,
+        'scrapped': fiveGallonData['scrapped'] ?? 0,
+        'damageRemaining': fiveGallonData['damageRemaining'] ?? 0,
+        'petBottlesData': Map<String, dynamic>.from(petBottlesData),
+        'accessoriesData': Map<String, dynamic>.from(accessoriesData),
+        'othersData': Map<String, dynamic>.from(othersData),
+        'couponsData': Map<String, dynamic>.from(couponsData),
+      };
 
       errorMessage = "";
       isLoadingCurrent = false;
@@ -10261,20 +10297,46 @@ class BranchManagerProvider extends ChangeNotifier {
   double finalReceivedAmount = 0;
   double totalSalesByOnlineAmount = 0;
   double saleByCouponAmount = 0.0;
+  bool isFetchingSalesReport = false;
+  final Map<String, Map<String, dynamic>> _bmSalesReportCache = {};
+
+  bool hasCachedSalesReport(String regionId, DateTime startDate, DateTime endDate) {
+    final String startDateStr = startDate.toIso8601String();
+    final String endDateStr = endDate.toIso8601String();
+    final cacheKey = "${regionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+    return _bmSalesReportCache.containsKey(cacheKey);
+  }
+
   Future<void> fetchManagerSalesReport(
       String regionId, DateTime startDate, DateTime endDate) async {
-    print("whefvhjewgvjhrwgvjhrw g");
     try {
-      totalSalesAmount = 0;
-      totalSalesByCashAmount = 0;
-      totalSalesByCardAmount = 0;
-      depositReturnedAmount = 0;
-      finalReceivedAmount = 0;
-      saleByCouponAmount = 0.0;
-      notifyListeners();
-
       final String startDateStr = startDate.toIso8601String();
       final String endDateStr = endDate.toIso8601String();
+      final cacheKey = "${regionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+
+      // If cached data exists, load it immediately with 0ms UI delay
+      if (_bmSalesReportCache.containsKey(cacheKey)) {
+        final cachedData = _bmSalesReportCache[cacheKey]!;
+        totalSalesAmount = (cachedData['totalSalesAmount'] ?? 0).toDouble();
+        depositReturnedAmount = (cachedData['depositReturnedAmount'] ?? 0).toDouble();
+        totalSalesByCardAmount = (cachedData['totalSalesByCardAmount'] ?? 0).toDouble();
+        totalSalesByCashAmount = (cachedData['totalSalesByCashAmount'] ?? 0).toDouble();
+        double couponReceivedCash = (cachedData['couponReceivedCash'] ?? 0).toDouble();
+        double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+        finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+        isFetchingSalesReport = false;
+        notifyListeners();
+        return;
+      } else {
+        isFetchingSalesReport = true;
+        totalSalesAmount = 0;
+        totalSalesByCashAmount = 0;
+        totalSalesByCardAmount = 0;
+        depositReturnedAmount = 0;
+        finalReceivedAmount = 0;
+        saleByCouponAmount = 0.0;
+        notifyListeners();
+      }
 
       final Map<String, String> queryParameters = {
         'regionId': regionId,
@@ -10283,7 +10345,7 @@ class BranchManagerProvider extends ChangeNotifier {
       };
 
       final uri =
-          Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier")
+          Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier-bigquery")
               .replace(
         queryParameters: queryParameters,
       );
@@ -10294,6 +10356,8 @@ class BranchManagerProvider extends ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final data = jsonResponse['data'];
+
+          _bmSalesReportCache[cacheKey] = Map<String, dynamic>.from(data);
 
           totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
           depositReturnedAmount =
@@ -10316,10 +10380,11 @@ class BranchManagerProvider extends ChangeNotifier {
       } else {
         throw Exception("Server returned status code: ${response.statusCode}");
       }
-
-      notifyListeners();
     } catch (e) {
-      debugPrint(" Error in fetchManagerSalesReportttttttttttttttttttttt: $e");
+      debugPrint(" Error in fetchManagerSalesReport: $e");
+    } finally {
+      isFetchingSalesReport = false;
+      notifyListeners();
     }
   }
 
@@ -10329,6 +10394,7 @@ class BranchManagerProvider extends ChangeNotifier {
   DateTime? _gmLastFetchedStartDate;
   DateTime? _gmLastFetchedEndDate;
   String? _gmLastFetchedRegionId;
+  final Map<String, Map<String, dynamic>> _gmSalesReportCache = {};
 
   bool hasFetchedSalesReportGM(DateTime startDate, DateTime endDate) {
     return _gmLastFetchedStartDate == startDate &&
@@ -10363,18 +10429,39 @@ class BranchManagerProvider extends ChangeNotifier {
     }
 
     try {
-      isFetchingSalesReportGM = true;
-      totalSalesAmount = 0;
-      totalSalesByCashAmount = 0;
-      totalSalesByCardAmount = 0;
-      depositReturnedAmount = 0;
-      totalSalesByOnlineAmount = 0;
-      finalReceivedAmount = 0;
-      notifyListeners();
-
       final String startDateStr = startDate.toIso8601String();
       final String endDateStr = endDate.toIso8601String();
       final String effRegionId = regionId ?? selectedRegionIdForSalesAndStock;
+      final cacheKey = "${effRegionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+
+      if (_gmSalesReportCache.containsKey(cacheKey)) {
+        final cachedData = _gmSalesReportCache[cacheKey]!;
+        totalSalesAmount = (cachedData['totalSalesAmount'] ?? 0).toDouble();
+        depositReturnedAmount = (cachedData['depositReturnedAmount'] ?? 0).toDouble();
+        totalSalesByCardAmount = (cachedData['totalSalesByCardAmount'] ?? 0).toDouble();
+        totalSalesByCashAmount = (cachedData['totalSalesByCashAmount'] ?? 0).toDouble();
+        totalSalesByOnlineAmount = (cachedData['totalSalesByOnlineAmount'] ?? 0).toDouble();
+        double couponReceivedCash = (cachedData['couponReceivedCash'] ?? 0).toDouble();
+        finalReceivedAmount = cachedData['finalReceivedAmount'] != null
+            ? (cachedData['finalReceivedAmount'] as num).toDouble()
+            : ((totalSalesByCashAmount +
+                    totalSalesByCardAmount +
+                    totalSalesByOnlineAmount +
+                    couponReceivedCash) -
+                depositReturnedAmount.abs());
+        isFetchingSalesReportGM = false;
+        notifyListeners();
+        return;
+      } else {
+        isFetchingSalesReportGM = true;
+        totalSalesAmount = 0;
+        totalSalesByCashAmount = 0;
+        totalSalesByCardAmount = 0;
+        depositReturnedAmount = 0;
+        totalSalesByOnlineAmount = 0;
+        finalReceivedAmount = 0;
+        notifyListeners();
+      }
 
       final Map<String, String> queryParameters = {
         'regionId': effRegionId,
@@ -10393,6 +10480,8 @@ class BranchManagerProvider extends ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final data = jsonResponse['data'];
+
+          _gmSalesReportCache[cacheKey] = Map<String, dynamic>.from(data);
 
           totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
           depositReturnedAmount =

@@ -242,7 +242,7 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
     }
   }
 
-  void _onRegionSelected(Map<String, String> region) {
+  void _onRegionSelected(Map<String, String> region) async {
     if (_selectedRegionId == region['id'] && _selectedRegionName == region['name']) {
       return;
     }
@@ -258,18 +258,50 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-    bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId);
-    branchProvider.fetchCurrentStockStatus(
-      regionId: _selectedRegionId,
-      regionName: _selectedRegionName,
+    // Instant switch: If all components are already cached for this region, load in 0ms without blocking modal
+    final bool isCountCached = bmSalesPro.hasCachedDashBoardCount(_selectedRegionId);
+    final bool isStockCached = branchProvider.hasCachedStockStatus(_selectedRegionId);
+    final bool isSalesCached = branchProvider.hasCachedSalesReport(_selectedRegionId, firstDate, endDate);
+
+    if (isCountCached && isStockCached && isSalesCached) {
+      bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId);
+      branchProvider.fetchCurrentStockStatus(
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+      );
+      branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(),
+      ),
     );
-    branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
-    bmSalesPro.fetchProductSalesAmount(
-      regionId: _selectedRegionId,
-      regionName: _selectedRegionName,
-      startDate: firstDate,
-      endDate: endDate,
-    );
+
+    try {
+      await Future.wait([
+        bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId),
+        branchProvider.fetchCurrentStockStatus(
+          regionId: _selectedRegionId,
+          regionName: _selectedRegionName,
+        ),
+        branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate),
+      ]);
+      // Background non-blocking sync for product sales amount
+      bmSalesPro.fetchProductSalesAmount(
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+        startDate: firstDate,
+        endDate: endDate,
+      );
+    } catch (e) {
+      debugPrint("Error loading region data: $e");
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
   }
 
   @override
@@ -906,15 +938,26 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                "${value.totalSalesAmount.toStringAsFixed(2)} AED",
+                                              value.isFetchingSalesReport
+                                                  ? const SizedBox(
+                                                      height: 38,
+                                                      width: 38,
+                                                      child: Center(
+                                                        child: CircularProgressIndicator(
+                                                          strokeWidth: 2.5,
+                                                          color: blue2C3F,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      "${value.totalSalesAmount.toStringAsFixed(2)} AED",
 
-                                                style: GoogleFonts.inter(
-                                                  color: blue2C3F,
-                                                  fontSize: font32,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
+                                                      style: GoogleFonts.inter(
+                                                        color: blue2C3F,
+                                                        fontSize: font32,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
                                               Text("Total Sales Amount",
                                                   style: GoogleFonts.inter(
                                                     color: grey5454,
@@ -950,14 +993,25 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
-                                                style: GoogleFonts.inter(
-                                                  color: Colors.green,
-                                                  fontSize: font32,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
+                                              value.isFetchingSalesReport
+                                                  ? const SizedBox(
+                                                      height: 38,
+                                                      width: 38,
+                                                      child: Center(
+                                                        child: CircularProgressIndicator(
+                                                          strokeWidth: 2.5,
+                                                          color: Colors.green,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
+                                                      style: GoogleFonts.inter(
+                                                        color: Colors.green,
+                                                        fontSize: font32,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
                                               Text(
                                                   "Total Received Amount",
                                                   style: GoogleFonts.inter(
