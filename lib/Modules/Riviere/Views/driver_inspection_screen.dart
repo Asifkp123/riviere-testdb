@@ -125,10 +125,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     final prefs = await SharedPreferences.getInstance();
     final prefilledName = widget.driverName.isNotEmpty
         ? widget.driverName
-        : (prefs.getString('userName') ?? '');
+        : (prefs.getString('driver_name') ?? prefs.getString('userName') ?? '');
     final prefilledVehicle = widget.vehicleNumber ??
         prefs.getString('vehicle_number') ??
-        prefs.getString('VEHICLE_NUMBER') ??
         '';
 
     if (_driverNameController.text.isEmpty && prefilledName.isNotEmpty) {
@@ -193,45 +192,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('vehicle_number', plate);
+    await prefs.setString('driver_name', name);
 
-    final uniqueId = DateTime.now().millisecondsSinceEpoch.toString();
-    _inspectionId = uniqueId;
-
-    final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
-    final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
-    final routeId = widget.userRouteId ??
-        prefs.getString('driverrouteId') ??
-        prefs.getString('routeId') ??
-        '';
-    final region = widget.driverRegion ?? prefs.getString('region') ?? '';
-    final nowTimestamp = Timestamp.now();
-
-    // Create initial inspection record with status = 'Pending'
-    final pendingModel = DriverInspectionModel(
-      id: uniqueId,
-      route: route,
-      routeId: routeId,
-      region: region,
-      day: _dayOfWeek,
-      status: 'Pending',
-      staffName: name,
-      staffId: staffId,
-      vehicleNumber: plate,
-      passedCount: 0,
-      failedCount: 0,
-      fleetCheckItems: const [],
-      createdAt: nowTimestamp,
-      updatedAt: nowTimestamp,
-      inspectionDate: _todayUaeDate,
-    );
-
-    FirebaseFirestore.instance
-        .collection('DAILY_ROUTE_INSPECTION')
-        .doc(uniqueId)
-        .set(pendingModel.toMap())
-        .catchError((e) {
-      debugPrint("Error creating pending inspection in DAILY_ROUTE_INSPECTION: $e");
-    });
+    _inspectionId = DateTime.now().millisecondsSinceEpoch.toString();
 
     if (mounted) {
       setState(() {
@@ -488,12 +451,21 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
       final vehiclePlate = _vehiclePlateController.text.trim();
-      final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
-      final routeId = widget.userRouteId ??
-          prefs.getString('driverrouteId') ??
-          prefs.getString('routeId') ??
-          '';
-      final region = widget.driverRegion ?? prefs.getString('region') ?? '';
+      final effectiveRoute = (widget.driverRouteNumber != null &&
+              widget.driverRouteNumber!.trim().isNotEmpty &&
+              widget.driverRouteNumber!.trim().toLowerCase() != 'null')
+          ? widget.driverRouteNumber!.trim()
+          : (prefs.getString('route') ?? '').trim();
+      final routeId = (widget.userRouteId != null &&
+              widget.userRouteId!.trim().isNotEmpty)
+          ? widget.userRouteId!.trim()
+          : (prefs.getString('driverrouteId') ??
+              prefs.getString('routeId') ??
+              '');
+      final region = (widget.driverRegion != null &&
+              widget.driverRegion!.trim().isNotEmpty)
+          ? widget.driverRegion!.trim()
+          : (prefs.getString('region') ?? '').trim();
 
       final nowTimestamp = Timestamp.now();
       final List<FleetCheckItem> checkItems = [];
@@ -517,9 +489,94 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         );
       }
 
+      // 1. Find and update the 12:01 AM server-created document in DAILY_ROUTE_INSPECTION where ROUTE & today's CREATED_AT match
+      DocumentReference? existingDocRef;
+      String? existingDocId;
+
+      final uaeNow = DateTime.now().toUtc().add(const Duration(hours: 4));
+      final uaeStartOfDay = DateTime.utc(uaeNow.year, uaeNow.month, uaeNow.day)
+          .subtract(const Duration(hours: 4));
+      final uaeEndOfDay = uaeStartOfDay
+          .add(const Duration(days: 1))
+          .subtract(const Duration(milliseconds: 1));
+
+      final startTimestamp = Timestamp.fromDate(uaeStartOfDay);
+      final endTimestamp = Timestamp.fromDate(uaeEndOfDay);
+
+      if (effectiveRoute.isNotEmpty) {
+        try {
+          var querySnap = await FirebaseFirestore.instance
+              .collection('DAILY_ROUTE_INSPECTION')
+              .where('ROUTE', isEqualTo: effectiveRoute)
+              .where('CREATED_AT', isGreaterThanOrEqualTo: startTimestamp)
+              .where('CREATED_AT', isLessThanOrEqualTo: endTimestamp)
+              .limit(1)
+              .get();
+
+          if (querySnap.docs.isEmpty) {
+            final rInt = int.tryParse(effectiveRoute);
+            if (rInt != null) {
+              querySnap = await FirebaseFirestore.instance
+                  .collection('DAILY_ROUTE_INSPECTION')
+                  .where('ROUTE', isEqualTo: rInt)
+                  .where('CREATED_AT', isGreaterThanOrEqualTo: startTimestamp)
+                  .where('CREATED_AT', isLessThanOrEqualTo: endTimestamp)
+                  .limit(1)
+                  .get();
+            }
+          }
+
+          if (querySnap.docs.isNotEmpty) {
+            existingDocRef = querySnap.docs.first.reference;
+            existingDocId = querySnap.docs.first.id;
+          }
+        } catch (e) {
+          debugPrint('Composite query on DAILY_ROUTE_INSPECTION failed: $e, trying fallback search...');
+          try {
+            var querySnap = await FirebaseFirestore.instance
+                .collection('DAILY_ROUTE_INSPECTION')
+                .where('ROUTE', isEqualTo: effectiveRoute)
+                .get();
+
+            if (querySnap.docs.isEmpty) {
+              final rInt = int.tryParse(effectiveRoute);
+              if (rInt != null) {
+                querySnap = await FirebaseFirestore.instance
+                    .collection('DAILY_ROUTE_INSPECTION')
+                    .where('ROUTE', isEqualTo: rInt)
+                    .get();
+              }
+            }
+
+            for (final doc in querySnap.docs) {
+              final data = doc.data();
+              final createdAt = data['CREATED_AT'];
+              final inspectionDate = data['INSPECTION_DATE']?.toString();
+              bool isToday = false;
+              if (createdAt is Timestamp) {
+                final dt = createdAt.toDate();
+                if (dt.isAfter(uaeStartOfDay) && dt.isBefore(uaeEndOfDay)) {
+                  isToday = true;
+                }
+              }
+              if (inspectionDate == _todayUaeDate) {
+                isToday = true;
+              }
+              if (isToday) {
+                existingDocRef = doc.reference;
+                existingDocId = doc.id;
+                break;
+              }
+            }
+          } catch (fallbackError) {
+            debugPrint('Fallback search on DAILY_ROUTE_INSPECTION error: $fallbackError');
+          }
+        }
+      }
+
       final inspectionModel = DriverInspectionModel(
-        id: uniqueId,
-        route: route,
+        id: existingDocId ?? uniqueId,
+        route: effectiveRoute,
         routeId: routeId,
         region: region,
         day: _dayOfWeek,
@@ -537,28 +594,34 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
       final inspectionPayload = inspectionModel.toMap();
 
-      // 1. Save form data to DAILY_ROUTE_INSPECTION
-      await FirebaseFirestore.instance
-          .collection('DAILY_ROUTE_INSPECTION')
-          .doc(uniqueId)
-          .set(inspectionPayload);
-
-      // 2. Update STAFF_DETAILS
-      if (staffId.isNotEmpty) {
-        await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .doc(staffId)
-            .update({
-          'VEHICLE_INSPECTION': true,
+      if (existingDocRef != null) {
+        // Update the existing 12:01 AM server-created document
+        await existingDocRef.update({
+          'STATUS': 'Completed',
+          'STAFF_NAME': driverName,
+          'STAFF_ID': staffId,
+          'VEHICLE_NUMBER': vehiclePlate,
+          'PASSED_COUNT': _passedCount,
+          'FAILED_COUNT': _failedCount,
+          'FLEET_CHECK_ITEMS':
+              checkItems.map((item) => item.toMap()).toList(),
+          'UPDATED_AT': nowTimestamp,
+          'SUBMITTED_TIME': nowTimestamp,
           'INSPECTION_DATE': _todayUaeDate,
+          'ROUTE': effectiveRoute,
+          if (routeId.isNotEmpty) 'ROUTE_ID': routeId,
+          if (region.isNotEmpty) 'REGION': region,
+          'DAY': _dayOfWeek,
         });
+      } else {
+        // Fallback: create document if server document was not found
+        await FirebaseFirestore.instance
+            .collection('DAILY_ROUTE_INSPECTION')
+            .doc(uniqueId)
+            .set(inspectionPayload);
       }
 
-      // 3. Update ROUTES
-      final effectiveRoute = (widget.driverRouteNumber != null &&
-              widget.driverRouteNumber!.trim().isNotEmpty)
-          ? widget.driverRouteNumber!.trim()
-          : (prefs.getString('route') ?? '').trim();
+      // 2. Update ROUTES
       if (effectiveRoute.isNotEmpty) {
         try {
           var routeSnap = await FirebaseFirestore.instance
