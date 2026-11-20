@@ -1,79 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
+import 'daily_fleet_check_item_model.dart';
 
-/// Sub-item model for individual checklist inspection results
-class DailyFleetCheckItem {
-  final String itemId;
-  final String title;
-  final String status; // 'Pass', 'Fail'
-  final String photo;
-  final List<String> photos;
-  final Timestamp? submittedTime;
-  final String driverNote;
-
-  DailyFleetCheckItem({
-    required this.itemId,
-    required this.title,
-    required this.status,
-    this.photo = '',
-    this.photos = const [],
-    this.submittedTime,
-    this.driverNote = '',
-  });
-
-  List<String> get effectivePhotos {
-    if (photos.isNotEmpty) return photos;
-    if (photo.trim().isNotEmpty) return [photo.trim()];
-    return const [];
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'ITEM_ID': itemId,
-      'TITLE': title,
-      'STATUS': status,
-      'PHOTO': photo,
-      'PHOTOS': photos,
-      if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
-      'DRIVER_NOTE': driverNote,
-    };
-  }
-
-  factory DailyFleetCheckItem.fromMap(Map<String, dynamic> map) {
-    Timestamp? parsedTime;
-    final rawTime = map['SUBMITTED_TIME'];
-    if (rawTime is Timestamp) {
-      parsedTime = rawTime;
-    } else if (rawTime is DateTime) {
-      parsedTime = Timestamp.fromDate(rawTime);
-    }
-
-    final rawPhoto = map['PHOTO'] ?? map['PHOTO_URL'] ?? map['IMAGE_URL'] ?? map['IMAGE'];
-    final rawPhotos = map['PHOTOS'] ?? map['IMAGES'] ?? map['PHOTO_URLS'];
-    final List<String> parsedPhotos = [];
-    if (rawPhotos is List) {
-      for (final p in rawPhotos) {
-        if (p != null && p.toString().trim().isNotEmpty) {
-          parsedPhotos.add(p.toString().trim());
-        }
-      }
-    }
-    if (parsedPhotos.isEmpty && rawPhoto != null && rawPhoto.toString().trim().isNotEmpty) {
-      parsedPhotos.add(rawPhoto.toString().trim());
-    }
-
-    return DailyFleetCheckItem(
-      itemId: map['ITEM_ID']?.toString() ?? '',
-      title: map['TITLE']?.toString() ?? '',
-      status: map['STATUS']?.toString() ?? 'Pass',
-      photo: rawPhoto?.toString() ?? (parsedPhotos.isNotEmpty ? parsedPhotos.first : ''),
-      photos: parsedPhotos,
-      submittedTime: parsedTime,
-      driverNote: map['DRIVER_NOTE']?.toString() ?? '',
-    );
-  }
-}
+export 'daily_fleet_check_item_model.dart';
+export 'fleet_route_master_model.dart';
 
 /// Model representing a record from DAILY_ROUTE_INSPECTION collection in Firestore
 class DailyRouteInspectionModel {
@@ -311,52 +242,3 @@ class DailyRouteInspectionModel {
     );
   }
 }
-
-/// Model representing a route record from the ROUTES collection in Firestore
-class FleetRouteMasterModel {
-  final String id;
-  final String routeNo;
-  final String routeName;
-  final String regionName;
-  final String regionId;
-  final DateTime? addedDate;
-
-  FleetRouteMasterModel({
-    required this.id,
-    required this.routeNo,
-    this.routeName = '',
-    required this.regionName,
-    this.regionId = '',
-    this.addedDate,
-  });
-
-  factory FleetRouteMasterModel.fromSnapshot(DocumentSnapshot doc) {
-    final data = (doc.data() as Map<String, dynamic>?) ?? {};
-    DateTime? addedDate;
-    final rawDate = data['ADDED_DATE'];
-    if (rawDate is Timestamp) {
-      addedDate = rawDate.toDate();
-    } else if (rawDate is DateTime) {
-      addedDate = rawDate;
-    }
-
-    final rawRouteNo =
-        (data['ROUTE_NO'] ?? data['ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
-            .toString()
-            .trim();
-    final rawRouteName = (data['ROUTE_NAME'] ?? '').toString().trim();
-    final rawRegionName =
-        (data['REGION_NAME'] ?? data['REGION'] ?? '').toString().trim();
-    final rawRegionId = (data['REGION_ID'] ?? '').toString().trim();
-
-    return FleetRouteMasterModel(
-      id: (data['ROUTE_ID'] ?? doc.id).toString(),
-      routeNo: rawRouteNo,
-      routeName: rawRouteName,
-      regionName: rawRegionName,
-      regionId: rawRegionId,
-      addedDate: addedDate,
-    );
-  }
-}
-
