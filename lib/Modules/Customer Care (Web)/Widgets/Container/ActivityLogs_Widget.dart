@@ -851,6 +851,30 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ],
               ),
             ],
+            if (log.rescheduledReason.isNotEmpty &&
+                log.rescheduledReason != "-" &&
+                log.rescheduledReason != "null") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Reschedule Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.rescheduledReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             // sizedBoxHT10,
             // Row 4: Added Agent, Added Date, Assigned to
             Row(
@@ -1444,6 +1468,30 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ],
               ),
             ],
+            if (log.rescheduledReason.isNotEmpty &&
+                log.rescheduledReason != "-" &&
+                log.rescheduledReason != "null") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Reschedule Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.rescheduledReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             sizedBoxHT10,
 
             // Row 3: Added Agent, Added Date, Assigned to
@@ -1764,6 +1812,30 @@ class ActivityLogs_Widget extends StatelessWidget {
                   Expanded(
                     child: Text_Widget(
                       text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (log.rescheduledReason.isNotEmpty &&
+                log.rescheduledReason != "-" &&
+                log.rescheduledReason != "null") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Reschedule Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.rescheduledReason,
                       fontSize: font11,
                       fontweight: wt400,
                       color: black1111,
@@ -2127,6 +2199,30 @@ class ActivityLogs_Widget extends StatelessWidget {
                   Expanded(
                     child: Text_Widget(
                       text: log.cancellationReason,
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: black1111,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (log.rescheduledReason.isNotEmpty &&
+                log.rescheduledReason != "-" &&
+                log.rescheduledReason != "null") ...[
+              sizedBoxHT5,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: "Reschedule Reason: ",
+                    fontSize: font11,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                  Expanded(
+                    child: Text_Widget(
+                      text: log.rescheduledReason,
                       fontSize: font11,
                       fontweight: wt400,
                       color: black1111,
