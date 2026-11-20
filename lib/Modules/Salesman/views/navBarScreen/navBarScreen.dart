@@ -456,7 +456,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             await salesManPro.switchToDriver();
 
                             // Close loader dialog before navigation
-                            if (context.mounted) Navigator.of(context).pop();
+                            // if (context.mounted) Navigator.of(context).pop();
 
                             if (context.mounted) {
                               await driverAuthPro.userAuthorizedForDriver(
