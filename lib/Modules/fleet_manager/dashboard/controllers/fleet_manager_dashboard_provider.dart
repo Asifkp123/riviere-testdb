@@ -20,6 +20,11 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   bool _isLoadingTotalDrivers = false;
 
   int _totalDrivers = 0;
+
+  /// Combined inspections from ALL assigned regions (used for KPI Cards across all regions)
+  List<DailyRouteInspectionModel> _allRegionInspections = [];
+
+  /// Inspections filtered by active _selectedRegion (used for table, pagination & search)
   List<DailyRouteInspectionModel> _allInspections = [];
 
   // --- Getters ---
@@ -29,7 +34,40 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   bool get isLoadingRegions => _isLoadingRegions;
   bool get isLoadingInspections => _isLoadingInspections;
   bool get isLoadingTotalDrivers => _isLoadingTotalDrivers;
-  int get totalDrivers => _totalDrivers;
+
+  /// Total Drivers across ALL assigned regions (never filtered by selectedRegion)
+  int get totalDrivers {
+    if (_totalDrivers > 0) return _totalDrivers;
+    return _allRegionInspections
+        .map((e) => e.staffName.trim())
+        .where((s) => s.isNotEmpty && s != "-")
+        .toSet()
+        .length;
+  }
+
+  /// KPI 2: Pending Today's Checklist across ALL assigned regions
+  int get kpiPendingCount => _allRegionInspections
+      .where((e) => e.status.trim().toLowerCase() == 'pending')
+      .length;
+
+  /// KPI 3: Reported Faults Today across ALL assigned regions
+  int get kpiFailedCount => _allRegionInspections.where((e) {
+        if (e.failedCount > 0) return true;
+        if (e.fleetCheckItems.isNotEmpty) {
+          return e.fleetCheckItems
+              .any((c) => c.status.trim().toLowerCase() == 'fail');
+        }
+        return false;
+      }).length;
+
+  /// KPI 4: Extra Comments across ALL assigned regions
+  int get kpiExtraCommentsCount => _allRegionInspections.where((e) {
+        final note = e.driverNote.trim();
+        return note.isNotEmpty && note != "-";
+      }).length;
+
+  List<DailyRouteInspectionModel> get allRegionInspections =>
+      _allRegionInspections;
   List<DailyRouteInspectionModel> get allInspections => _allInspections;
 
   Future<void> initialize() async {
@@ -41,15 +79,16 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   }
 
   // --- Filter Updates ---
+
+  /// Changing the Region dropdown only filters the table, not KPI cards.
   void setSelectedRegion(String? region) {
     if (region == null || region == "All" || region.trim().isEmpty) {
       _selectedRegion = null;
     } else {
       _selectedRegion = region.trim();
     }
+    _applyRegionFilterToInspections();
     notifyListeners();
-    fetchDailyInspections();
-    fetchTotalDrivers();
   }
 
   void setSelectedDate(DateTime? date) {
@@ -81,16 +120,14 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     }
   }
 
-  /// Fetches total driver count from STAFF_DETAILS collection
+  /// Fetches total driver count from STAFF_DETAILS collection across ALL assigned regions.
   Future<void> fetchTotalDrivers() async {
     _isLoadingTotalDrivers = true;
     notifyListeners();
 
     try {
-      final count = await _service.fetchTotalDrivers(
-        _assignedRegions,
-        selectedRegion: _selectedRegion,
-      );
+      // Always pass _assignedRegions without selectedRegion so it counts all assigned regions.
+      final count = await _service.fetchTotalDrivers(_assignedRegions);
       _totalDrivers = count;
     } catch (e) {
       debugPrint("Error fetching total drivers in provider: $e");
@@ -100,23 +137,38 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     }
   }
 
-  /// Fetch the home screen Table in daily route inspection
+  /// Fetches inspections across ALL assigned regions, then filters for table view.
   Future<void> fetchDailyInspections() async {
     _isLoadingInspections = true;
     notifyListeners();
 
     try {
+      // Query for ALL assigned regions so KPI cards have combined data.
       final list = await _service.fetchDailyRouteInspections(
         assignedRegions: _assignedRegions,
-        selectedRegion: _selectedRegion,
         selectedDate: _selectedDate,
       );
-      _allInspections = list;
+      _allRegionInspections = list;
+      _applyRegionFilterToInspections();
     } catch (e) {
       debugPrint("Error fetching DAILY_ROUTE_INSPECTION in provider: $e");
     } finally {
       _isLoadingInspections = false;
       notifyListeners();
+    }
+  }
+
+  /// Applies active _selectedRegion filter to _allInspections for the table.
+  void _applyRegionFilterToInspections() {
+    if (_selectedRegion == null ||
+        _selectedRegion == "All" ||
+        _selectedRegion!.trim().isEmpty) {
+      _allInspections = List.from(_allRegionInspections);
+    } else {
+      final target = _selectedRegion!.trim().toLowerCase();
+      _allInspections = _allRegionInspections
+          .where((item) => item.region.trim().toLowerCase() == target)
+          .toList();
     }
   }
 }

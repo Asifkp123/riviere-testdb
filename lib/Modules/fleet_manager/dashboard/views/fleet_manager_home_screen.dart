@@ -171,15 +171,6 @@ class _FleetManagerHomeScreenState
             e.driverNote!.trim() != "-")
         .length;
 
-    // Total drivers from STAFF_DETAILS via provider (with fallback to distinct drivers in search list)
-    final int totalDrivers = dashboardProvider.totalDrivers > 0
-        ? dashboardProvider.totalDrivers
-        : searchFilteredItems
-            .map((e) => e.staff.trim())
-            .where((s) => s.isNotEmpty && s != "-")
-            .toSet()
-            .length;
-
     // 3. Status tab filtering
     List<RouteChecklistItem> allFilteredItems;
     if (_selectedStatusTab == "Pending") {
@@ -241,7 +232,7 @@ class _FleetManagerHomeScreenState
               isExporting: _isExporting,
             ),
             const SizedBox(height: 24),
-            // 2. Metric / KPI Cards
+            // 2. Metric / KPI Cards (Always combined counts from ALL assigned regions)
             if (showSingleRowCards)
               Row(
                 children: [
@@ -249,28 +240,28 @@ class _FleetManagerHomeScreenState
                     svgAsset: "assets/fleet_manager/fleetdr.svg",
                     iconBgColor: const Color(0xFFEDE9FE),
                     title: "Total Drivers",
-                    count: "$totalDrivers",
+                    count: "${dashboardProvider.totalDrivers}",
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/Icon.svg",
                     iconBgColor: const Color(0xFFFEF3C7),
                     title: "Pending Today's Checklist",
-                    count: "$pendingCount",
+                    count: "${dashboardProvider.kpiPendingCount}",
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/alert-01.svg",
                     iconBgColor: const Color(0xFFFEE2E2),
                     title: "Reported Faults Today",
-                    count: "$failedCount",
+                    count: "${dashboardProvider.kpiFailedCount}",
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/camera-01.svg",
                     iconBgColor: const Color(0xFFE0F2FE),
                     title: "Extra Comments",
-                    count: "$extraCommentsCount",
+                    count: "${dashboardProvider.kpiExtraCommentsCount}",
                   ),
                 ],
               )
@@ -283,14 +274,14 @@ class _FleetManagerHomeScreenState
                         svgAsset: "assets/fleet_manager/fleetdr.svg",
                         iconBgColor: const Color(0xFFEDE9FE),
                         title: "Total Drivers",
-                        count: "$totalDrivers",
+                        count: "${dashboardProvider.totalDrivers}",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/Icon.svg",
                         iconBgColor: const Color(0xFFFEF3C7),
                         title: "Pending Today's Checklist",
-                        count: "$pendingCount",
+                        count: "${dashboardProvider.kpiPendingCount}",
                       ),
                     ],
                   ),
@@ -301,14 +292,14 @@ class _FleetManagerHomeScreenState
                         svgAsset: "assets/fleet_manager/alert-01.svg",
                         iconBgColor: const Color(0xFFFEE2E2),
                         title: "Reported Faults Today",
-                        count: "$failedCount",
+                        count: "${dashboardProvider.kpiFailedCount}",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/camera-01.svg",
                         iconBgColor: const Color(0xFFE0F2FE),
                         title: "Extra Comments",
-                        count: "$extraCommentsCount",
+                        count: "${dashboardProvider.kpiExtraCommentsCount}",
                       ),
                     ],
                   ),
