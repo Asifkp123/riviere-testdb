@@ -55,8 +55,6 @@ class NavBarScreen_Driver extends StatefulWidget {
 }
 
 class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
-  bool _isProcessing = false;
-
   @override
   void initState() {
     super.initState();
@@ -403,44 +401,31 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
 
                         if (phone != null) {
                           return IconButton(
-                            onPressed: _isProcessing
-                                ? null
-                                : () async {
-                                    setState(() {
-                                      _isProcessing = true;
-                                    });
+                            onPressed: () async {
+                              // Show loader
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (BuildContext context) {
+                                  return Center(
+                                    child: Image.asset('assets/loading-ezgif.com-gif-to-webp-converter.webp'),
+                                  );
+                                },
+                              );
 
-                                    showDialog(
-                                      context: context,
-                                      barrierDismissible: false,
-                                      builder: (context) {
-                                        return Center(
-                                          child: Image.asset(
-                                            'assets/loading-ezgif.com-gif-to-webp-converter.webp',
-                                          ),
-                                        );
-                                      },
-                                    );
-
-                                    try {
-                                      await salesManAuthPro.userAuthorizedForSalesMan(
-                                        phone,
-                                        context,
-                                      );
-                                    } catch (e) {
-                                      debugPrint("Error: $e");
-                                    } finally {
-                                      if (mounted) {
-                                        if (Navigator.of(context, rootNavigator: true).canPop()) {
-                                          Navigator.of(context, rootNavigator: true).pop();
-                                        }
-
-                                        setState(() {
-                                          _isProcessing = false;
-                                        });
-                                      }
-                                    }
-                                  },
+                              try {
+                                await salesManAuthPro.userAuthorizedForSalesMan(
+                                    phone, context);
+                              } catch (e) {
+                                print("Error: $e");
+                                if (context.mounted)
+                                  Navigator.of(context).pop();
+                              }
+                            },
+                            // onPressed: () {
+                            //
+                            //   salesManAuthPro.userAuthorizedForSalesMan(phone, context);
+                            // },
                             icon: Image.asset(
                               "assets/icons/account-setting.png",
                               color: blue3F9D,

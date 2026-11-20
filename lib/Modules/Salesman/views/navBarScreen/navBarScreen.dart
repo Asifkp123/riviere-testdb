@@ -460,17 +460,17 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             // Close loader dialog before navigation
                             if (context.mounted) Navigator.of(context).pop();
 
-                            if (context.mounted) {
-                              if (staffId != null && staffId.isNotEmpty) {
-                                await checkVehicleInspection(
-                                  context: context,
-                                  staffId: staffId,
-                                );
-                              } else {
-                                await driverAuthPro.userAuthorizedForDriver(
-                                    phoneNumber, 'SALESMAN', context);
-                              }
-                            }
+                            // if (context.mounted) {
+                            //   if (staffId != null && staffId.isNotEmpty) {
+                            //     await checkVehicleInspection(
+                            //       context: context,
+                            //       staffId: staffId,
+                            //     );
+                            //   } else {
+                            //     await driverAuthPro.userAuthorizedForDriver(
+                            //         phoneNumber, 'SALESMAN', context);
+                            //   }
+                            // }
                           } else {
                             if (context.mounted) {
                               Navigator.of(context).pop();
