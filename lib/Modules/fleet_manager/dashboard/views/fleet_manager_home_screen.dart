@@ -43,6 +43,14 @@ class _FleetManagerHomeScreenState
     });
   }
 
+  Future<void> _handleRefresh() async {
+    setState(() {
+      currentPage = 1;
+    });
+    final provider = context.read<FleetManagerDashboardProvider>();
+    await provider.refreshDashboard();
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -221,14 +229,8 @@ class _FleetManagerHomeScreenState
           children: [
             // 1. Dashboard Header
             FleetManagerHeaderWidget(
-              onRefresh: () async {
-                await Future.wait([
-                  dashboardProvider.fetchDailyInspections(),
-                  dashboardProvider.fetchTotalDrivers(),
-                ]);
-              },
-              isRefreshing: dashboardProvider.isLoadingInspections ||
-                  dashboardProvider.isLoadingTotalDrivers,
+              onRefresh: _handleRefresh,
+              isRefreshing: dashboardProvider.isRefreshing,
               isExporting: _isExporting,
             ),
             const SizedBox(height: 24),
@@ -387,12 +389,8 @@ class _FleetManagerHomeScreenState
                     completedCount: completedCount,
                     failedCount: failedCount,
                     extraCommentsCount: extraCommentsCount,
-                    onRefresh: () async {
-                      await Future.wait([
-                        dashboardProvider.fetchDailyInspections(),
-                        dashboardProvider.fetchTotalDrivers(),
-                      ]);
-                    },
+                    onRefresh: _handleRefresh,
+                    isRefreshing: dashboardProvider.isRefreshing,
                     onExportExcel: () async {
                       if (allFilteredItems.isEmpty) return;
                       setState(() => _isExporting = true);

@@ -27,6 +27,7 @@ class FleetManagerFilterWidget extends StatefulWidget {
   final ValueChanged<DateTime?>? onDateSelected;
   final VoidCallback? onClearDate;
   final VoidCallback? onRefresh;
+  final bool isRefreshing;
   final VoidCallback? onExportExcel;
   final bool isExporting;
 
@@ -49,6 +50,7 @@ class FleetManagerFilterWidget extends StatefulWidget {
     this.onDateSelected,
     this.onClearDate,
     this.onRefresh,
+    this.isRefreshing = false,
     this.onExportExcel,
     this.isExporting = false,
   });
@@ -185,30 +187,12 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     }
   }
 
-  void _handleDateClear() {
-    if (widget.onClearDate != null) {
-      widget.onClearDate!();
-    } else {
-      setState(() {
-        _internalSelectedDate = null;
-      });
-      widget.onDateSelected?.call(null);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final displayedRegions = (widget.regions != null && widget.regions!.isNotEmpty)
-        ? widget.regions!.toSet().toList()
-        : const [
-            'Abu Dhabi',
-            'Dubai',
-            'Sharjah',
-            'Ajman',
-            'RAK',
-            'Fujairah',
-            'Al Ain',
-          ];
+    final displayedRegions =
+        (widget.regions != null && widget.regions!.isNotEmpty)
+            ? widget.regions!.toSet().toList()
+            : <String>[];
 
     final currentRegion = widget.selectedRegion ?? _internalSelectedRegion;
 
@@ -278,10 +262,6 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         effectiveDate,
                         effectiveDateText,
                       ),
-                      const SizedBox(width: 10),
-
-                      // Refresh button
-                      _buildRefreshButton(),
                       const SizedBox(width: 10),
 
                       // Export to Excel button
@@ -520,17 +500,6 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
               fontweight: wt500,
               color: effectiveDate != null ? black1111 : grey7070,
             ),
-            if (effectiveDate != null) ...[
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: _handleDateClear,
-                child: const Icon(
-                  Icons.close,
-                  size: 14,
-                  color: grey8080,
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -541,7 +510,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     return Tooltip(
       message: "Refresh dashboard",
       child: InkWell(
-        onTap: widget.onRefresh,
+        onTap: widget.isRefreshing ? null : widget.onRefresh,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           height: 36,
@@ -557,11 +526,20 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.refresh_rounded,
-                size: 16,
-                color: grey8080,
-              ),
+              widget.isRefreshing
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF0077D7),
+                      ),
+                    )
+                  : const Icon(
+                      Icons.refresh_rounded,
+                      size: 16,
+                      color: grey8080,
+                    ),
               const SizedBox(width: 6),
               Text_Widget(
                 text: "Refresh",

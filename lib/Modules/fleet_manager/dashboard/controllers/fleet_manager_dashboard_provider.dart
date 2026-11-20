@@ -34,6 +34,8 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   bool get isLoadingRegions => _isLoadingRegions;
   bool get isLoadingInspections => _isLoadingInspections;
   bool get isLoadingTotalDrivers => _isLoadingTotalDrivers;
+  bool get isRefreshing =>
+      _isLoadingInspections || _isLoadingTotalDrivers || _isLoadingRegions;
 
   /// Total Drivers across ALL assigned regions (never filtered by selectedRegion)
   int get totalDrivers {
@@ -76,6 +78,29 @@ class FleetManagerDashboardProvider with ChangeNotifier {
       fetchDailyInspections(),
       fetchTotalDrivers(),
     ]);
+  }
+
+  /// Full dashboard refresh: reloads assigned regions, inspections, and driver counts.
+  Future<void> refreshDashboard() async {
+    _isLoadingInspections = true;
+    _isLoadingTotalDrivers = true;
+    _isLoadingRegions = true;
+    notifyListeners();
+
+    try {
+      await loadAssignedRegions();
+      await Future.wait([
+        fetchDailyInspections(),
+        fetchTotalDrivers(),
+      ]);
+    } catch (e) {
+      debugPrint("Error refreshing fleet manager dashboard: $e");
+    } finally {
+      _isLoadingInspections = false;
+      _isLoadingTotalDrivers = false;
+      _isLoadingRegions = false;
+      notifyListeners();
+    }
   }
 
   // --- Filter Updates ---
