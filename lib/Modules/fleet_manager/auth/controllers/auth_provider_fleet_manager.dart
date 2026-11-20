@@ -11,7 +11,7 @@ import 'package:riviere/Modules/fleet_manager/auth/models/fleet_manager_user_mod
 import 'package:riviere/Modules/fleet_manager/auth/services/fleet_manager_auth_service.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_main_screen.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_sidbar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Provider controller managing OTP authentication state, countdown timers,
@@ -327,7 +327,7 @@ class AuthProviderFleetManager with ChangeNotifier {
             debugPrint("Preloading dashboard provider error: $e");
           }
           if (context.mounted) {
-            callNextReplacement(const FleetManagerMainScreen(), context);
+            callNextReplacement(const FleetManagerSidbar(), context);
           }
         }
       } else {
