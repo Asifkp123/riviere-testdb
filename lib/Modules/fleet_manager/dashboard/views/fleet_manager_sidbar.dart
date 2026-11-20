@@ -79,7 +79,7 @@ class _FleetManagerSidbarState extends State<FleetManagerSidbar> {
                 child: IndexedStack(
                   index: _selectedIndex,
                   children: const [
-                    FleetManagerDashboardScreen(),
+                    FleetManagerHomeScreen(),
                     FleetManagerChecklistView(),
                   ],
                 ),
@@ -244,7 +244,7 @@ class _FleetManagerSidbarState extends State<FleetManagerSidbar> {
         child: IndexedStack(
           index: _selectedIndex,
           children: const [
-            FleetManagerDashboardScreen(),
+            FleetManagerHomeScreen(),
             FleetManagerChecklistView(),
           ],
         ),

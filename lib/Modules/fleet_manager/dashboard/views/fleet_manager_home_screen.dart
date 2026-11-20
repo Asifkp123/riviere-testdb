@@ -11,16 +11,19 @@ import 'widgets/fleet_manager_route_table.dart';
 import 'widgets/fleet_manager_route_details_view.dart';
 import 'widgets/fleet_manager_responsive_helper.dart';
 
-class FleetManagerDashboardScreen extends StatefulWidget {
-  const FleetManagerDashboardScreen({super.key});
+class FleetManagerHomeScreen extends StatefulWidget {
+  const FleetManagerHomeScreen({super.key});
 
   @override
-  State<FleetManagerDashboardScreen> createState() =>
-      _FleetManagerDashboardScreenState();
+  State<FleetManagerHomeScreen> createState() =>
+      _FleetManagerHomeScreenState();
 }
 
-class _FleetManagerDashboardScreenState
-    extends State<FleetManagerDashboardScreen> {
+/// Backward-compatible alias
+typedef FleetManagerDashboardScreen = FleetManagerHomeScreen;
+
+class _FleetManagerHomeScreenState
+    extends State<FleetManagerHomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   int currentPage = 1;
   int rowsPerPage = 50;
