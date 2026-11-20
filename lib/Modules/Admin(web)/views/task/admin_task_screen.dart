@@ -486,7 +486,7 @@ class _AdminTaskState extends State<AdminTask> {
                 color: isSelected ? Colors.white : grey5454,
               ),
             ),
-            if (count != null) ...[
+            if (count != null && count > 0) ...[
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),

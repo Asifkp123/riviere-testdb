@@ -2671,6 +2671,26 @@
   - Revert `agentName` and `forwardedById` resolution back to reading `map["ADDED_BY_NAME"]` and `map["FORWARDED_BY_ID"]`.
 
 ---
+
+### 41. Admin Task Screen Tab Filter Synchronization, Total Count & Refresh Reset
+
+* **Files**:
+  - [`lib/Modules/Admin(web)/views/task/admin_task_screen.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/task/admin_task_screen.dart)
+  - [`lib/Modules/Admin(web)/controllers/admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+* **What was changed**:
+  1. **Tab Task Counts**:
+     - Updated `_taskTabButton` in `admin_task_screen.dart` to display matching task counts using the server count properties on `AdminProvider` (`phoneOrderDocCount`, `ticketDocCount`, `locationShiftedDocCount`, etc.).
+     - Conditioned count badge rendering on `count != null && count > 0` so cleared/zero counts do not render stale or cluttered badges.
+  2. **Cross-Tab Filter Synchronization**:
+     - Added `_onSelectTaskTab` and helper functions (`_getActiveStatus`, `_setActiveStatus`, `_fetchTasksForTab`, `_getSearchController`) so that switching between task tabs carries over the active filters (date range, region, route, staff, status, and search query) and immediately fetches matching tasks without needing to tap the search button.
+  3. **Refresh Button Reset**:
+     - Added `clearAllTaskDocCounts()` to `AdminProvider` and called it in `refresh(context)` and all `refreshXxx(context)` methods. When the refresh button is tapped on any tab, it resets the count variables across all task tabs so all badges are cleared immediately.
+* **Impact**:
+  - Eliminates stale counts and ensures seamless navigation where applied filters propagate across tabs automatically, and refreshing cleans all tab count indicators.
+* **How to Revert**:
+  - Remove `clearAllTaskDocCounts()` calls from `admin_controllers.dart` and revert `_taskTabButton` and `_onSelectTaskTab` in `admin_task_screen.dart`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
