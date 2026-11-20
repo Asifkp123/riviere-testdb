@@ -747,7 +747,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoopScreen(),
 
@@ -778,7 +778,7 @@ class _MyAppState extends State<MyApp> {
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
             // home: const ConsumptionAddingPortalView(), // bdadasd
-             home: SplashScreenFleetManager(),
+            //  home: SplashScreenFleetManager(),
           );
         });
   }

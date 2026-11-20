@@ -30,91 +30,38 @@ class DriverInspectionProvider extends ChangeNotifier {
     listenToRealtimeDbToggle();
   }
 
-  /// Listens to `checkVehicleInspection` toggle in Firebase Realtime Database.
+  /// Listens to `0/CHECK_VEHICLE_INSPECTION` toggle in Firebase Realtime Database.
   void listenToRealtimeDbToggle() {
     try {
-      // Listen to root "checkVehicleInspection"
-      _rtdbRef.child("checkVehicleInspection").onValue.listen((event) {
+      _rtdbRef.child("0").child("CHECK_VEHICLE_INSPECTION").onValue.listen((event) {
         if (event.snapshot.exists && event.snapshot.value != null) {
           _isRtdbEnabled = _parseBoolValue(event.snapshot.value);
           notifyListeners();
         }
       }, onError: (e) {
-        debugPrint("Error listening to checkVehicleInspection RTDB: $e");
-      });
-
-      // Listen to "0/checkVehicleInspection"
-      _rtdbRef.child("0").child("checkVehicleInspection").onValue.listen((event) {
-        if (event.snapshot.exists && event.snapshot.value != null) {
-          _isRtdbEnabled = _parseBoolValue(event.snapshot.value);
-          notifyListeners();
-        }
-      }, onError: (e) {
-        debugPrint("Error listening to 0/checkVehicleInspection RTDB: $e");
+        debugPrint("Error listening to 0/CHECK_VEHICLE_INSPECTION RTDB: $e");
       });
     } catch (e) {
       debugPrint("Error setting up Realtime Database listener: $e");
     }
   }
 
-  /// Checks whether vehicle inspection is enabled in Realtime Database.
-  /// If true -> function works (inspection is enforced).
-  /// If false -> function does not work (inspection is bypassed).
+  // Checks whether Vehicle Inspection is enabled in Firebase Realtime Database at "0/CHECK_VEHICLE_INSPECTION"
   Future<bool> isVehicleInspectionEnabledInRealtimeDb() async {
     try {
-      // 1. Check root "checkVehicleInspection"
-      try {
-        final snap = await _rtdbRef
-            .child("checkVehicleInspection")
-            .get()
-            .timeout(const Duration(seconds: 3));
-        if (snap.exists && snap.value != null) {
-          _isRtdbEnabled = _parseBoolValue(snap.value);
-          return _isRtdbEnabled;
-        }
-      } catch (_) {}
-
-      // 2. Check under "0/checkVehicleInspection"
-      try {
-        final snap = await _rtdbRef
-            .child("0")
-            .child("checkVehicleInspection")
-            .get()
-            .timeout(const Duration(seconds: 3));
-        if (snap.exists && snap.value != null) {
-          _isRtdbEnabled = _parseBoolValue(snap.value);
-          return _isRtdbEnabled;
-        }
-      } catch (_) {}
-
-      // 3. Check root "CHECK_VEHICLE_INSPECTION"
-      try {
-        final snap = await _rtdbRef
-            .child("CHECK_VEHICLE_INSPECTION")
-            .get()
-            .timeout(const Duration(seconds: 2));
-        if (snap.exists && snap.value != null) {
-          _isRtdbEnabled = _parseBoolValue(snap.value);
-          return _isRtdbEnabled;
-        }
-      } catch (_) {}
-
-      // 4. Check under "0/CHECK_VEHICLE_INSPECTION"
-      try {
-        final snap = await _rtdbRef
-            .child("0")
-            .child("CHECK_VEHICLE_INSPECTION")
-            .get()
-            .timeout(const Duration(seconds: 2));
-        if (snap.exists && snap.value != null) {
-          _isRtdbEnabled = _parseBoolValue(snap.value);
-          return _isRtdbEnabled;
-        }
-      } catch (_) {}
+      final snap = await _rtdbRef
+          .child("0")
+          .child("CHECK_VEHICLE_INSPECTION")
+          .get()
+          .timeout(const Duration(seconds: 3));
+      if (snap.exists && snap.value != null) {
+        _isRtdbEnabled = _parseBoolValue(snap.value);
+        return _isRtdbEnabled;
+      }
 
       return _isRtdbEnabled;
     } catch (e) {
-      debugPrint("Error checking checkVehicleInspection in Realtime Database: $e");
+      debugPrint("Error checking 0/CHECK_VEHICLE_INSPECTION in Realtime Database: $e");
       return _isRtdbEnabled;
     }
   }
