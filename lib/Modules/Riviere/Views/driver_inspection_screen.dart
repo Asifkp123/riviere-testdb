@@ -554,6 +554,37 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         });
       }
 
+      // 3. Update ROUTES
+      final effectiveRoute = (widget.driverRouteNumber != null &&
+              widget.driverRouteNumber!.trim().isNotEmpty)
+          ? widget.driverRouteNumber!.trim()
+          : (prefs.getString('route') ?? '').trim();
+      if (effectiveRoute.isNotEmpty) {
+        try {
+          var routeSnap = await FirebaseFirestore.instance
+              .collection('ROUTES')
+              .where('ROUTE_NO', isEqualTo: effectiveRoute)
+              .get();
+          if (routeSnap.docs.isEmpty) {
+            final rInt = int.tryParse(effectiveRoute);
+            if (rInt != null) {
+              routeSnap = await FirebaseFirestore.instance
+                  .collection('ROUTES')
+                  .where('ROUTE_NO', isEqualTo: rInt)
+                  .get();
+            }
+          }
+          for (var doc in routeSnap.docs) {
+            await doc.reference.update({
+              'VEHICLE_INSPECTION': true,
+              'INSPECTION_DATE': _todayUaeDate,
+            });
+          }
+        } catch (e) {
+          debugPrint('Error updating ROUTES vehicle inspection: $e');
+        }
+      }
+
       // Persist vehicle number locally
       await prefs.setString('vehicle_number', vehiclePlate);
 

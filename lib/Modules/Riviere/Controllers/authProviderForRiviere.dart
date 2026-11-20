@@ -324,7 +324,7 @@ class AuthProviderForRiviere with ChangeNotifier {
           deviceInfo: 'Mobile',
         );
         // call inspection method after authorize driver for daily vehicle inspection in ROUTE base 
-        await checkVehicleInspection(
+        await checkDriverVehicleInspection(
           context: context,
           staffId: staffDoc.id,
         );

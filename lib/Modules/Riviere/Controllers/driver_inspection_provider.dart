@@ -20,9 +20,6 @@ class DriverInspectionProvider extends ChangeNotifier {
   bool _isChecking = false;
   bool get isChecking => _isChecking;
 
-  bool _isSubmitting = false;
-  bool get isSubmitting => _isSubmitting;
-
   bool _isRtdbEnabled = false;
   bool get isRtdbEnabled => _isRtdbEnabled;
 
@@ -146,13 +143,13 @@ class DriverInspectionProvider extends ChangeNotifier {
   /// Core vehicle inspection check for Driver and Salesman.
   ///
   /// Controlled by Firebase Realtime Database (`checkVehicleInspection`):
-  /// - If `checkVehicleInspection == false`: feature is disabled/not working,
-  ///   driver bypasses inspection and is directly routed to Driver Home.
-  /// - If `checkVehicleInspection == true`: feature is working/active,
-  ///   checks Firestore:
+  /// - If toggle == false: feature is disabled, bypass inspection -> Driver Home.
+  /// - If toggle == true: feature is active,
+  ///   checks ROUTES collection (`ROUTE_NO` == driver route):
   ///     VEHICLE_INSPECTION == true AND INSPECTION_DATE == today's UAE date
-  ///     -> Home Screen
-  ///     Otherwise -> Inspection Screen.
+  ///     -> Home Screen (inspection already completed for this route today).
+  ///     If VEHICLE_INSPECTION == false or not today's date
+  ///     -> Inspection Screen (inspection required).
   Future<void> checkVehicleInspection({
     required BuildContext context,
     required String staffId,
@@ -165,24 +162,13 @@ class DriverInspectionProvider extends ChangeNotifier {
       final bool isInspectionActive =
           await isVehicleInspectionEnabledInRealtimeDb();
 
-      debugPrint(
-          "Realtime Database checkVehicleInspection toggle is: $isInspectionActive");
-
-      final staffDoc =
-          await _firestore.collection('STAFF_DETAILS').doc(staffId).get();
-
-      if (!staffDoc.exists) {
-        throw Exception('Staff document not found');
-      }
-
-      final data = staffDoc.data();
-
-      if (data == null) {
-        throw Exception('Staff data is empty');
-      }
-
-      final driverPhone =
-          (data['STAFF_PHONE_NUMBER'] ?? '').toString().trim();
+      final prefs = await SharedPreferences.getInstance();
+      final driverRouteNumber = (prefs.getString('route') ?? '').trim();
+      final driverPhone = (prefs.getString('phoneNumber') ??
+              prefs.getString('commonPhoneNumber') ??
+              '')
+          .trim();
+      final role = (prefs.getString('job_role') ?? '').trim().toLowerCase();
 
       // If checkVehicleInspection in RTDB is FALSE -> feature is OFF.
       // Bypass inspection and route directly to Driver Home.
@@ -205,27 +191,40 @@ class DriverInspectionProvider extends ChangeNotifier {
       }
 
       // If checkVehicleInspection in RTDB is TRUE -> feature is ON.
-      final role = (data['STAFF_JOB_ROLE'] ?? '')
-          .toString()
-          .trim()
-          .toLowerCase();
-
       // Only Driver requires inspection.
       if (role != 'driver') {
         if (context.mounted) navigateToHome(context);
         return;
       }
 
-      final isInspectionCompleted =
-          data['VEHICLE_INSPECTION'] == true;
+      // Query ROUTES collection for driver's route
+      bool isInspectionCompleted = false;
+      dynamic inspectionDate;
 
-      final inspectionDate = data['INSPECTION_DATE'];
+      if (driverRouteNumber.isNotEmpty) {
+        var routeSnap = await _firestore
+            .collection('ROUTES')
+            .where('ROUTE_NO', isEqualTo: driverRouteNumber)
+            .limit(1)
+            .get();
+
+        if (routeSnap.docs.isNotEmpty) {
+          final routeData = routeSnap.docs.first.data();
+          isInspectionCompleted =
+              _parseBoolValue(routeData['VEHICLE_INSPECTION']);
+          inspectionDate = routeData['INSPECTION_DATE'];
+        }
+      }
 
       final today = getTodayUaeDate();
       final savedDate = extractUaeDateString(inspectionDate, today);
 
       if (!context.mounted) return;
 
+      // If VEHICLE_INSPECTION is true AND INSPECTION_DATE is today's UAE date
+      // -> route is inspected today, proceed to Home Screen.
+      // Otherwise (VEHICLE_INSPECTION == false or not today)
+      // -> inspection is required, navigate to Inspection Screen.
       if (isInspectionCompleted && savedDate == today) {
         if (driverPhone.isNotEmpty && context.mounted) {
           try {
@@ -240,23 +239,26 @@ class DriverInspectionProvider extends ChangeNotifier {
         }
         if (context.mounted) await navigateToHome(context);
       } else {
+        final driverName = prefs.getString('userName') ?? '';
+        final driverId = staffId.isNotEmpty ? staffId : (prefs.getString('userId') ?? '');
+        final driverRegionId = prefs.getString('regionId') ?? '';
+        final driverRegion = prefs.getString('region') ?? '';
+        final staffDesignation = prefs.getString('job_role') ?? 'Driver';
+        final userRouteId = prefs.getString('driverrouteId') ??
+            prefs.getString('routeId') ??
+            '';
+
         navigateToInspection(
           context,
           DriverInspectionScreen(
-            driverName: data['STAFF_NAME'] ?? '',
-            driverId: staffDoc.id,
-            driverPhone: data['STAFF_PHONE_NUMBER'] ?? '',
-            driverRouteNumber: (data['STAFF_ROUTE'] is List &&
-                    (data['STAFF_ROUTE'] as List).isNotEmpty)
-                ? data['STAFF_ROUTE'].first.toString()
-                : '',
-            driverRegionId: data['STAFF_REGION_ID'] ?? '',
-            driverRegion: data['STAFF_REGION'] ?? '',
-            staffDesignation: data['STAFF_JOB_ROLE'] ?? 'Driver',
-            userRouteId: (data['STAFF_ROUTE_ID'] is List &&
-                    (data['STAFF_ROUTE_ID'] as List).isNotEmpty)
-                ? data['STAFF_ROUTE_ID'].first.toString()
-                : '',
+            driverName: driverName,
+            driverId: driverId,
+            driverPhone: driverPhone,
+            driverRouteNumber: driverRouteNumber,
+            driverRegionId: driverRegionId,
+            driverRegion: driverRegion,
+            staffDesignation: staffDesignation,
+            userRouteId: userRouteId,
           ),
         );
       }
@@ -278,115 +280,7 @@ class DriverInspectionProvider extends ChangeNotifier {
   }
 
 
-  /// Submits the daily vehicle inspection record to Firestore and updates STAFF_DETAILS.
-  Future<bool> submitVehicleInspection({
-    required Map<String, dynamic> inspectionData,
-    String? staffId,
-    String? staffPhone,
-    String? staffRoute,
-    String? staffRegionId,
-  }) async {
-    _isSubmitting = true;
-    notifyListeners();
 
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      var id = staffId ?? prefs.getString('userId') ?? '';
-      final phone = staffPhone ??
-          prefs.getString('phoneNumber') ??
-          prefs.getString('commonPhoneNumber') ??
-          '';
-      final route = staffRoute ?? prefs.getString('route') ?? '';
-      final regionId = staffRegionId ?? prefs.getString('regionId') ?? '';
-
-      if (id.isEmpty && phone.isNotEmpty) {
-        final snap = await _firestore
-            .collection("STAFF_DETAILS")
-            .where("STAFF_PHONE_NUMBER", isEqualTo: phone)
-            .limit(1)
-            .get();
-        if (snap.docs.isNotEmpty) {
-          id = snap.docs.first.id;
-          await prefs.setString('userId', id);
-        }
-      }
-
-      final uaeDateToday = DateFormat('dd/MM/yyyy').format(
-        DateTime.now().toUtc().add(const Duration(hours: 4)),
-      );
-
-      if (id.isNotEmpty) {
-        await _firestore.collection("STAFF_DETAILS").doc(id).update({
-          "VEHICLE_INSPECTION": true,
-          "INSPECTION_DATE": uaeDateToday,
-        });
-      }
-
-      final docId = (inspectionData['ID'] != null &&
-              inspectionData['ID'].toString().isNotEmpty)
-          ? inspectionData['ID'].toString()
-          : DateTime.now().millisecondsSinceEpoch.toString();
-
-      await _firestore.collection("DAILY_ROUTE_INSPECTION").doc(docId).set({
-        ...inspectionData,
-        "ID": docId,
-        "STAFF_ID": id,
-        "STAFF_PHONE": phone,
-        "ROUTE": route,
-        "REGION_ID": regionId,
-        "STATUS": inspectionData['STATUS'] ?? "Completed",
-        "CREATED_AT": FieldValue.serverTimestamp(),
-        "UPDATED_AT": FieldValue.serverTimestamp(),
-      });
-
-      return true;
-    } catch (e) {
-      debugPrint("Error submitting vehicle inspection: $e");
-      rethrow;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
-
-  /// Submits DriverInspectionModel to DAILY_ROUTE_INSPECTION and updates STAFF_DETAILS.
-  Future<bool> submitInspectionModel(DriverInspectionModel model) async {
-    _isSubmitting = true;
-    notifyListeners();
-
-    try {
-      final docId = model.id.isNotEmpty
-          ? model.id
-          : DateTime.now().millisecondsSinceEpoch.toString();
-
-      await _firestore
-          .collection('DAILY_ROUTE_INSPECTION')
-          .doc(docId)
-          .set(model.toMap());
-
-      if (model.staffId.isNotEmpty) {
-        final uaeDate = model.inspectionDate ??
-            DateFormat('dd/MM/yyyy').format(
-              DateTime.now().toUtc().add(const Duration(hours: 4)),
-            );
-        await _firestore
-            .collection('STAFF_DETAILS')
-            .doc(model.staffId)
-            .update({
-          'VEHICLE_INSPECTION': true,
-          'INSPECTION_DATE': uaeDate,
-        });
-      }
-
-      return true;
-    } catch (e) {
-      debugPrint("Error submitting DriverInspectionModel: $e");
-      rethrow;
-    } finally {
-      _isSubmitting = false;
-      notifyListeners();
-    }
-  }
  
 
   /// Navigate to Driver Home Screen.
@@ -459,8 +353,7 @@ class DriverInspectionProvider extends ChangeNotifier {
 }
 
 /// Standalone helper functions.
-
-Future<void> checkVehicleInspection({
+Future<void> checkDriverVehicleInspection({
   required BuildContext context,
   required String staffId,
 }) async {
