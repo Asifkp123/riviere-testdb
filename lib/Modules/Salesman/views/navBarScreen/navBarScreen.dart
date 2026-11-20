@@ -19,7 +19,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../Driver/Provider/authProviderForDriver.dart';
-import '../../../Riviere/Controllers/driver_inspection_provider.dart';
 import '../../../Sales Executive/views/notifications/notification_main_screen.dart';
 import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/saleReportScreenController.dart';
@@ -447,12 +446,11 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             );
                           },
                         );
-
+                        //this salesman to driver 
                         try {
                           String? phoneNumber =
                               await salesManPro.fetchActiveDriverNumber(
                                   widget.route, widget.regionId);
-                          String? staffId = salesManPro.activeDriverStaffId;
 
                           if (phoneNumber != null) {
                             await salesManPro.switchToDriver();
@@ -460,17 +458,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             // Close loader dialog before navigation
                             if (context.mounted) Navigator.of(context).pop();
 
-                            // if (context.mounted) {
-                            //   if (staffId != null && staffId.isNotEmpty) {
-                            //     await checkVehicleInspection(
-                            //       context: context,
-                            //       staffId: staffId,
-                            //     );
-                            //   } else {
-                            //     await driverAuthPro.userAuthorizedForDriver(
-                            //         phoneNumber, 'SALESMAN', context);
-                            //   }
-                            // }
+                            if (context.mounted) {
+                              await driverAuthPro.userAuthorizedForDriver(
+                                  phoneNumber, 'SALESMAN', context);
+                            }
                           } else {
                             if (context.mounted) {
                               Navigator.of(context).pop();
