@@ -157,7 +157,7 @@ import 'Providers/ServiceAgrementProvider.dart';
 import 'utils/performance_monitor.dart';
 import 'utils/firebase_perf_helpers.dart';
 import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
-// import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'package:riviere/Modules/fleet_manager/checklist/controllers/fleet_manager_checklist_provider.dart';
 
 
@@ -654,9 +654,9 @@ void main() async {
      ChangeNotifierProvider(
       create: (context) => AuthProviderFleetManager(),
     ),
-    // ChangeNotifierProvider(
-    //   create: (context) => FleetManagerDashboardProvider(),
-    // ),
+    ChangeNotifierProvider(
+      create: (context) => FleetManagerDashboardProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => FleetManagerChecklistProvider(),
     ),

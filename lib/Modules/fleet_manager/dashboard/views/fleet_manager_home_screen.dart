@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
@@ -30,15 +32,6 @@ class _FleetManagerHomeScreenState
   String _selectedStatusTab = "All";
   String? _selectedRegion;
   DateTime? _selectedDate;
-  final List<String> _regions = const [
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Ajman',
-    'RAK',
-    'Fujairah',
-    'Al Ain',
-  ];
   final List<RouteChecklistItem> _items = const [];
 
   @override
@@ -126,6 +119,14 @@ class _FleetManagerHomeScreenState
     bool isDesktop,
     bool isMobile,
   ) {
+    final dashboardProvider =
+        Provider.of<FleetManagerDashboardProvider>(context);
+    final assignedRegions = dashboardProvider.assignedRegions
+        .map((r) => r.trim())
+        .where((r) => r.isNotEmpty)
+        .toSet()
+        .toList();
+
     final allFilteredItems = _items;
     final int totalPages = allFilteredItems.isEmpty
         ? 1
@@ -262,8 +263,12 @@ class _FleetManagerHomeScreenState
                         currentPage = 1;
                       });
                     },
-                    regions: _regions,
-                    selectedRegion: _selectedRegion,
+                    regions: assignedRegions,
+                    selectedRegion: (_selectedRegion != null &&
+                            (assignedRegions.isEmpty ||
+                                assignedRegions.contains(_selectedRegion)))
+                        ? _selectedRegion
+                        : null,
                     onRegionChanged: (region) {
                       setState(() {
                         _selectedRegion = region;
