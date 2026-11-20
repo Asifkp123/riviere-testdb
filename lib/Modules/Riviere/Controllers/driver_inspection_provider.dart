@@ -162,13 +162,24 @@ class DriverInspectionProvider extends ChangeNotifier {
       final bool isInspectionActive =
           await isVehicleInspectionEnabledInRealtimeDb();
 
-      final prefs = await SharedPreferences.getInstance();
-      final driverRouteNumber = (prefs.getString('route') ?? '').trim();
-      final driverPhone = (prefs.getString('phoneNumber') ??
-              prefs.getString('commonPhoneNumber') ??
-              '')
-          .trim();
-      final role = (prefs.getString('job_role') ?? '').trim().toLowerCase();
+      debugPrint(
+          "Realtime Database checkVehicleInspection toggle is: $isInspectionActive");
+
+      final staffDoc =
+          await _firestore.collection('STAFF_DETAILS').doc(staffId).get();
+
+      if (!staffDoc.exists) {
+        throw Exception('Staff document not found');
+      }
+
+      final data = staffDoc.data();
+
+      if (data == null) {
+        throw Exception('Staff data is empty');
+      }
+
+      final driverPhone =
+          (data['STAFF_PHONE_NUMBER'] ?? '').toString().trim();
 
       // If checkVehicleInspection in RTDB is FALSE -> feature is OFF.
       // Bypass inspection and route directly to Driver Home.
@@ -191,11 +202,25 @@ class DriverInspectionProvider extends ChangeNotifier {
       }
 
       // If checkVehicleInspection in RTDB is TRUE -> feature is ON.
+      final role = (data['STAFF_JOB_ROLE'] ?? '')
+          .toString()
+          .trim()
+          .toLowerCase();
+
       // Only Driver requires inspection.
       if (role != 'driver') {
         if (context.mounted) navigateToHome(context);
         return;
       }
+
+      final prefs = await SharedPreferences.getInstance();
+      final routeFromData = (data['STAFF_ROUTE'] is List &&
+              (data['STAFF_ROUTE'] as List).isNotEmpty)
+          ? data['STAFF_ROUTE'].first.toString().trim()
+          : (data['STAFF_ROUTE']?.toString() ?? '').trim();
+      final driverRouteNumber = routeFromData.isNotEmpty
+          ? routeFromData
+          : (prefs.getString('route') ?? '').trim();
 
       // Query ROUTES collection for driver's route
       bool isInspectionCompleted = false;
@@ -239,26 +264,20 @@ class DriverInspectionProvider extends ChangeNotifier {
         }
         if (context.mounted) await navigateToHome(context);
       } else {
-        final driverName = prefs.getString('userName') ?? '';
-        final driverId = staffId.isNotEmpty ? staffId : (prefs.getString('userId') ?? '');
-        final driverRegionId = prefs.getString('regionId') ?? '';
-        final driverRegion = prefs.getString('region') ?? '';
-        final staffDesignation = prefs.getString('job_role') ?? 'Driver';
-        final userRouteId = prefs.getString('driverrouteId') ??
-            prefs.getString('routeId') ??
-            '';
-
         navigateToInspection(
           context,
           DriverInspectionScreen(
-            driverName: driverName,
-            driverId: driverId,
+            driverName: data['STAFF_NAME'] ?? '',
+            driverId: staffDoc.id,
             driverPhone: driverPhone,
             driverRouteNumber: driverRouteNumber,
-            driverRegionId: driverRegionId,
-            driverRegion: driverRegion,
-            staffDesignation: staffDesignation,
-            userRouteId: userRouteId,
+            driverRegionId: data['STAFF_REGION_ID'] ?? '',
+            driverRegion: data['STAFF_REGION'] ?? '',
+            staffDesignation: data['STAFF_JOB_ROLE'] ?? 'Driver',
+            userRouteId: (data['STAFF_ROUTE_ID'] is List &&
+                    (data['STAFF_ROUTE_ID'] as List).isNotEmpty)
+                ? data['STAFF_ROUTE_ID'].first.toString()
+                : '',
           ),
         );
       }
