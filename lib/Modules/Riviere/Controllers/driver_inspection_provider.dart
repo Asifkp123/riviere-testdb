@@ -372,6 +372,16 @@ class DriverInspectionProvider extends ChangeNotifier {
 }
 
 /// Standalone helper functions.
+Future<void> checkVehicleInspection({
+  required BuildContext context,
+  required String staffId,
+}) async {
+  await checkDriverVehicleInspection(
+    context: context,
+    staffId: staffId,
+  );
+}
+
 Future<void> checkDriverVehicleInspection({
   required BuildContext context,
   required String staffId,
