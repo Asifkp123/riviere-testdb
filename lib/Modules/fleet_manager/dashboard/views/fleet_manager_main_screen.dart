@@ -15,22 +15,19 @@ import 'widgets/fleet_manager_sidebar.dart';
 /// Tablet / Mobile app drawer + responsive navigation layout:
 /// - Index 0: Dashboard (Home)
 /// - Index 1: Checklist Management
-class FleetManagerSidbar extends StatefulWidget {
+class FleetManagerMainScreen extends StatefulWidget {
   final int initialIndex;
 
-  const FleetManagerSidbar({
+  const FleetManagerMainScreen({
     super.key,
     this.initialIndex = 0,
   });
 
   @override
-  State<FleetManagerSidbar> createState() => _FleetManagerSidbarState();
+  State<FleetManagerMainScreen> createState() => _FleetManagerMainScreenState();
 }
 
-/// Backward-compatible alias for previous name
-typedef FleetManagerMainScreen = FleetManagerSidbar;
-
-class _FleetManagerSidbarState extends State<FleetManagerSidbar> {
+class _FleetManagerMainScreenState extends State<FleetManagerMainScreen> {
   late int _selectedIndex;
 
   @override

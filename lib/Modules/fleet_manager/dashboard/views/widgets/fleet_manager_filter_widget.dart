@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FleetManagerFilterWidget extends StatefulWidget {
@@ -139,23 +136,14 @@ class FleetManagerFilterWidget extends StatefulWidget {
 }
 
 class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
-  final FleetManagerDashboardService _dashboardService =
-      FleetManagerDashboardService();
-
-  List<String> _localFetchedRegions = [];
   String? _internalSelectedRegion;
   DateTime? _internalSelectedDate;
-  bool _isLoadingRegions = false;
 
   @override
   void initState() {
     super.initState();
     _internalSelectedRegion = widget.selectedRegion;
     _internalSelectedDate = widget.selectedDate;
-
-    if (widget.regions == null || widget.regions!.isEmpty) {
-      _fetchAssignedRegionsViaService();
-    }
   }
 
   @override
@@ -167,55 +155,21 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     if (widget.selectedDate != oldWidget.selectedDate) {
       _internalSelectedDate = widget.selectedDate;
     }
-    if (widget.regions != oldWidget.regions &&
-        (widget.regions == null || widget.regions!.isEmpty)) {
-      _fetchAssignedRegionsViaService();
-    }
   }
 
-  /// Fetches assigned regions via FleetManagerDashboardService
-  Future<void> _fetchAssignedRegionsViaService() async {
-    setState(() {
-      _isLoadingRegions = true;
-    });
-
-    try {
-      final regions = await _dashboardService.fetchAssignedRegions();
-      if (mounted) {
-        setState(() {
-          _localFetchedRegions = regions;
-        });
-      }
-    } catch (e) {
-      debugPrint("Error fetching assigned regions via service: $e");
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoadingRegions = false;
-        });
-      }
-    }
-  }
-
-  void _onRegionChanged(String? val, FleetManagerDashboardProvider? provider) {
+  void _onRegionChanged(String? val) {
     final resolved = (val == null || val == "All") ? null : val;
     setState(() {
       _internalSelectedRegion = resolved;
     });
     widget.onRegionChanged?.call(resolved);
-    provider?.setSelectedRegion(resolved);
   }
 
-  Future<void> _handleDateTap(
-    BuildContext context,
-    FleetManagerDashboardProvider? provider,
-  ) async {
+  Future<void> _handleDateTap(BuildContext context) async {
     if (widget.onDateFilterPressed != null) {
       widget.onDateFilterPressed!();
     } else {
-      final effectiveDate = widget.selectedDate ??
-          _internalSelectedDate ??
-          provider?.selectedDate;
+      final effectiveDate = widget.selectedDate ?? _internalSelectedDate;
       final picked = await FleetManagerFilterWidget.showWhiteDatePicker(
         context: context,
         initialDate: effectiveDate ?? DateTime.now(),
@@ -227,12 +181,11 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
           _internalSelectedDate = picked;
         });
         widget.onDateSelected?.call(picked);
-        provider?.setSelectedDate(picked);
       }
     }
   }
 
-  void _handleDateClear(FleetManagerDashboardProvider? provider) {
+  void _handleDateClear() {
     if (widget.onClearDate != null) {
       widget.onClearDate!();
     } else {
@@ -240,46 +193,37 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
         _internalSelectedDate = null;
       });
       widget.onDateSelected?.call(null);
-      provider?.clearSelectedDate();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Resolve provider if available in context
-    FleetManagerDashboardProvider? dashboardProvider;
-    try {
-      dashboardProvider =
-          Provider.of<FleetManagerDashboardProvider>(context);
-    } catch (_) {
-      dashboardProvider = null;
-    }
-
     final displayedRegions = (widget.regions != null && widget.regions!.isNotEmpty)
         ? widget.regions!.toSet().toList()
-        : (dashboardProvider != null && dashboardProvider.assignedRegions.isNotEmpty)
-            ? dashboardProvider.assignedRegions.toSet().toList()
-            : _localFetchedRegions.toSet().toList();
+        : const [
+            'Abu Dhabi',
+            'Dubai',
+            'Sharjah',
+            'Ajman',
+            'RAK',
+            'Fujairah',
+            'Al Ain',
+          ];
 
-    final currentRegion = widget.selectedRegion ??
-        _internalSelectedRegion ??
-        dashboardProvider?.selectedRegion;
+    final currentRegion = widget.selectedRegion ?? _internalSelectedRegion;
 
     final effectiveRegionValue =
         (currentRegion != null && displayedRegions.contains(currentRegion))
             ? currentRegion
             : "All";
 
-    final effectiveDate = widget.selectedDate ??
-        _internalSelectedDate ??
-        dashboardProvider?.selectedDate;
+    final effectiveDate = widget.selectedDate ?? _internalSelectedDate;
 
     final effectiveDateText = effectiveDate != null
         ? DateFormat('dd MMM, yyyy').format(effectiveDate)
         : "Filter date";
 
-    final isLoading = _isLoadingRegions ||
-        (dashboardProvider != null && dashboardProvider.isLoadingRegions);
+    const isLoading = false;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -320,12 +264,11 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                       _buildSearchField(width: 170),
                       const SizedBox(width: 10),
 
-                      // Region filter dropdown (powered by provider / service)
+                      // Region filter dropdown
                       _buildRegionDropdown(
                         displayedRegions,
                         effectiveRegionValue,
                         isLoading,
-                        dashboardProvider,
                       ),
                       const SizedBox(width: 10),
 
@@ -334,16 +277,15 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         context,
                         effectiveDate,
                         effectiveDateText,
-                        dashboardProvider,
                       ),
                       const SizedBox(width: 10),
 
                       // Refresh button
-                      _buildRefreshButton(dashboardProvider),
+                      _buildRefreshButton(),
                       const SizedBox(width: 10),
 
                       // Export to Excel button
-                      _buildExportExcelButton(dashboardProvider),
+                      _buildExportExcelButton(),
                     ],
                   ),
                 ],
@@ -381,16 +323,14 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                         displayedRegions,
                         effectiveRegionValue,
                         isLoading,
-                        dashboardProvider,
                       ),
                       _buildDateButton(
                         context,
                         effectiveDate,
                         effectiveDateText,
-                        dashboardProvider,
                       ),
-                      _buildRefreshButton(dashboardProvider),
-                      _buildExportExcelButton(dashboardProvider),
+                      _buildRefreshButton(),
+                      _buildExportExcelButton(),
                     ],
                   ),
                 ],
@@ -472,7 +412,6 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     List<String> displayedRegions,
     String effectiveValue,
     bool isLoading,
-    FleetManagerDashboardProvider? provider,
   ) {
     return Container(
       height: 36,
@@ -539,7 +478,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
                   );
                 }),
               ],
-              onChanged: (val) => _onRegionChanged(val, provider),
+              onChanged: (val) => _onRegionChanged(val),
             ),
           ),
         ],
@@ -551,10 +490,9 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     BuildContext context,
     DateTime? effectiveDate,
     String effectiveDateText,
-    FleetManagerDashboardProvider? provider,
   ) {
     return InkWell(
-      onTap: () => _handleDateTap(context, provider),
+      onTap: () => _handleDateTap(context),
       borderRadius: BorderRadius.circular(8),
       child: Container(
         height: 36,
@@ -585,7 +523,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
             if (effectiveDate != null) ...[
               const SizedBox(width: 6),
               InkWell(
-                onTap: () => _handleDateClear(provider),
+                onTap: _handleDateClear,
                 child: const Icon(
                   Icons.close,
                   size: 14,
@@ -599,20 +537,11 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     );
   }
 
-  Widget _buildRefreshButton(FleetManagerDashboardProvider? provider) {
-    final isRefreshing = provider?.isLoading == true;
+  Widget _buildRefreshButton() {
     return Tooltip(
       message: "Refresh dashboard",
       child: InkWell(
-        onTap: isRefreshing
-            ? null
-            : () {
-                if (widget.onRefresh != null) {
-                  widget.onRefresh!();
-                } else {
-                  provider?.refresh();
-                }
-              },
+        onTap: widget.onRefresh,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           height: 36,
@@ -628,20 +557,11 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              isRefreshing
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF0077D7),
-                      ),
-                    )
-                  : const Icon(
-                      Icons.refresh_rounded,
-                      size: 16,
-                      color: grey8080,
-                    ),
+              const Icon(
+                Icons.refresh_rounded,
+                size: 16,
+                color: grey8080,
+              ),
               const SizedBox(width: 6),
               Text_Widget(
                 text: "Refresh",
@@ -656,7 +576,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
     );
   }
 
-  Widget _buildExportExcelButton(FleetManagerDashboardProvider? provider) {
+  Widget _buildExportExcelButton() {
     return Tooltip(
       message: "Export to Excel (.xlsx)",
       child: InkWell(

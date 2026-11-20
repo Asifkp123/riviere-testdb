@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_excel_service.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
@@ -28,88 +25,21 @@ class _FleetManagerHomeScreenState
   int currentPage = 1;
   int rowsPerPage = 50;
   RouteChecklistItem? _selectedRoute;
-  bool _isExporting = false;
 
-  Future<void> _handleExportExcel(
-      FleetManagerDashboardProvider provider) async {
-    final allFilteredItems = provider.filteredRouteChecklistItems;
-    if (allFilteredItems.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("No route records to export."),
-          behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
-        ),
-      );
-      return;
-    }
-
-    setState(() {
-      _isExporting = true;
-    });
-
-    try {
-      final success = await FleetManagerExcelService.exportRouteChecklistToExcel(
-        items: allFilteredItems,
-        selectedRegion: provider.selectedRegion,
-        selectedDate: provider.selectedDate,
-        selectedStatusTab: provider.selectedStatusTab,
-        searchQuery: provider.searchQuery,
-      );
-
-      if (mounted) {
-        if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                "Exported ${allFilteredItems.length} route records to Excel successfully.",
-              ),
-              backgroundColor: const Color(0xFF059669),
-              behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 3),
-            ),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Failed to export Excel file."),
-              backgroundColor: Color(0xFFEF4444),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Export error: $e"),
-            backgroundColor: const Color(0xFFEF4444),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isExporting = false;
-        });
-      }
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        final provider = context.read<FleetManagerDashboardProvider>();
-        if (provider.assignedRegions.isEmpty) {
-          provider.refresh();
-        }
-      }
-    });
-  }
+  // Local filter states
+  String _selectedStatusTab = "All";
+  String? _selectedRegion;
+  DateTime? _selectedDate;
+  final List<String> _regions = const [
+    'Abu Dhabi',
+    'Dubai',
+    'Sharjah',
+    'Ajman',
+    'RAK',
+    'Fujairah',
+    'Al Ain',
+  ];
+  final List<RouteChecklistItem> _items = const [];
 
   @override
   void dispose() {
@@ -167,41 +97,36 @@ class _FleetManagerHomeScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<FleetManagerDashboardProvider>(
-      builder: (context, dashboardProvider, child) {
-        final isDesktop = FleetResponsive.isDesktop(context);
-        final isMobile = FleetResponsive.isMobile(context);
-        final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
-        final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
+    final isDesktop = FleetResponsive.isDesktop(context);
+    final isMobile = FleetResponsive.isMobile(context);
+    final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
+    final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-        if (_selectedRoute != null) {
-          return FleetManagerRouteDetailsView(
-            route: _selectedRoute!,
-            onBack: () {
-              setState(() {
-                _selectedRoute = null;
-              });
-            },
-          );
-        }
+    if (_selectedRoute != null) {
+      return FleetManagerRouteDetailsView(
+        route: _selectedRoute!,
+        onBack: () {
+          setState(() {
+            _selectedRoute = null;
+          });
+        },
+      );
+    }
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
-          child: _buildDashboardHome(dashboardProvider, isDesktop, isMobile),
-        );
-      },
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
+      ),
+      child: _buildDashboardHome(isDesktop, isMobile),
     );
   }
 
   Widget _buildDashboardHome(
-    FleetManagerDashboardProvider dashboardProvider,
     bool isDesktop,
     bool isMobile,
   ) {
-    final allFilteredItems = dashboardProvider.filteredRouteChecklistItems;
+    final allFilteredItems = _items;
     final int totalPages = allFilteredItems.isEmpty
         ? 1
         : ((allFilteredItems.length - 1) ~/ rowsPerPage) + 1;
@@ -227,46 +152,40 @@ class _FleetManagerHomeScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Dashboard Header
-            FleetManagerHeaderWidget(
-              onRefresh: () => dashboardProvider.refresh(),
-              isRefreshing: dashboardProvider.isLoading,
-              onExportExcel: () => _handleExportExcel(dashboardProvider),
-              isExporting: _isExporting,
-            ),
+            const FleetManagerHeaderWidget(),
 
             const SizedBox(height: 24),
 
-            // 2. Metric / KPI Cards (Dynamically computed from live Firestore inspections)
+            // 2. Metric / KPI Cards
             if (showSingleRowCards)
-              Row(
+              const Row(
                 children: [
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/fleetdr.svg",
-                    iconBgColor: const Color(0xFFEDE9FE),
+                    iconBgColor: Color(0xFFEDE9FE),
                     title: "Total Drivers",
-                    count: dashboardProvider.totalDriversCount.toString(),
+                    count: "0",
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/Icon.svg",
-                    iconBgColor: const Color(0xFFFEF3C7),
+                    iconBgColor: Color(0xFFFEF3C7),
                     title: "Pending Today's Checklist",
-                    count: dashboardProvider.pendingTodayCount.toString(),
+                    count: "0",
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/alert-01.svg",
-                    iconBgColor: const Color(0xFFFEE2E2),
+                    iconBgColor: Color(0xFFFEE2E2),
                     title: "Reported Faults Today",
-                    count:
-                        dashboardProvider.reportedFaultsTodayCount.toString(),
+                    count: "0",
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   FleetManagerMetricCard(
                     svgAsset: "assets/fleet_manager/camera-01.svg",
-                    iconBgColor: const Color(0xFFE0F2FE),
+                    iconBgColor: Color(0xFFE0F2FE),
                     title: "Extra Comments",
-                    count: dashboardProvider.extraCommentsCount.toString(),
+                    count: "0",
                   ),
                 ],
               )
@@ -275,37 +194,36 @@ class _FleetManagerHomeScreenState
                 children: [
                   Row(
                     children: [
-                      FleetManagerMetricCard(
+                      const FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/fleetdr.svg",
-                        iconBgColor: const Color(0xFFEDE9FE),
+                        iconBgColor: Color(0xFFEDE9FE),
                         title: "Total Drivers",
-                        count: dashboardProvider.totalDriversCount.toString(),
+                        count: "0",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
-                      FleetManagerMetricCard(
+                      const FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/Icon.svg",
-                        iconBgColor: const Color(0xFFFEF3C7),
+                        iconBgColor: Color(0xFFFEF3C7),
                         title: "Pending Today's Checklist",
-                        count: dashboardProvider.pendingTodayCount.toString(),
+                        count: "0",
                       ),
                     ],
                   ),
                   SizedBox(height: isMobile ? 10 : 14),
                   Row(
                     children: [
-                      FleetManagerMetricCard(
+                      const FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/alert-01.svg",
-                        iconBgColor: const Color(0xFFFEE2E2),
+                        iconBgColor: Color(0xFFFEE2E2),
                         title: "Reported Faults Today",
-                        count: dashboardProvider.reportedFaultsTodayCount
-                            .toString(),
+                        count: "0",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
-                      FleetManagerMetricCard(
+                      const FleetManagerMetricCard(
                         svgAsset: "assets/fleet_manager/camera-01.svg",
-                        iconBgColor: const Color(0xFFE0F2FE),
+                        iconBgColor: Color(0xFFE0F2FE),
                         title: "Extra Comments",
-                        count: dashboardProvider.extraCommentsCount.toString(),
+                        count: "0",
                       ),
                     ],
                   ),
@@ -340,29 +258,28 @@ class _FleetManagerHomeScreenState
                   FleetManagerFilterWidget(
                     searchController: _searchController,
                     onSearchChanged: (val) {
-                      dashboardProvider.setSearchQuery(val);
                       setState(() {
                         currentPage = 1;
                       });
                     },
-                    regions: dashboardProvider.assignedRegions,
-                    selectedRegion: dashboardProvider.selectedRegion,
+                    regions: _regions,
+                    selectedRegion: _selectedRegion,
                     onRegionChanged: (region) {
-                      dashboardProvider.setSelectedRegion(region);
                       setState(() {
+                        _selectedRegion = region;
                         currentPage = 1;
                       });
                     },
-                    selectedDate: dashboardProvider.selectedDate,
+                    selectedDate: _selectedDate,
                     onDateSelected: (date) {
-                      dashboardProvider.setSelectedDate(date);
                       setState(() {
+                        _selectedDate = date;
                         currentPage = 1;
                       });
                     },
                     onClearDate: () {
-                      dashboardProvider.clearSelectedDate();
                       setState(() {
+                        _selectedDate = null;
                         currentPage = 1;
                       });
                     },
@@ -370,125 +287,65 @@ class _FleetManagerHomeScreenState
                       final picked =
                           await FleetManagerFilterWidget.showWhiteDatePicker(
                         context: context,
-                        initialDate:
-                            dashboardProvider.selectedDate ?? DateTime.now(),
+                        initialDate: _selectedDate ?? DateTime.now(),
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2030),
                       );
                       if (picked != null) {
-                        dashboardProvider.setSelectedDate(picked);
                         setState(() {
+                          _selectedDate = picked;
                           currentPage = 1;
                         });
                       }
                     },
-                    selectedStatusTab: dashboardProvider.selectedStatusTab,
+                    selectedStatusTab: _selectedStatusTab,
                     onStatusTabSelected: (tab) {
-                      dashboardProvider.setSelectedStatusTab(tab);
                       setState(() {
+                        _selectedStatusTab = tab;
                         currentPage = 1;
                       });
                     },
-                    totalCount: dashboardProvider.totalCount,
-                    pendingCount: dashboardProvider.pendingCount,
-                    completedCount: dashboardProvider.completedCount,
-                    failedCount: dashboardProvider.failedInspectionsTabCount,
-                    extraCommentsCount: dashboardProvider.extraCommentsTabCount,
-                    onRefresh: () => dashboardProvider.refresh(),
-                    onExportExcel: () => _handleExportExcel(dashboardProvider),
-                    isExporting: _isExporting,
+                    totalCount: allFilteredItems.length,
+                    pendingCount: 0,
+                    completedCount: 0,
+                    failedCount: 0,
+                    extraCommentsCount: 0,
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Route Table with Loading and Error handling
-                  if (dashboardProvider.isLoading)
-                    Container(
-                      height: 260,
-                      alignment: Alignment.center,
-                      child: const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Color(0xFF0077D7),
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            "Loading route inspections...",
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFF6B7280),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else if (dashboardProvider.inspectionsError != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 30,
-                        horizontal: 16,
-                      ),
-                      alignment: Alignment.center,
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 36,
-                            color: Color(0xFFEF4444),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            "Failed to load inspections: ${dashboardProvider.inspectionsError}",
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFFEF4444),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          TextButton.icon(
-                            onPressed: () => dashboardProvider.refresh(),
-                            icon: const Icon(Icons.refresh, size: 16),
-                            label: const Text("Retry"),
-                          ),
-                        ],
-                      ),
-                    )
-                  else ...[
-                    FleetManagerRouteTable(
-                      items: displayedItems,
-                      totalCount: allFilteredItems.length,
-                      currentPage: currentPage,
-                      totalPages: totalPages,
-                      showPagination: false,
-                      onPageChanged: (page) {
-                        setState(() {
-                          currentPage = page;
-                        });
-                      },
-                      onRouteTap: (route) {
-                        setState(() {
-                          _selectedRoute = route;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    ReportPaginationWidget(
-                      currentPage: currentPage,
-                      totalPages: totalPages,
-                      rowsPerPage: rowsPerPage,
-                      onPageChanged: (page) {
-                        setState(() {
-                          currentPage = page;
-                        });
-                      },
-                      onRowsPerPageTap: (details) {
-                        _showRowsPerPageMenu(context, details);
-                      },
-                    ),
-                  ],
+                  // Route Table
+                  FleetManagerRouteTable(
+                    items: displayedItems,
+                    totalCount: allFilteredItems.length,
+                    currentPage: currentPage,
+                    totalPages: totalPages,
+                    showPagination: false,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                    },
+                    onRouteTap: (route) {
+                      setState(() {
+                        _selectedRoute = route;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  ReportPaginationWidget(
+                    currentPage: currentPage,
+                    totalPages: totalPages,
+                    rowsPerPage: rowsPerPage,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                    },
+                    onRowsPerPageTap: (details) {
+                      _showRowsPerPageMenu(context, details);
+                    },
+                  ),
                 ],
               ),
             ),
