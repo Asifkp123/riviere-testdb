@@ -227,10 +227,17 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
       });
       if (_selectedRegionId.isNotEmpty) {
         final branchProvider = Provider.of<BranchManagerProvider>(context, listen: false);
+        final bmSalesPro = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+        DateTime day = DateTime.now();
+        DateTime firstDate = DateTime(day.year, day.month, day.day);
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
         branchProvider.fetchCurrentStockStatus(
           regionId: _selectedRegionId,
           regionName: _selectedRegionName,
         );
+        branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
+        bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId);
       }
     }
   }

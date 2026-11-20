@@ -904,9 +904,7 @@ class _StatsGridState extends State<StatsGrid> {
                             await provider.fetchTotalProductsFromTotalSalesForBM(
                                 firstDate, endDate, selectedRegionId);
                           });
-                          callNext(
-                              TotalSalesAmountForCashier(fromWhere: 'BM'),
-                              context);
+                          callNext(TotalSalesAmountForCashier(fromWhere: 'BM'), context);
                         }
                         else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
@@ -925,7 +923,7 @@ class _StatsGridState extends State<StatsGrid> {
                               context);
                         }
                         else {
-                          print("fmm msdjvguaehfgbvaejkfb  ");
+                          print("fmm msdjvguaehfgb");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider
