@@ -1,39 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
 
-/// Provider managing Fleet Manager dashboard state, assigned regions, and filters.
+/// Provider managing Fleet Manager dashboard state, assigned regions, one-shot inspection fetching, and filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
   final FleetManagerDashboardService _service;
 
   FleetManagerDashboardProvider({FleetManagerDashboardService? service})
       : _service = service ?? FleetManagerDashboardService() {
-    loadAssignedRegions();
+    initialize();
   }
 
-  // --- Region State ---
+  // --- State ---
   List<String> _assignedRegions = [];
   String? _selectedRegion;
-  DateTime? _selectedDate;
+  DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
+  bool _isLoadingInspections = false;
+
+  List<DailyRouteInspectionModel> _allInspections = [];
 
   // --- Getters ---
   List<String> get assignedRegions => _assignedRegions;
   String? get selectedRegion => _selectedRegion;
   DateTime? get selectedDate => _selectedDate;
   bool get isLoadingRegions => _isLoadingRegions;
+  bool get isLoadingInspections => _isLoadingInspections;
+  List<DailyRouteInspectionModel> get allInspections => _allInspections;
+
+  Future<void> initialize() async {
+    await loadAssignedRegions();
+    await fetchDailyInspections();
+  }
 
   // --- Filter Updates ---
   void setSelectedRegion(String? region) {
-    _selectedRegion = region;
+    if (region == null || region == "All" || region.trim().isEmpty) {
+      _selectedRegion = null;
+    } else {
+      _selectedRegion = region.trim();
+    }
     notifyListeners();
+    fetchDailyInspections();
   }
 
   void setSelectedDate(DateTime? date) {
     _selectedDate = date;
     notifyListeners();
+    fetchDailyInspections();
   }
 
-  /// region fillter  list region 
+  void clearSelectedDate() {
+    _selectedDate = null;
+    notifyListeners();
+    fetchDailyInspections();
+  }
+
+  /// Loads assigned regions from STAFF_DETAILS collection via service
   Future<void> loadAssignedRegions() async {
     _isLoadingRegions = true;
     notifyListeners();
@@ -49,5 +72,24 @@ class FleetManagerDashboardProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-}
 
+  /// Fetch the home screen Table in daily route inspection
+  Future<void> fetchDailyInspections() async {
+    _isLoadingInspections = true;
+    notifyListeners();
+
+    try {
+      final list = await _service.fetchDailyRouteInspections(
+        assignedRegions: _assignedRegions,
+        selectedRegion: _selectedRegion,
+        selectedDate: _selectedDate,
+      );
+      _allInspections = list;
+    } catch (e) {
+      debugPrint("Error fetching DAILY_ROUTE_INSPECTION in provider: $e");
+    } finally {
+      _isLoadingInspections = false;
+      notifyListeners();
+    }
+  }
+}

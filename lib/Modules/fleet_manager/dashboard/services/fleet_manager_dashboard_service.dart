@@ -1,14 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service class handling dashboard data fetching and region retrieval
-/// from STAFF_DETAILS collection for the Fleet Manager module.
+/// from STAFF_DETAILS and DAILY_ROUTE_INSPECTION collection for the Fleet Manager module.
 class FleetManagerDashboardService {
   final FirebaseFirestore _db;
 
   FleetManagerDashboardService({FirebaseFirestore? firestore})
       : _db = firestore ?? FirebaseFirestore.instance;
+
+  static const String dailyInspectionCollection = 'DAILY_ROUTE_INSPECTION';
 
   /// Fetches assigned regions from STAFF_DETAILS collection for the authenticated staff.
   /// Uses docId from SharedPreferences 'userId' and reads the 'STAFF_REGION' array.
@@ -17,10 +20,17 @@ class FleetManagerDashboardService {
       final prefs = await SharedPreferences.getInstance();
       final String docId = prefs.getString('userId') ?? '';
 
-      // Use cached regions if available for instant return
+      // Check cached region list
       final cachedRegions = prefs.getStringList('fmRegionNames');
       if (docId.isEmpty) {
-        return cachedRegions ?? [];
+        if (cachedRegions != null && cachedRegions.isNotEmpty) {
+          return cachedRegions;
+        }
+        final singleRegion = prefs.getString('region') ?? prefs.getString('staffRegion');
+        if (singleRegion != null && singleRegion.trim().isNotEmpty) {
+          return [singleRegion.trim()];
+        }
+        return [];
       }
 
       final doc = await _db.collection('STAFF_DETAILS').doc(docId).get();
@@ -47,12 +57,124 @@ class FleetManagerDashboardService {
           return loadedList;
         }
       }
-      return cachedRegions ?? [];
+
+      // Fallback to cached regions or single region in prefs
+      if (cachedRegions != null && cachedRegions.isNotEmpty) {
+        return cachedRegions;
+      }
+      final singleRegion = prefs.getString('region') ?? prefs.getString('staffRegion');
+      if (singleRegion != null && singleRegion.trim().isNotEmpty) {
+        return [singleRegion.trim()];
+      }
+      return [];
     } catch (e) {
       debugPrint("Error fetching assigned regions from STAFF_DETAILS: $e");
       final prefs = await SharedPreferences.getInstance();
       return prefs.getStringList('fmRegionNames') ?? [];
     }
   }
-}
 
+  /// One-shot fetch for DAILY_ROUTE_INSPECTION collection filtered by assigned regions and date.
+  /// Uses composite Firestore query with fallback for index-resilience.
+  Future<List<DailyRouteInspectionModel>> fetchDailyRouteInspections({
+    required List<String> assignedRegions,
+    String? selectedRegion,
+    DateTime? selectedDate,
+  }) async {
+    final effectiveRegion = (selectedRegion != null &&
+            selectedRegion != "All" &&
+            selectedRegion.trim().isNotEmpty)
+        ? selectedRegion.trim()
+        : null;
+
+    try {
+      Query query = _db.collection(dailyInspectionCollection);
+
+      // Filter records where REGION belongs to assignedRegions (or selectedRegion if chosen)
+      if (effectiveRegion != null) {
+        query = query.where('REGION', isEqualTo: effectiveRegion);
+      } else if (assignedRegions.isNotEmpty) {
+        if (assignedRegions.length == 1) {
+          query = query.where('REGION', isEqualTo: assignedRegions.first);
+        } else {
+          query = query.where('REGION', whereIn: assignedRegions.take(30).toList());
+        }
+      }
+
+      // Apply selected date filter using CREATED_AT timestamp
+      if (selectedDate != null) {
+        final startOfDay =
+            DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+        final endOfDay = DateTime(selectedDate.year, selectedDate.month,
+            selectedDate.day, 23, 59, 59, 999);
+        query = query
+            .where(
+              'CREATED_AT',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+            )
+            .where(
+              'CREATED_AT',
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+            );
+      }
+
+      List<DailyRouteInspectionModel> list = [];
+      try {
+        final snapshot = await query.get();
+        list = snapshot.docs
+            .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
+            .toList();
+      } catch (queryError) {
+        debugPrint(
+            "Primary query failed in DAILY_ROUTE_INSPECTION (composite index may be pending): $queryError");
+        // Safe fallback: Query by date only (or collection limit) and filter region in memory
+        Query fallbackQuery = _db.collection(dailyInspectionCollection);
+        if (selectedDate != null) {
+          final startOfDay =
+              DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+          final endOfDay = DateTime(selectedDate.year, selectedDate.month,
+              selectedDate.day, 23, 59, 59, 999);
+          fallbackQuery = fallbackQuery
+              .where(
+                'CREATED_AT',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+              )
+              .where(
+                'CREATED_AT',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+              );
+        }
+        final fallbackSnapshot = await fallbackQuery.get();
+        var fallbackList = fallbackSnapshot.docs
+            .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
+            .toList();
+
+        if (effectiveRegion != null) {
+          fallbackList = fallbackList
+              .where((m) =>
+                  m.region.trim().toLowerCase() ==
+                  effectiveRegion.toLowerCase())
+              .toList();
+        } else if (assignedRegions.isNotEmpty) {
+          final regionSet =
+              assignedRegions.map((r) => r.trim().toLowerCase()).toSet();
+          fallbackList = fallbackList
+              .where((m) => regionSet.contains(m.region.trim().toLowerCase()))
+              .toList();
+        }
+        list = fallbackList;
+      }
+
+      list.sort((a, b) {
+        final aTime = a.createdAt?.toDate() ?? DateTime(1970);
+        final bTime = b.createdAt?.toDate() ?? DateTime(1970);
+        return bTime.compareTo(aTime);
+      });
+
+      return list;
+    } catch (e) {
+      debugPrint("Error fetching DAILY_ROUTE_INSPECTION in service: $e");
+      return [];
+    }
+  }
+}

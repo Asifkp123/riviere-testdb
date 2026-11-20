@@ -151,9 +151,8 @@ class DailyRouteInspectionModel {
     );
   }
 
-  factory DailyRouteInspectionModel.fromSnapshot(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
+  factory DailyRouteInspectionModel.fromSnapshot(DocumentSnapshot doc) {
+    final data = (doc.data() as Map<String, dynamic>?) ?? {};
     return DailyRouteInspectionModel.fromMap(data, doc.id);
   }
 
