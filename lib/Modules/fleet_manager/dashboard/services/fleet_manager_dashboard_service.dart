@@ -74,6 +74,51 @@ class FleetManagerDashboardService {
     }
   }
 
+  /// Fetches total driver count in HOME page total drivers 
+ 
+Future<int> fetchTotalDrivers(
+  List<String> assignedRegions, {
+  String? selectedRegion,
+}) async {
+  try {
+    final effectiveRegion = (selectedRegion != null &&
+            selectedRegion != "All" &&
+            selectedRegion.trim().isNotEmpty)
+        ? selectedRegion.trim()
+        : null;
+
+    Query query = _db
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+        .where('STATUS', isEqualTo: 'ACTIVE');
+
+    if (effectiveRegion != null) {
+      query = query.where('STAFF_REGION', isEqualTo: effectiveRegion);
+    } else if (assignedRegions.isNotEmpty) {
+      if (assignedRegions.length == 1) {
+        query = query.where(
+          'STAFF_REGION',
+          isEqualTo: assignedRegions.first,
+        );
+      } else {
+        query = query.where(
+          'STAFF_REGION',
+          whereIn: assignedRegions.take(30).toList(),
+        );
+      }
+    } else {
+      return 0;
+    }
+
+    final countSnapshot = await query.count().get();
+    return countSnapshot.count ?? 0;
+  } catch (e) {
+    debugPrint('Error fetching total drivers: $e');
+    return 0;
+  }
+}
+
+
   /// One-shot fetch for DAILY_ROUTE_INSPECTION collection filtered by assigned regions and date.
   /// Uses composite Firestore query with fallback for index-resilience.
   Future<List<DailyRouteInspectionModel>> fetchDailyRouteInspections({

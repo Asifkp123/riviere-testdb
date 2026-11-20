@@ -31,8 +31,6 @@ class _FleetManagerHomeScreenState
 
   // Local filter states
   String _selectedStatusTab = "All";
-  String? _selectedRegion;
-  DateTime? _selectedDate;
   bool _isExporting = false;
 
   @override
@@ -173,12 +171,14 @@ class _FleetManagerHomeScreenState
             e.driverNote!.trim() != "-")
         .length;
 
-    // Distinct drivers count
-    final int totalDrivers = searchFilteredItems
-        .map((e) => e.staff.trim())
-        .where((s) => s.isNotEmpty && s != "-")
-        .toSet()
-        .length;
+    // Total drivers from STAFF_DETAILS via provider (with fallback to distinct drivers in search list)
+    final int totalDrivers = dashboardProvider.totalDrivers > 0
+        ? dashboardProvider.totalDrivers
+        : searchFilteredItems
+            .map((e) => e.staff.trim())
+            .where((s) => s.isNotEmpty && s != "-")
+            .toSet()
+            .length;
 
     // 3. Status tab filtering
     List<RouteChecklistItem> allFilteredItems;
@@ -230,28 +230,17 @@ class _FleetManagerHomeScreenState
           children: [
             // 1. Dashboard Header
             FleetManagerHeaderWidget(
-              onRefresh: () => dashboardProvider.fetchDailyInspections(),
-              isRefreshing: dashboardProvider.isLoadingInspections,
-              onExportExcel: () async {
-                if (allFilteredItems.isEmpty) return;
-                setState(() => _isExporting = true);
-                try {
-                  await FleetManagerExcelService.exportRouteChecklistToExcel(
-                    items: allFilteredItems,
-                    selectedRegion: _selectedRegion,
-                    selectedDate: _selectedDate,
-                    selectedStatusTab: _selectedStatusTab,
-                    searchQuery: _searchController.text,
-                  );
-                } finally {
-                  if (mounted) setState(() => _isExporting = false);
-                }
+              onRefresh: () async {
+                await Future.wait([
+                  dashboardProvider.fetchDailyInspections(),
+                  dashboardProvider.fetchTotalDrivers(),
+                ]);
               },
+              isRefreshing: dashboardProvider.isLoadingInspections ||
+                  dashboardProvider.isLoadingTotalDrivers,
               isExporting: _isExporting,
             ),
-
             const SizedBox(height: 24),
-
             // 2. Metric / KPI Cards
             if (showSingleRowCards)
               Row(
@@ -407,8 +396,11 @@ class _FleetManagerHomeScreenState
                     completedCount: completedCount,
                     failedCount: failedCount,
                     extraCommentsCount: extraCommentsCount,
-                    onRefresh: () {
-                      dashboardProvider.fetchDailyInspections();
+                    onRefresh: () async {
+                      await Future.wait([
+                        dashboardProvider.fetchDailyInspections(),
+                        dashboardProvider.fetchTotalDrivers(),
+                      ]);
                     },
                     onExportExcel: () async {
                       if (allFilteredItems.isEmpty) return;

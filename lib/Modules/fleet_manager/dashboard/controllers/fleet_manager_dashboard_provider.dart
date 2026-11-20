@@ -17,7 +17,9 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
   bool _isLoadingInspections = false;
+  bool _isLoadingTotalDrivers = false;
 
+  int _totalDrivers = 0;
   List<DailyRouteInspectionModel> _allInspections = [];
 
   // --- Getters ---
@@ -26,11 +28,16 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   DateTime? get selectedDate => _selectedDate;
   bool get isLoadingRegions => _isLoadingRegions;
   bool get isLoadingInspections => _isLoadingInspections;
+  bool get isLoadingTotalDrivers => _isLoadingTotalDrivers;
+  int get totalDrivers => _totalDrivers;
   List<DailyRouteInspectionModel> get allInspections => _allInspections;
 
   Future<void> initialize() async {
     await loadAssignedRegions();
-    await fetchDailyInspections();
+    await Future.wait([
+      fetchDailyInspections(),
+      fetchTotalDrivers(),
+    ]);
   }
 
   // --- Filter Updates ---
@@ -42,6 +49,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     }
     notifyListeners();
     fetchDailyInspections();
+    fetchTotalDrivers();
   }
 
   void setSelectedDate(DateTime? date) {
@@ -69,6 +77,25 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           "Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
       _isLoadingRegions = false;
+      notifyListeners();
+    }
+  }
+
+  /// Fetches total driver count from STAFF_DETAILS collection
+  Future<void> fetchTotalDrivers() async {
+    _isLoadingTotalDrivers = true;
+    notifyListeners();
+
+    try {
+      final count = await _service.fetchTotalDrivers(
+        _assignedRegions,
+        selectedRegion: _selectedRegion,
+      );
+      _totalDrivers = count;
+    } catch (e) {
+      debugPrint("Error fetching total drivers in provider: $e");
+    } finally {
+      _isLoadingTotalDrivers = false;
       notifyListeners();
     }
   }
