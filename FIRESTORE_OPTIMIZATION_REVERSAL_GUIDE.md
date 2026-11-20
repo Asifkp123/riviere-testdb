@@ -2651,6 +2651,26 @@
   - In `activityModel.dart`, change `agentName` back to `map["ORDER_BY_NAME"]?.toString() ?? "-"`.
 
 ---
+
+### Customer Care Booking Agent & ID Resolution (`BOOKING_AGENT` & `BOOKING_AGENT_ID` Fields)
+
+* **Files**:
+  - [`lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart)
+  - [`lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart)
+  - [`lib/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart)
+* **What was changed**:
+  1. **Write-Side**:
+     - In `addNewCustomerForCC` and `addExistingCustomerForAdmin`, instead of the commented `ADDED_BY_NAME`, added `map["BOOKING_AGENT"] = bookingAgent;` and `map["BOOKING_AGENT_ID"] = bookingAgentId;` where `bookingAgent` and `bookingAgentId` are retrieved from `SharedPreferences` (`user_name` / `id` / `hotelName` / `hotelID` / `STAFF_NAME`).
+     - Added `'BOOKING_AGENT': forwardedByName,` and `'BOOKING_AGENT_ID': forwardedById,` in call/order creation maps.
+  2. **Read-Side / Activity Display**:
+     - In `CustomerCareWebMainProvider.dart` (`processFetchedActivities`), `ActivityModel.fromMap`, and `BranchManagerProvider`, updated the `agentName` and `forwardedById` resolution logic to prioritize `map["BOOKING_AGENT"]` and `map["BOOKING_AGENT_ID"]`.
+* **Impact**:
+  - Eliminates `-` for "Booking Agent" on Customer Care orders/tasks and correctly lists both the agent's name and ID under dedicated `BOOKING_AGENT` and `BOOKING_AGENT_ID` fields.
+* **How to Revert**:
+  - Remove `map["BOOKING_AGENT"]` and `map["BOOKING_AGENT_ID"]` assignments in `addNewCustomerForCC`, `addExistingCustomerForAdmin`, and call creation methods.
+  - Revert `agentName` and `forwardedById` resolution back to reading `map["ADDED_BY_NAME"]` and `map["FORWARDED_BY_ID"]`.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
