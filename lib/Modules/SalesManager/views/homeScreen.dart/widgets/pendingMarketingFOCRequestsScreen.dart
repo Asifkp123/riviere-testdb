@@ -557,23 +557,32 @@ class _MarketingFOCRequestedPendingDetailCardState
       List<QuerySnapshot<Map<String, dynamic>>> billSnapshots = [];
       Set<String> targetCustomerIds = {};
 
-      // 1. Primary Fast Path: Query BILLS directly using BUILDING_ID if available
+      // 1. Primary Fast Path: Query BILLS directly using BUILDING_ID with 7-day date filter
+      // Uses existing composite index: BILLS (BUILDING_ID ASC, ADDED_BY_DATE ASC)
       if (buildingId.isNotEmpty && buildingId != 'null' && buildingId != '-') {
-        Query<Map<String, dynamic>> bIdQuery =
-            db.collection('BILLS').where('BUILDING_ID', isEqualTo: buildingId);
-        if (routeNumber.isNotEmpty) {
-          bIdQuery = bIdQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
-        } else if (regionId.isNotEmpty) {
-          bIdQuery = bIdQuery.where('REGION_ID', isEqualTo: regionId);
-        }
-        final bIdSnap = await bIdQuery.get();
-        if (bIdSnap.docs.isNotEmpty) {
-          billSnapshots.add(bIdSnap);
+        final snaps = await Future.wait([
+          db
+              .collection('BILLS')
+              .where('BUILDING_ID', isEqualTo: buildingId)
+              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: last7DaysStr)
+              .get(),
+          db
+              .collection('BILLS')
+              .where('BUILDING_ID', isEqualTo: buildingId)
+              .where('ADDED_BY_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(last7Days))
+              .get(),
+        ]);
+        for (var snap in snaps) {
+          if (snap.docs.isNotEmpty) {
+            billSnapshots.add(snap);
+          }
         }
       }
 
-      // 2. Fallback Path: Parallel Future.wait resolution if BUILDING_ID query yielded no results
-      if (billSnapshots.isEmpty) {
+      // 2. Fallback Path: Parallel Future.wait resolution if BUILDING_ID was not provided
+      if (billSnapshots.isEmpty &&
+          (buildingId.isEmpty || buildingId == 'null' || buildingId == '-')) {
         // A. Resolve targetCustomerIds from CUSTOMERS collection in parallel
         List<Future<QuerySnapshot<Map<String, dynamic>>>> custFutures = [];
 
@@ -682,6 +691,18 @@ class _MarketingFOCRequestedPendingDetailCardState
           final status = (data['STATUS'] ?? '').toString().toUpperCase();
           if (status == 'CANCELLED' || status == 'REJECTED') {
             continue;
+          }
+
+          if (routeNumber.isNotEmpty) {
+            final docRoute = (data['ROUTE_NUMBER'] ?? '').toString().trim();
+            if (docRoute.isNotEmpty && docRoute != routeNumber) {
+              continue;
+            }
+          } else if (regionId.isNotEmpty) {
+            final docRegion = (data['REGION_ID'] ?? '').toString().trim();
+            if (docRegion.isNotEmpty && docRegion != regionId) {
+              continue;
+            }
           }
 
           final rawDate = data['ADDED_BY_DATE'] ??

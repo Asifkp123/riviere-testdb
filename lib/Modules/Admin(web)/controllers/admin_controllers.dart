@@ -18435,7 +18435,21 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearAllTaskDocCounts() {
+    phoneOrderDocCount = 0;
+    ticketDocCount = 0;
+    locationShiftedDocCount = 0;
+    returnProductDocCount = 0;
+    serviceRequestTaskDocCount = 0;
+    newCustomerDocCount = 0;
+    newConnectionDocCount = 0;
+    existingCustomerDocCount = 0;
+    otherTaskDocCount = 0;
+    notifyListeners();
+  }
+
   void refresh(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedCityIndex(0, 'PENDING');
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
@@ -20765,6 +20779,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshTickets(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -21985,6 +22000,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshNewCustomers(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -23214,6 +23230,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshExistingCustomers(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -24225,6 +24242,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshLocationShifted(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -25394,6 +25412,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshReturnProduct(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -26616,6 +26635,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshNewConnection(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -27917,6 +27937,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshOtherTask(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -29198,6 +29219,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshServiceRequest(BuildContext context) {
+    clearAllTaskDocCounts();
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';

@@ -100,11 +100,347 @@ class _AdminTaskState extends State<AdminTask> {
   }
 
 
+  String _getActiveStatus(int tabIndex, AdminProvider prov) {
+    switch (tabIndex) {
+      case 0:
+        return (prov.selectedPhoneOrderStatusIndex == 0 ||
+                prov.selectedStatus.isEmpty ||
+                prov.selectedStatus.toUpperCase() == 'ALL' ||
+                prov.selectedStatus == 'All')
+            ? 'ALL'
+            : prov.selectedStatus.toUpperCase().trim();
+      case 1:
+        return (prov.selectedTicketStatusIndex == 0 ||
+                prov.selectedTicketStatus.isEmpty ||
+                prov.selectedTicketStatus.toUpperCase() == 'ALL' ||
+                prov.selectedTicketStatus == 'All')
+            ? 'ALL'
+            : prov.selectedTicketStatus.toUpperCase().trim();
+      case 2:
+        return (prov.selectedLocationShiftedStatusIndex == 0 ||
+                prov.selectedLocationShiftedStatus.isEmpty ||
+                prov.selectedLocationShiftedStatus.toUpperCase() == 'ALL' ||
+                prov.selectedLocationShiftedStatus == 'All')
+            ? 'ALL'
+            : prov.selectedLocationShiftedStatus.toUpperCase().trim();
+      case 3:
+        return (prov.selectedReturnProductStatusIndex == 0 ||
+                prov.selectedReturnProductStatus.isEmpty ||
+                prov.selectedReturnProductStatus.toUpperCase() == 'ALL' ||
+                prov.selectedReturnProductStatus == 'All')
+            ? 'ALL'
+            : prov.selectedReturnProductStatus.toUpperCase().trim();
+      case 4:
+        return (prov.selectedServiceRequestStatusIndex == 0 ||
+                prov.selectedServiceRequestTaskStatus.isEmpty ||
+                prov.selectedServiceRequestTaskStatus.toUpperCase() == 'ALL' ||
+                prov.selectedServiceRequestTaskStatus == 'All')
+            ? 'ALL'
+            : prov.selectedServiceRequestTaskStatus.toUpperCase().trim();
+      case 5:
+        return (prov.selectedNewCustomerStatusIndex == 0 ||
+                prov.selectedNewCustomerStatus.isEmpty ||
+                prov.selectedNewCustomerStatus.toUpperCase() == 'ALL' ||
+                prov.selectedNewCustomerStatus == 'All')
+            ? 'ALL'
+            : prov.selectedNewCustomerStatus.toUpperCase().trim();
+      case 6:
+        return (prov.selectedNewConnectionStatusIndex == 0 ||
+                prov.selectedNewConnectionStatus.isEmpty ||
+                prov.selectedNewConnectionStatus.toUpperCase() == 'ALL' ||
+                prov.selectedNewConnectionStatus == 'All')
+            ? 'ALL'
+            : prov.selectedNewConnectionStatus.toUpperCase().trim();
+      case 7:
+        return (prov.selectedExistingCustomerStatus.isEmpty ||
+                prov.selectedExistingCustomerStatus.toUpperCase() == 'ALL' ||
+                prov.selectedExistingCustomerStatus == 'All')
+            ? 'ALL'
+            : prov.selectedExistingCustomerStatus.toUpperCase().trim();
+      case 8:
+      default:
+        return (prov.selectedOtherTaskStatus.isEmpty ||
+                prov.selectedOtherTaskStatus.toUpperCase() == 'ALL' ||
+                prov.selectedOtherTaskStatus == 'All')
+            ? 'ALL'
+            : prov.selectedOtherTaskStatus.toUpperCase().trim();
+    }
+  }
+
+  void _setActiveStatus(int tabIndex, String status, AdminProvider prov) {
+    switch (tabIndex) {
+      case 0:
+        prov.setPhoneOrderStatus(status);
+        break;
+      case 1:
+        prov.setTicketStatus(status);
+        break;
+      case 2:
+        prov.setLocationShiftedStatus(status);
+        break;
+      case 3:
+        prov.setReturnProductStatus(status);
+        break;
+      case 4:
+        prov.setServiceRequestTaskStatus(status);
+        break;
+      case 5:
+        prov.setNewCustomerStatus(status);
+        break;
+      case 6:
+        prov.setNewConnectionStatus(status);
+        break;
+      case 7:
+        prov.setExistingCustomerStatus(status);
+        break;
+      case 8:
+      default:
+        prov.setOtherTaskStatus(status);
+        break;
+    }
+  }
+
+  TextEditingController _getSearchController(int tabIndex, AdminProvider prov) {
+    switch (tabIndex) {
+      case 0:
+        return prov.searchPhoneOrderController;
+      case 1:
+        return prov.searchTicketController;
+      case 2:
+        return prov.searchLocationShiftedController;
+      case 3:
+        return prov.searchReturnProductController;
+      case 4:
+        return prov.searchServiceRequestController;
+      case 5:
+        return prov.searchNewCustomerController;
+      case 6:
+        return prov.searchNewConnectionController;
+      case 7:
+        return prov.searchExistingCustomerController;
+      case 8:
+      default:
+        return prov.searchOtherTaskController;
+    }
+  }
+
+  void _onSelectTaskTab(int newIndex, AdminProvider adminCtrl) {
+    final isSwitching = _selectedTaskTabIndex != newIndex;
+
+    if (isSwitching) {
+      // 1. Transfer active status from current tab to new tab
+      final activeStatus = _getActiveStatus(_selectedTaskTabIndex, adminCtrl);
+      _setActiveStatus(newIndex, activeStatus, adminCtrl);
+
+      // 2. Transfer search query if previous had text and new is empty
+      final prevSearchText =
+          _getSearchController(_selectedTaskTabIndex, adminCtrl).text;
+      final newSearchCtrl = _getSearchController(newIndex, adminCtrl);
+      if (prevSearchText.isNotEmpty && newSearchCtrl.text.isEmpty) {
+        newSearchCtrl.text = prevSearchText;
+      }
+
+      setState(() {
+        _selectedTaskTabIndex = newIndex;
+        _selectedOrder = null;
+        _selectedTicket = null;
+        _selectedLocationShifted = null;
+        _selectedReturnProduct = null;
+        _selectedServiceRequest = null;
+        _selectedNewCustomer = null;
+        _selectedNewConnection = null;
+        _selectedExistingCustomer = null;
+        _selectedOtherTask = null;
+      });
+    }
+
+    _fetchTasksForTab(newIndex, adminCtrl);
+  }
+
+  void _fetchTasksForTab(int tabIndex, AdminProvider adminCtrl) {
+    final now = DateTime.now();
+    adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+    adminCtrl.toDate ??=
+        DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+    final route = adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+            adminCtrl.selectedRouteNoForReport != 'Route' &&
+            adminCtrl.selectedRouteNoForReport != 'All'
+        ? adminCtrl.selectedRouteNoForReport
+        : adminCtrl.routeNumberController.text;
+
+    final region = adminCtrl.selectedRegionForDSR;
+    final staff = adminCtrl.selectedStaffForPhoneOrder;
+
+    switch (tabIndex) {
+      case 0:
+        adminCtrl.fetchInitialPhoneOrders(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchPhoneOrderController.text,
+          statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
+              ? (adminCtrl.selectedStatus.isEmpty ||
+                      adminCtrl.selectedStatus == "ALL" ||
+                      adminCtrl.selectedStatus == "All"
+                  ? null
+                  : adminCtrl.selectedStatus)
+              : adminCtrl.selectedStatus,
+        );
+        break;
+      case 1:
+        adminCtrl.fetchInitialTickets(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchTicketController.text,
+          statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+              ? (adminCtrl.selectedTicketStatus == "ALL" ||
+                      adminCtrl.selectedTicketStatus == "All" ||
+                      adminCtrl.selectedTicketStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedTicketStatus)
+              : adminCtrl.selectedTicketStatus,
+        );
+        break;
+      case 2:
+        adminCtrl.fetchInitialLocationShifted(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchLocationShiftedController.text,
+          statusQuery: adminCtrl.selectedLocationShiftedStatusIndex == 0
+              ? (adminCtrl.selectedLocationShiftedStatus == "ALL" ||
+                      adminCtrl.selectedLocationShiftedStatus == "All" ||
+                      adminCtrl.selectedLocationShiftedStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedLocationShiftedStatus)
+              : adminCtrl.selectedLocationShiftedStatus,
+        );
+        break;
+      case 3:
+        adminCtrl.fetchInitialReturnProduct(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchReturnProductController.text,
+          statusQuery: adminCtrl.selectedReturnProductStatusIndex == 0
+              ? (adminCtrl.selectedReturnProductStatus == "ALL" ||
+                      adminCtrl.selectedReturnProductStatus == "All" ||
+                      adminCtrl.selectedReturnProductStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedReturnProductStatus)
+              : adminCtrl.selectedReturnProductStatus,
+        );
+        break;
+      case 4:
+        adminCtrl.fetchInitialServiceRequest(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchServiceRequestController.text,
+          statusQuery: adminCtrl.selectedServiceRequestStatusIndex == 0
+              ? (adminCtrl.selectedServiceRequestTaskStatus == "ALL" ||
+                      adminCtrl.selectedServiceRequestTaskStatus == "All" ||
+                      adminCtrl.selectedServiceRequestTaskStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedServiceRequestTaskStatus)
+              : adminCtrl.selectedServiceRequestTaskStatus,
+        );
+        break;
+      case 5:
+        adminCtrl.fetchInitialNewCustomers(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchNewCustomerController.text,
+          statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
+              ? (adminCtrl.selectedNewCustomerStatus == "ALL" ||
+                      adminCtrl.selectedNewCustomerStatus == "All" ||
+                      adminCtrl.selectedNewCustomerStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedNewCustomerStatus)
+              : adminCtrl.selectedNewCustomerStatus,
+        );
+        break;
+      case 6:
+        adminCtrl.fetchInitialNewConnection(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchNewConnectionController.text,
+          statusQuery: adminCtrl.selectedNewConnectionStatusIndex == 0
+              ? (adminCtrl.selectedNewConnectionStatus == "ALL" ||
+                      adminCtrl.selectedNewConnectionStatus == "All" ||
+                      adminCtrl.selectedNewConnectionStatus.isEmpty
+                  ? null
+                  : adminCtrl.selectedNewConnectionStatus)
+              : adminCtrl.selectedNewConnectionStatus,
+        );
+        break;
+      case 7:
+        adminCtrl.fetchInitialExistingCustomers(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchExistingCustomerController.text,
+          statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
+                  adminCtrl.selectedExistingCustomerStatus != "ALL" &&
+                  adminCtrl.selectedExistingCustomerStatus != "All"
+              ? adminCtrl.selectedExistingCustomerStatus
+              : null,
+        );
+        break;
+      case 8:
+      default:
+        adminCtrl.fetchInitialOtherTask(
+          toDate: adminCtrl.toDate,
+          fromDate: adminCtrl.fromDate,
+          regionQuery: region,
+          routeQuery: route,
+          locationQuery: null,
+          staffQuery: staff,
+          queryText: adminCtrl.searchOtherTaskController.text,
+          statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
+                  adminCtrl.selectedOtherTaskStatus != "ALL" &&
+                  adminCtrl.selectedOtherTaskStatus != "All"
+              ? adminCtrl.selectedOtherTaskStatus
+              : null,
+        );
+        break;
+    }
+  }
+
   Widget _taskTabButton({
     required String title,
     required String imageAsset,
     required bool isSelected,
     required VoidCallback onTap,
+    int? count,
   }) {
     return InkWell(
       onTap: onTap,
@@ -150,6 +486,26 @@ class _AdminTaskState extends State<AdminTask> {
                 color: isSelected ? Colors.white : grey5454,
               ),
             ),
+            if (count != null && count > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : Colors.black.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  count.toString(),
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.5,
+                    fontWeight: isSelected ? wt600 : wt500,
+                    color: isSelected ? Colors.white : grey5454,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -419,25 +775,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Phone Order',
                               imageAsset: 'assets/web/icons/phoneoRDERbLACKcOLOR.png',
                               isSelected: _selectedTaskTabIndex == 0,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 0;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminPhoneOrdersList.isEmpty) {
-                                  adminCtrl.fetchInitialPhoneOrders(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText: adminCtrl.searchPhoneOrderController.text,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.phoneOrderDocCount,
+                              onTap: () => _onSelectTaskTab(0, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -446,35 +785,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Ticket Raised',
                               imageAsset: 'assets/web/icons/ticketRaisedWhite.png',
                               isSelected: _selectedTaskTabIndex == 1,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 1;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminTicketsList.isEmpty) {
-                                  adminCtrl.fetchInitialTickets(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchTicketController.text,
-                                    statusQuery: adminCtrl.selectedTicketStatusIndex == 0
-                                        ? (adminCtrl.selectedTicketStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedTicketStatus)
-                                        : adminCtrl.selectedTicketStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.ticketDocCount,
+                              onTap: () => _onSelectTaskTab(1, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -483,35 +795,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Shift Location',
                               imageAsset: 'assets/web/icons/locationShiftedBlbColor.jpg',
                               isSelected: _selectedTaskTabIndex == 2,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 2;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminLocationShiftedList.isEmpty) {
-                                  adminCtrl.fetchInitialLocationShifted(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchLocationShiftedController.text,
-                                    statusQuery: adminCtrl.selectedLocationShiftedStatusIndex == 0
-                                        ? (adminCtrl.selectedLocationShiftedStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedLocationShiftedStatus)
-                                        : adminCtrl.selectedLocationShiftedStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.locationShiftedDocCount,
+                              onTap: () => _onSelectTaskTab(2, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -520,35 +805,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Return Product',
                               imageAsset: 'assets/web/icons/return_product_white.png',
                               isSelected: _selectedTaskTabIndex == 3,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 3;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminReturnProductList.isEmpty) {
-                                  adminCtrl.fetchInitialReturnProduct(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchReturnProductController.text,
-                                    statusQuery: adminCtrl.selectedReturnProductStatusIndex == 0
-                                        ? (adminCtrl.selectedReturnProductStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedReturnProductStatus)
-                                        : adminCtrl.selectedReturnProductStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.returnProductDocCount,
+                              onTap: () => _onSelectTaskTab(3, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -557,35 +815,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Service Request',
                               imageAsset: 'assets/web/icons/serviceBlKcOLORIcons.jpg',
                               isSelected: _selectedTaskTabIndex == 4,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 4;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminServiceRequestList.isEmpty) {
-                                  adminCtrl.fetchInitialServiceRequest(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchServiceRequestController.text,
-                                    statusQuery: adminCtrl.selectedServiceRequestStatusIndex == 0
-                                        ? (adminCtrl.selectedServiceRequestTaskStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedServiceRequestTaskStatus)
-                                        : adminCtrl.selectedServiceRequestTaskStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.serviceRequestTaskDocCount,
+                              onTap: () => _onSelectTaskTab(4, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -594,35 +825,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'New Customer',
                               imageAsset: 'assets/web/icons/newCusBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 5,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 5;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminNewCustomersList.isEmpty) {
-                                  adminCtrl.fetchInitialNewCustomers(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchNewCustomerController.text,
-                                    statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
-                                        ? (adminCtrl.selectedNewCustomerStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedNewCustomerStatus)
-                                        : adminCtrl.selectedNewCustomerStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.newCustomerDocCount,
+                              onTap: () => _onSelectTaskTab(5, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -631,35 +835,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'New Connection',
                               imageAsset: 'assets/icons/newCustomerBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 6,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 6;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminNewConnectionList.isEmpty) {
-                                  adminCtrl.fetchInitialNewConnection(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchNewConnectionController.text,
-                                    statusQuery: adminCtrl.selectedNewConnectionStatusIndex == 0
-                                        ? (adminCtrl.selectedNewConnectionStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedNewConnectionStatus)
-                                        : adminCtrl.selectedNewConnectionStatus,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.newConnectionDocCount,
+                              onTap: () => _onSelectTaskTab(6, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -668,35 +845,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Existing Customer',
                               imageAsset: 'assets/web/icons/personBlkColor.jpg',
                               isSelected: _selectedTaskTabIndex == 7,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 7;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminExistingCustomersList.isEmpty) {
-                                  adminCtrl.fetchInitialExistingCustomers(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchExistingCustomerController.text,
-                                    statusQuery: adminCtrl.selectedExistingCustomerStatus.isNotEmpty &&
-                                            adminCtrl.selectedExistingCustomerStatus != "ALL" &&
-                                            adminCtrl.selectedExistingCustomerStatus != "All"
-                                        ? adminCtrl.selectedExistingCustomerStatus
-                                        : null,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.existingCustomerDocCount,
+                              onTap: () => _onSelectTaskTab(7, adminCtrl),
                             ),
                             const SizedBox(width: 6),
 
@@ -705,35 +855,8 @@ class _AdminTaskState extends State<AdminTask> {
                               title: 'Other',
                               imageAsset: 'assets/web/icons/otherIconBlkColor.png',
                               isSelected: _selectedTaskTabIndex == 8,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 8;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminOtherTaskList.isEmpty) {
-                                  adminCtrl.fetchInitialOtherTask(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery: null,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchOtherTaskController.text,
-                                    statusQuery: adminCtrl.selectedOtherTaskStatus.isNotEmpty &&
-                                            adminCtrl.selectedOtherTaskStatus != "ALL" &&
-                                            adminCtrl.selectedOtherTaskStatus != "All"
-                                        ? adminCtrl.selectedOtherTaskStatus
-                                        : null,
-                                  );
-                                }
-                              },
+                              count: adminCtrl.otherTaskDocCount,
+                              onTap: () => _onSelectTaskTab(8, adminCtrl),
                             ),
                           ],
                         ),

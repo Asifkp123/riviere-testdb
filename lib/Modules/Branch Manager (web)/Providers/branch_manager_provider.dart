@@ -1184,8 +1184,16 @@ class BranchManagerProvider extends ChangeNotifier {
           map["REGION"]?.toString() ?? "-",
           map["ROUTE"]?.toString() ?? map["ROUTE_NUMBER"]?.toString() ?? "-",
           formattedDate,
-          map["FORWARDED_BY_ID"]?.toString() ?? "-",
-          map["ADDED_BY_NAME"]?.toString() ?? "-",
+          (map["BOOKING_AGENT_ID"] ?? map["FORWARDED_BY_ID"] ?? "-").toString(),
+          (map["BOOKING_AGENT"]?.toString().trim().isNotEmpty == true &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "-" &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "null")
+              ? map["BOOKING_AGENT"].toString().trim()
+              : (map["ADDED_BY_NAME"]?.toString().trim().isNotEmpty == true &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "-" &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "null")
+                  ? map["ADDED_BY_NAME"].toString().trim()
+                  : (map["ORDER_BY_NAME"]?.toString() ?? "-"),
           map["ISSUE"]?.toString() ?? "-",
           map["ROLE"]?.toString() ?? "-",
           formattedTime,

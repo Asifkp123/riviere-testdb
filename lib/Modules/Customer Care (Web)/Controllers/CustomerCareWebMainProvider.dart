@@ -1205,6 +1205,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         'ADDED_BY_NAME': forwardedByName,
         'ORDER_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
 
         'FORWARDED_BY_ID': forwardedById,
         'ID': phoneOrderId,
@@ -5867,6 +5869,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
+          ? userName.trim()
+          : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
+      final String bookingAgentId = prefs.getString('id') ?? prefs.getString('hotelID') ?? "";
+      map["BOOKING_AGENT"] = bookingAgent;
+      map["BOOKING_AGENT_ID"] = bookingAgentId;
       map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
       map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
@@ -6937,6 +6945,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
+          ? userName.trim()
+          : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
+      final String bookingAgentId = prefs.getString('id') ?? prefs.getString('hotelID') ?? "";
+      map["BOOKING_AGENT"] = bookingAgent;
+      map["BOOKING_AGENT_ID"] = bookingAgentId;
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -14330,8 +14344,16 @@ pageSize        : $pageSize
           map["REGION"]?.toString() ?? "-",
           map["ROUTE"]?.toString() ?? map["ROUTE_NUMBER"]?.toString() ?? "-",
           formattedDate,
-          map["FORWARDED_BY_ID"]?.toString() ?? "-",
-          map["ADDED_BY_NAME"]?.toString() ?? "-",
+          (map["BOOKING_AGENT_ID"] ?? map["FORWARDED_BY_ID"] ?? "-").toString(),
+          (map["BOOKING_AGENT"]?.toString().trim().isNotEmpty == true &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "-" &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "null")
+              ? map["BOOKING_AGENT"].toString().trim()
+              : (map["ADDED_BY_NAME"]?.toString().trim().isNotEmpty == true &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "-" &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "null")
+                  ? map["ADDED_BY_NAME"].toString().trim()
+                  : (map["ORDER_BY_NAME"]?.toString() ?? "-"),
           map["ISSUE"]?.toString() ?? "-",
           map["ROLE"]?.toString() ?? "-",
           formattedTime,
@@ -17200,6 +17222,8 @@ pageSize        : $pageSize
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -17954,6 +17978,8 @@ pageSize        : $pageSize
         'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'LAND_MARK': customerData['LAND_MARK'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
@@ -18267,6 +18293,8 @@ pageSize        : $pageSize
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_DATE': getUAEDateTime(),
         'ADDED_DATE': getUAEDateTime(),
 
@@ -18773,6 +18801,8 @@ pageSize        : $pageSize
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -19016,6 +19046,8 @@ pageSize        : $pageSize
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -26890,6 +26922,8 @@ pageSize        : $pageSize
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'seen': false,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': getUAEDateTime().toString().split(' ')[0],
@@ -32230,6 +32264,8 @@ pageSize        : $pageSize
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
