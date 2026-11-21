@@ -146,9 +146,9 @@ class DriverInspectionProvider extends ChangeNotifier {
   /// - If toggle == false: feature is disabled, bypass inspection -> Driver Home.
   /// - If toggle == true: feature is active,
   ///   checks ROUTES collection (`ROUTE_NO` == driver route):
-  ///     VEHICLE_INSPECTION == true AND INSPECTION_DATE == today's UAE date
-  ///     -> Home Screen (inspection already completed for this route today).
-  ///     If VEHICLE_INSPECTION == false or not today's date
+  ///     VEHICLE_INSPECTION == true
+  ///     -> Home Screen (inspection already completed for this route).
+  ///     If VEHICLE_INSPECTION == false
   ///     -> Inspection Screen (inspection required).
   Future<void> checkVehicleInspection({
     required BuildContext context,
@@ -224,7 +224,6 @@ class DriverInspectionProvider extends ChangeNotifier {
 
       // Query ROUTES collection for driver's route
       bool isInspectionCompleted = false;
-      dynamic inspectionDate;
 
       if (driverRouteNumber.isNotEmpty) {
         var routeSnap = await _firestore
@@ -237,20 +236,14 @@ class DriverInspectionProvider extends ChangeNotifier {
           final routeData = routeSnap.docs.first.data();
           isInspectionCompleted =
               _parseBoolValue(routeData['VEHICLE_INSPECTION']);
-          inspectionDate = routeData['INSPECTION_DATE'];
         }
       }
 
-      final today = getTodayUaeDate();
-      final savedDate = extractUaeDateString(inspectionDate, today);
-
       if (!context.mounted) return;
 
-      // If VEHICLE_INSPECTION is true AND INSPECTION_DATE is today's UAE date
-      // -> route is inspected today, proceed to Home Screen.
-      // Otherwise (VEHICLE_INSPECTION == false or not today)
-      // -> inspection is required, navigate to Inspection Screen.
-      if (isInspectionCompleted && savedDate == today) {
+      // If VEHICLE_INSPECTION is true -> route is inspected, proceed to Home Screen.
+      // Otherwise (VEHICLE_INSPECTION == false) -> inspection is required, navigate to Inspection Screen.
+      if (isInspectionCompleted) {
         if (driverPhone.isNotEmpty && context.mounted) {
           try {
             final driverAuthPro =
