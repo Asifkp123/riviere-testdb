@@ -3305,6 +3305,7 @@ class BranchManagerProvider extends ChangeNotifier {
     return _stockCacheByRegion.containsKey(regionId);
   }
 
+  final Map<String, Map<String, dynamic>> _stockStatusCache = {};
 
   Future<void> fetchCurrentStockStatus(
       {String? regionId, String? regionName}) async {
@@ -3479,10 +3480,10 @@ class BranchManagerProvider extends ChangeNotifier {
         fiveGallonData['damaged'] = cached['damaged'] ?? 0;
         fiveGallonData['scrapped'] = cached['scrapped'] ?? 0;
         fiveGallonData['damageRemaining'] = cached['damageRemaining'] ?? 0;
-        petBottlesData = Map<String, dynamic>.from(cached['petBottlesData'] ?? {});
-        accessoriesData = Map<String, dynamic>.from(cached['accessoriesData'] ?? {});
-        othersData = Map<String, dynamic>.from(cached['othersData'] ?? {});
-        couponsData = Map<String, dynamic>.from(cached['couponsData'] ?? {});
+        petBottlesData = (cached['petBottlesData'] as Map?)?.map((k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map))) ?? {};
+        accessoriesData = (cached['accessoriesData'] as Map?)?.map((k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map))) ?? {};
+        othersData = (cached['othersData'] as Map?)?.map((k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map))) ?? {};
+        couponsData = (cached['couponsData'] as Map?)?.map((k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map))) ?? {};
         isLoadingCurrent = false;
         notifyListeners();
         return;
@@ -3557,10 +3558,10 @@ class BranchManagerProvider extends ChangeNotifier {
         'damaged': fiveGallonData['damaged'] ?? 0,
         'scrapped': fiveGallonData['scrapped'] ?? 0,
         'damageRemaining': fiveGallonData['damageRemaining'] ?? 0,
-        'petBottlesData': Map<String, dynamic>.from(petBottlesData),
-        'accessoriesData': Map<String, dynamic>.from(accessoriesData),
-        'othersData': Map<String, dynamic>.from(othersData),
-        'couponsData': Map<String, dynamic>.from(couponsData),
+        'petBottlesData': Map<String, Map<String, dynamic>>.from(petBottlesData),
+        'accessoriesData': Map<String, Map<String, dynamic>>.from(accessoriesData),
+        'othersData': Map<String, Map<String, dynamic>>.from(othersData),
+        'couponsData': Map<String, Map<String, dynamic>>.from(couponsData),
       };
 
       errorMessage = "";
