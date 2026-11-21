@@ -198,6 +198,130 @@ class ActivityLogTaskCard extends StatelessWidget {
     );
   }
 
+  String _formatEffectiveDateTime(dynamic rawVal) {
+    if (rawVal == null) return "-";
+    String trimmed = rawVal.toString().trim();
+    if (trimmed.isEmpty ||
+        trimmed == '-' ||
+        trimmed.toLowerCase() == 'null' ||
+        trimmed.toLowerCase() == 'n/a' ||
+        trimmed == '---') {
+      return "-";
+    }
+
+    try {
+      DateTime? dt;
+      if (rawVal is Timestamp) {
+        dt = rawVal.toDate();
+      } else if (rawVal is DateTime) {
+        dt = rawVal;
+      } else {
+        final ts = int.tryParse(trimmed);
+        if (ts != null && ts > 0) {
+          DateTime epochDt = ts.toString().length == 10
+              ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+              : DateTime.fromMillisecondsSinceEpoch(ts);
+          dt = epochDt.toUtc().add(const Duration(hours: 4));
+        } else {
+          dt = DateTime.tryParse(trimmed);
+          if (dt == null) {
+            final patterns = [
+              'dd-MM-yyyy HH:mm:ss',
+              'dd-MM-yyyy hh:mm a',
+              'dd/MM/yyyy HH:mm:ss',
+              'dd/MM/yyyy hh:mm a',
+              'yyyy-MM-dd HH:mm:ss',
+              'dd-MM-yyyy',
+              'dd/MM/yyyy',
+              'yyyy-MM-dd',
+              'dd MMM yyyy',
+              'dd MMMM yyyy',
+            ];
+            for (final p in patterns) {
+              try {
+                dt = DateFormat(p).parse(trimmed);
+                break;
+              } catch (_) {}
+            }
+          }
+        }
+      }
+
+      if (dt != null) {
+        if (dt.hour != 0 || dt.minute != 0) {
+          return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
+        } else {
+          return DateFormat('dd MMMM yyyy').format(dt);
+        }
+      }
+    } catch (_) {}
+
+    return trimmed;
+  }
+
+  String getEffectiveDateTime(ActivityModel task) {
+    try {
+      if (task.effectiveDate.year > 1970) {
+        return _formatEffectiveDateTime(task.effectiveDate);
+      }
+      if (task.stringEffective.isNotEmpty &&
+          task.stringEffective != "-" &&
+          task.stringEffective != "null") {
+        return _formatEffectiveDateTime(task.stringEffective);
+      }
+
+      final type = task.callType.trim().toUpperCase();
+      if (type == "SHIFT_LOCATION" ||
+          type == "SHIFT LOCATION" ||
+          type == "LOCATION SHIFTED" ||
+          type == "LOCATION_SHIFTED" ||
+          type == "SHIFT - LOCATION") {
+        if (task.shiftedDate.isNotEmpty &&
+            task.shiftedDate != "-" &&
+            task.shiftedDate != "null") {
+          return _formatEffectiveDateTime(task.shiftedDate);
+        }
+      } else if (type == "MARK VACATION" ||
+          type == "MARK_VACATION" ||
+          type == "VACATION" ||
+          type == "ON VACATION") {
+        if (task.vacationFromDate.isNotEmpty &&
+            task.vacationFromDate != "-" &&
+            task.vacationFromDate != "null") {
+          return _formatEffectiveDateTime(task.vacationFromDate);
+        }
+      } else if (type == "PRODUCT RETURN" ||
+          type == "PRODUCT_RETURN" ||
+          type == "RETURN PRODUCT" ||
+          type == "RETURN_PRODUCT") {
+        if (task.productReturnData != null &&
+            task.productReturnData!['returnDate'] != null &&
+            task.productReturnData!['returnDate'].toString().isNotEmpty &&
+            task.productReturnData!['returnDate'].toString() != "-" &&
+            task.productReturnData!['returnDate'].toString() != "null") {
+          return _formatEffectiveDateTime(task.productReturnData!['returnDate']);
+        }
+        if (task.returnDate != null) {
+          return _formatEffectiveDateTime(task.returnDate);
+        }
+      }
+
+      if (task.deliveryDate.isNotEmpty &&
+          task.deliveryDate != "-" &&
+          task.deliveryDate != "null") {
+        return _formatEffectiveDateTime(task.deliveryDate);
+      }
+      if (task.date.isNotEmpty && task.date != "-" && task.date != "null") {
+        return _formatEffectiveDateTime(task.date);
+      }
+      if (task.createdDateTime.year > 1970) {
+        return _formatEffectiveDateTime(task.createdDateTime);
+      }
+    } catch (_) {}
+
+    return "-";
+  }
+
   String getBookingDateTime(ActivityModel task) {
     try {
       if ((task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') &&
@@ -1129,6 +1253,27 @@ class ActivityLogTaskCard extends StatelessWidget {
                 const SizedBox(width: 5),
                 Text(
                   'Booked: ${getBookingDateTime(task)}',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+
+            // Effective Date Section
+            const SizedBox(height: 3),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/web/icons/calendarIcon.svg',
+                  width: 13,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Effective Date: ${getEffectiveDateTime(task)}',
                   style: GoogleFonts.poppins(
                     color: const Color(0xFF64748B),
                     fontWeight: FontWeight.w500,
