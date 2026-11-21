@@ -162,6 +162,14 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     # Consolidated Web Assets
+    - assets/web/
+    - assets/web/adminImages/
+    - assets/web/BranchManager/
+    - assets/web/storeManager/
+    - assets/web/customer_care/
+    - assets/web/icons/
+    - assets/web/images/
+    - assets/web/petBottles/
 
     # Original Assets
     - assets/

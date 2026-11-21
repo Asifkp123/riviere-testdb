@@ -13,7 +13,7 @@ cleanup() {
         echo "Cleanup complete."
     fi
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM HUP
 
 echo "=== Starting Size-Optimized Mobile Build ==="
 
