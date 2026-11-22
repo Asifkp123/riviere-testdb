@@ -122,7 +122,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     _scrollController.dispose();
     super.dispose();
   }
-
+  // prefilled data function
   Future<void> _initPrefilledData() async {
     final prefs = await SharedPreferences.getInstance();
     final smPhone = prefs.getString('SM_phoneNumber');
@@ -147,7 +147,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     if (mounted) setState(() {});
   }
-
+   //list the checklist items from the database
   Future<void> _fetchChecklistItems() async {
     setState(() {
       _isLoadingChecklist = true;
@@ -173,7 +173,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
     }
   }
-
+  // inspection start button function
   Future<void> _onStartInspectionTapped() async {
     final plate = _vehiclePlateController.text.trim();
     final name = _driverNameController.text.trim();
@@ -210,7 +210,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       });
     }
   }
-
+  // faild section pick photo function
   Future<void> _pickDefectPhoto(String itemId) async {
     showModalBottomSheet(
       context: context,
@@ -353,7 +353,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       _uploadFailureImage(itemId, photo);
     }
   }
-
+   // submit inspection to firestore in  DAILYand_ROUTE_INSPECTION  and ROUTE
   Future<void> _submitInspection() async {
     // Prevent duplicate submissions
     if (_isSubmitting) return;
@@ -733,7 +733,11 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
     }
   }
+  
 
+  //1. userAuthorizedForDriver() – Authenticates driver, loads required data, and navigates to Driver Home.
+  // 2. pushAndRemoveUntil() – Clears navigation history and prevents going back to Inspection Screen.
+  // 3. Firestore .doc().set() – Saves inspection data with a unique ID to prevent duplicates.
   Future<void> _navigateToDriverHome() async {
     final prefs = await SharedPreferences.getInstance();
     final driverId = widget.driverId ?? prefs.getString('userId') ?? '';
@@ -792,6 +796,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     );
   }
 
+
+  // appbar  logout  button callback to salesman app 
   void _onLogoutPressed() async {
     if (!mounted) return;
 
