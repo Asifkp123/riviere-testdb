@@ -85,6 +85,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
   bool _isSubmitting = false;
   bool _hasAttemptedSubmit = false;
+  bool _isFromSalesman = false;
   final ScrollController _scrollController = ScrollController();
 
   DateTime get _uaeNow =>
@@ -124,6 +125,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
   Future<void> _initPrefilledData() async {
     final prefs = await SharedPreferences.getInstance();
+    final smPhone = prefs.getString('SM_phoneNumber');
+    if (smPhone != null && smPhone.isNotEmpty && mounted) {
+      setState(() {
+        _isFromSalesman = true;
+      });
+    }
     final prefilledName = widget.driverName.isNotEmpty
         ? widget.driverName
         : (prefs.getString('driver_name') ?? prefs.getString('userName') ?? '');
@@ -786,56 +793,109 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   }
 
   void _onLogoutPressed() async {
-  if (!mounted) return;
+    if (!mounted) return;
 
-  final driverAuthPro =
-      Provider.of<AuthProviderForDriver>(context, listen: false);
+    final prefs = await SharedPreferences.getInstance();
+    final smPhone = prefs.getString('SM_phoneNumber');
 
-  driverAuthPro.logOutAlert(context);
-}
+    if (smPhone != null && smPhone.isNotEmpty) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return Center(
+            child: Image.asset(
+              'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+            ),
+          );
+        },
+      );
+
+      try {
+        final salesManAuthPro =
+            Provider.of<AuthProviderForSalesMan>(context, listen: false);
+        await salesManAuthPro.userAuthorizedForSalesMan(smPhone, context);
+      } catch (e) {
+        debugPrint("Error returning to salesman: $e");
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    final driverAuthPro =
+        Provider.of<AuthProviderForDriver>(context, listen: false);
+
+    driverAuthPro.logOutAlert(context);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffF8FAFC),
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        backgroundColor: whiteFFFF,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leading: _currentStep == 1
-            ? IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: black1111,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _currentStep = 0),
-              )
-            : null,
-        title: Text(
-          _currentStep == 0
-              ? 'Daily Vehicle Inspection'
-              : 'Pre-Trip Checklist',
-          style: GoogleFonts.poppins(
-            fontSize: font16,
-            fontWeight: wt600,
-            color: black1111,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(
-              Icons.logout_rounded,
+    return PopScope(
+      canPop: !_isFromSalesman && _currentStep == 0,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        if (_currentStep == 1) {
+          setState(() => _currentStep = 0);
+          return;
+        }
+        if (_isFromSalesman) {
+          _onLogoutPressed();
+          return;
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xffF8FAFC),
+        appBar: AppBar(
+          scrolledUnderElevation: 0,
+          backgroundColor: whiteFFFF,
+          elevation: 0,
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leading: _currentStep == 1
+              ? IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: black1111,
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _currentStep = 0),
+                )
+              : (_isFromSalesman
+                  ? IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: black1111,
+                        size: 20,
+                      ),
+                      onPressed: _onLogoutPressed,
+                    )
+                  : null),
+          title: Text(
+            _currentStep == 0
+                ? 'Daily Vehicle Inspection'
+                : 'Pre-Trip Checklist',
+            style: GoogleFonts.poppins(
+              fontSize: font16,
+              fontWeight: wt600,
               color: black1111,
-              size: 22,
             ),
-            onPressed: _onLogoutPressed,
           ),
-        ],
-      ),
+          actions: [
+            IconButton(
+              tooltip: _isFromSalesman ? 'Back to Salesman' : 'Logout',
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: black1111,
+                size: 22,
+              ),
+              onPressed: _onLogoutPressed,
+            ),
+          ],
+        ),
       body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
       bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
           ? InspectionSummaryBarWidget(
@@ -847,6 +907,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
               onSubmit: _submitInspection,
             )
           : null,
+      ),
     );
   }
 
