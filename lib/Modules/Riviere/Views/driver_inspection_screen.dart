@@ -12,6 +12,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../Driver/Provider/authProviderForDriver.dart';
 import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
 import '../../fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
 import '../Models/driver_inspection_model.dart';
@@ -784,6 +785,15 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     );
   }
 
+  void _onLogoutPressed() async {
+  if (!mounted) return;
+
+  final driverAuthPro =
+      Provider.of<AuthProviderForDriver>(context, listen: false);
+
+  driverAuthPro.logOutAlert(context);
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -814,6 +824,17 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
             color: black1111,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Logout',
+            icon: const Icon(
+              Icons.logout_rounded,
+              color: black1111,
+              size: 22,
+            ),
+            onPressed: _onLogoutPressed,
+          ),
+        ],
       ),
       body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
       bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
