@@ -46620,7 +46620,7 @@ $st
             return;
           }
 
-          /// 🔁 BATCH WRITE ALL STOCK DOCS (drastically faster than sequential awaits)
+          /// 🔁 BATCH WRITE ALL STOCK DOCS (drastically faster than sequential awaits)ss
           WriteBatch batch = db.batch();
           int batchOps = 0;
           for (var stockDoc in stockSnapshot.docs) {
