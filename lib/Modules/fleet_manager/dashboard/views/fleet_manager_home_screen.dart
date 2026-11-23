@@ -115,6 +115,8 @@ class _FleetManagerHomeScreenState
     if (_selectedRoute != null) {
       return FleetManagerRouteDetailsView(
         route: _selectedRoute!,
+        onlyFailedItems:
+            _selectedStatusTab.trim().toLowerCase() == "failed inspections",
         onBack: () {
           setState(() {
             _selectedRoute = null;

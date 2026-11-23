@@ -7,15 +7,40 @@ import 'fleet_manager_route_table.dart';
 import 'fleet_manager_responsive_helper.dart';
 
 /// View showing Route Details and the driver's checklist updates.
-class FleetManagerRouteDetailsView extends StatelessWidget {
+class FleetManagerRouteDetailsView extends StatefulWidget {
   final RouteChecklistItem route;
   final VoidCallback onBack;
+  final bool onlyFailedItems;
 
   const FleetManagerRouteDetailsView({
     super.key,
     required this.route,
     required this.onBack,
+    this.onlyFailedItems = false,
   });
+
+  @override
+  State<FleetManagerRouteDetailsView> createState() =>
+      _FleetManagerRouteDetailsViewState();
+}
+
+class _FleetManagerRouteDetailsViewState
+    extends State<FleetManagerRouteDetailsView> {
+  late bool _filterFailedOnly;
+
+  @override
+  void initState() {
+    super.initState();
+    _filterFailedOnly = widget.onlyFailedItems;
+  }
+
+  @override
+  void didUpdateWidget(covariant FleetManagerRouteDetailsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.onlyFailedItems != widget.onlyFailedItems) {
+      _filterFailedOnly = widget.onlyFailedItems;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +49,12 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
     final topPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-    final List<RouteInspectionItem> inspections = route.inspectionItems ?? [];
+    final List<RouteInspectionItem> allInspections =
+        widget.route.inspectionItems ?? [];
+    final List<RouteInspectionItem> failedInspections =
+        allInspections.where((item) => !item.isPass).toList();
+    final List<RouteInspectionItem> inspections =
+        _filterFailedOnly ? failedInspections : allInspections;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +75,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               Row(
                 children: [
                   InkWell(
-                    onTap: onBack,
+                    onTap: widget.onBack,
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
                       width: 32,
@@ -176,7 +206,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.routeNo,
+                            widget.route.routeNo,
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -204,7 +234,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.staff,
+                            widget.route.staff,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -232,7 +262,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.day,
+                            widget.route.day,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -260,7 +290,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.date,
+                            widget.route.date,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -272,7 +302,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                     ),
 
                     // Status Badge
-                    _buildRouteStatusBadge(route.status),
+                    _buildRouteStatusBadge(widget.route.status),
                   ],
                 );
               }
@@ -312,7 +342,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              route.routeNo,
+                              widget.route.routeNo,
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -322,7 +352,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _buildRouteStatusBadge(route.status),
+                      _buildRouteStatusBadge(widget.route.status),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -336,10 +366,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                     spacing: 24,
                     runSpacing: 12,
                     children: [
-                      _buildDetailColumn("STAFF", route.staff, isStaff: true),
-                      _buildDetailColumn("DAY", route.day),
-                      _buildDetailColumn("DATE", route.date),
-                      _buildDetailColumn("VEHICLE", route.vehicle),
+                      _buildDetailColumn("STAFF", widget.route.staff, isStaff: true),
+                      _buildDetailColumn("DAY", widget.route.day),
+                      _buildDetailColumn("DATE", widget.route.date),
+                      _buildDetailColumn("VEHICLE", widget.route.vehicle),
                     ],
                   ),
                 ],
@@ -372,36 +402,99 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Card Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Driver checklist",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Submitted by ${route.staff} · Vehicle ${route.vehicle}",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: Color(0xFF6B7280),
-                          ),
-                        ),
-                      ],
+              if (isMobile)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _filterFailedOnly
+                          ? "Driver checklist (Failed Items)"
+                          : "Driver checklist",
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF111827),
+                      ),
                     ),
-                  ),
-                 
-                ],
-              ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Submitted by ${widget.route.staff} · Vehicle ${widget.route.vehicle}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    if (allInspections.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildFilterTabButton(
+                              label: "All (${allInspections.length})",
+                              isSelected: !_filterFailedOnly,
+                              onTap: () {
+                                setState(() {
+                                  _filterFailedOnly = false;
+                                });
+                              },
+                            ),
+                            const SizedBox(width: 4),
+                            _buildFilterTabButton(
+                              label: "Failed (${failedInspections.length})",
+                              isSelected: _filterFailedOnly,
+                              isFailed: true,
+                              onTap: () {
+                                setState(() {
+                                  _filterFailedOnly = true;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _filterFailedOnly
+                                ? "Driver checklist (Failed Items)"
+                                : "Driver checklist",
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            "Submitted by ${widget.route.staff} · Vehicle ${widget.route.vehicle}",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF6B7280),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                  ],
+                ),
 
               const SizedBox(height: 20),
               const Divider(
@@ -430,16 +523,22 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(24),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.checklist_rtl_rounded,
+                        child: Icon(
+                          _filterFailedOnly
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.checklist_rtl_rounded,
                           size: 24,
-                          color: Color(0xFF9CA3AF),
+                          color: _filterFailedOnly
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF9CA3AF),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        "No inspection items recorded",
-                        style: TextStyle(
+                      Text(
+                        _filterFailedOnly
+                            ? "No failed inspection items"
+                            : "No inspection items recorded",
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF374151),
@@ -447,9 +546,11 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        route.status.toLowerCase() == "pending"
-                            ? "This route's checklist inspection is currently pending submission by the driver."
-                            : "No checklist items were submitted for this inspection.",
+                        _filterFailedOnly
+                            ? "All checklist items for this route passed successfully."
+                            : (widget.route.status.toLowerCase() == "pending"
+                                ? "This route's checklist inspection is currently pending submission by the driver."
+                                : "No checklist items were submitted for this inspection."),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 12,
@@ -684,6 +785,47 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     );
   }
 
+  Widget _buildFilterTabButton({
+    required String label,
+    required bool isSelected,
+    bool isFailed = false,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isFailed ? const Color(0xFFFEE2E2) : Colors.white)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected
+                ? (isFailed ? const Color(0xFFDC2626) : const Color(0xFF111827))
+                : const Color(0xFF6B7280),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildInspectionStatusIcon(RouteInspectionItem item) {
     return Padding(
       padding: const EdgeInsets.only(top: 2),
@@ -710,9 +852,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               width: 26,
               height: 26,
               decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFFD1D5DB),
+                  color: const Color(0xFFFCA5A5),
                   width: 0.8,
                 ),
               ),
@@ -721,8 +864,8 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                 item.number.toString(),
                 style: const TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF9CA3AF),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFDC2626),
                 ),
               ),
             ),
