@@ -431,6 +431,8 @@ class _FleetManagerHomeScreenState
                       currentPage: currentPage,
                       totalPages: totalPages,
                       showPagination: false,
+                      showPassColumn: _selectedStatusTab.trim().toLowerCase() !=
+                          "failed inspections",
                       onPageChanged: (page) {
                         setState(() {
                           currentPage = page;
