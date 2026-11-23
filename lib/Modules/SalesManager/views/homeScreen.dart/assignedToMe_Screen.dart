@@ -780,156 +780,240 @@ Widget pending(
                           ),
                           const SizedBox(height: 15),
 
-                          // Location Details Rows
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/globeSearch.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.region,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          // Customer and Location Details
+                          Builder(builder: (context) {
+                            final String displayRegion =
+                                (task.region.trim().isNotEmpty && task.region.trim() != '-')
+                                    ? task.region.trim()
+                                    : '-';
 
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/location.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.location,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            final String displayRoute =
+                                (task.routeNumber.trim().isNotEmpty && task.routeNumber.trim() != '-')
+                                    ? task.routeNumber.trim()
+                                    : '-';
 
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/road.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.mainRoad,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            final String displayCodeOrId = (task.customerCode != null &&
+                                    task.customerCode!.trim().isNotEmpty &&
+                                    task.customerCode!.trim() != '-')
+                                ? task.customerCode!.trim()
+                                : (task.customerId.trim().isNotEmpty && task.customerId.trim() != '-')
+                                    ? task.customerId.trim()
+                                    : '-';
 
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/streetBoard.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.streetName,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            final String displayName =
+                                (task.customerName.trim().isNotEmpty && task.customerName.trim() != '-')
+                                    ? task.customerName.trim()
+                                    : '-';
 
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/images/buildings.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.buildingName,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            final String displayPhone =
+                                (task.customerPhone.trim().isNotEmpty && task.customerPhone.trim() != '-')
+                                    ? task.customerPhone.trim()
+                                    : (task.customerPhoneNumbers.isNotEmpty ? task.customerPhoneNumbers.first : '-');
 
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Row(
+                            final String displayLocation =
+                                (task.location.trim().isNotEmpty && task.location.trim() != '-')
+                                    ? task.location.trim()
+                                    : '-';
+
+                            final String bName = (task.buildingName.trim().isNotEmpty && task.buildingName.trim() != '-')
+                                ? task.buildingName.trim()
+                                : '-';
+                            final String bNumber = (task.buildingNumber.trim().isNotEmpty && task.buildingNumber.trim() != '-')
+                                ? task.buildingNumber.trim()
+                                : '-';
+                            final String displayBuilding = (bName == '-' && bNumber == '-')
+                                ? '-'
+                                : (bName == bNumber || bNumber == '-')
+                                    ? bName
+                                    : (bName == '-')
+                                        ? bNumber
+                                        : "$bName - $bNumber";
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset(
-                                  "assets/icons/routeIcon.png",
-                                  width: 20,
-                                  height: 20,
-                                  color: Colors.black,
+                                // 1. REGION
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/globeSearch.png",
+                                        width: 20,
+                                        height: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayRegion,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.routeNumber,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
+
+                                // 2. ROUTE
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/icons/routeIcon.png",
+                                        width: 20,
+                                        height: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayRoute,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // 3. CUSTOMER CODE OR ID (Code first priority, then ID)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.badge_outlined,
+                                        size: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayCodeOrId,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // 4. CUSTOMER NAME
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.person,
+                                        size: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayName,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // 5. PHONE NUMBER
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.phone,
+                                        size: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayPhone,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // 6. LOCATION
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/location.png",
+                                        width: 20,
+                                        height: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayLocation,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // 7. BUILDING NAME & NUMBER
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/buildings.png",
+                                        width: 20,
+                                        height: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          displayBuilding,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
-                            ),
-                          ),
+                            );
+                          }),
+
                           if (from == "Assigned")
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
@@ -951,80 +1035,6 @@ Widget pending(
                                 ],
                               ),
                             ),
-                          // if (task.acknowledgmentStatus == 'REJECTED' ||
-                          //     (task.rejectionRemark != null &&
-                          //         task.rejectionRemark != '-' &&
-                          //         task.rejectionRemark!.isNotEmpty))
-                          //   Container(
-                          //     width: double.infinity,
-                          //     margin: const EdgeInsets.only(bottom: 10),
-                          //     padding: const EdgeInsets.all(10),
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.red.shade50,
-                          //       borderRadius: BorderRadius.circular(8),
-                          //       border: Border.all(color: Colors.red.shade200),
-                          //     ),
-                          //     child: Row(
-                          //       crossAxisAlignment: CrossAxisAlignment.start,
-                          //       children: [
-                          //         Icon(Icons.error_outline,
-                          //             size: 18, color: Colors.red.shade700),
-                          //         const SizedBox(width: 8),
-                          //         Expanded(
-                          //           child: Column(
-                          //             crossAxisAlignment:
-                          //                 CrossAxisAlignment.start,
-                          //             children: [
-                          //               Text(
-                          //                 "Rejected by Salesman",
-                          //                 style: GoogleFonts.inter(
-                          //                   color: Colors.red.shade800,
-                          //                   fontWeight: FontWeight.w700,
-                          //                   fontSize: 12,
-                          //                 ),
-                          //               ),
-                          //               const SizedBox(height: 2),
-                          //               Text(
-                          //                 task.rejectionRemark ??
-                          //                     "No remark provided",
-                          //                 style: GoogleFonts.inter(
-                          //                   color: Colors.red.shade900,
-                          //                   fontWeight: FontWeight.w400,
-                          //                   fontSize: 12,
-                          //                 ),
-                          //               ),
-                          //             ],
-                          //           ),
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ),
-                          task.customerName.isNotEmpty &&
-                                  task.customerName != '-'
-                              ? Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.person,
-                                        size: 20,
-                                        color: Colors.black,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          task.customerName,
-                                          style: GoogleFonts.inter(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : SizedBox(),
 
                           Align(
                             alignment: Alignment.bottomRight,

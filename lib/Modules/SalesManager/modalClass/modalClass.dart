@@ -174,6 +174,7 @@ class CustomerCareTaskClass {
   String customerMessage;
   String customerName;
   String customerPhone;
+  String? customerCode;
   List<String> customerPhoneNumbers;
   double customerPrice;
   String customerStatus;
@@ -300,6 +301,7 @@ class CustomerCareTaskClass {
     required this.customerMessage,
     required this.customerName,
     required this.customerPhone,
+    this.customerCode,
     required this.customerPhoneNumbers,
     required this.customerPrice,
     required this.customerStatus,
@@ -575,6 +577,13 @@ class CustomerCareTaskClass {
       customerMessage: json['CUSTOMER_MESSAGE'] ?? '-',
       customerName: json['CUSTOMER_NAME'] ?? '-',
       customerPhone: json['CUSTOMER_PHONE'] ?? '-',
+      customerCode: (json['CUSTOMER_CODE'] != null && json['CUSTOMER_CODE'].toString().trim().isNotEmpty)
+          ? json['CUSTOMER_CODE'].toString()
+          : (json['customerCode'] != null && json['customerCode'].toString().trim().isNotEmpty)
+          ? json['customerCode'].toString()
+          : (json['CUSTOMER_CODE_LEGACY'] != null && json['CUSTOMER_CODE_LEGACY'].toString().trim().isNotEmpty)
+          ? json['CUSTOMER_CODE_LEGACY'].toString()
+          : '-',
       customerPhoneNumbers: List<String>.from(json['CUSTOMER_PHONE_NUMBERS'] ?? []),
       customerPrice: (json['CUSTOMER_PRICE'] is String
           ? double.tryParse(json['CUSTOMER_PRICE']) ?? 0.0
