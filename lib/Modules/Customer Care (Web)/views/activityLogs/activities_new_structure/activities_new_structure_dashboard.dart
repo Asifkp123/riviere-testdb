@@ -3417,7 +3417,13 @@ Widget _buildStatusDisplay(ActivityModel task) {
 
 String getBookingDateTime(ActivityModel task) {
   try {
-    if ((task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') &&
+    final ct = task.callType.trim().toUpperCase();
+    if ((ct == 'NEW CUSTOMER' ||
+         ct == 'NEW_CUSTOMER' ||
+         ct == 'EXISTING CUSTOMER' ||
+         ct == 'EXISTING_CUSTOMER' ||
+         ct == 'NEW CONNECTION' ||
+         ct == 'NEW_CONNECTION') &&
         task.createdDateTime.year > 1970) {
       return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
     }
@@ -7123,6 +7129,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem(
                     'Booking Date', getBookingDateTime(activity))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Effective date', getEffectiveDateTime(activity))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
             Expanded(
                 child: _buildDetailItem(
@@ -7572,7 +7581,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Third Row: Assigned to, Booking Agent, Booking Date, Accepted Status, Accepted Date
+        // Third Row: Assigned to, Booking Agent, Booking Date, Effective date, Accepted Status, Accepted Date
         Row(
           children: [
             Expanded(child: _buildAssignedToSection(activity)),
@@ -7581,6 +7590,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem(
                     'Booking Date', getBookingDateTime(activity))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Effective date', getEffectiveDateTime(activity))),
             Expanded(
                 child: _buildDetailItem(
                     'Accepted Status', activity.acknowledgmentStatus)),

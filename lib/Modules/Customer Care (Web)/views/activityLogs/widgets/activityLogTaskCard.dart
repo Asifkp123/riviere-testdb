@@ -324,7 +324,13 @@ class ActivityLogTaskCard extends StatelessWidget {
 
   String getBookingDateTime(ActivityModel task) {
     try {
-      if ((task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') &&
+      final ct = task.callType.trim().toUpperCase();
+      if ((ct == 'NEW CUSTOMER' ||
+           ct == 'NEW_CUSTOMER' ||
+           ct == 'EXISTING CUSTOMER' ||
+           ct == 'EXISTING_CUSTOMER' ||
+           ct == 'NEW CONNECTION' ||
+           ct == 'NEW_CONNECTION') &&
           task.createdDateTime.year > 1970) {
         return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
       }
