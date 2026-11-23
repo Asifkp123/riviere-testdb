@@ -1,55 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
+import 'daily_fleet_check_item_model.dart';
 
-/// Sub-item model for individual checklist inspection results
-class DailyFleetCheckItem {
-  final String itemId;
-  final String title;
-  final String status; // 'Pass', 'Fail'
-  final String photo;
-  final Timestamp? submittedTime;
-  final String driverNote;
-
-  DailyFleetCheckItem({
-    required this.itemId,
-    required this.title,
-    required this.status,
-    this.photo = '',
-    this.submittedTime,
-    this.driverNote = '',
-  });
-
-  Map<String, dynamic> toMap() {
-    return {
-      'ITEM_ID': itemId,
-      'TITLE': title,
-      'STATUS': status,
-      'PHOTO': photo,
-      if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
-      'DRIVER_NOTE': driverNote,
-    };
-  }
-
-  factory DailyFleetCheckItem.fromMap(Map<String, dynamic> map) {
-    Timestamp? parsedTime;
-    final rawTime = map['SUBMITTED_TIME'];
-    if (rawTime is Timestamp) {
-      parsedTime = rawTime;
-    } else if (rawTime is DateTime) {
-      parsedTime = Timestamp.fromDate(rawTime);
-    }
-
-    return DailyFleetCheckItem(
-      itemId: map['ITEM_ID']?.toString() ?? '',
-      title: map['TITLE']?.toString() ?? '',
-      status: map['STATUS']?.toString() ?? 'Pass',
-      photo: map['PHOTO']?.toString() ?? '',
-      submittedTime: parsedTime,
-      driverNote: map['DRIVER_NOTE']?.toString() ?? '',
-    );
-  }
-}
+export 'daily_fleet_check_item_model.dart';
+export 'fleet_route_master_model.dart';
 
 /// Model representing a record from DAILY_ROUTE_INSPECTION collection in Firestore
 class DailyRouteInspectionModel {
@@ -68,6 +23,8 @@ class DailyRouteInspectionModel {
   final int passedCount;
   final int failedCount;
   final List<DailyFleetCheckItem> fleetCheckItems;
+  final Timestamp? submittedTime;
+  final String driverNote;
 
   DailyRouteInspectionModel({
     required this.id,
@@ -85,6 +42,8 @@ class DailyRouteInspectionModel {
     this.passedCount = 0,
     this.failedCount = 0,
     this.fleetCheckItems = const [],
+    this.submittedTime,
+    this.driverNote = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -104,6 +63,8 @@ class DailyRouteInspectionModel {
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
       'FLEET_CHECK_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
+      if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
+      if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
     };
   }
 
@@ -128,6 +89,43 @@ class DailyRouteInspectionModel {
       }
     }
 
+    Timestamp? parsedSubmittedTime = parseTimestamp(map['SUBMITTED_TIME']) ??
+        parseTimestamp(map['SUBMITTED_AT']);
+
+    String parsedDriverNote = (map['DRIVER_NOTE'] ??
+            map['DRIVER_NOTES'] ??
+            map['NOTE'] ??
+            map['NOTES'] ??
+            map['COMMENTS'] ??
+            '')
+        .toString()
+        .trim();
+
+    if (parsedDriverNote.isEmpty && items.isNotEmpty) {
+      final itemNotes = items
+          .where((i) => i.driverNote.trim().isNotEmpty)
+          .map((i) {
+            final title = i.title.trim();
+            final note = i.driverNote.trim();
+            return title.isNotEmpty ? '$title: $note' : note;
+          })
+          .toList();
+      if (itemNotes.isNotEmpty) {
+        parsedDriverNote = itemNotes.join('; ');
+      }
+    }
+
+    if (parsedSubmittedTime == null && items.isNotEmpty) {
+      for (final item in items) {
+        if (item.submittedTime != null) {
+          if (parsedSubmittedTime == null ||
+              item.submittedTime!.compareTo(parsedSubmittedTime) > 0) {
+            parsedSubmittedTime = item.submittedTime;
+          }
+        }
+      }
+    }
+
     return DailyRouteInspectionModel(
       id: map['ID']?.toString().isNotEmpty == true
           ? map['ID'].toString()
@@ -148,12 +146,13 @@ class DailyRouteInspectionModel {
       passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ?? 0,
       failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ?? 0,
       fleetCheckItems: items,
+      submittedTime: parsedSubmittedTime,
+      driverNote: parsedDriverNote,
     );
   }
 
-  factory DailyRouteInspectionModel.fromSnapshot(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
+  factory DailyRouteInspectionModel.fromSnapshot(DocumentSnapshot doc) {
+    final data = (doc.data() as Map<String, dynamic>?) ?? {};
     return DailyRouteInspectionModel.fromMap(data, doc.id);
   }
 
@@ -183,6 +182,8 @@ class DailyRouteInspectionModel {
           ? check.driverNote.trim()
           : (isPass ? 'Check passed.' : 'Check failed.');
 
+      final effectivePhotoList = check.effectivePhotos;
+
       return RouteInspectionItem(
         number: index,
         title: check.title.isNotEmpty ? check.title : 'Checklist Item $index',
@@ -190,7 +191,10 @@ class DailyRouteInspectionModel {
         time: timeStr,
         secondaryStatus: check.status,
         isPass: isPass,
-        photoAsset: check.photo.isNotEmpty ? check.photo : null,
+        photoAsset: check.photo.isNotEmpty
+            ? check.photo
+            : (effectivePhotoList.isNotEmpty ? effectivePhotoList.first : null),
+        photos: effectivePhotoList,
       );
     }).toList();
 
@@ -203,6 +207,15 @@ class DailyRouteInspectionModel {
       effectiveFailed = fleetCheckItems
           .where((c) => c.status.trim().toLowerCase() == 'fail')
           .length;
+    }
+
+    String effectiveSubmittedTime = '-';
+    final rawSubmitted = submittedTime ?? createdAt;
+    if (rawSubmitted != null) {
+      try {
+        effectiveSubmittedTime =
+            DateFormat('hh:mm a').format(rawSubmitted.toDate());
+      } catch (_) {}
     }
 
     return RouteChecklistItem(
@@ -223,6 +236,8 @@ class DailyRouteInspectionModel {
       failedCount: effectiveFailed,
       rawDate: createdAt?.toDate(),
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
+      submittedTime: effectiveSubmittedTime,
+      driverNote: driverNote.isNotEmpty ? driverNote : "-",
     );
   }
 }

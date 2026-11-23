@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -10,7 +9,6 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/fleet_manager/auth/models/fleet_manager_user_model.dart';
 import 'package:riviere/Modules/fleet_manager/auth/services/fleet_manager_auth_service.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_main_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -318,17 +316,7 @@ class AuthProviderFleetManager with ChangeNotifier {
         notifyListeners();
 
         if (context.mounted) {
-          try {
-            final dashboardProvider =
-                Provider.of<FleetManagerDashboardProvider>(context,
-                    listen: false);
-            await dashboardProvider.loadAssignedRegions(user.regions);
-          } catch (e) {
-            debugPrint("Preloading dashboard provider error: $e");
-          }
-          if (context.mounted) {
-            callNextReplacement(const FleetManagerMainScreen(), context);
-          }
+          callNextReplacement(const FleetManagerMainScreen(), context);
         }
       } else {
         if (context.mounted) {

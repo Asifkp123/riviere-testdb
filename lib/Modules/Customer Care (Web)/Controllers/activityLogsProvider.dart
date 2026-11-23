@@ -2379,7 +2379,6 @@ class ActivityLogsProvider with ChangeNotifier {
 
       String callType = ThreeitemfilteractivityLogsList[index].callType;
 
-      map["CUSTOMER_MESSAGE"] = message;
       map["RESCHEDULED_BY"] = agentID;
       map["RESCHEDULED_BY_NAME"] = agentName;
       map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
@@ -2480,8 +2479,8 @@ class ActivityLogsProvider with ChangeNotifier {
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
       ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate =
           newDate;
-      ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
+      ThreeitemfilteractivityLogsList[index].rescheduledReason = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
       ThreeitemfilteractivityLogsList[index].otherCallStatus = "RESCHEDULED";
       ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus =
@@ -2563,7 +2562,6 @@ class ActivityLogsProvider with ChangeNotifier {
         parsedDate = DateTime.now();
       }
 
-      map["CUSTOMER_MESSAGE"] = message;
       map["RESCHEDULED_BY"] = agentID;
       map["RESCHEDULED_BY_NAME"] = agentName;
       map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
@@ -2659,8 +2657,8 @@ class ActivityLogsProvider with ChangeNotifier {
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
       ThreeitemfilteractivityLogsList[index].phoneOrderRescheduledDate =
           newDate;
-      ThreeitemfilteractivityLogsList[index].customerMessage = message;
       ThreeitemfilteractivityLogsList[index].remarks = message;
+      ThreeitemfilteractivityLogsList[index].rescheduledReason = message;
       ThreeitemfilteractivityLogsList[index].calledStatus = "Rescheduled";
       ThreeitemfilteractivityLogsList[index].otherCallStatus = "RESCHEDULED";
       ThreeitemfilteractivityLogsList[index].phoneOrderDeliveryStatus =

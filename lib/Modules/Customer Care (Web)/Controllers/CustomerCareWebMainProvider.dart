@@ -1205,6 +1205,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         'ADDED_BY_NAME': forwardedByName,
         'ORDER_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
 
         'FORWARDED_BY_ID': forwardedById,
         'ID': phoneOrderId,
@@ -5867,6 +5869,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
+          ? userName.trim()
+          : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
+      final String bookingAgentId = prefs.getString('id') ?? prefs.getString('hotelID') ?? "";
+      map["BOOKING_AGENT"] = bookingAgent;
+      map["BOOKING_AGENT_ID"] = bookingAgentId;
       map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
       map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
       map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
@@ -6937,6 +6945,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
+          ? userName.trim()
+          : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
+      final String bookingAgentId = prefs.getString('id') ?? prefs.getString('hotelID') ?? "";
+      map["BOOKING_AGENT"] = bookingAgent;
+      map["BOOKING_AGENT_ID"] = bookingAgentId;
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -14330,8 +14344,16 @@ pageSize        : $pageSize
           map["REGION"]?.toString() ?? "-",
           map["ROUTE"]?.toString() ?? map["ROUTE_NUMBER"]?.toString() ?? "-",
           formattedDate,
-          map["FORWARDED_BY_ID"]?.toString() ?? "-",
-          map["ADDED_BY_NAME"]?.toString() ?? "-",
+          (map["BOOKING_AGENT_ID"] ?? map["FORWARDED_BY_ID"] ?? "-").toString(),
+          (map["BOOKING_AGENT"]?.toString().trim().isNotEmpty == true &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "-" &&
+                  map["BOOKING_AGENT"]?.toString().trim() != "null")
+              ? map["BOOKING_AGENT"].toString().trim()
+              : (map["ADDED_BY_NAME"]?.toString().trim().isNotEmpty == true &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "-" &&
+                      map["ADDED_BY_NAME"]?.toString().trim() != "null")
+                  ? map["ADDED_BY_NAME"].toString().trim()
+                  : (map["ORDER_BY_NAME"]?.toString() ?? "-"),
           map["ISSUE"]?.toString() ?? "-",
           map["ROLE"]?.toString() ?? "-",
           formattedTime,
@@ -17200,6 +17222,8 @@ pageSize        : $pageSize
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'LOCATION': customerData['LOCATION'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -17954,6 +17978,8 @@ pageSize        : $pageSize
         'CUSTOMER_PRICE': _parseToInt(customerData['CUSTOMER_PRICE']),
         'LAND_MARK': customerData['LAND_MARK'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
@@ -18267,6 +18293,8 @@ pageSize        : $pageSize
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_DATE': getUAEDateTime(),
         'ADDED_DATE': getUAEDateTime(),
 
@@ -18773,6 +18801,8 @@ pageSize        : $pageSize
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -19016,6 +19046,8 @@ pageSize        : $pageSize
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'DATE': getUAEDateTime().toString().split(' ')[0],
         'TIME': getUAEDateTime().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -26890,6 +26922,8 @@ pageSize        : $pageSize
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'seen': false,
         'SEARCHABLE_FIELD': prefixes.toList(),
         'DATE': getUAEDateTime().toString().split(' ')[0],
@@ -32230,6 +32264,8 @@ pageSize        : $pageSize
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'BOOKING_AGENT': forwardedByName,
+        'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -34607,6 +34643,65 @@ pageSize        : $pageSize
             '')
         .toString();
 
+    List<dynamic> customerPhoneNumbers = customerData['CUSTOMER_PHONE_NUMBERS'] is List
+        ? List<dynamic>.from(customerData['CUSTOMER_PHONE_NUMBERS'])
+        : (customerPhone.isNotEmpty ? [customerPhone] : []);
+    if (customerPhone.isEmpty && customerPhoneNumbers.isNotEmpty) {
+      customerPhone = customerPhoneNumbers.first.toString();
+    }
+
+    String buildingName = (customerData['BUILDING_NAME'] ?? customerData['BUILDING'] ?? '').toString();
+    String buildingNumber = (customerData['BUILDING_NUMBER'] ?? customerData['BUILDING_NO'] ?? '').toString();
+    String location = (customerData['LOCATION'] ?? customerData['BUILDING_LOCATION'] ?? customerData['REGION'] ?? '').toString();
+    String buildingLocation = (customerData['BUILDING_LOCATION'] ?? customerData['LOCATION'] ?? '').toString();
+    String floor = (customerData['FLOOR'] ?? customerData['FLOOR_NO'] ?? customerData['FLOOR_NUMBER'] ?? '').toString();
+    String roomNumber = (customerData['ROOM_NUMBER'] ?? customerData['ROOM_NO'] ?? customerData['ROOM'] ?? '').toString();
+    String region = (customerData['REGION'] ?? customerData['CUSTOMER_REGION'] ?? '').toString();
+    String regionId = (customerData['REGION_ID'] ?? '').toString();
+    String customerCategory = (customerData['CUSTOMER_CATEGORY'] ?? customerData['CLASSIFICATION'] ?? '').toString();
+    String customerStatus = (customerData['CUSTOMER_STATUS'] ?? customerData['STATUS'] ?? '').toString();
+    List<dynamic> deliveryDay = customerData['DELIVERY_DAY'] ?? customerData['SERVICE_DAY'] ?? [];
+    String whatsappNumber = (customerData['WHATSAPP_NUMBER'] ?? customerData['WHATSAPP'] ?? customerData['CUSTOMER_WHATSAP'] ?? '').toString();
+    String emailId = (customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '').toString();
+    String streetName = (customerData['STREET_NAME'] ?? '').toString();
+    String mainRoad = (customerData['MAIN_ROAD'] ?? '').toString();
+    String landMark = (customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '').toString();
+
+    // If critical customer fields are missing, fetch from master CUSTOMERS document
+    if ((customerName.isEmpty || customerCode.isEmpty || location.isEmpty || buildingName.isEmpty) && customerId.isNotEmpty) {
+      try {
+        final custDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+        if (custDoc.exists && custDoc.data() != null) {
+          final cMap = custDoc.data()!;
+          if (customerName.isEmpty) customerName = (cMap['CUSTOMER_NAME'] ?? cMap['NAME'] ?? '').toString();
+          if (customerCode.isEmpty) customerCode = (cMap['CUSTOMER_CODE'] ?? cMap['CUSTOMER_CODE_LEGACY'] ?? cMap['CUSTOMER_NUMBER'] ?? '').toString();
+          if (customerPhone.isEmpty) customerPhone = (cMap['CUSTOMER_PHONE'] ?? cMap['PHONE'] ?? '').toString();
+          if (customerPhoneNumbers.isEmpty && cMap['CUSTOMER_PHONE_NUMBERS'] is List) {
+            customerPhoneNumbers = List<dynamic>.from(cMap['CUSTOMER_PHONE_NUMBERS']);
+            if (customerPhone.isEmpty && customerPhoneNumbers.isNotEmpty) {
+              customerPhone = customerPhoneNumbers.first.toString();
+            }
+          }
+          if (buildingName.isEmpty) buildingName = (cMap['BUILDING_NAME'] ?? cMap['BUILDING'] ?? '').toString();
+          if (buildingNumber.isEmpty) buildingNumber = (cMap['BUILDING_NUMBER'] ?? cMap['BUILDING_NO'] ?? '').toString();
+          if (location.isEmpty) location = (cMap['LOCATION'] ?? cMap['BUILDING_LOCATION'] ?? cMap['REGION'] ?? '').toString();
+          if (buildingLocation.isEmpty) buildingLocation = (cMap['BUILDING_LOCATION'] ?? cMap['LOCATION'] ?? '').toString();
+          if (floor.isEmpty) floor = (cMap['FLOOR'] ?? cMap['FLOOR_NO'] ?? '').toString();
+          if (roomNumber.isEmpty) roomNumber = (cMap['ROOM_NUMBER'] ?? cMap['ROOM_NO'] ?? '').toString();
+          if (region.isEmpty) region = (cMap['REGION'] ?? '').toString();
+          if (regionId.isEmpty) regionId = (cMap['REGION_ID'] ?? '').toString();
+          if (customerCategory.isEmpty) customerCategory = (cMap['CUSTOMER_CATEGORY'] ?? cMap['CLASSIFICATION'] ?? '').toString();
+          if (customerStatus.isEmpty) customerStatus = (cMap['CUSTOMER_STATUS'] ?? cMap['STATUS'] ?? '').toString();
+          if (deliveryDay.isEmpty) deliveryDay = cMap['DELIVERY_DAY'] ?? cMap['SERVICE_DAY'] ?? [];
+          if (whatsappNumber.isEmpty) whatsappNumber = (cMap['WHATSAPP_NUMBER'] ?? cMap['WHATSAPP'] ?? '').toString();
+          if (emailId.isEmpty) emailId = (cMap['EMAIL_ID'] ?? cMap['EMAIL'] ?? '').toString();
+          if (streetName.isEmpty) streetName = (cMap['STREET_NAME'] ?? '').toString();
+          if (mainRoad.isEmpty) mainRoad = (cMap['MAIN_ROAD'] ?? '').toString();
+          if (landMark.isEmpty) landMark = (cMap['LAND_MARK'] ?? cMap['LANDMARK'] ?? '').toString();
+        }
+      } catch (_) {}
+    }
+
     List<String> searchableField = [
       customerName.toLowerCase(),
       customerPhone.toLowerCase(),
@@ -34657,10 +34752,16 @@ pageSize        : $pageSize
     // --- BILLS / STOCKS cancel map ---
     Map<String, dynamic> cancelMap = {
       'BILL_ID': billId,
+      'ORDER_NUMBER': billId,
+      'ORDER_ID': billId,
+      'DOC_ID': billId,
+      'ID': billId,
       'ADDED_BY_ID': agentID,
       'ADDED_BY_NAME': agentName,
       'ADDED_BY_PHONE': agentPhone,
       'ADDED_BY_DESIGNATION': agentDesignation.toUpperCase(),
+      'ADDED_ADMIN_TYPE': agentDesignation.toUpperCase(),
+      'ADDED_BY_STAFF_TYPE': agentDesignation.toUpperCase(),
       'STATUS': 'CANCELLED',
       'PHONE_ORDER_STATUS': 'CANCELLED',
       'CANCELLATION_TYPE': 'Cancelled',
@@ -34668,6 +34769,7 @@ pageSize        : $pageSize
       'CANCELLED_DATE': DateTime.now(),
       'CANCELLED_BY_NAME': agentName,
       'CANCELLED_BY_ID': agentID,
+      'CANCELLED_BY_DESIGNATION': agentDesignation.toUpperCase(),
       'REASON': cancellationReason,
       'CANCELLATION_REASON': cancellationReason,
       'DELIVERY_STATUS': 'PENDING',
@@ -34677,33 +34779,36 @@ pageSize        : $pageSize
       'LAST_SERVICE_QUANTITY': 0,
       'RETURN_BOTTLES': 0,
       'TOTAL_FIVE_GALLON_BOTTLE_PRICE': 0.0,
-      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
-          customerData['CLASSIFICATION'] ??
-          '',
+      'CUSTOMER_CATEGORY': customerCategory,
       'CUSTOMER_ID': customerId,
       'CUSTOMER_CODE': customerCode,
       'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
       'CUSTOMER_NAME': customerName,
+      'NAME': customerName,
+      'PHONE': customerPhone,
       'PET_BOTTLE_CUSTOMER': customerData['PET_BOTTLE_CUSTOMER'] ?? 'NO',
       'ROUTE_NUMBER': route,
-      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
-      'LOCATION': customerData['LOCATION'] ?? '',
+      'ROUTE': route,
+      'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
+      'LOCATION': location,
       'SECTION': customerData['SECTION'] ?? '',
       'BUILDING_ID': customerData['BUILDING_ID'] ?? '',
-      'BUILDING_LOCATION': customerData['BUILDING_LOCATION'] ?? '',
-      'REGION': customerData['REGION'] ?? '',
-      'REGION_ID': customerData['REGION_ID'] ?? '',
-      'FLOOR': customerData['FLOOR'] ?? '',
-      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-      'CUSTOMER_STATUS': customerData['CUSTOMER_STATUS'] ?? customerData['STATUS'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? customerData['SERVICE_DAY'] ?? [],
-      'SERVICE_DAY': customerData['DELIVERY_DAY'] ?? customerData['SERVICE_DAY'] ?? [],
-      'WHATSAPP_NUMBER': customerData['WHATSAPP_NUMBER'] ?? customerData['WHATSAPP'] ?? '',
-      'EMAIL_ID': customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '',
-      'STREET_NAME': customerData['STREET_NAME'] ?? '',
-      'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
-      'LAND_MARK': customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '',
+      'BUILDING_LOCATION': buildingLocation,
+      'REGION': region,
+      'REGION_ID': regionId,
+      'FLOOR': floor,
+      'ROOM_NUMBER': roomNumber,
+      'CUSTOMER_STATUS': customerStatus,
+      'DELIVERY_DAY': deliveryDay,
+      'SERVICE_DAY': deliveryDay,
+      'WHATSAPP_NUMBER': whatsappNumber,
+      'CUSTOMER_WHATSAP': whatsappNumber,
+      'EMAIL_ID': emailId,
+      'STREET_NAME': streetName,
+      'MAIN_ROAD': mainRoad,
+      'LAND_MARK': landMark,
       // Uses selectedDate's date so salesman query finds this bill for the right day
       'ADDED_BY_DATE': addedDate,
       'ADDED_BY_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
@@ -34716,28 +34821,42 @@ pageSize        : $pageSize
     // --- CUSTOMER_LOGS / CUSTOMER_CARE_PENDING_TASKS / CUSTOMER_CARE_LOGS map ---
     // Mirrors the cancelMapForCustomerCare structure from cancelCustomerOrder.
     final cancelMapForCustomerCare = {
+      'DOC_ID': billId,
+      'ID': billId,
       'BILL_ID': billId,
+      'ORDER_NUMBER': billId,
+      'ORDER_ID': billId,
+      'PHONE_ORDER_ID': billId,
       'CUSTOMER_ID': customerId,
       'CUSTOMER_CODE': customerCode,
-      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'SECTION': customerData['SECTION'] ?? '',
-      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
-          customerData['CLASSIFICATION'] ??
-          '',
-      'CUSTOMER_STATUS': customerData['CUSTOMER_STATUS'] ?? customerData['STATUS'] ?? '',
-      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? customerData['SERVICE_DAY'] ?? [],
-      'SERVICE_DAY': customerData['DELIVERY_DAY'] ?? customerData['SERVICE_DAY'] ?? [],
-      'WHATSAPP_NUMBER': customerData['WHATSAPP_NUMBER'] ?? customerData['WHATSAPP'] ?? '',
-      'EMAIL_ID': customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '',
-      'STREET_NAME': customerData['STREET_NAME'] ?? '',
-      'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
-      'LAND_MARK': customerData['LAND_MARK'] ?? customerData['LANDMARK'] ?? '',
-      'FLOOR': customerData['FLOOR'] ?? '',
+      'CUSTOMER_NAME': customerName,
       'NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
       'PHONE': customerPhone,
-      'REGION': customerData['REGION'] ?? '',
-      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
+      'CUSTOMER_WHATSAP': whatsappNumber,
+      'WHATSAPP_NUMBER': whatsappNumber,
+      'EMAIL_ID': emailId,
+      'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
+      'LOCATION': location,
+      'BUILDING_LOCATION': buildingLocation,
+      'SECTION': customerData['SECTION'] ?? '',
+      'CUSTOMER_CATEGORY': customerCategory,
+      'CUSTOMER_STATUS': customerStatus,
+      'DELIVERY_DAY': deliveryDay,
+      'SERVICE_DAY': deliveryDay,
+      'STREET_NAME': streetName,
+      'MAIN_ROAD': mainRoad,
+      'LAND_MARK': landMark,
+      'FLOOR': floor,
+      'ROOM_NUMBER': roomNumber,
+      'REGION': region,
+      'REGION_ID': regionId,
       'ROUTE': route,
+      'ROUTE_NUMBER': route,
+      'ASSIGNED_TO': route,
+      'ASSIGNED_ROUTE': route,
       'CANCELLATION_TYPE': 'Cancelled',
       'RESPONSE_STATUS': 'PENDING',
       'REASON': cancellationReason,
@@ -34745,12 +34864,16 @@ pageSize        : $pageSize
       'ADDED_BY_NAME': agentName,
       'ADDED_BY_ID': agentID,
       'ADDED_BY_PHONE': agentPhone,
+      'ADDED_ADMIN_TYPE': agentDesignation.toUpperCase(),
+      'ADDED_BY_STAFF_TYPE': agentDesignation.toUpperCase(),
       'ADDED_BY_DESIGNATION': agentDesignation.toUpperCase(),
       'CANCELLED_BY_DESIGNATION': agentDesignation.toUpperCase(),
       'CANCELLED_BY_NAME': agentName.toUpperCase(),
       'CANCELLED_BY_ID': agentID,
+      'STATUS': 'CANCELLED',
       'PHONE_ORDER_STATUS': 'CANCELLED',
       'CALL_TYPE_STATUS': 'CANCELLED',
+      'CANCELLED_ORDER_STATUS': 'Cancelled',
       'SEARCHABLE_FIELD': searchableField,
       'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
       'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
@@ -34760,6 +34883,7 @@ pageSize        : $pageSize
       'CALL_TYPE': 'CANCELLED_ORDER',
       'CUSTOMER_MESSAGE': customerMessage,
       'CALLED_STATUS': 'Pending',
+      'SELECTED_CHANNEL': 'Call',
     };
 
     // --- Writes (same order as cancelCustomerOrder DSR branch) ---
@@ -34776,26 +34900,24 @@ pageSize        : $pageSize
     // Write to CANCELLED_DSR (stable key = billId, same as salesman)
     final cancelledDsrMap = {
       'CANCELLED_DATE': FieldValue.serverTimestamp(),
-      'REGION': customerData['REGION'] ?? '',
+      'REGION': region,
       'ROUTE': route,
       'CUSTOMER_CODE': customerCode,
       'CUSTOMER_ID': customerId,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
-      'LOCATION': customerData['LOCATION'] ?? '',
-      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
-      'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
-      'ROOM': customerData['ROOM_NUMBER'] ?? '',
-      'SERVICE_DAY': customerData['DELIVERY_DAY'] ?? [],
+      'LOCATION': location,
+      'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
+      'ROOM': roomNumber,
+      'SERVICE_DAY': deliveryDay,
       'CANCELLED_REASON': cancellationReason,
       'CANCELLED_TYPE': 'Customer Cancelled',
       'CANCELLED_STAFF': agentName.isNotEmpty ? agentName : "Staff",
       'CANCELLED_STAFF_ID': agentID,
       'CANCELLED_STAFF_TYPE':
           agentDesignation.isNotEmpty ? agentDesignation : "Customer Care",
-      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ??
-          customerData['CLASSIFICATION'] ??
-          '',
+      'CUSTOMER_CATEGORY': customerCategory,
       'SEARCHABLE_FIELD': searchableField,
     };
     await db.collection('CANCELLED_DSR').doc(billId).set(cancelledDsrMap);

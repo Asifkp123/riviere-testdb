@@ -1,365 +1,199 @@
-import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
 
-/// Provider managing Fleet Manager dashboard state, live DAILY_ROUTE_INSPECTION stream,
-/// active drivers real-time stream, assigned regions, search queries, status tabs, and date filters.
+/// Provider managing Fleet Manager dashboard state, assigned regions, one-shot inspection fetching, and filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
   final FleetManagerDashboardService _service;
-  StreamSubscription<List<DailyRouteInspectionModel>>? _inspectionSubscription;
-  StreamSubscription<List<DocumentSnapshot>>? _driversSubscription;
 
   FleetManagerDashboardProvider({FleetManagerDashboardService? service})
       : _service = service ?? FleetManagerDashboardService() {
-    loadAssignedRegions();
-    listenToDailyInspections();
+    initialize();
   }
 
-  // --- Region State ---
+  // --- State ---
   List<String> _assignedRegions = [];
   String? _selectedRegion;
   DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
+  bool _isLoadingInspections = false;
+  bool _isLoadingTotalDrivers = false;
 
-  // --- Active Drivers State ---
-  List<DocumentSnapshot> _activeDriverDocs = [];
-  int _totalActiveDriversCount = 0;
-  bool _isLoadingDrivers = false;
+  int _totalDrivers = 0;
 
-  // --- Inspection State ---
+  /// Combined inspections from ALL assigned regions (used for KPI Cards across all regions)
+  List<DailyRouteInspectionModel> _allRegionInspections = [];
+
+  /// Inspections filtered by active _selectedRegion (used for table, pagination & search)
   List<DailyRouteInspectionModel> _allInspections = [];
-  bool _isLoadingInspections = true;
-  String? _inspectionsError;
-  String _selectedStatusTab = "All";
-  String _searchQuery = "";
 
   // --- Getters ---
   List<String> get assignedRegions => _assignedRegions;
   String? get selectedRegion => _selectedRegion;
   DateTime? get selectedDate => _selectedDate;
   bool get isLoadingRegions => _isLoadingRegions;
-  bool get isLoadingDrivers => _isLoadingDrivers;
-
-  List<DailyRouteInspectionModel> get allInspections => _allInspections;
-  bool get isLoading => _isLoadingInspections;
   bool get isLoadingInspections => _isLoadingInspections;
-  String? get inspectionsError => _inspectionsError;
-  String get selectedStatusTab => _selectedStatusTab;
-  String get searchQuery => _searchQuery;
+  bool get isLoadingTotalDrivers => _isLoadingTotalDrivers;
+  bool get isRefreshing =>
+      _isLoadingInspections || _isLoadingTotalDrivers || _isLoadingRegions;
 
-  // --- Live Stream Subscription ---
-  /// Listens to real-time updates from DAILY_ROUTE_INSPECTION in Firestore
-  void listenToDailyInspections() {
-    _isLoadingInspections = true;
-    notifyListeners();
-
-    _inspectionSubscription?.cancel();
-    _inspectionSubscription = _service.streamDailyRouteInspections().listen(
-      (inspections) {
-        _allInspections = inspections;
-        _isLoadingInspections = false;
-        _inspectionsError = null;
-        notifyListeners();
-      },
-      onError: (error) {
-        debugPrint("Error listening to DAILY_ROUTE_INSPECTION: $error");
-        _isLoadingInspections = false;
-        _inspectionsError = error.toString();
-        notifyListeners();
-      },
-    );
+  /// Total Drivers across ALL assigned regions (never filtered by selectedRegion)
+  int get totalDrivers {
+    if (_totalDrivers > 0) return _totalDrivers;
+    return _allRegionInspections
+        .map((e) => e.staffName.trim())
+        .where((s) => s.isNotEmpty && s != "-")
+        .toSet()
+        .length;
   }
 
-  /// Re-triggers fetching of regions and live inspection stream
-  Future<void> refresh() async {
+  /// KPI 2: Pending Today's Checklist across ALL assigned regions
+  int get kpiPendingCount => _allRegionInspections
+      .where((e) => e.status.trim().toLowerCase() == 'pending')
+      .length;
+
+  /// KPI 3: Reported Faults Today across ALL assigned regions
+  int get kpiFailedCount => _allRegionInspections.where((e) {
+        if (e.failedCount > 0) return true;
+        if (e.fleetCheckItems.isNotEmpty) {
+          return e.fleetCheckItems
+              .any((c) => c.status.trim().toLowerCase() == 'fail');
+        }
+        return false;
+      }).length;
+
+  /// KPI 4: Extra Comments across ALL assigned regions
+  int get kpiExtraCommentsCount => _allRegionInspections.where((e) {
+        final note = e.driverNote.trim();
+        return note.isNotEmpty && note != "-";
+      }).length;
+
+  List<DailyRouteInspectionModel> get allRegionInspections =>
+      _allRegionInspections;
+  List<DailyRouteInspectionModel> get allInspections => _allInspections;
+
+  Future<void> initialize() async {
     await loadAssignedRegions();
-    listenToDailyInspections();
+    await Future.wait([
+      fetchDailyInspections(),
+      fetchTotalDrivers(),
+    ]);
+  }
+
+  /// Full dashboard refresh: reloads assigned regions, inspections, and driver counts.
+  Future<void> refreshDashboard() async {
+    _isLoadingInspections = true;
+    _isLoadingTotalDrivers = true;
+    _isLoadingRegions = true;
+    notifyListeners();
+
+    try {
+      await loadAssignedRegions();
+      await Future.wait([
+        fetchDailyInspections(),
+        fetchTotalDrivers(),
+      ]);
+    } catch (e) {
+      debugPrint("Error refreshing fleet manager dashboard: $e");
+    } finally {
+      _isLoadingInspections = false;
+      _isLoadingTotalDrivers = false;
+      _isLoadingRegions = false;
+      notifyListeners();
+    }
   }
 
   // --- Filter Updates ---
-  void setSelectedStatusTab(String tab) {
-    _selectedStatusTab = tab;
-    notifyListeners();
-  }
 
-  void setSearchQuery(String query) {
-    _searchQuery = query;
-    notifyListeners();
-  }
-
+  /// Changing the Region dropdown only filters the table, not KPI cards.
   void setSelectedRegion(String? region) {
     if (region == null || region == "All" || region.trim().isEmpty) {
       _selectedRegion = null;
     } else {
       _selectedRegion = region.trim();
     }
+    _applyRegionFilterToInspections();
     notifyListeners();
   }
 
   void setSelectedDate(DateTime? date) {
     _selectedDate = date;
     notifyListeners();
+    fetchDailyInspections();
   }
 
   void clearSelectedDate() {
     _selectedDate = null;
     notifyListeners();
+    fetchDailyInspections();
   }
 
-  void resetFilters() {
-    _selectedStatusTab = "All";
-    _selectedRegion = null;
-    _selectedDate = DateTime.now();
-    _searchQuery = "";
-    notifyListeners();
-  }
-
-  // --- Filter Logic ---
-  bool _isDateMatching(DailyRouteInspectionModel item, DateTime targetDate) {
-    // 1. Check CREATED_AT timestamp
-    if (item.createdAt != null) {
-      final dt = item.createdAt!.toDate();
-      if (dt.year == targetDate.year &&
-          dt.month == targetDate.month &&
-          dt.day == targetDate.day) {
-        return true;
-      }
-    }
-
-    // 2. Check INSPECTION_DATE string (e.g. "16/11/2026" or "16-11-2026")
-    if (item.inspectionDate != null && item.inspectionDate!.isNotEmpty) {
-      final dateStr = item.inspectionDate!.trim();
-      final targetFormatted1 = DateFormat('dd/MM/yyyy').format(targetDate);
-      final targetFormatted2 = DateFormat('d/M/yyyy').format(targetDate);
-      final targetFormatted3 = DateFormat('d MMM').format(targetDate).toLowerCase();
-
-      if (dateStr == targetFormatted1 ||
-          dateStr == targetFormatted2 ||
-          dateStr.toLowerCase().contains(targetFormatted3)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  /// Returns all inspections belonging to the regions assigned to the logged-in Fleet Manager.
-  /// If assignedRegions is empty (or not yet loaded), falls back to all inspections.
-  List<DailyRouteInspectionModel> get assignedInspections {
-    if (_assignedRegions.isEmpty) return _allInspections;
-    final assignedSet = _assignedRegions
-        .map((r) => r.trim().toLowerCase())
-        .where((r) => r.isNotEmpty)
-        .toSet();
-    return _allInspections.where((item) {
-      return assignedSet.contains(item.region.trim().toLowerCase());
-    }).toList();
-  }
-
-  /// Base filtered inspections (matching search, region, and date; ignoring status tab).
-  /// Used to compute badge count indicators for "All", "Pending", and "Completed" tabs.
-  List<DailyRouteInspectionModel> get baseFilteredInspections {
-    return _allInspections.where((item) {
-      // 1. Search Query
-      final q = _searchQuery.trim().toLowerCase();
-      final matchesSearch = q.isEmpty ||
-          item.route.toLowerCase().contains(q) ||
-          item.routeId.toLowerCase().contains(q) ||
-          item.vehicleNumber.toLowerCase().contains(q) ||
-          item.staffName.toLowerCase().contains(q);
-
-      // 2. Region Filter:
-      // When a specific region is selected, filter by that region.
-      // When "All" is selected (or null), filter to show all regions assigned to the logged-in Fleet Manager.
-      bool matchesRegion;
-      if (_selectedRegion != null &&
-          _selectedRegion != "All" &&
-          _selectedRegion!.trim().isNotEmpty) {
-        matchesRegion = item.region.trim().toLowerCase() ==
-            _selectedRegion!.trim().toLowerCase();
-      } else {
-        if (_assignedRegions.isNotEmpty) {
-          final assignedSet = _assignedRegions
-              .map((r) => r.trim().toLowerCase())
-              .where((r) => r.isNotEmpty)
-              .toSet();
-          matchesRegion = assignedSet.contains(item.region.trim().toLowerCase());
-        } else {
-          matchesRegion = true;
-        }
-      }
-
-      // 3. Date Filter
-      final matchesDate = _selectedDate == null ||
-          _isDateMatching(item, _selectedDate!);
-
-      return matchesSearch && matchesRegion && matchesDate;
-    }).toList();
-  }
-
-  /// Tab Counts for the filter bar
-  int get totalCount => baseFilteredInspections.length;
-
-  int get pendingCount => baseFilteredInspections
-      .where((e) => e.status.trim().toLowerCase() == "pending")
-      .length;
-
-  int get completedCount => baseFilteredInspections
-      .where((e) => e.status.trim().toLowerCase() == "completed")
-      .length;
-
-  int get failedInspectionsTabCount => baseFilteredInspections
-      .where((e) =>
-          e.failedCount > 0 ||
-          e.fleetCheckItems
-              .any((check) => check.status.trim().toLowerCase() == 'fail'))
-      .length;
-
-  int get extraCommentsTabCount => baseFilteredInspections
-      .where((e) => e.fleetCheckItems
-          .any((check) => check.driverNote.trim().isNotEmpty))
-      .length;
-
-  /// Fully filtered inspections including the selected status tab
-  List<DailyRouteInspectionModel> get filteredInspections {
-    return baseFilteredInspections.where((item) {
-      if (_selectedStatusTab == "All") return true;
-      if (_selectedStatusTab.toLowerCase() == "failed inspections" ||
-          _selectedStatusTab.toLowerCase() == "failed") {
-        return item.failedCount > 0 ||
-            item.fleetCheckItems.any(
-                (check) => check.status.trim().toLowerCase() == 'fail');
-      }
-      if (_selectedStatusTab.toLowerCase() == "extra comments") {
-        return item.fleetCheckItems
-            .any((check) => check.driverNote.trim().isNotEmpty);
-      }
-      return item.status.trim().toLowerCase() ==
-          _selectedStatusTab.toLowerCase();
-    }).toList();
-  }
-
-  /// Converts filtered inspections to UI RouteChecklistItem objects
-  List<RouteChecklistItem> get filteredRouteChecklistItems {
-    final list = filteredInspections;
-    return list.asMap().entries.map((entry) {
-      return entry.value.toRouteChecklistItem(entry.key + 1);
-    }).toList();
-  }
-
-  // --- KPI / Metric Card Computed Statistics ---
-  /// Total active drivers count from STAFF_DETAILS for all assigned regions.
-  /// Kept fixed / unchanged when table region filter is applied.
-  int get totalDriversCount =>
-      _totalActiveDriversCount > 0 ? _totalActiveDriversCount : _activeDriverDocs.length;
-
-  /// Number of completed inspections today for assigned regions
-  int get completedTodayCount {
-    final now = DateTime.now();
-    final todayInspections =
-        assignedInspections.where((e) => _isDateMatching(e, now));
-
-    final completedStaff = todayInspections
-        .where((e) => e.status.trim().toLowerCase() == "completed")
-        .map((e) => e.staffId.trim().isNotEmpty
-            ? e.staffId.trim()
-            : (e.staffName.trim().isNotEmpty ? e.staffName.trim() : e.id))
-        .toSet();
-
-    return completedStaff.length;
-  }
-
-  /// Count of pending inspections for today across all assigned regions:
-  /// Total Drivers - Inspection Completed Today
-  /// (e.g. Total Drivers: 10, Inspection Completed: 2 => Pending Today's Checklist: 8)
-  int get pendingTodayCount {
-    final total = totalDriversCount;
-    final completed = completedTodayCount;
-    final pending = total - completed;
-    return pending < 0 ? 0 : pending;
-  }
-
-  /// Total reported faults (failed checks) for today across all assigned regions
-  int get reportedFaultsTodayCount {
-    final now = DateTime.now();
-    final todayInspections = assignedInspections.where((e) => _isDateMatching(e, now));
-    int faults = 0;
-    for (final item in todayInspections) {
-      faults += item.failedCount;
-      // Also count any failed item in fleetCheckItems if failedCount was 0
-      if (item.failedCount == 0 && item.fleetCheckItems.isNotEmpty) {
-        faults += item.fleetCheckItems
-            .where((check) => check.status.trim().toLowerCase() == 'fail')
-            .length;
-      }
-    }
-    return faults;
-  }
-
-  /// Inspections where driver left additional notes or comments across all assigned regions
-  int get extraCommentsCount {
-    int count = 0;
-    for (final item in assignedInspections) {
-      final hasNote = item.fleetCheckItems
-          .any((check) => check.driverNote.trim().isNotEmpty);
-      if (hasNote) count++;
-    }
-    return count;
-  }
-
-  // --- Staff Assigned Regions Fetching & Active Drivers Stream ---
-  Future<void> loadAssignedRegions([List<String>? regions]) async {
+  /// Loads assigned regions from STAFF_DETAILS collection via service
+  Future<void> loadAssignedRegions() async {
     _isLoadingRegions = true;
     notifyListeners();
 
     try {
-      final loadedRegions = (regions != null && regions.isNotEmpty)
-          ? regions
-          : await _service.fetchAssignedRegions();
+      final loadedRegions = await _service.fetchAssignedRegions();
       _assignedRegions = loadedRegions;
-      listenToActiveDrivers(loadedRegions);
     } catch (e) {
-      debugPrint("Error loading assigned regions in FleetManagerDashboardProvider: $e");
+      debugPrint(
+          "Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
       _isLoadingRegions = false;
       notifyListeners();
     }
   }
 
-  /// Subscribes to real-time active drivers stream from STAFF_DETAILS for assigned regions
-  void listenToActiveDrivers([List<String>? regions]) {
-    final effectiveRegions = regions ?? _assignedRegions;
-    _isLoadingDrivers = true;
+  /// Fetches total driver count from STAFF_DETAILS collection across ALL assigned regions.
+  Future<void> fetchTotalDrivers() async {
+    _isLoadingTotalDrivers = true;
     notifyListeners();
 
-    _driversSubscription?.cancel();
-    _driversSubscription = _service
-        .streamActiveDrivers(regionNames: effectiveRegions)
-        .listen((docs) {
-      _activeDriverDocs = docs;
-      _totalActiveDriversCount = docs.length;
-      _isLoadingDrivers = false;
+    try {
+      // Always pass _assignedRegions without selectedRegion so it counts all assigned regions.
+      final count = await _service.fetchTotalDrivers(_assignedRegions);
+      _totalDrivers = count;
+    } catch (e) {
+      debugPrint("Error fetching total drivers in provider: $e");
+    } finally {
+      _isLoadingTotalDrivers = false;
       notifyListeners();
-    }, onError: (e) {
-      debugPrint("Error in streamActiveDrivers: $e");
-      _isLoadingDrivers = false;
-      notifyListeners();
-    });
+    }
   }
 
-  /// Compatibility wrapper for fetchTotalActiveDrivers
-  Future<void> fetchTotalActiveDrivers([List<String>? regions]) async {
-    listenToActiveDrivers(regions);
+  /// Fetches inspections across ALL assigned regions, then filters for table view.
+  Future<void> fetchDailyInspections() async {
+    _isLoadingInspections = true;
+    notifyListeners();
+
+    try {
+      // Query for ALL assigned regions so KPI cards have combined data.
+      final list = await _service.fetchDailyRouteInspections(
+        assignedRegions: _assignedRegions,
+        selectedDate: _selectedDate,
+      );
+      _allRegionInspections = list;
+      _applyRegionFilterToInspections();
+    } catch (e) {
+      debugPrint("Error fetching DAILY_ROUTE_INSPECTION in provider: $e");
+    } finally {
+      _isLoadingInspections = false;
+      notifyListeners();
+    }
   }
 
-  @override
-  void dispose() {
-    _inspectionSubscription?.cancel();
-    _driversSubscription?.cancel();
-    super.dispose();
+  /// Applies active _selectedRegion filter to _allInspections for the table.
+  void _applyRegionFilterToInspections() {
+    if (_selectedRegion == null ||
+        _selectedRegion == "All" ||
+        _selectedRegion!.trim().isEmpty) {
+      _allInspections = List.from(_allRegionInspections);
+    } else {
+      final target = _selectedRegion!.trim().toLowerCase();
+      _allInspections = _allRegionInspections
+          .where((item) => item.region.trim().toLowerCase() == target)
+          .toList();
+    }
   }
 }

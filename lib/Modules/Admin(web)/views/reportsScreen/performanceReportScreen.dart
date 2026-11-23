@@ -47,6 +47,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
   }
 
   bool get isBranchManager =>
+  
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
 

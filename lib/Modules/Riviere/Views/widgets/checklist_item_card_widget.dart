@@ -21,9 +21,15 @@ class ChecklistItemCardWidget extends StatelessWidget {
   final String? status; // 'Pass', 'Fail', or null
   final ValueChanged<String> onStatusChanged;
   final TextEditingController defectNoteController;
+  final String? noteError;
+  final ValueChanged<String>? onNoteChanged;
   final XFile? defectPhoto;
+  final bool isUploadingPhoto;
+  final bool isPhotoUploaded;
+  final String? uploadError;
   final VoidCallback onAddPhoto;
   final VoidCallback onRemovePhoto;
+  final VoidCallback? onRetryPhoto;
   final ValueChanged<String> onViewPhoto;
 
   const ChecklistItemCardWidget({
@@ -33,9 +39,15 @@ class ChecklistItemCardWidget extends StatelessWidget {
     required this.status,
     required this.onStatusChanged,
     required this.defectNoteController,
+    this.noteError,
+    this.onNoteChanged,
     required this.defectPhoto,
+    this.isUploadingPhoto = false,
+    this.isPhotoUploaded = false,
+    this.uploadError,
     required this.onAddPhoto,
     required this.onRemovePhoto,
+    this.onRetryPhoto,
     required this.onViewPhoto,
   });
 
@@ -295,12 +307,25 @@ class ChecklistItemCardWidget extends StatelessWidget {
                           color: Color(0xffDC2626),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'Defect Details',
-                          style: GoogleFonts.poppins(
-                            fontSize: font12,
-                            fontWeight: wt600,
-                            color: const Color(0xff991B1B),
+                        RichText(
+                          text: TextSpan(
+                            style: GoogleFonts.poppins(
+                              fontSize: font12,
+                              fontWeight: wt600,
+                              color: const Color(0xff991B1B),
+                            ),
+                            children: [
+                              const TextSpan(text: 'Defect Details '),
+                              TextSpan(
+                                text: '*',
+                                style: GoogleFonts.poppins(
+                                  fontSize: font13,
+                                  fontWeight: wt700,
+                                  color: const Color(0xffDC2626),
+                                ),
+                              ),
+                              
+                            ],
                           ),
                         ),
                       ],
@@ -311,16 +336,23 @@ class ChecklistItemCardWidget extends StatelessWidget {
                     TextFormField(
                       controller: defectNoteController,
                       maxLines: 2,
+                      onChanged: onNoteChanged,
                       style: GoogleFonts.poppins(
                         fontSize: font13,
                         fontWeight: wt400,
                         color: black1111,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Describe defect or issue...',
+                        hintText: 'Describe defect or issue (Required)...',
                         hintStyle: GoogleFonts.poppins(
                           fontSize: font12,
                           color: grey9F9F,
+                        ),
+                        errorText: noteError,
+                        errorStyle: GoogleFonts.poppins(
+                          fontSize: font11,
+                          fontWeight: wt500,
+                          color: const Color(0xffDC2626),
                         ),
                         filled: true,
                         fillColor: whiteFFFF,
@@ -333,11 +365,28 @@ class ChecklistItemCardWidget extends StatelessWidget {
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xffFCA5A5),
+                          borderSide: BorderSide(
+                            color: noteError != null
+                                ? const Color(0xffDC2626)
+                                : const Color(0xffFCA5A5),
+                            width: noteError != null ? 1.5 : 1.0,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xffDC2626),
+                            width: 1.5,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                            color: Color(0xffDC2626),
+                            width: 1.5,
+                          ),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: const BorderSide(
                             color: Color(0xffDC2626),
@@ -373,24 +422,111 @@ class ChecklistItemCardWidget extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Photo attached',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: font12,
-                                    fontWeight: wt500,
-                                    color: const Color(0xff991B1B),
+                                if (isUploadingPhoto)
+                                  Row(
+                                    children: [
+                                      const SizedBox(
+                                        width: 12,
+                                        height: 12,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                  blue4E9E),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Uploading image...',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: font12,
+                                          fontWeight: wt500,
+                                          color: blue4E9E,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else if (uploadError != null)
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.error_outline_rounded,
+                                            size: 14,
+                                            color: Color(0xffDC2626),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'Upload failed',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: font12,
+                                              fontWeight: wt600,
+                                              color: const Color(0xffDC2626),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (onRetryPhoto != null)
+                                        InkWell(
+                                          onTap: onRetryPhoto,
+                                          child: Text(
+                                            'Tap to retry',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: font11,
+                                              fontWeight: wt500,
+                                              color: blue4E9E,
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  )
+                                else if (isPhotoUploaded)
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.check_circle_rounded,
+                                        size: 14,
+                                        color: Color(0xff059669),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Photo uploaded',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: font12,
+                                          fontWeight: wt500,
+                                          color: const Color(0xff059669),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  Text(
+                                    'Photo attached',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: font12,
+                                      fontWeight: wt500,
+                                      color: const Color(0xff991B1B),
+                                    ),
                                   ),
-                                ),
                                 const SizedBox(height: 2),
                                 InkWell(
-                                  onTap: onAddPhoto,
+                                  onTap: isUploadingPhoto ? null : onAddPhoto,
                                   child: Text(
                                     'Change Photo',
                                     style: GoogleFonts.poppins(
                                       fontSize: font11,
                                       fontWeight: wt500,
-                                      color: blue4E9E,
-                                      decoration: TextDecoration.underline,
+                                      color: isUploadingPhoto
+                                          ? grey9F9F
+                                          : blue4E9E,
+                                      decoration: isUploadingPhoto
+                                          ? TextDecoration.none
+                                          : TextDecoration.underline,
                                     ),
                                   ),
                                 ),

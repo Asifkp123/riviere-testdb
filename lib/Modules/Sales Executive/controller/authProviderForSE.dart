@@ -1106,7 +1106,7 @@ return true;
 
     print("Mobile Number: $mobileNumber");
 
-    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp';
+    const String smsUrl = 'https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp';
 
     try {
       final response = await dio.post(
@@ -1140,7 +1140,7 @@ return true;
   }) async {
     final Dio dio = Dio();
 
-    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/verify-otp';
+    const String smsUrl = 'https://otp-backend-riviere-286707382981.us-central1.run.app/verify-otp';
 
     try {
       final response = await dio.post(

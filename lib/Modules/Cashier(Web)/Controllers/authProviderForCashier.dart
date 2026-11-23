@@ -161,14 +161,43 @@ class AuthProviderForCashier with ChangeNotifier {
 
     _startTimer();
 
-    try {
-      String apiUrl =
-          'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
+    // 🔹 If number has fixed OTP, skip sending OTP via API
+    if (fixedOtpList.contains(_mobileNumber)) {
+      print("ℹ️ Number $_mobileNumber is in FIXED_OTP list - skipping OTP API");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter your fixed OTP"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      _isLoading = false;
+      notifyOtpSendValue(true);
+      notifyListeners();
+      return;
+    }
 
+    try {
       final dio = Dio();
-      // final response = await dio.get(apiUrl);
-      final response = await dio
-          .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
+      String formattedPhone = _mobileNumber.trim();
+      if (!formattedPhone.startsWith("+") && !formattedPhone.startsWith("91") && formattedPhone.length == 10) {
+        formattedPhone = "91$formattedPhone";
+      } else if (formattedPhone.startsWith("+")) {
+        formattedPhone = formattedPhone.substring(1);
+      }
+
+      final response = await dio.post(
+        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        data: {
+          "mobileNumber": formattedPhone,
+          "projectName": "riviere",
+          "otp": _otp,
+        },
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+          },
+        ),
+      );
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(

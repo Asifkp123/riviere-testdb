@@ -774,8 +774,8 @@ class _ShiftCustomer_showDialogueState
                                         sizedBoxHT5,
                                         // ============================================================================
                                         // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
-                                        // ============================================================================
-                                        /*
+                                        //============================================================================
+                                        
                                         Container(
                                           height: height / 18,
                                           width: MediaQuery.of(context)
@@ -878,12 +878,13 @@ class _ShiftCustomer_showDialogueState
                                             ),
                                           ),
                                         ),
-                                        */
+                                        
 
                                         // ============================================================================
                                         // NEW 2GIS & GOOGLE MAPS IMPLEMENTATION
                                         // Default selection: 2GIS.
                                         // ============================================================================
+                                        /*
                                         SizedBox(
                                           width: MediaQuery.of(context).size.width * 0.8,
                                           child: LocationTextfield_Widget(
@@ -898,6 +899,7 @@ class _ShiftCustomer_showDialogueState
                                             },
                                           ),
                                         ),
+                                        */
                                         // Container(
                                         //   padding: const EdgeInsets.symmetric(
                                         //       horizontal: 10, vertical: 10),

@@ -323,8 +323,8 @@ class AuthProviderForRiviere with ChangeNotifier {
           region: prefs.getString('region'),
           deviceInfo: 'Mobile',
         );
-        // call inspection method after authorize driver for daily vehicle inspection
-        await checkVehicleInspection(
+        // call inspection method after authorize driver for daily vehicle inspection in ROUTE base 
+        await checkDriverVehicleInspection(
           context: context,
           staffId: staffDoc.id,
         );

@@ -12,6 +12,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../Driver/Provider/authProviderForDriver.dart';
 import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
 import '../../fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
 import '../Models/driver_inspection_model.dart';
@@ -70,6 +71,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final Map<String, String> _itemStatus = {}; // 'Pass' or 'Fail'
   final Map<String, TextEditingController> _defectNotes = {};
   final Map<String, XFile> _defectPhotos = {};
+  final Map<String, String> _defectPhotoUrls = {};
+  final Set<String> _uploadingItemIds = {};
+  final Map<String, String> _uploadErrors = {};
 
   final ImagePicker _imagePicker = ImagePicker();
   final FleetManagerChecklistService _checklistService =
@@ -80,6 +84,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   String? _checklistError;
 
   bool _isSubmitting = false;
+  bool _hasAttemptedSubmit = false;
+  bool _isFromSalesman = false;
+  final ScrollController _scrollController = ScrollController();
 
   DateTime get _uaeNow =>
       DateTime.now().toUtc().add(const Duration(hours: 4));
@@ -112,17 +119,23 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     for (final controller in _defectNotes.values) {
       controller.dispose();
     }
+    _scrollController.dispose();
     super.dispose();
   }
-
+  // prefilled data function
   Future<void> _initPrefilledData() async {
     final prefs = await SharedPreferences.getInstance();
+    final smPhone = prefs.getString('SM_phoneNumber');
+    if (smPhone != null && smPhone.isNotEmpty && mounted) {
+      setState(() {
+        _isFromSalesman = true;
+      });
+    }
     final prefilledName = widget.driverName.isNotEmpty
         ? widget.driverName
-        : (prefs.getString('userName') ?? '');
+        : (prefs.getString('driver_name') ?? prefs.getString('userName') ?? '');
     final prefilledVehicle = widget.vehicleNumber ??
         prefs.getString('vehicle_number') ??
-        prefs.getString('VEHICLE_NUMBER') ??
         '';
 
     if (_driverNameController.text.isEmpty && prefilledName.isNotEmpty) {
@@ -134,7 +147,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     if (mounted) setState(() {});
   }
-
+   //list the checklist items from the database
   Future<void> _fetchChecklistItems() async {
     setState(() {
       _isLoadingChecklist = true;
@@ -160,7 +173,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
     }
   }
-
+  // inspection start button function
   Future<void> _onStartInspectionTapped() async {
     final plate = _vehiclePlateController.text.trim();
     final name = _driverNameController.text.trim();
@@ -187,45 +200,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('vehicle_number', plate);
+    await prefs.setString('driver_name', name);
 
-    final uniqueId = DateTime.now().millisecondsSinceEpoch.toString();
-    _inspectionId = uniqueId;
-
-    final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
-    final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
-    final routeId = widget.userRouteId ??
-        prefs.getString('driverrouteId') ??
-        prefs.getString('routeId') ??
-        '';
-    final region = widget.driverRegion ?? prefs.getString('region') ?? '';
-    final nowTimestamp = Timestamp.now();
-
-    // Create initial inspection record with status = 'Pending'
-    final pendingModel = DriverInspectionModel(
-      id: uniqueId,
-      route: route,
-      routeId: routeId,
-      region: region,
-      day: _dayOfWeek,
-      status: 'Pending',
-      staffName: name,
-      staffId: staffId,
-      vehicleNumber: plate,
-      passedCount: 0,
-      failedCount: 0,
-      fleetCheckItems: const [],
-      createdAt: nowTimestamp,
-      updatedAt: nowTimestamp,
-      inspectionDate: _todayUaeDate,
-    );
-
-    FirebaseFirestore.instance
-        .collection('DAILY_ROUTE_INSPECTION')
-        .doc(uniqueId)
-        .set(pendingModel.toMap())
-        .catchError((e) {
-      debugPrint("Error creating pending inspection in DAILY_ROUTE_INSPECTION: $e");
-    });
+    _inspectionId = DateTime.now().millisecondsSinceEpoch.toString();
 
     if (mounted) {
       setState(() {
@@ -233,7 +210,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       });
     }
   }
-
+  // faild section pick photo function
   Future<void> _pickDefectPhoto(String itemId) async {
     showModalBottomSheet(
       context: context,
@@ -276,9 +253,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                       imageQuality: 80,
                     );
                     if (photo != null && mounted) {
-                      setState(() {
-                        _defectPhotos[itemId] = photo;
-                      });
+                      _uploadFailureImage(itemId, photo);
                     }
                   },
                 ),
@@ -301,9 +276,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                       imageQuality: 80,
                     );
                     if (photo != null && mounted) {
-                      setState(() {
-                        _defectPhotos[itemId] = photo;
-                      });
+                      _uploadFailureImage(itemId, photo);
                     }
                   },
                 ),
@@ -315,7 +288,74 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     );
   }
 
+  /// Immediately uploads the selected failure image to Firebase Storage in advance.
+  Future<void> _uploadFailureImage(String itemId, XFile photo) async {
+    setState(() {
+      _defectPhotos[itemId] = photo;
+      _defectPhotoUrls.remove(itemId);
+      _uploadErrors.remove(itemId);
+      _uploadingItemIds.add(itemId);
+    });
+
+    _inspectionId ??= DateTime.now().millisecondsSinceEpoch.toString();
+    final inspectionId = _inspectionId!;
+
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('DAILY_ROUTE_INSPECTION')
+          .child(inspectionId)
+          .child('$itemId.jpg');
+
+      final bytes = await photo.readAsBytes();
+      final uploadTask = await storageRef.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      final downloadUrl = await uploadTask.ref.getDownloadURL();
+
+      if (!mounted) return;
+
+      // Verify that this photo is still the selected one for this item
+      if (_defectPhotos[itemId]?.path == photo.path) {
+        setState(() {
+          _defectPhotoUrls[itemId] = downloadUrl;
+          _uploadingItemIds.remove(itemId);
+          _uploadErrors.remove(itemId);
+        });
+      }
+    } catch (e) {
+      debugPrint("Error uploading failure image for item $itemId: $e");
+      if (!mounted) return;
+      if (_defectPhotos[itemId]?.path == photo.path) {
+        setState(() {
+          _uploadingItemIds.remove(itemId);
+          _uploadErrors[itemId] = e.toString();
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to upload image: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            action: SnackBarAction(
+              label: 'Retry',
+              textColor: Colors.white,
+              onPressed: () => _retryPhotoUpload(itemId),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  void _retryPhotoUpload(String itemId) {
+    final photo = _defectPhotos[itemId];
+    if (photo != null) {
+      _uploadFailureImage(itemId, photo);
+    }
+  }
+   // submit inspection to firestore in  DAILYand_ROUTE_INSPECTION  and ROUTE
   Future<void> _submitInspection() async {
+    // Prevent duplicate submissions
     if (_isSubmitting) return;
 
     if (_checklistItems.isEmpty) {
@@ -344,21 +384,127 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       return;
     }
 
+    // Validate that all failed items have a defect description
+    final missingDescriptionIndex = _checklistItems.indexWhere((item) {
+      final status = _itemStatus[item.itemId];
+      if (status != 'Fail') return false;
+      final note = _defectNotes[item.itemId]?.text.trim() ?? '';
+      return note.isEmpty;
+    });
+
+    if (missingDescriptionIndex != -1) {
+      setState(() => _hasAttemptedSubmit = true);
+      final item = _checklistItems[missingDescriptionIndex];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Defect description is required for "${item.title}"',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          (missingDescriptionIndex * 240.0).clamp(
+            0.0,
+            _scrollController.position.maxScrollExtent,
+          ),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
+      return;
+    }
+
+    // Validate that image upload is completed before allowing submission
+    if (_uploadingItemIds.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please wait for image upload to complete before submitting',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // Validate that any attached failure images uploaded successfully
+    final failedUploadItems = _checklistItems.where((item) {
+      final status = _itemStatus[item.itemId];
+      return status == 'Fail' &&
+          _defectPhotos.containsKey(item.itemId) &&
+          !_defectPhotoUrls.containsKey(item.itemId);
+    }).toList();
+
+    if (failedUploadItems.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Some defect images failed to upload. Please retry or remove them before submitting.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final uniqueId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
+      final uniqueId =
+          _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
       final vehiclePlate = _vehiclePlateController.text.trim();
-      final route = widget.driverRouteNumber ?? prefs.getString('route') ?? '';
-      final routeId = widget.userRouteId ??
-          prefs.getString('driverrouteId') ??
-          prefs.getString('routeId') ??
-          '';
-      final region = widget.driverRegion ?? prefs.getString('region') ?? '';
+      String effectiveRoute = (widget.driverRouteNumber != null &&
+              widget.driverRouteNumber!.trim().isNotEmpty &&
+              widget.driverRouteNumber!.trim().toLowerCase() != 'null')
+          ? widget.driverRouteNumber!.trim()
+          : (prefs.getString('route') ??
+                  prefs.getString('routeNumber') ??
+                  prefs.getString('ROUTE') ??
+                  prefs.getString('driverRouteNumber') ??
+                  '')
+              .trim();
+
+      if (effectiveRoute.isEmpty && staffId.isNotEmpty) {
+        try {
+          final sDoc = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .doc(staffId)
+              .get();
+          if (sDoc.exists && sDoc.data() != null) {
+            final sData = sDoc.data()!;
+            if (sData['STAFF_ROUTE'] is List && (sData['STAFF_ROUTE'] as List).isNotEmpty) {
+              effectiveRoute = (sData['STAFF_ROUTE'] as List).first.toString().trim();
+            } else if (sData['STAFF_ROUTE'] != null) {
+              effectiveRoute = sData['STAFF_ROUTE'].toString().trim();
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (effectiveRoute.isNotEmpty) {
+        await prefs.setString('route', effectiveRoute);
+      }
+
+      final routeId = (widget.userRouteId != null &&
+              widget.userRouteId!.trim().isNotEmpty)
+          ? widget.userRouteId!.trim()
+          : (prefs.getString('driverrouteId') ??
+              prefs.getString('routeId') ??
+              prefs.getString('ROUTE_ID') ??
+              '');
+      final region = (widget.driverRegion != null &&
+              widget.driverRegion!.trim().isNotEmpty)
+          ? widget.driverRegion!.trim()
+          : (prefs.getString('region') ??
+              prefs.getString('regionId') ??
+              prefs.getString('staffRegion') ??
+              '');
 
       final nowTimestamp = Timestamp.now();
       final List<FleetCheckItem> checkItems = [];
@@ -366,27 +512,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       for (final item in _checklistItems) {
         final status = _itemStatus[item.itemId] ?? 'Pass';
         final note = _defectNotes[item.itemId]?.text.trim() ?? '';
-        String photoUrl = '';
-
-        if (status == 'Fail' && _defectPhotos.containsKey(item.itemId)) {
-          final xFile = _defectPhotos[item.itemId]!;
-          try {
-            final storageRef = FirebaseStorage.instance
-                .ref()
-                .child('DAILY_ROUTE_INSPECTION')
-                .child(uniqueId)
-                .child('${item.itemId}.jpg');
-
-            final bytes = await xFile.readAsBytes();
-            final uploadTask = await storageRef.putData(
-              bytes,
-              SettableMetadata(contentType: 'image/jpeg'),
-            );
-            photoUrl = await uploadTask.ref.getDownloadURL();
-          } catch (e) {
-            debugPrint("Error uploading photo for item ${item.itemId}: $e");
-          }
-        }
+        // Use previously uploaded image URL directly without uploading again
+        final photoUrl =
+            status == 'Fail' ? (_defectPhotoUrls[item.itemId] ?? '') : '';
 
         checkItems.add(
           FleetCheckItem(
@@ -400,41 +528,176 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         );
       }
 
-      final inspectionModel = DriverInspectionModel(
-        id: uniqueId,
-        route: route,
-        routeId: routeId,
-        region: region,
-        day: _dayOfWeek,
-        status: 'Completed',
-        staffName: driverName,
-        staffId: staffId,
-        vehicleNumber: vehiclePlate,
-        passedCount: _passedCount,
-        failedCount: _failedCount,
-        fleetCheckItems: checkItems,
-        createdAt: nowTimestamp,
-        updatedAt: nowTimestamp,
-        inspectionDate: _todayUaeDate,
-      );
+      // 1. Locate Today's Server Document:
+      // Filter by .where('CREATED_AT', today date) and match by ROUTE (string/int) or ROUTE_ID.
+      DocumentReference? existingDocRef;
+      String? existingDocId;
 
-      final inspectionPayload = inspectionModel.toMap();
+      final now = DateTime.now();
+      final startOfToday = DateTime(now.year, now.month, now.day);
+      final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // 1. Save to DAILY_ROUTE_INSPECTION
-      await FirebaseFirestore.instance
-          .collection('DAILY_ROUTE_INSPECTION')
-          .doc(uniqueId)
-          .set(inspectionPayload);
+      try {
+        final querySnap = await FirebaseFirestore.instance
+            .collection('DAILY_ROUTE_INSPECTION')
+            .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfToday))
+            .get();
 
-      // 2. Update STAFF_DETAILS
-      if (staffId.isNotEmpty) {
+        for (final doc in querySnap.docs) {
+          final data = doc.data();
+          final rawRoute = data['ROUTE'] ?? data['ROUTE_NO'] ?? data['ROUTE_NUMBER'];
+          final docRoute = (rawRoute ?? '').toString().trim();
+          final docRouteId = (data['ROUTE_ID'] ?? data['routeId'] ?? '').toString().trim();
+
+          bool isMatch = false;
+
+          // Match by ROUTE (string or int)
+          if (effectiveRoute.isNotEmpty) {
+            if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
+              isMatch = true;
+            }
+            final routeInt = int.tryParse(effectiveRoute);
+            if (!isMatch && routeInt != null) {
+              if (rawRoute is int && rawRoute == routeInt) {
+                isMatch = true;
+              } else if (int.tryParse(docRoute) == routeInt) {
+                isMatch = true;
+              }
+            }
+          }
+
+          // Match by ROUTE_ID
+          if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
+            if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
+              isMatch = true;
+            }
+          }
+
+          if (isMatch) {
+            existingDocRef = doc.reference;
+            existingDocId = doc.id;
+            break;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
+      }
+
+      // Fallback: If not found by CREATED_AT range, query by ROUTE or ROUTE_ID directly
+      if (existingDocRef == null && effectiveRoute.isNotEmpty) {
+        try {
+          var routeSnap = await FirebaseFirestore.instance
+              .collection('DAILY_ROUTE_INSPECTION')
+              .where('ROUTE', isEqualTo: effectiveRoute)
+              .get();
+
+          if (routeSnap.docs.isEmpty) {
+            final rInt = int.tryParse(effectiveRoute);
+            if (rInt != null) {
+              routeSnap = await FirebaseFirestore.instance
+                  .collection('DAILY_ROUTE_INSPECTION')
+                  .where('ROUTE', isEqualTo: rInt)
+                  .get();
+            }
+          }
+
+          if (routeSnap.docs.isEmpty && routeId.isNotEmpty) {
+            routeSnap = await FirebaseFirestore.instance
+                .collection('DAILY_ROUTE_INSPECTION')
+                .where('ROUTE_ID', isEqualTo: routeId)
+                .get();
+          }
+
+          for (final doc in routeSnap.docs) {
+            final data = doc.data();
+            final createdAt = data['CREATED_AT'];
+            final inspDate = data['INSPECTION_DATE']?.toString().trim();
+            final status = (data['STATUS'] ?? '').toString().trim().toLowerCase();
+
+            bool isToday = false;
+            if (createdAt is Timestamp) {
+              final d = createdAt.toDate();
+              if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
+                  d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
+                isToday = true;
+              }
+            }
+            if (inspDate == _todayUaeDate) {
+              isToday = true;
+            }
+
+            if (isToday || status == 'pending') {
+              existingDocRef = doc.reference;
+              existingDocId = doc.id;
+              break;
+            }
+          }
+        } catch (e) {
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE/ROUTE_ID fallback: $e');
+        }
+      }
+
+      final checkItemsList = checkItems.map((item) => item.toMap()).toList();
+
+      final updateData = {
+        'STATUS': 'Completed',
+        'STAFF_NAME': driverName,
+        'STAFF_ID': staffId,
+        'VEHICLE_NUMBER': vehiclePlate,
+        'PASSED_COUNT': _passedCount,
+        'FAILED_COUNT': _failedCount,
+        'FLEET_CHECK_ITEMS': checkItemsList,
+        'FLEET_CHECKLIST_ITEMS': checkItemsList,
+        'UPDATED_AT': nowTimestamp,
+        'SUBMITTED_TIME': nowTimestamp,
+        'INSPECTION_DATE': _todayUaeDate,
+        'ROUTE': effectiveRoute,
+        if (routeId.isNotEmpty) 'ROUTE_ID': routeId,
+        if (region.isNotEmpty) 'REGION': region,
+        'DAY': _dayOfWeek,
+      };
+
+      if (existingDocRef != null) {
+        debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
+        await existingDocRef.set(updateData, SetOptions(merge: true));
+      } else {
+        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $uniqueId");
         await FirebaseFirestore.instance
-            .collection('STAFF_DETAILS')
-            .doc(staffId)
-            .update({
-          'VEHICLE_INSPECTION': true,
-          'INSPECTION_DATE': _todayUaeDate,
-        });
+            .collection('DAILY_ROUTE_INSPECTION')
+            .doc(uniqueId)
+            .set({
+          ...updateData,
+          'ID': uniqueId,
+          'CREATED_AT': nowTimestamp,
+        }, SetOptions(merge: true));
+      }
+
+      // 2. Update ROUTES
+      if (effectiveRoute.isNotEmpty) {
+        try {
+          var routeSnap = await FirebaseFirestore.instance
+              .collection('ROUTES')
+              .where('ROUTE_NO', isEqualTo: effectiveRoute)
+              .get();
+          if (routeSnap.docs.isEmpty) {
+            final rInt = int.tryParse(effectiveRoute);
+            if (rInt != null) {
+              routeSnap = await FirebaseFirestore.instance
+                  .collection('ROUTES')
+                  .where('ROUTE_NO', isEqualTo: rInt)
+                  .get();
+            }
+          }
+          for (var doc in routeSnap.docs) {
+            await doc.reference.update({
+              'VEHICLE_INSPECTION': true,
+              'INSPECTION_DATE': _todayUaeDate,
+            });
+          }
+        } catch (e) {
+          debugPrint('Error updating ROUTES vehicle inspection: $e');
+        }
       }
 
       // Persist vehicle number locally
@@ -450,12 +713,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       );
 
       if (widget.onSubmit != null) {
-        await widget.onSubmit!(inspectionPayload);
+        await widget.onSubmit!(updateData);
       } else {
         await _navigateToDriverHome();
       }
     } catch (e) {
-      debugPrint("Error submitting inspection: $e");
+      debugPrint("Error submitting inspection to Firestore: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -470,7 +733,11 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
     }
   }
+  
 
+  //1. userAuthorizedForDriver() – Authenticates driver, loads required data, and navigates to Driver Home.
+  // 2. pushAndRemoveUntil() – Clears navigation history and prevents going back to Inspection Screen.
+  // 3. Firestore .doc().set() – Saves inspection data with a unique ID to prevent duplicates.
   Future<void> _navigateToDriverHome() async {
     final prefs = await SharedPreferences.getInstance();
     final driverId = widget.driverId ?? prefs.getString('userId') ?? '';
@@ -529,37 +796,112 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     );
   }
 
+
+  // appbar  logout  button callback to salesman app 
+  void _onLogoutPressed() async {
+    if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final smPhone = prefs.getString('SM_phoneNumber');
+
+    if (smPhone != null && smPhone.isNotEmpty) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return Center(
+            child: Image.asset(
+              'assets/loading-ezgif.com-gif-to-webp-converter.webp',
+            ),
+          );
+        },
+      );
+
+      try {
+        final salesManAuthPro =
+            Provider.of<AuthProviderForSalesMan>(context, listen: false);
+        await salesManAuthPro.userAuthorizedForSalesMan(smPhone, context);
+      } catch (e) {
+        debugPrint("Error returning to salesman: $e");
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
+      }
+      return;
+    }
+
+    if (!mounted) return;
+    final driverAuthPro =
+        Provider.of<AuthProviderForDriver>(context, listen: false);
+
+    driverAuthPro.logOutAlert(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffF8FAFC),
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        backgroundColor: whiteFFFF,
-        elevation: 0,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leading: _currentStep == 1
-            ? IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: black1111,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _currentStep = 0),
-              )
-            : null,
-        title: Text(
-          _currentStep == 0
-              ? 'Daily Vehicle Inspection'
-              : 'Pre-Trip Checklist',
-          style: GoogleFonts.poppins(
-            fontSize: font16,
-            fontWeight: wt600,
-            color: black1111,
+    return PopScope(
+      canPop: !_isFromSalesman && _currentStep == 0,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        if (_currentStep == 1) {
+          setState(() => _currentStep = 0);
+          return;
+        }
+        if (_isFromSalesman) {
+          _onLogoutPressed();
+          return;
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xffF8FAFC),
+        appBar: AppBar(
+          scrolledUnderElevation: 0,
+          backgroundColor: whiteFFFF,
+          elevation: 0,
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leading: _currentStep == 1
+              ? IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: black1111,
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _currentStep = 0),
+                )
+              : (_isFromSalesman
+                  ? IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: black1111,
+                        size: 20,
+                      ),
+                      onPressed: _onLogoutPressed,
+                    )
+                  : null),
+          title: Text(
+            _currentStep == 0
+                ? 'Daily Vehicle Inspection'
+                : 'Pre-Trip Checklist',
+            style: GoogleFonts.poppins(
+              fontSize: font16,
+              fontWeight: wt600,
+              color: black1111,
+            ),
           ),
+          actions: [
+            IconButton(
+              tooltip: _isFromSalesman ? 'Back to Salesman' : 'Logout',
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: black1111,
+                size: 22,
+              ),
+              onPressed: _onLogoutPressed,
+            ),
+          ],
         ),
-      ),
       body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
       bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
           ? InspectionSummaryBarWidget(
@@ -567,9 +909,11 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
               passedCount: _passedCount,
               failedCount: _failedCount,
               isSubmitting: _isSubmitting,
+              isUploading: _uploadingItemIds.isNotEmpty,
               onSubmit: _submitInspection,
             )
           : null,
+      ),
     );
   }
 
@@ -671,6 +1015,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     }
 
     return ListView.builder(
+      controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: _checklistItems.length,
       itemBuilder: (context, index) {
@@ -679,6 +1024,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           item.itemId,
           () => TextEditingController(),
         );
+
+        final isFail = _itemStatus[item.itemId] == 'Fail';
+        final noteText = _defectNotes[item.itemId]?.text.trim() ?? '';
+        final noteError = (_hasAttemptedSubmit && isFail && noteText.isEmpty)
+            ? 'Defect description is required'
+            : null;
 
         return ChecklistItemCardWidget(
           item: item,
@@ -690,13 +1041,26 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
             });
           },
           defectNoteController: _defectNotes[item.itemId]!,
+          noteError: noteError,
+          onNoteChanged: (val) {
+            if (_hasAttemptedSubmit) {
+              setState(() {});
+            }
+          },
           defectPhoto: _defectPhotos[item.itemId],
+          isUploadingPhoto: _uploadingItemIds.contains(item.itemId),
+          isPhotoUploaded: _defectPhotoUrls.containsKey(item.itemId),
+          uploadError: _uploadErrors[item.itemId],
           onAddPhoto: () => _pickDefectPhoto(item.itemId),
           onRemovePhoto: () {
             setState(() {
               _defectPhotos.remove(item.itemId);
+              _defectPhotoUrls.remove(item.itemId);
+              _uploadingItemIds.remove(item.itemId);
+              _uploadErrors.remove(item.itemId);
             });
           },
+          onRetryPhoto: () => _retryPhotoUpload(item.itemId),
           onViewPhoto: (photoUrl) {
             ImagePreviewDialog.show(context, photoUrl);
           },

@@ -128,7 +128,7 @@ class _SplashScreenState extends State<SplashScreenForGM> {
 
     authProvider.fixedOtpChecking();
 
-    final phoneNumber = prefs.getString("phoneNumber");
+     final phoneNumber = prefs.getString("phoneNumber");
 
     if (phoneNumber != null) {
       FirestoreLogger.I.setGlobalContext(

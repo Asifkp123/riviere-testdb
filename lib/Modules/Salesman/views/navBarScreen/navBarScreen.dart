@@ -447,7 +447,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             );
                           },
                         );
-
+                        //this salesman to driver 
                         try {
                           String? phoneNumber =
                               await salesManPro.fetchActiveDriverNumber(
@@ -458,7 +458,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             await salesManPro.switchToDriver();
 
                             // Close loader dialog before navigation
-                            if (context.mounted) Navigator.of(context).pop();
+                            // if (context.mounted) Navigator.of(context).pop();
 
                             if (context.mounted) {
                               if (staffId != null && staffId.isNotEmpty) {
@@ -468,7 +468,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                                 );
                               } else {
                                 await driverAuthPro.userAuthorizedForDriver(
-                                    phoneNumber, 'SALESMAN', context);
+                                    phoneNumber, 'DRIVER', context);
                               }
                             }
                           } else {

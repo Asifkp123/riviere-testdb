@@ -10,6 +10,7 @@ class InspectionSummaryBarWidget extends StatelessWidget {
   final int passedCount;
   final int failedCount;
   final bool isSubmitting;
+  final bool isUploading;
   final VoidCallback onSubmit;
 
   const InspectionSummaryBarWidget({
@@ -18,6 +19,7 @@ class InspectionSummaryBarWidget extends StatelessWidget {
     required this.passedCount,
     required this.failedCount,
     required this.isSubmitting,
+    this.isUploading = false,
     required this.onSubmit,
   });
 
@@ -103,7 +105,9 @@ class InspectionSummaryBarWidget extends StatelessWidget {
               SizedBox(
                 height: 44,
                 child: ElevatedButton(
-                  onPressed: isSubmitting || !isAllAnswered ? null : onSubmit,
+                  onPressed: isSubmitting || isUploading || !isAllAnswered
+                      ? null
+                      : onSubmit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: blue4E9E,
                     disabledBackgroundColor: const Color(0xff94A3B8),
@@ -127,14 +131,16 @@ class InspectionSummaryBarWidget extends StatelessWidget {
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.check_rounded,
+                            Icon(
+                              isUploading
+                                  ? Icons.cloud_upload_outlined
+                                  : Icons.check_rounded,
                               size: 18,
                               color: whiteFFFF,
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Submit',
+                              isUploading ? 'Uploading...' : 'Submit',
                               style: GoogleFonts.poppins(
                                 fontSize: font14,
                                 fontWeight: wt600,

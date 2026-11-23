@@ -3461,6 +3461,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
     }
   }
 
+  final Map<String, Map<String, dynamic>> _dashBoardCountCache = {};
+
+  bool hasCachedDashBoardCount(String regionId) {
+    return _dashBoardCountCache.containsKey(regionId);
+  }
+
   Future<void> getDashBoardCountRegionWise({String? regionId}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDashBoardCountRegionWise',
@@ -3480,6 +3486,18 @@ class BranchManagerSalesProvider extends ChangeNotifier {
         return;
       }
 
+      // Instant cache hit restoration: 0ms UI delay
+      if (_dashBoardCountCache.containsKey(regionID)) {
+        final cached = _dashBoardCountCache[regionID]!;
+        branchRouteHomeDashBordMap['NEW CUSTOMER'] = cached['NEW CUSTOMER'] ?? 0;
+        branchRouteHomeDashBordMap['ENQUIRIES'] = cached['ENQUIRIES'] ?? 0;
+        branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = cached['SERVICE AGREEMENTS'] ?? 0;
+        branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = cached['SHORTAGE_OR_EXCESS'] ?? 0;
+        branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = cached['TOTAL SALES AMOUNT'] ?? 0.0;
+        notifyListeners();
+        return;
+      }
+
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
@@ -3496,6 +3514,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .count()
           .get();
 
       final enquiryFuture = db
@@ -3505,6 +3524,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
           .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay2)
           .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay2)
+          .count()
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -3512,6 +3532,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .where('REGION_ID', isEqualTo: regionID)
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .count()
           .get();
 
       final shortageExcessFuture = db
@@ -3521,7 +3542,9 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
-          .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
+          .where('TYPE', whereIn: ['Shortage', 'Excess'])
+          .count()
+          .get();
 
       final billsBaseQuery = db
           .collection('BILLS')
@@ -3536,76 +3559,57 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
-      final billAggregations = await Future.wait([
-        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
-        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
-        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
-        couponBillsQuery.aggregate(sum('COUPON_COUNT')).get(),
-        couponBillsQuery.aggregate(sum('COUPON_LEAF_PRICE')).get(),
-      ]);
-
-      session.trackRead('BILLS', 'query', 1);
-      session.trackRead('BILLS', 'query', 1);
-      session.trackRead('BILLS', 'query', 1);
-      session.trackRead('BILLS', 'query', 1);
-      session.trackRead('BILLS', 'query', 1);
-
-      final totalSalesAmount =
-          billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
-      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
-      final totalDepositAmount =
-          billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-      final totalCouponCount =
-          billAggregations[3].getSum('COUPON_COUNT') ?? 0.0;
-      final totalCouponPrice =
-          billAggregations[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
-      final couponSaleAmount = totalCouponCount * totalCouponPrice;
-      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
-      final finalTotalSales =
-          totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
-      print("═══════════════════════════════════════════════");
-
-      // print("📊 TOTAL_SALES_AMOUNT (Products): $totalSalesAmount AED");
-      // print("📊 COUPON_COUNT: $totalCouponCount");
-      // print("📊 COUPON_LEAF_PRICE (Total): $totalCouponPrice AED");
-      // print("📊 COUPON_SALE_AMOUNT: $couponSaleAmount AED");
-      // print("📊 TOTAL_SALES_WITH_COUPON: $totalSalesWithCoupon AED");
-      // print("📊 LOST_AMOUNT: $totalLostAmount AED");
-      // print("📊 DEPOSIT_TOTAL: $totalDepositAmount AED");
-      // print("✅ FINAL_TOTAL_SALES: $finalTotalSales AED");
-      // print("═══════════════════════════════════════════════");
-      final results = await Future.wait([
+      final allResults = await Future.wait([
         newCustomerFuture,
         enquiryFuture,
         serviceAgreementFuture,
         shortageExcessFuture,
+        billsBaseQuery.aggregate(
+          sum('TOTAL_SALES_AMOUNT'),
+          sum('LOST_AMOUNT'),
+          sum('DEPOSIT_TOTAL'),
+        ).get(),
+        couponBillsQuery.aggregate(
+          sum('COUPON_COUNT'),
+          sum('COUPON_LEAF_PRICE'),
+        ).get(),
       ]);
-      print("📊 DASHBOARD QUERY RESULTS");
-      print("═══════════════════════════════════════════════");
 
-      print(
-        "👤 NEW CUSTOMER COUNT = ${results[0].docs.length}",
-      );
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
 
+      final billAgg0 = allResults[4] as AggregateQuerySnapshot;
+      final billAgg1 = allResults[5] as AggregateQuerySnapshot;
 
-      print(
-        "📩 ENQUIRY COUNT = ${results[1].docs.length}",
-      );
+      final totalSalesAmount = billAgg0.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAgg0.getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount = billAgg0.getSum('DEPOSIT_TOTAL') ?? 0.0;
+      final totalCouponCount = billAgg1.getSum('COUPON_COUNT') ?? 0.0;
+      final totalCouponPrice = billAgg1.getSum('COUPON_LEAF_PRICE') ?? 0.0;
+      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+      final finalTotalSales =
+          totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
 
-      print(
-        "📄 SERVICE AGREEMENT COUNT = ${results[2].docs.length}",
-      );
+      final newCustomerCount = (allResults[0] as AggregateQuerySnapshot).count ?? 0;
+      final enquiryCount = (allResults[1] as AggregateQuerySnapshot).count ?? 0;
+      final serviceAgreementCount = (allResults[2] as AggregateQuerySnapshot).count ?? 0;
+      final shortageExcessCount = (allResults[3] as AggregateQuerySnapshot).count ?? 0;
 
-      print(
-        "⚠️ SHORTAGE / EXCESS COUNT = ${results[3].docs.length}",
-      );
-
-      // ✅ Assign to your dashboard map
-      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
-      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
-      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
-      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      // Assign to dashboard map
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = newCustomerCount;
+      branchRouteHomeDashBordMap['ENQUIRIES'] = enquiryCount;
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = serviceAgreementCount;
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = shortageExcessCount;
       branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
+
+      _dashBoardCountCache[regionID] = {
+        'NEW CUSTOMER': newCustomerCount,
+        'ENQUIRIES': enquiryCount,
+        'SERVICE AGREEMENTS': serviceAgreementCount,
+        'SHORTAGE_OR_EXCESS': shortageExcessCount,
+        'TOTAL SALES AMOUNT': finalTotalSales,
+      };
 
       notifyListeners();
     } catch (e) {
