@@ -116,7 +116,8 @@ class _FleetManagerHomeScreenState
       return FleetManagerRouteDetailsView(
         route: _selectedRoute!,
         onlyFailedItems:
-            _selectedStatusTab.trim().toLowerCase() == "failed inspections",
+            _selectedStatusTab.trim().toLowerCase() == "failed inspections" ||
+            _selectedStatusTab.trim().toLowerCase() == "fixed inspections",
         onBack: () {
           setState(() {
             _selectedRoute = null;
@@ -146,11 +147,18 @@ class _FleetManagerHomeScreenState
         .toSet()
         .toList();
 
-    // Map fetched DAILY_ROUTE_INSPECTION records to RouteChecklistItem
+    // Map fetched DAILY_ROUTE_INSPECTION records to RouteChecklistItem with deduplication
     final inspections = dashboardProvider.allInspections;
-    final allRouteItems = inspections.asMap().entries.map((entry) {
-      return entry.value.toRouteChecklistItem(entry.key + 1);
-    }).toList();
+    final seenIds = <String>{};
+    final allRouteItems = <RouteChecklistItem>[];
+    for (int i = 0; i < inspections.length; i++) {
+      final item = inspections[i].toRouteChecklistItem(i + 1);
+      final idKey = item.id?.trim() ?? '';
+      if (idKey.isNotEmpty) {
+        if (!seenIds.add(idKey)) continue;
+      }
+      allRouteItems.add(item);
+    }
 
     // 1. Search filter
     final query = _searchController.text.trim().toLowerCase();
@@ -174,6 +182,13 @@ class _FleetManagerHomeScreenState
         .length;
     final int failedCount =
         searchFilteredItems.where((e) => e.failedCount > 0).length;
+    final int fixedCount = searchFilteredItems
+        .where((e) =>
+            e.fixedCount > 0 ||
+            (e.inspectionItems != null &&
+                e.inspectionItems!.any((i) => i.isFixed)) ||
+            e.status.trim().toLowerCase() == "fixed")
+        .length;
     final int extraCommentsCount = searchFilteredItems
         .where((e) =>
             e.driverNote != null &&
@@ -194,6 +209,14 @@ class _FleetManagerHomeScreenState
     } else if (_selectedStatusTab == "Failed Inspections") {
       allFilteredItems =
           searchFilteredItems.where((e) => e.failedCount > 0).toList();
+    } else if (_selectedStatusTab == "Fixed Inspections") {
+      allFilteredItems = searchFilteredItems
+          .where((e) =>
+              e.fixedCount > 0 ||
+              (e.inspectionItems != null &&
+                  e.inspectionItems!.any((i) => i.isFixed)) ||
+              e.status.trim().toLowerCase() == "fixed")
+          .toList();
     } else if (_selectedStatusTab == "Extra Comments") {
       allFilteredItems = searchFilteredItems
           .where((e) =>
@@ -215,12 +238,14 @@ class _FleetManagerHomeScreenState
     }
 
     final int startIndex = (currentPage - 1) * rowsPerPage;
-    final displayedItems = allFilteredItems.isNotEmpty
-        ? allFilteredItems
-            .skip(startIndex)
-            .take(rowsPerPage)
-            .toList()
+    final rawPageItems = allFilteredItems.isNotEmpty
+        ? allFilteredItems.skip(startIndex).take(rowsPerPage).toList()
         : <RouteChecklistItem>[];
+    final displayedItems = rawPageItems
+        .asMap()
+        .entries
+        .map((entry) => entry.value.copyWith(slNo: startIndex + entry.key + 1))
+        .toList();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -390,6 +415,7 @@ class _FleetManagerHomeScreenState
                     pendingCount: pendingCount,
                     completedCount: completedCount,
                     failedCount: failedCount,
+                    fixedCount: fixedCount,
                     extraCommentsCount: extraCommentsCount,
                     onRefresh: _handleRefresh,
                     isRefreshing: dashboardProvider.isRefreshing,
@@ -432,7 +458,9 @@ class _FleetManagerHomeScreenState
                       totalPages: totalPages,
                       showPagination: false,
                       showPassColumn: _selectedStatusTab.trim().toLowerCase() !=
-                          "failed inspections",
+                              "failed inspections" &&
+                          _selectedStatusTab.trim().toLowerCase() !=
+                              "fixed inspections",
                       onPageChanged: (page) {
                         setState(() {
                           currentPage = page;

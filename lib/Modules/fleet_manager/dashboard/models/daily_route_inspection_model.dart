@@ -22,6 +22,7 @@ class DailyRouteInspectionModel {
   final String status; // 'Pending', 'Completed'
   final int passedCount;
   final int failedCount;
+  final int fixedCount;
   final List<DailyFleetCheckItem> fleetCheckItems;
   final Timestamp? submittedTime;
   final String driverNote;
@@ -41,6 +42,7 @@ class DailyRouteInspectionModel {
     this.status = 'Pending',
     this.passedCount = 0,
     this.failedCount = 0,
+    this.fixedCount = 0,
     this.fleetCheckItems = const [],
     this.submittedTime,
     this.driverNote = '',
@@ -62,6 +64,7 @@ class DailyRouteInspectionModel {
       'STATUS': status,
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
+      if (fixedCount > 0) 'FIXED_COUNT': fixedCount,
       'FLEET_CHECK_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
@@ -149,6 +152,9 @@ class DailyRouteInspectionModel {
       failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ??
           int.tryParse(map['FAILED_COUNT']?.toString().trim() ?? '') ??
           0,
+      fixedCount: (map['FIXED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['FIXED_COUNT']?.toString().trim() ?? '') ??
+          items.where((c) => c.isFixed).length,
       fleetCheckItems: items,
       submittedTime: parsedSubmittedTime,
       driverNote: parsedDriverNote,
@@ -207,6 +213,9 @@ class DailyRouteInspectionModel {
 
     final int effectivePassed = passedCount;
     final int effectiveFailed = failedCount;
+    final int effectiveFixed = fixedCount > 0
+        ? fixedCount
+        : mappedInspections.where((i) => i.isFixed).length;
 
     String effectiveSubmittedTime = '-';
     final rawSubmitted = submittedTime ?? createdAt;
@@ -233,6 +242,7 @@ class DailyRouteInspectionModel {
       id: id,
       passedCount: effectivePassed,
       failedCount: effectiveFailed,
+      fixedCount: effectiveFixed,
       rawDate: createdAt?.toDate(),
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
       submittedTime: effectiveSubmittedTime,

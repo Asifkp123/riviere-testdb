@@ -82,6 +82,7 @@ class RouteChecklistItem {
   final String? id;
   final int passedCount;
   final int failedCount;
+  final int fixedCount;
   final DateTime? rawDate;
   final List<RouteInspectionItem>? inspectionItems;
   final String? submittedTime;
@@ -99,11 +100,55 @@ class RouteChecklistItem {
     this.id,
     this.passedCount = 0,
     this.failedCount = 0,
+    this.fixedCount = 0,
     this.rawDate,
     this.inspectionItems,
     this.submittedTime,
     this.driverNote,
   });
+
+  bool get isFixed =>
+      fixedCount > 0 ||
+      (inspectionItems != null && inspectionItems!.any((i) => i.isFixed)) ||
+      status.trim().toLowerCase() == "fixed";
+
+  RouteChecklistItem copyWith({
+    int? slNo,
+    String? routeNo,
+    String? day,
+    String? date,
+    String? status,
+    String? vehicle,
+    String? staff,
+    String? region,
+    String? id,
+    int? passedCount,
+    int? failedCount,
+    int? fixedCount,
+    DateTime? rawDate,
+    List<RouteInspectionItem>? inspectionItems,
+    String? submittedTime,
+    String? driverNote,
+  }) {
+    return RouteChecklistItem(
+      slNo: slNo ?? this.slNo,
+      routeNo: routeNo ?? this.routeNo,
+      day: day ?? this.day,
+      date: date ?? this.date,
+      status: status ?? this.status,
+      vehicle: vehicle ?? this.vehicle,
+      staff: staff ?? this.staff,
+      region: region ?? this.region,
+      id: id ?? this.id,
+      passedCount: passedCount ?? this.passedCount,
+      failedCount: failedCount ?? this.failedCount,
+      fixedCount: fixedCount ?? this.fixedCount,
+      rawDate: rawDate ?? this.rawDate,
+      inspectionItems: inspectionItems ?? this.inspectionItems,
+      submittedTime: submittedTime ?? this.submittedTime,
+      driverNote: driverNote ?? this.driverNote,
+    );
+  }
 }
 
 /// Table widget displaying all routes and their checklist statuses with pagination controls.
