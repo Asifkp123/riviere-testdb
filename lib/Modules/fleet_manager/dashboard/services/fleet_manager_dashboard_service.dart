@@ -294,7 +294,7 @@ Future<int> fetchTotalDrivers(
     }
 
     final rawChecklist =
-        docData['FLEET_CHECKLIST_ITEMS'] ?? docData['FLEET_CHECK_ITEMS'];
+        docData['FLEET_CHECKLIST_ITEMS'] ?? docData['FLEET_CHECKLIST_ITEMS'];
     final updatedChecklist = updateItemsArray(rawChecklist);
 
     if (!updatedInChecklist) {
@@ -304,8 +304,8 @@ Future<int> fetchTotalDrivers(
 
     final Map<String, dynamic> updatePayload = {
       'FLEET_CHECKLIST_ITEMS': updatedChecklist,
-      if (docData.containsKey('FLEET_CHECK_ITEMS'))
-        'FLEET_CHECK_ITEMS': updateItemsArray(docData['FLEET_CHECK_ITEMS']),
+      if (docData.containsKey('FLEET_CHECKLIST_ITEMS'))
+        'FLEET_CHECKLIST_ITEMS': updateItemsArray(docData['FLEET_CHECKLIST_ITEMS']),
       'UPDATED_AT': FieldValue.serverTimestamp(),
     };
 

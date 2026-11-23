@@ -65,7 +65,7 @@ class DailyRouteInspectionModel {
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
       if (fixedCount > 0) 'FIXED_COUNT': fixedCount,
-      'FLEET_CHECK_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
+      'FLEET_CHECKLIST_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
     };
@@ -80,7 +80,7 @@ class DailyRouteInspectionModel {
     }
 
     final rawItems =
-        map['FLEET_CHECK_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
+        map['FLEET_CHECKLIST_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
     final List<DailyFleetCheckItem> items = [];
     if (rawItems is List) {
       for (final item in rawItems) {

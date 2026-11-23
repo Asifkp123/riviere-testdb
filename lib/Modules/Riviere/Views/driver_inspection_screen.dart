@@ -647,7 +647,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'VEHICLE_NUMBER': vehiclePlate,
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
-        'FLEET_CHECK_ITEMS': checkItemsList,
+        'FLEET_CHECKLIST_ITEMS': checkItemsList,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
