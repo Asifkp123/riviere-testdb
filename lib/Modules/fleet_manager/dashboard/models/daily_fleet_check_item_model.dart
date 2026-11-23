@@ -9,6 +9,8 @@ class DailyFleetCheckItem {
   final List<String> photos;
   final Timestamp? submittedTime;
   final String driverNote;
+  final bool isFixed;
+  final String fixedRemark;
 
   DailyFleetCheckItem({
     required this.itemId,
@@ -18,6 +20,8 @@ class DailyFleetCheckItem {
     this.photos = const [],
     this.submittedTime,
     this.driverNote = '',
+    this.isFixed = false,
+    this.fixedRemark = '',
   });
 
   List<String> get effectivePhotos {
@@ -35,6 +39,8 @@ class DailyFleetCheckItem {
       'PHOTOS': photos,
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       'DRIVER_NOTE': driverNote,
+      if (isFixed) 'IS_FIXED': isFixed,
+      if (fixedRemark.isNotEmpty) 'FIXED_REMARK': fixedRemark,
     };
   }
 
@@ -61,6 +67,10 @@ class DailyFleetCheckItem {
       parsedPhotos.add(rawPhoto.toString().trim());
     }
 
+    final bool parsedIsFixed = map['IS_FIXED'] == true || map['is_fixed'] == true;
+    final String parsedFixedRemark =
+        map['FIXED_REMARK']?.toString() ?? map['fixed_remark']?.toString() ?? '';
+
     return DailyFleetCheckItem(
       itemId: map['ITEM_ID']?.toString() ?? '',
       title: map['TITLE']?.toString() ?? '',
@@ -69,6 +79,8 @@ class DailyFleetCheckItem {
       photos: parsedPhotos,
       submittedTime: parsedTime,
       driverNote: map['DRIVER_NOTE']?.toString() ?? '',
+      isFixed: parsedIsFixed,
+      fixedRemark: parsedFixedRemark,
     );
   }
 }

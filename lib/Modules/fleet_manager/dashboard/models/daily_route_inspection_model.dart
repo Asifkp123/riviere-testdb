@@ -143,8 +143,12 @@ class DailyRouteInspectionModel {
       status: map['STATUS']?.toString().trim().isNotEmpty == true
           ? map['STATUS'].toString().trim()
           : 'Pending',
-      passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ?? 0,
-      failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ?? 0,
+      passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['PASSED_COUNT']?.toString().trim() ?? '') ??
+          0,
+      failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['FAILED_COUNT']?.toString().trim() ?? '') ??
+          0,
       fleetCheckItems: items,
       submittedTime: parsedSubmittedTime,
       driverNote: parsedDriverNote,
@@ -186,6 +190,7 @@ class DailyRouteInspectionModel {
 
       return RouteInspectionItem(
         number: index,
+        itemId: check.itemId,
         title: check.title.isNotEmpty ? check.title : 'Checklist Item $index',
         note: noteText,
         time: timeStr,
@@ -195,19 +200,13 @@ class DailyRouteInspectionModel {
             ? check.photo
             : (effectivePhotoList.isNotEmpty ? effectivePhotoList.first : null),
         photos: effectivePhotoList,
+        isFixed: check.isFixed,
+        fixedRemark: check.fixedRemark,
       );
     }).toList();
 
-    int effectivePassed = passedCount;
-    int effectiveFailed = failedCount;
-    if (effectivePassed == 0 && effectiveFailed == 0 && fleetCheckItems.isNotEmpty) {
-      effectivePassed = fleetCheckItems
-          .where((c) => c.status.trim().toLowerCase() == 'pass')
-          .length;
-      effectiveFailed = fleetCheckItems
-          .where((c) => c.status.trim().toLowerCase() == 'fail')
-          .length;
-    }
+    final int effectivePassed = passedCount;
+    final int effectiveFailed = failedCount;
 
     String effectiveSubmittedTime = '-';
     final rawSubmitted = submittedTime ?? createdAt;

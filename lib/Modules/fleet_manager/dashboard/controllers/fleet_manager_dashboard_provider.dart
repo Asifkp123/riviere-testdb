@@ -196,4 +196,33 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           .toList();
     }
   }
+
+  /// Marks a failed inspection checklist item as fixed in Firestore via the service,
+  /// and automatically synchronizes the daily route inspections in the dashboard.
+  Future<bool> markInspectionItemFixed({
+    required String docId,
+    String? itemId,
+    required String title,
+    int number = 0,
+    required String remark,
+  }) async {
+    try {
+      final success = await _service.updateInspectionItemFixedStatus(
+        docId: docId,
+        itemId: itemId,
+        title: title,
+        number: number,
+        remark: remark,
+      );
+
+      if (success) {
+        // Refresh daily inspections in background so KPI cards and table stay in sync
+        fetchDailyInspections();
+      }
+      return success;
+    } catch (e) {
+      debugPrint("Error marking inspection item as fixed in provider: $e");
+      rethrow;
+    }
+  }
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'fleet_manager_route_table.dart';
 import 'fleet_manager_responsive_helper.dart';
 
@@ -27,11 +29,13 @@ class FleetManagerRouteDetailsView extends StatefulWidget {
 class _FleetManagerRouteDetailsViewState
     extends State<FleetManagerRouteDetailsView> {
   late bool _filterFailedOnly;
+  late List<RouteInspectionItem> _currentInspections;
 
   @override
   void initState() {
     super.initState();
     _filterFailedOnly = widget.onlyFailedItems;
+    _currentInspections = List.from(widget.route.inspectionItems ?? []);
   }
 
   @override
@@ -40,6 +44,277 @@ class _FleetManagerRouteDetailsViewState
     if (oldWidget.onlyFailedItems != widget.onlyFailedItems) {
       _filterFailedOnly = widget.onlyFailedItems;
     }
+    if (oldWidget.route != widget.route) {
+      _currentInspections = List.from(widget.route.inspectionItems ?? []);
+    }
+  }
+
+  Future<bool> _handleMarkFixed(RouteInspectionItem item, String remark) async {
+    final trimmedRemark = remark.trim();
+
+    final docId = widget.route.id?.trim();
+    if (docId == null || docId.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Error: Document ID not found for this route inspection."),
+            backgroundColor: Color(0xFFDC2626),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      return false;
+    }
+
+    try {
+      final success = await context
+          .read<FleetManagerDashboardProvider>()
+          .markInspectionItemFixed(
+            docId: docId,
+            itemId: item.itemId,
+            title: item.title,
+            number: item.number,
+            remark: trimmedRemark,
+          );
+
+      if (success) {
+        final currentIdx =
+            _currentInspections.indexWhere((i) => i.number == item.number);
+        if (currentIdx != -1) {
+          setState(() {
+            _currentInspections[currentIdx] = item.copyWith(
+              isFixed: true,
+              fixedRemark: trimmedRemark,
+            );
+          });
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Checklist item marked as Fixed successfully."),
+              backgroundColor: Color(0xFF10B981),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint("Error updating fixed status: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to update item: $e"),
+            backgroundColor: const Color(0xFFDC2626),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  void _showFixedDialog(RouteInspectionItem item) {
+    final TextEditingController remarkController = TextEditingController();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Container(
+                width: 440,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header with Icon, Title and Close Button
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEBF5FF),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.build_circle_rounded,
+                            color: Color(0xFF0077D7),
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Mark Item as Fixed",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF111827),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(dialogCtx).pop(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                          splashRadius: 20,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const SizedBox(height: 16),
+
+                    // Remark Label
+                    const Text(
+                      "FIXED_REMARK",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF374151),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Remark TextField
+                    TextField(
+                      controller: remarkController,
+                      maxLines: 3,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF111827),
+                      ),
+                      decoration: InputDecoration(
+                        hintText: "Enter fixed remark (optional)...",
+                        hintStyle: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        contentPadding: const EdgeInsets.all(12),
+                        filled: true,
+                        fillColor: const Color(0xFFF9FAFB),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFF0077D7)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+
+                    // Action buttons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: isSaving ? null : () => Navigator.of(dialogCtx).pop(),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          ),
+                          child: const Text(
+                            "Cancel",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF6B7280),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: isSaving
+                              ? null
+                              : () async {
+                                  setDialogState(() => isSaving = true);
+                                  final success = await _handleMarkFixed(
+                                    item,
+                                    remarkController.text,
+                                  );
+                                  if (dialogCtx.mounted) {
+                                    if (success) {
+                                      Navigator.of(dialogCtx).pop();
+                                    } else {
+                                      setDialogState(() => isSaving = false);
+                                    }
+                                  }
+                                },
+                          icon: isSaving
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : const Icon(Icons.check_rounded, size: 16),
+                          label: Text(
+                            isSaving ? "Saving..." : "Fixed",
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0077D7),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -49,10 +324,9 @@ class _FleetManagerRouteDetailsViewState
     final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
     final topPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-    final List<RouteInspectionItem> allInspections =
-        widget.route.inspectionItems ?? [];
+    final List<RouteInspectionItem> allInspections = _currentInspections;
     final List<RouteInspectionItem> failedInspections =
-        allInspections.where((item) => !item.isPass).toList();
+        allInspections.where((item) => !item.isPass || item.isFixed).toList();
     final List<RouteInspectionItem> inspections =
         _filterFailedOnly ? failedInspections : allInspections;
 
@@ -492,7 +766,7 @@ class _FleetManagerRouteDetailsViewState
                         ],
                       ),
                     ),
-                    
+                   
                   ],
                 ),
 
@@ -617,6 +891,32 @@ class _FleetManagerRouteDetailsViewState
                                       ),
                                     ),
                                   ],
+                                  if (item.fixedRemark != null &&
+                                      item.fixedRemark!.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          const TextSpan(
+                                            text: "Remark : ",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF166534),
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: item.fixedRemark!,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Color(0xFF15803D),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -626,11 +926,23 @@ class _FleetManagerRouteDetailsViewState
                         Padding(
                           padding: const EdgeInsets.only(left: 38),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildPassFailBadge(item.isPass),
-                              if (!item.isPass && item.effectivePhotos.isNotEmpty)
-                                _buildImageList(context, item.effectivePhotos),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildPassFailBadge(item.isPass),
+                                  if (!item.isPass && !item.isFixed) ...[
+                                    const SizedBox(width: 8),
+                                    _buildFixedButton(item),
+                                  ],
+                                ],
+                              ),
+                              if (!item.isPass &&
+                                  item.effectivePhotos.isNotEmpty)
+                                _buildImageList(
+                                    context, item.effectivePhotos),
                             ],
                           ),
                         ),
@@ -681,6 +993,32 @@ class _FleetManagerRouteDetailsViewState
                                 ),
                               ),
                             ],
+                            if (item.fixedRemark != null &&
+                                item.fixedRemark!.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    const TextSpan(
+                                      text: "Remark : ",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF166534),
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: item.fixedRemark!,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color(0xFF15803D),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -689,6 +1027,12 @@ class _FleetManagerRouteDetailsViewState
 
                       // Right Badge (Pass / Fail)
                       _buildPassFailBadge(item.isPass),
+
+                      // Fixed Button (only show if Fail and not yet fixed)
+                      if (!item.isPass && !item.isFixed) ...[
+                        const SizedBox(width: 10),
+                        _buildFixedButton(item),
+                      ],
 
                       // Photo Evidence Thumbnail List (only shown for Fail items with photos)
                       if (!item.isPass && item.effectivePhotos.isNotEmpty) ...[
@@ -893,6 +1237,46 @@ class _FleetManagerRouteDetailsViewState
     );
   }
 
+  Widget _buildFixedButton(RouteInspectionItem item) {
+    return InkWell(
+      onTap: () => _showFixedDialog(item),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0077D7),
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0077D7).withValues(alpha: 0.2),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.build_rounded,
+              size: 11,
+              color: Colors.white,
+            ),
+            SizedBox(width: 4),
+            Text(
+              "Fixed",
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildImageList(BuildContext context, List<String> photos) {
     if (photos.isEmpty) return const SizedBox.shrink();
 
@@ -1080,24 +1464,38 @@ class _FleetManagerRouteDetailsViewState
     );
   }
 
+  bool get _isRouteFixed {
+    final failedItems = _currentInspections.where((i) => !i.isPass).toList();
+    if (failedItems.isNotEmpty && failedItems.every((i) => i.isFixed)) {
+      return true;
+    }
+    return widget.route.status.toLowerCase() == "fixed";
+  }
+
   Widget _buildRouteStatusBadge(String status) {
+    final isFixed = _isRouteFixed;
     final isCompleted = status.toLowerCase() == "completed";
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: isCompleted
-            ? const Color(0xFFDCFCE7)
-            : const Color(0xFFFEF3C7),
+        color: isFixed
+            ? const Color(0xFFDEF7EC)
+            : (isCompleted
+                ? const Color(0xFFDCFCE7)
+                : const Color(0xFFFEF3C7)),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
-        "• $status",
+        isFixed ? "• Fixed" : "• $status",
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: isCompleted
+          color: isFixed
               ? const Color(0xFF16A34A)
-              : const Color(0xFFD97706),
+              : (isCompleted
+                  ? const Color(0xFF16A34A)
+                  : const Color(0xFFD97706)),
         ),
       ),
     );
