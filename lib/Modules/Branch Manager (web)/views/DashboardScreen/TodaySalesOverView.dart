@@ -421,6 +421,7 @@ class _SalesOverviewBMState extends State<SalesOverviewBM> {
                         builder: (context58, mainPro, _) {
                       return InkWell(
                         onTap: () {
+                          print("kjbfvhnebdnjncx");
                           DateTime day = mainPro.selectedDateForHome ?? DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
@@ -1238,8 +1239,8 @@ class SalesOverviewGM extends StatelessWidget {
                     Consumer<SalesManagerMainProvider>(
                       builder: (context, mPro, _) {
                         final isPeriod = mPro.routeFromDate != null &&
-                            mPro.routeToDate != null;
-                        return Text_Widget(
+                        mPro.routeToDate != null;
+                            return Text_Widget(
                           text: isPeriod
                               ? 'Period Sales Overview'
                               : 'Today Sales Overview',
@@ -1250,8 +1251,7 @@ class SalesOverviewGM extends StatelessWidget {
                       },
                     )
                   ],
-                ),
-              ),
+                ),                 ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
@@ -1621,6 +1621,7 @@ class SalesOverviewGM extends StatelessWidget {
                           builder: (context58, mainPro, _) {
                         return InkWell(
                           onTap: () {
+                            print("[lpdkvjbjhwfdc");
                             DateTime day = mainPro.selectedDateForHome ?? DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(

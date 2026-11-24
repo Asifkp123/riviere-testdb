@@ -269,7 +269,7 @@ class _FleetManagerHomeScreenState
                     svgAsset: "assets/fleet_manager/fleetdr.svg",
                     iconBgColor: const Color(0xFFEDE9FE),
                     title: "Total Drivers",
-                    count: "${dashboardProvider.totalDrivers}",
+                    count: "${dashboardProvider.kpiTotalRoutesCount}",
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
@@ -303,7 +303,7 @@ class _FleetManagerHomeScreenState
                         svgAsset: "assets/fleet_manager/fleetdr.svg",
                         iconBgColor: const Color(0xFFEDE9FE),
                         title: "Total Drivers",
-                        count: "${dashboardProvider.totalDrivers}",
+                        count: "${dashboardProvider.kpiTotalRoutesCount}",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(

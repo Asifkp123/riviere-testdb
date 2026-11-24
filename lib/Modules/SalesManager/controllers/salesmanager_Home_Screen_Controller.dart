@@ -3904,17 +3904,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       );
 
       final response = await http.get(url);
-
       if (response.statusCode != 200) {
         throw Exception("Failed to load dashboard data");
       }
-
       final body = jsonDecode(response.body);
-
       if (body['success'] != true) {
         throw Exception(body['message'] ?? "Something went wrong");
       }
-
       final data = body['data'];
 
       // ===============================
@@ -4001,7 +3997,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  /// for gm..............
+  /// for gm ...................
 
   String selectedRegionNameForSalesOverview = "All";
   String selectedRegionIdForSalesOverview = "all";
@@ -4056,7 +4052,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     );
     try {
       final url = Uri.parse(
-        "$backendUrl/api/today-delivery-overview-gm"
+        "$backendUrl/api/today-delivery-overview-gm-bigquery"
+        // "$backendUrl/api/today-delivery-overview-gm"
         // "http://localhost:8080/api/today-delivery-overview-gm"
         "?regionId=$selectedRegionIdForSalesOverview"
         "&startDate=${startDate.toIso8601String()}"
