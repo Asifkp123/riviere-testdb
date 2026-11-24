@@ -128,6 +128,21 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     fetchDailyInspections();
   }
 
+  /// Completely resets all dashboard inspection data, driver counts, assigned regions,
+  /// and active filters to ensure no residual data persists across user sessions.
+  void clearData() {
+    _assignedRegions = [];
+    _selectedRegion = null;
+    _selectedDate = DateTime.now();
+    _isLoadingRegions = false;
+    _isLoadingInspections = false;
+    _isLoadingTotalDrivers = false;
+    _totalDrivers = 0;
+    _allRegionInspections = [];
+    _allInspections = [];
+    notifyListeners();
+  }
+
   /// Loads assigned regions from STAFF_DETAILS collection via service
   Future<void> loadAssignedRegions() async {
     _isLoadingRegions = true;

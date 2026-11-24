@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -9,6 +11,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/fleet_manager/auth/models/fleet_manager_user_model.dart';
 import 'package:riviere/Modules/fleet_manager/auth/services/fleet_manager_auth_service.dart';
 import 'package:riviere/Modules/fleet_manager/auth/views/login_screen_fleet_manager.dart';
+import 'package:riviere/Modules/fleet_manager/checklist/controllers/fleet_manager_checklist_provider.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/fleet_manager_main_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -379,10 +383,16 @@ class AuthProviderFleetManager with ChangeNotifier {
     return fleetManagerDetails;
   }
 
-  /// Complete logout and session cleanup via service.
-  Future<void> logout(BuildContext context) async {
+  /// Completely clears all previous user data, input controllers, cached sessions,
+  /// and associated dashboard and checklist provider states.
+  Future<void> clearAllUserDataAndStoredStates({BuildContext? context}) async {
+    // 1. Cancel timers and active stream subscriptions
     _timer?.cancel();
     _timer = null;
+    _fixedOtpSubscription?.cancel();
+    _fixedOtpSubscription = null;
+
+    // 2. Clear OTP, mobile, and input states
     _otp = '';
     _mobileNumber = '';
     isOtpSent = false;
@@ -394,8 +404,33 @@ class AuthProviderFleetManager with ChangeNotifier {
     otpController.clear();
     fleetManagerDetails = null;
 
+    // 5. Clear Dashboard provider stored states and cache
+    if (context != null && context.mounted) {
+      try {
+        Provider.of<FleetManagerDashboardProvider>(context, listen: false)
+            .clearData();
+      } catch (e) {
+        debugPrint("Error clearing FleetManagerDashboardProvider: $e");
+      }
+
+      // 6. Clear Checklist provider stored states and stream
+      try {
+        Provider.of<FleetManagerChecklistProvider>(context, listen: false)
+            .clearData();
+      } catch (e) {
+        debugPrint("Error clearing FleetManagerChecklistProvider: $e");
+      }
+    }
+
+    // 7. Clear all SharedPreferences and FirestoreLogger context
     await _authService.clearSession();
+
     notifyListeners();
+  }
+
+  /// Complete logout and session cleanup via service.
+  Future<void> logout(BuildContext context) async {
+    await clearAllUserDataAndStoredStates(context: context);
 
     if (context.mounted) {
       pushAndRemoveUntil(const LoginScreenFleetManager(), context);
@@ -404,57 +439,57 @@ class AuthProviderFleetManager with ChangeNotifier {
 
   /// Displays the confirmation dialog before logging out.
   void logOutAlert(BuildContext context) {
-    final alert = AlertDialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      scrollable: true,
-      title: const Text(
-        "Do you want to Logout",
-        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-      ),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          scrollable: true,
+          title: const Text(
+            "Do you want to Logout",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                height: 38,
-                width: 100,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.black26),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: TextButton(
-                  child: const Text('No', style: TextStyle(color: Colors.black)),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-              Container(
-                height: 38,
-                width: 100,
-                decoration: BoxDecoration(
-                  color: blue2C3F,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: TextButton(
-                  child: const Text('Yes', style: TextStyle(color: Colors.white)),
-                  onPressed: () async {
-                    Navigator.pop(context);
-                    await logout(context);
-                  },
-                ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    height: 38,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.black26),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: TextButton(
+                      child: const Text('No', style: TextStyle(color: Colors.black)),
+                      onPressed: () => Navigator.pop(dialogContext),
+                    ),
+                  ),
+                  Container(
+                    height: 38,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      color: blue2C3F,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: TextButton(
+                      child: const Text('Yes', style: TextStyle(color: Colors.white)),
+                      onPressed: () async {
+                        Navigator.pop(dialogContext);
+                        await logout(context);
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-    );
-
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) => alert,
+        );
+      },
     );
   }
 

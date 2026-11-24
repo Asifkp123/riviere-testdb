@@ -6,10 +6,12 @@ import 'package:riviere/Modules/fleet_manager/auth/models/fleet_manager_user_mod
 /// Modal dialog displaying authenticated Fleet Manager profile details
 /// directly consumed from [AuthProviderFleetManager].
 class FleetManagerProfileDialog extends StatelessWidget {
+  final BuildContext? parentContext;
   final VoidCallback? onLogout;
 
   const FleetManagerProfileDialog({
     super.key,
+    this.parentContext,
     this.onLogout,
   });
 
@@ -20,7 +22,8 @@ class FleetManagerProfileDialog extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (context) => FleetManagerProfileDialog(
+      builder: (dialogContext) => FleetManagerProfileDialog(
+        parentContext: context,
         onLogout: onLogout,
       ),
     );
@@ -262,11 +265,12 @@ class FleetManagerProfileDialog extends StatelessWidget {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: () {
+                          final targetContext = parentContext ?? context;
                           Navigator.pop(context);
                           if (onLogout != null) {
                             onLogout!();
                           } else {
-                            authProvider.logOutAlert(context);
+                            authProvider.logOutAlert(targetContext);
                           }
                         },
                         icon: const Icon(Icons.logout, size: 18),

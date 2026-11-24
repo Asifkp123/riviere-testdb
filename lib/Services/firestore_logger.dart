@@ -383,6 +383,26 @@ class FirestoreLogger {
     globalDeviceInfo = deviceInfo ?? globalDeviceInfo;
   }
 
+  /// Clears global context tracking metadata on logout.
+  void clearGlobalContext() {
+    globalUserId = null;
+    globalUserName = null;
+    globalUserRole = null;
+    globalRoute = null;
+    globalJobRole = null;
+    globalRegion = null;
+    globalAppVersion = null;
+    globalDeviceInfo = null;
+  }
+
+  /// Clears local context tracking metadata.
+  void clearLocalContext() {
+    localModuleName = null;
+    localScreenName = null;
+    localLocation = null;
+    localBuilding = null;
+  }
+
   /// Set Local Context (call in providers, controllers, or screens)
   void setLocalContext({
     String? moduleName,
