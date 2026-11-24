@@ -691,7 +691,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
-        'FLEET_CHECK_ITEMS': checkItemsList,
         'EXTRA_COMMENTS': _extraCommentsController.text.trim(),
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
