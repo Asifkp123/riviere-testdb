@@ -59,8 +59,7 @@ class FleetManagerDashboardProvider with ChangeNotifier {
 
   /// KPI 4: Extra Comments across ALL assigned regions
   int get kpiExtraCommentsCount => _allRegionInspections.where((e) {
-        final note = e.driverNote.trim();
-        return note.isNotEmpty && note != "-";
+        return e.hasExtraComments;
       }).length;
 
   List<DailyRouteInspectionModel> get allRegionInspections =>

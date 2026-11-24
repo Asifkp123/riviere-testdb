@@ -118,9 +118,11 @@ class FleetManagerExcelService {
         item.submittedTime != null && item.submittedTime!.isNotEmpty
             ? item.submittedTime!
             : '-',
-        item.driverNote != null && item.driverNote!.isNotEmpty
-            ? item.driverNote!
-            : '-',
+        item.hasExtraComments
+            ? item.extraComments!
+            : (item.driverNote != null && item.driverNote!.isNotEmpty
+                ? item.driverNote!
+                : '-'),
       ];
 
       for (int col = 0; col < values.length; col++) {

@@ -646,6 +646,59 @@ class _FleetManagerRouteDetailsViewState
                       _buildDetailColumn("VEHICLE", widget.route.vehicle),
                     ],
                   ),
+                  if (widget.route.hasExtraComments ||
+                      (widget.route.driverNote != null &&
+                          widget.route.driverNote!.isNotEmpty &&
+                          widget.route.driverNote != "-")) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.comment_outlined,
+                            size: 18,
+                            color: Color(0xFF304BA5),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "EXTRA COMMENTS",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF304BA5),
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  widget.route.hasExtraComments
+                                      ? widget.route.extraComments!
+                                      : widget.route.driverNote!,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF1E293B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               );
             },

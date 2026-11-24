@@ -26,6 +26,7 @@ class DailyRouteInspectionModel {
   final List<DailyFleetCheckItem> fleetCheckItems;
   final Timestamp? submittedTime;
   final String driverNote;
+  final String extraComments;
 
   DailyRouteInspectionModel({
     required this.id,
@@ -46,7 +47,11 @@ class DailyRouteInspectionModel {
     this.fleetCheckItems = const [],
     this.submittedTime,
     this.driverNote = '',
+    this.extraComments = '',
   });
+
+  bool get hasExtraComments =>
+      extraComments.trim().isNotEmpty && extraComments.trim() != '-';
 
   Map<String, dynamic> toMap() {
     return {
@@ -68,6 +73,7 @@ class DailyRouteInspectionModel {
       'FLEET_CHECKLIST_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
+      if (extraComments.isNotEmpty) 'EXTRA_COMMENTS': extraComments,
     };
   }
 
@@ -95,28 +101,21 @@ class DailyRouteInspectionModel {
     Timestamp? parsedSubmittedTime = parseTimestamp(map['SUBMITTED_TIME']) ??
         parseTimestamp(map['SUBMITTED_AT']);
 
+    final String parsedExtraComments = (map['EXTRA_COMMENTS'] ?? '')
+        .toString()
+        .trim();
+
     String parsedDriverNote = (map['DRIVER_NOTE'] ??
             map['DRIVER_NOTES'] ??
             map['NOTE'] ??
             map['NOTES'] ??
             map['COMMENTS'] ??
-            map['EXTRA_COMMENTS'] ??
             '')
         .toString()
         .trim();
 
-    if (parsedDriverNote.isEmpty && items.isNotEmpty) {
-      final itemNotes = items
-          .where((i) => i.driverNote.trim().isNotEmpty)
-          .map((i) {
-            final title = i.title.trim();
-            final note = i.driverNote.trim();
-            return title.isNotEmpty ? '$title: $note' : note;
-          })
-          .toList();
-      if (itemNotes.isNotEmpty) {
-        parsedDriverNote = itemNotes.join('; ');
-      }
+    if (parsedDriverNote.isEmpty && parsedExtraComments.isNotEmpty) {
+      parsedDriverNote = parsedExtraComments;
     }
 
     if (parsedSubmittedTime == null && items.isNotEmpty) {
@@ -159,6 +158,7 @@ class DailyRouteInspectionModel {
       fleetCheckItems: items,
       submittedTime: parsedSubmittedTime,
       driverNote: parsedDriverNote,
+      extraComments: parsedExtraComments,
     );
   }
 
@@ -248,6 +248,7 @@ class DailyRouteInspectionModel {
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
       submittedTime: effectiveSubmittedTime,
       driverNote: driverNote.isNotEmpty ? driverNote : "-",
+      extraComments: extraComments.isNotEmpty ? extraComments : "-",
     );
   }
 }
