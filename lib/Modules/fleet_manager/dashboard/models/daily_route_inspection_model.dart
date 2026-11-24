@@ -100,6 +100,7 @@ class DailyRouteInspectionModel {
             map['NOTE'] ??
             map['NOTES'] ??
             map['COMMENTS'] ??
+            map['EXTRA_COMMENTS'] ??
             '')
         .toString()
         .trim();

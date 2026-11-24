@@ -67,6 +67,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final TextEditingController _vehiclePlateController =
       TextEditingController();
   final TextEditingController _driverNameController = TextEditingController();
+  final TextEditingController _extraCommentsController =
+      TextEditingController();
 
   final Map<String, String> _itemStatus = {}; // 'Pass' or 'Fail'
   final Map<String, TextEditingController> _defectNotes = {};
@@ -116,6 +118,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   void dispose() {
     _vehiclePlateController.dispose();
     _driverNameController.dispose();
+    _extraCommentsController.dispose();
     for (final controller in _defectNotes.values) {
       controller.dispose();
     }
@@ -643,6 +646,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
+        'EXTRA_COMMENTS': _extraCommentsController.text.trim(),
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
         'INSPECTION_DATE': _todayUaeDate,
@@ -1003,8 +1007,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: _checklistItems.length,
+      itemCount: _checklistItems.length + 1,
       itemBuilder: (context, index) {
+        if (index == _checklistItems.length) {
+          return _buildExtraCommentsCard();
+        }
+
         final item = _checklistItems[index];
         _defectNotes.putIfAbsent(
           item.itemId,
@@ -1052,6 +1060,97 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildExtraCommentsCard() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xffE2E8F0),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: const BoxDecoration(
+                  color: Color(0xffF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 14,
+                    color: Color(0xff334155),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'other',
+                style: GoogleFonts.poppins(
+                  fontSize: font14,
+                  fontWeight: wt600,
+                  color: black1111,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextField(
+              controller: _extraCommentsController,
+              maxLines: 3,
+              minLines: 2,
+              style: GoogleFonts.poppins(
+                fontSize: font13,
+                fontWeight: wt400,
+                color: black1111,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter extra comments or notes...',
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: font13,
+                  fontWeight: wt400,
+                  color: grey8080,
+                ),
+                contentPadding: const EdgeInsets.all(12),
+                filled: true,
+                fillColor: const Color(0xffF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xffE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xffE2E8F0)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: blue4E9E, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
