@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -691,33 +692,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
 }
 
 String formatProductsAndCoupons(CustomerReportModel report) {
-  List<String> items = [];
-
-  if (report.products != null && report.products!.isNotEmpty) {
-    report.products!.forEach((key, value) {
-      if (value is Map<String, dynamic>) {
-        String name = value['NAME']?.toString() ?? '';
-        dynamic quantity = value['QUANTITY'] ?? 0;
-        if (name.isNotEmpty && quantity != 0) {
-          items.add('$name($quantity)');
-        }
-      }
-    });
-  }
-
-  if (report.couponData != null && report.couponData!.isNotEmpty) {
-    report.couponData!.forEach((key, value) {
-      if (value is Map<String, dynamic>) {
-        String name = value['NAME']?.toString() ?? '';
-        dynamic quantity = value['QUANTITY'] ?? 0;
-        if (name.isNotEmpty && quantity != 0) {
-          items.add('$name($quantity)');
-        }
-      }
-    });
-  }
-
-  return items.isEmpty ? '-' : items.join(', ');
+  return CustomerReportModel.formatProductsAndCoupons(report);
 }
 
 

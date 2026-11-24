@@ -648,6 +648,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             'ORIGINAL_PRICE': product.editedPrice,
             'CATEGORY': product.productCategory,
             'PLAN': product.plans,
+            'CUSTOMER_TAX_CATEGORY':
+                customerVatType.trim().isNotEmpty ? customerVatType.trim() : 'INCLUDING',
           };
         }
       }
@@ -667,6 +669,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           updateMap["STAFF_TYPE"] = effectiveStaffType;
           updateMap["REMARKS"] = watchmanFocRemarkCt.text;
           updateMap["IS_PET_BOTTLE_FOC"] = true;
+          updateMap["CUSTOMER_TAX_CATEGORY"] =
+              customerVatType.trim().isNotEmpty ? customerVatType.trim() : 'INCLUDING';
 
           await db
               .collection("PETBOTTLE_FOC_REQUESTS")
@@ -752,6 +756,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         focMap["FOLLOW_UP_DATE_MILLIS"] =
             enquiryFollowUpDate.millisecondsSinceEpoch;
         focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+        focMap["CUSTOMER_TAX_CATEGORY"] =
+            customerVatType.trim().isNotEmpty ? customerVatType.trim() : 'INCLUDING';
         focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
         focMap["REQUEST_FROM"] = 'ENQUIRY';
         await db.collection("PETBOTTLE_FOC_REQUESTS").doc(key).set(focMap);
@@ -28683,7 +28689,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     // VAT Type (Including/Excluding) ===
-    // customerVatType = (data['VAT_TYPE'] == 'EXCLUDING') ? 'EXCLUDING' : 'INCLUDING';
+    _customerVatType = (data['CUSTOMER_TAX_CATEGORY'] == 'EXCLUDING' ||
+            data['VAT_TYPE'] == 'EXCLUDING')
+        ? 'EXCLUDING'
+        : 'INCLUDING';
 
     // === Required Bottles & Price (for New Enquiry) ===
     enquiryCustomerRequiredBottleCt.text =

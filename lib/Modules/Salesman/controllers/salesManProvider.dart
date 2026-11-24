@@ -5040,6 +5040,7 @@ class SalesManProvider extends ChangeNotifier {
   String bankTransferStatus = '';
   String transactionType = '';
   dynamic phoneOrderTransactionImage;
+  dynamic phoneOrderConfirmedImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPhoneOrderProducts',
@@ -5049,6 +5050,7 @@ class SalesManProvider extends ChangeNotifier {
       paymentLinkStatus = '';
       bankTransferStatus = '';
       phoneOrderTransactionImage = null;
+      phoneOrderConfirmedImage = null;
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
@@ -5068,7 +5070,11 @@ class SalesManProvider extends ChangeNotifier {
         final data = docSnapshot.data() ?? {};
 
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
-        transactionType = data["PAYMENT_TYPE"] ?? "";
+        if (data["PAYMENT_TYPE"] is List) {
+          transactionType = (data["PAYMENT_TYPE"] as List).join(", ");
+        } else {
+          transactionType = (data["PAYMENT_TYPE"] ?? data["PAYMENT_MODE"] ?? "").toString();
+        }
         referenceCode = (data["REFERENCE_CODE"] ?? data["REF_CODE"] ?? data["referenceCode"] ?? "").toString();
         confirmedReferenceCode = (data["CONFIRMED_REFERENCE_CODE"] ??
                 data["confirmed_reference_code"] ??
@@ -5081,6 +5087,7 @@ class SalesManProvider extends ChangeNotifier {
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
+        phoneOrderConfirmedImage = data["CONFIRMED_IMAGE"] ?? data["CONFIRMED_IMAGE_URL"];
 
         final productsMap = (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 
@@ -5121,6 +5128,9 @@ class SalesManProvider extends ChangeNotifier {
                       .toList();
                 }
               }
+
+              phoneOrderConfirmedImage ??= billData["CONFIRMED_IMAGE"] ?? billData["CONFIRMED_IMAGE_URL"];
+              phoneOrderTransactionImage ??= billData["TRANSACTION_IMAGE"];
             }
           } catch (e) {
             print("Error fetching bill for completed phone order: $e");

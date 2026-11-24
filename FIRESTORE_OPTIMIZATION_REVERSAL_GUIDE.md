@@ -2717,6 +2717,83 @@
 
 ---
 
+### 8. Customer Report Products & Coupons Display & Excel Export (`allCustomersScreen.dart`, `adminModels.dart`, `admin_controllers.dart`, `rivierabackend/src/index.js`)
+* **Files**:
+  - `lib/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart`
+  - `lib/Modules/Admin(web)/models/adminModels.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `rivierabackend/src/index.js`
+* **What was changed**:
+  1. In `adminModels.dart`:
+     - Made `CustomerReportModel.products` and `CustomerReportModel.couponData` mutable fields, and added `fiveGallonBottle`.
+     - Added `CustomerReportModel.fiveGallonBottle` map property and constructor parsing.
+     - Added `CustomerReportModel.parseDynamicMap` to safely parse maps and JSON strings (from BigQuery / Algolia).
+     - Added static helper `CustomerReportModel.formatProductsAndCoupons(report)` to provide single source of truth for Products column formatting matching the method in `serviceAgreementReportScreen.dart` (`Five Gallon - Deposit (X)`, `Five Gallon - Facility (Y)`, `Five Gallon (TOTAL)` when applicable, and `${name} (${qty})` for other products; coupons and products from `PRODUCT` map whose `CATEGORY` is `'Pet Bottle'` are excluded from display).
+     - Added robust helper parsers `parseFocCountFromMap` and `parseMFocCountFromMap` that extract positive integers across all known key aliases (including `APPROVED_MARKETING_FOC_BOTTLES`, `NUMBER_OF_MARKETING_FOC_BOTTLES`, `EXTRA_MFOC_REQUESTED`, `M_FOC_BOTTLES`, and nested `FIVE_GALLON_BOTTLE` attributes) rather than short-circuiting on '0'.
+  2. In `allCustomersScreen.dart`:
+     - `formatProductsAndCoupons` delegates directly to `CustomerReportModel.formatProductsAndCoupons(report)`.
+  3. In `admin_controllers.dart`:
+     - Updated `_enrichCustomerReportProductsAndCoupons` in `_processFetchedDataForCustomers` to trigger whenever `foc` or `mFoc` is missing/0 in addition to missing products/fiveGallonBottle, fetching from `CUSTOMERS` doc (with fallback to `enquiryId`) and parsing using `CustomerReportModel.parseFocCountFromMap` and `parseMFocCountFromMap`. Filters out coupons and products from `PRODUCT` map whose `CATEGORY` is `'Pet Bottle'` from `customer.products` and skips fetching coupons subcollection.
+     - Removed `'PRODUCTS'` column from `downloadFilteredCustomerReportAsExcel` and `downloadFilteredCustomerAllReportAsExcel`.
+     - Updated `downloadAllCustomersReportBigQueryAsExcel` to pass `excludeCoupons: 'true'` and `excludePetBottleProducts: 'true'` query parameters.
+  4. In `rivierabackend/src/index.js`:
+     - In `/api/admin/all-customers-report-bigquery/excel`:
+       - Removed "Products" column from the Excel export.
+       - Split DSR into three dedicated columns: `'DSR Bottles'` (Total), `'Deposit'`, and `'Facility'`, followed by `'Foc'` and `'M-Foc'`.
+       - Added batch enrichment from Firestore for `FIVE_GALLON_BOTTLE`, `APPROVED_FOC_BOTTLES`, and `APPROVED_MARKETING_FOC_BOTTLES`.
+* **How to Revert**:
+  - In `adminModels.dart`: Re-add `final` to `products` and `couponData`, remove `fiveGallonBottle`, and restore original map parsing in `fromMap`.
+  - In `allCustomersScreen.dart`: Restore original `formatProductsAndCoupons`.
+  - In `admin_controllers.dart`: Remove `_enrichCustomerReportProductsAndCoupons`.
+  - In `rivierabackend/src/index.js`: Restore original headers and rows in `/api/admin/all-customers-report-bigquery/excel`.
+
+---
+
+### 9. Pet Bottle FOC Requests Tax Category Field (`salesExecutiveProvider.dart`)
+* **Files**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+* **What was changed**:
+  - In `requestSendForPetBottleFOC`:
+    - Added `CUSTOMER_TAX_CATEGORY: customerVatType.trim().isNotEmpty ? customerVatType.trim() : 'INCLUDING'` to `focMap` (when creating a new FOC request doc in `PETBOTTLE_FOC_REQUESTS`).
+    - Added `CUSTOMER_TAX_CATEGORY` to `updateMap` (when updating an existing FOC request doc for the enquiry).
+    - Added `'CUSTOMER_TAX_CATEGORY'` to individual product items inside `petBottlesFocMap`.
+  - In `_assignEditDataToControllers`:
+    - Restored `_customerVatType` from `data['CUSTOMER_TAX_CATEGORY']` (or `data['VAT_TYPE']`) so editing an enquiry preserves the customer tax category.
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart`: Remove `CUSTOMER_TAX_CATEGORY` assignments in `requestSendForPetBottleFOC` (`petBottlesFocMap`, `updateMap`, and `focMap`) and comment back `_customerVatType` assignment in `_assignEditDataToControllers`.
+
+---
+
+### 10. Delivery Order Total Load Deduction for Handover Transfers (`fetchDeliveryOrderReport.js` & `store_manager_web_controller.dart`)
+* **Files**:
+  - `rivierabackend/src/store_manager/fetchDeliveryOrderReport.js`
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+* **What was changed**:
+  - In `fetchDeliveryOrderReport.js` and `getDeliveryOrderForExport` in `store_manager_web_controller.dart`:
+    - Added deduction logic for fetched `STOCK_TRANSFER` documents where `TRANSFER_STATUS == 'Approved'`:
+      1. **Route Case**: If any fetched document has values in the array `ROUTE_ID`, its `FILLED_FIVE_GALLON_BOTTLE` is subtracted from the matching document's `FILLED_FIVE_GALLON_BOTTLE` whose `TRANSFER_TO_ROUTE_ID` is contained in that `ROUTE_ID` array (where `TRANSFER_STATUS == 'Approved'`).
+      2. **Sales Executive Case**: If any fetched document has `ADDED_BY_TYPE == 'Sales Executive'`, its `FILLED_FIVE_GALLON_BOTTLE` is subtracted from the matching document's `FILLED_FIVE_GALLON_BOTTLE` whose `TRANSFER_TO_EXECUTIVE_ID == ADDED_BY` (where `TRANSFER_STATUS == 'Approved'`).
+    - The resulting subtracted `filledBottles` is accumulated directly into the **`Total Load`** column. No other fields or values are altered.
+* **How to Revert**:
+  - In `fetchDeliveryOrderReport.js`, revert lines 187-248 back to the direct `loadedSnapshot.docs.forEach` accumulation without the deduction loop.
+  - In `store_manager_web_controller.dart`, revert lines 3272-3345 back to the direct iteration over `loadedSnapshot.docs`.
+
+---
+
+### 11. Products Report Pet Bottles Return Fetch from STOCK_TRANSFER UNLOADED (`store_manager_web_controller.dart`)
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+* **What was changed**:
+  - In `getProductsReport`, `getProductsReportForExport`, and `loadMoreProductsRoutes`:
+    - Added query to fetch from `STOCK_TRANSFER` with `TRANSFER_TYPE == 'UNLOADED'`, `TRANSFER_STATUS == 'Approved'`, `REGION_ID == regionId`, and within the selected date range (`ADDED_DATE`).
+    - Populated Pet Bottles return quantities (`return_$productName`) from the `OTHER_PRODUCTS` array where `productCategory == 'Pet Bottles'`.
+    - Added Pet Bottles from the unloaded transfers to `uniqueProducts`.
+    - Excluded `Pet Bottles` from `SERVICE_AGREEMENTS` return processing so pet bottle return values are accurately and exclusively sourced from approved `UNLOADED` stock transfers.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, remove the UNLOADED query from the `Future.wait` in `getProductsReport`, `getProductsReportForExport`, and `loadMoreProductsRoutes`.
+  - Restore `'Pet Bottles'` into the `SERVICE_AGREEMENTS` return check (`category == 'Accessories' || category == 'Others' || category == 'Pet Bottles'`).
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

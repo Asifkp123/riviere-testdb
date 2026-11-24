@@ -31841,10 +31841,184 @@ class AdminProvider with ChangeNotifier {
     return value;
   }
 
-  void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
+  Future<void> _processFetchedDataForCustomers(List<CustomerReportModel> results) async {
     customersReportList = results;
     filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
+
+    await _enrichCustomerReportProductsAndCoupons(results);
+    notifyListeners();
+  }
+
+  Future<void> _enrichCustomerReportProductsAndCoupons(
+      List<CustomerReportModel> customers) async {
+    if (customers.isEmpty) return;
+
+    final List<Future<void>> futures = [];
+
+    for (final customer in customers) {
+      futures.add(() async {
+        try {
+          final docId = customer.customerId.isNotEmpty
+              ? customer.customerId
+              : customer.customerCode;
+          if (docId.isEmpty) return;
+
+          // 1. If products or fiveGallonBottle is missing, or foc/mFoc is missing/0, fetch from CUSTOMERS doc
+          if ((customer.products == null || customer.products!.isEmpty) ||
+              customer.fiveGallonBottle == null ||
+              customer.mFoc.isEmpty ||
+              customer.mFoc == '0' ||
+              customer.foc.isEmpty ||
+              customer.foc == '0') {
+            DocumentSnapshot<Map<String, dynamic>> snap =
+                await FirebaseFirestore.instance
+                    .collection('CUSTOMERS')
+                    .doc(docId)
+                    .get();
+            if (!snap.exists && customer.enquiryId.isNotEmpty) {
+              final enqSnap = await FirebaseFirestore.instance
+                  .collection('CUSTOMERS')
+                  .doc(customer.enquiryId)
+                  .get();
+              if (enqSnap.exists) {
+                snap = enqSnap;
+              }
+            }
+            if (snap.exists) {
+              final data = snap.data();
+              if (data != null) {
+                if (customer.products == null || customer.products!.isEmpty) {
+                  final rawProducts = CustomerReportModel.parseDynamicMap(
+                      data['PRODUCTS'] ?? data['products'] ?? data['PRODUCT'] ?? data['product']);
+                  if (rawProducts != null && rawProducts.isNotEmpty) {
+                    final Map<String, dynamic> filteredProducts = {};
+                    rawProducts.forEach((key, value) {
+                      Map<dynamic, dynamic>? mapVal;
+                      if (value is Map) {
+                        mapVal = value;
+                      } else if (value is String && value.trim().isNotEmpty) {
+                        try {
+                          final decoded = jsonDecode(value);
+                          if (decoded is Map) mapVal = decoded;
+                        } catch (_) {}
+                      }
+                      if (mapVal != null) {
+                        final cat = (mapVal['CATEGORY'] ??
+                                mapVal['category'] ??
+                                mapVal['PRODUCT_CATEGORY'] ??
+                                mapVal['PRODUCT_CATEGORY_NAME'] ??
+                                '')
+                            .toString()
+                            .trim()
+                            .toLowerCase();
+                        final name = (mapVal['NAME'] ??
+                                mapVal['name'] ??
+                                mapVal['PRODUCT_NAME'] ??
+                                mapVal['productName'] ??
+                                mapVal['COUPON_NAME'] ??
+                                '')
+                            .toString()
+                            .trim()
+                            .toLowerCase();
+                        final bool isCoupon = mapVal['IS_COUPON'] == true ||
+                            mapVal['isCoupon'] == true ||
+                            mapVal['COUPON_ID'] != null ||
+                            mapVal['COUPON_NAME'] != null ||
+                            cat.contains('coupon') ||
+                            name.contains('coupon');
+                        final bool isPetBottle = cat == 'pet bottle' ||
+                            cat == 'pet bottles' ||
+                            cat.contains('pet bottle');
+
+                        if (!isCoupon && !isPetBottle) {
+                          filteredProducts[key.toString()] = value;
+                        }
+                      }
+                    });
+                    customer.products = filteredProducts;
+                  }
+                }
+                if (customer.fiveGallonBottle == null) {
+                  customer.fiveGallonBottle = CustomerReportModel.parseDynamicMap(
+                      data['FIVE_GALLON_BOTTLE'] ?? data['fiveGallonBottle']);
+                }
+                if (customer.foc.isEmpty || customer.foc == '0') {
+                  final parsedFoc =
+                      CustomerReportModel.parseFocCountFromMap(data);
+                  if (parsedFoc != '0') {
+                    customer.foc = parsedFoc;
+                  }
+                }
+                if (customer.mFoc.isEmpty || customer.mFoc == '0') {
+                  final parsedMFoc =
+                      CustomerReportModel.parseMFocCountFromMap(data);
+                  if (parsedMFoc != '0') {
+                    customer.mFoc = parsedMFoc;
+                  }
+                }
+              }
+            }
+          }
+
+          // 2. Ensure coupons and Pet Bottle products from PRODUCT map are not stored/displayed
+          if (customer.products != null && customer.products!.isNotEmpty) {
+            final Map<String, dynamic> filtered = {};
+            customer.products!.forEach((key, value) {
+              Map<dynamic, dynamic>? mapVal;
+              if (value is Map) {
+                mapVal = value;
+              } else if (value is String && value.trim().isNotEmpty) {
+                try {
+                  final decoded = jsonDecode(value);
+                  if (decoded is Map) mapVal = decoded;
+                } catch (_) {}
+              }
+              if (mapVal != null) {
+                final cat = (mapVal['CATEGORY'] ??
+                        mapVal['category'] ??
+                        mapVal['PRODUCT_CATEGORY'] ??
+                        mapVal['PRODUCT_CATEGORY_NAME'] ??
+                        '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                final name = (mapVal['NAME'] ??
+                        mapVal['name'] ??
+                        mapVal['PRODUCT_NAME'] ??
+                        mapVal['productName'] ??
+                        mapVal['COUPON_NAME'] ??
+                        '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                final bool isCoupon = mapVal['IS_COUPON'] == true ||
+                    mapVal['isCoupon'] == true ||
+                    mapVal['COUPON_ID'] != null ||
+                    mapVal['COUPON_NAME'] != null ||
+                    cat.contains('coupon') ||
+                    name.contains('coupon');
+                final bool isPetBottle = cat == 'pet bottle' ||
+                    cat == 'pet bottles' ||
+                    cat.contains('pet bottle');
+
+                if (!isCoupon && !isPetBottle) {
+                  filtered[key.toString()] = value;
+                }
+              }
+            });
+            customer.products = filtered;
+          }
+          customer.couponData = null;
+
+          // Coupons are intentionally not fetched for all customers report
+        } catch (e) {
+          debugPrint("Error enriching customer ${customer.customerId}: $e");
+        }
+      }());
+    }
+
+    await Future.wait(futures);
   }
 
   void assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
@@ -32638,6 +32812,8 @@ class AdminProvider with ChangeNotifier {
     try {
       final queryParams = <String, String>{
         'isExport': 'true',
+        'excludeCoupons': 'true',
+        'excludePetBottleProducts': 'true',
       };
 
       if (fromDate != null && toDate != null) {
@@ -42706,6 +42882,7 @@ $st
           hitsPerPageLimit: 10000,
           isForExcel: true,
         );
+        await _enrichCustomerReportProductsAndCoupons(excelDataList);
       } else {
         excelDataList = filterCustomersReportList;
       }
@@ -42748,6 +42925,8 @@ $st
         'SERVICE DAY',
         'ENQUIRY ADDED BY ',
         'DSR BOTTLES',
+        'FOC',
+        'M-FOC',
         'Deposit Gallon Bottle',
         'Facility Gallon Bottle',
         'Facility Hot & Cool Dispenser',
@@ -42824,6 +43003,8 @@ $st
                   ? settlement.salesexecutive
                   : ''), // ENQUIREY ADDED BY (ADDED_BY_NAMEIN DATABSE )
           settlement.dsrBottles, // DSR BOTTLES
+          settlement.foc, // FOC
+          settlement.mFoc, // M-FOC
           settlement.depositCount, // Deposit Gallon Bottle
           settlement.facilityCount, // Facility Gallon Bottle
           settlement.hotAndCoolDispenserCount, // Facility Hot & Cool Dispenser
@@ -43122,6 +43303,7 @@ $st
           totalPages = customersTotalPages;
           currentPage++;
         } while (currentPage < totalPages);
+        await _enrichCustomerReportProductsAndCoupons(excelDataList);
       } else {
         excelDataList = filterCustomersReportList;
       }
@@ -43156,6 +43338,8 @@ $st
         'SERVICE DAY',
         'ENQUIRY ADDED BY',
         'DSR BOTTLES',
+        'FOC',
+        'M-FOC',
         'Deposit Gallon Bottle',
         'Facility Gallon Bottle',
         'Facility Hot & Cool Dispenser',
@@ -43270,6 +43454,8 @@ $st
               ? settlement.addedBy
               : settlement.salesexecutive,
           settlement.dsrBottles.toString(),
+          settlement.foc,
+          settlement.mFoc,
           settlement.depositCount.toString(),
           settlement.facilityCount.toString(),
           settlement.hotAndCoolDispenserCount.toString(),

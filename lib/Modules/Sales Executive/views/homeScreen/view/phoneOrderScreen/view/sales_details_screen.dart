@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -328,39 +329,110 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context34, salesmanPro, child) {
                           final txImg = widget.customerData.transactionImage ??
                               salesmanPro.phoneOrderTransactionImage;
-                          if (!_hasImage(txImg)) return const SizedBox();
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: 'Transaction Image',
-                                  fontSize: font13,
-                                  fontweight: wt500,
-                                  color: Colors.black,
-                                ),
-                                const SizedBox(width: 10),
-                                InkWell(
-                                  onTap: () => _showImageDialog(context, txImg),
-                                  child: Container(
-                                    width: 50,
-                                    height: 50,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                          color: Colors.blue.shade200,
-                                          width: 1.5),
-                                      color: const Color(0xffF4F4F4),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: _buildImageWidget(txImg,
-                                          fit: BoxFit.cover),
-                                    ),
+                          final confImg = widget.customerData.confirmedImage ??
+                              salesmanPro.phoneOrderConfirmedImage;
+
+                          final String paymentTypeStr = [
+                            salesmanPro.transactionType,
+                            ...widget.customerData.paymentType,
+                          ].join(' ').toUpperCase();
+
+                          final bool isBankOrPaymentLink =
+                              paymentTypeStr.contains("PAYMENT LINK") ||
+                                  paymentTypeStr.contains("PAYMENT_LINK") ||
+                                  paymentTypeStr.contains("BANK") ||
+                                  paymentTypeStr.contains("BANK TRANSFER") ||
+                                  salesmanPro.bankTransferStatus.isNotEmpty ||
+                                  salesmanPro.paymentLinkStatus.isNotEmpty;
+
+                          final bool showTxImage = _hasImage(txImg);
+                          final bool showApprovedImage =
+                              isBankOrPaymentLink && _hasImage(confImg);
+
+                          if (!showTxImage && !showApprovedImage) {
+                            return const SizedBox();
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (showTxImage)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Transaction Image',
+                                        fontSize: font13,
+                                        fontweight: wt500,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      InkWell(
+                                        onTap: () => _showImageDialog(
+                                            context, txImg,
+                                            title: 'Transaction Image'),
+                                        child: Container(
+                                          width: 50,
+                                          height: 50,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                                color: Colors.blue.shade200,
+                                                width: 1.5),
+                                            color: const Color(0xffF4F4F4),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            child: _buildImageWidget(txImg,
+                                                fit: BoxFit.cover),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              if (showApprovedImage)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 10),
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Approved Image :',
+                                        fontSize: font13,
+                                        fontweight: wt500,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      InkWell(
+                                        onTap: () => _showImageDialog(
+                                            context, confImg,
+                                            title: 'Approved Image'),
+                                        child: Container(
+                                          width: 50,
+                                          height: 50,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                                color: Colors.blue.shade200,
+                                                width: 1.5),
+                                            color: const Color(0xffF4F4F4),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            child: _buildImageWidget(confImg,
+                                                fit: BoxFit.cover),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
                           );
                         }),
                         sizedBoxHT5,
@@ -10029,6 +10101,13 @@ bool _hasImage(dynamic img) {
   if (img == null) return false;
   if (img is Uint8List) return img.isNotEmpty;
   if (img is Blob) return img.bytes.isNotEmpty;
+  if (img.runtimeType.toString() == 'Blob') {
+    try {
+      final b = (img as dynamic).bytes;
+      if (b is List) return b.isNotEmpty;
+    } catch (_) {}
+  }
+  if (img is List) return img.isNotEmpty;
   if (img is String) return img.trim().isNotEmpty;
   return false;
 }
@@ -10041,16 +10120,44 @@ Widget _buildImageWidget(dynamic img, {BoxFit fit = BoxFit.cover}) {
   if (img is Blob) {
     return Image.memory(img.bytes, fit: fit, filterQuality: FilterQuality.high);
   }
+  if (img.runtimeType.toString() == 'Blob') {
+    try {
+      final bytes = (img as dynamic).bytes;
+      if (bytes != null) {
+        return Image.memory(Uint8List.fromList(List<int>.from(bytes)),
+            fit: fit, filterQuality: FilterQuality.high);
+      }
+    } catch (_) {}
+  }
+  if (img is List) {
+    try {
+      return Image.memory(Uint8List.fromList(List<int>.from(img)),
+          fit: fit, filterQuality: FilterQuality.high);
+    } catch (_) {}
+  }
   if (img is String && img.isNotEmpty) {
-    if (img.startsWith('http')) {
-      return Image.network(img,
+    final trimmed = img.trim();
+    if (trimmed.startsWith('http')) {
+      return Image.network(trimmed,
           fit: fit, errorBuilder: (_, __, ___) => const SizedBox());
     }
+    try {
+      String cleanBase64 = trimmed;
+      if (cleanBase64.contains(',')) {
+        cleanBase64 = cleanBase64.split(',').last;
+      }
+      final decodedBytes = base64Decode(cleanBase64);
+      if (decodedBytes.isNotEmpty) {
+        return Image.memory(decodedBytes,
+            fit: fit, filterQuality: FilterQuality.high);
+      }
+    } catch (_) {}
   }
   return const SizedBox();
 }
 
-void _showImageDialog(BuildContext context, dynamic img) {
+void _showImageDialog(BuildContext context, dynamic img,
+    {String title = "Transaction Image"}) {
   showDialog(
     context: context,
     barrierColor: Colors.black87,
@@ -10072,8 +10179,8 @@ void _showImageDialog(BuildContext context, dynamic img) {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppBar(
-                title: const Text("Transaction Image",
-                    style: TextStyle(color: Colors.black, fontSize: 16)),
+                title: Text(title,
+                    style: const TextStyle(color: Colors.black, fontSize: 16)),
                 backgroundColor: Colors.white,
                 elevation: 0,
                 automaticallyImplyLeading: false,

@@ -102,6 +102,7 @@ class CustomerDetailsModel {
   final String oneTimeCustomer;
   final String isNewCustomerEnquiry;
   final dynamic transactionImage;
+  final dynamic confirmedImage;
   final String referralCode;
   final String referralByName;
   final String referralByStaffType;
@@ -117,6 +118,7 @@ class CustomerDetailsModel {
     required this.customerPhone,
     required this.customerPhoneNumbers,
     this.transactionImage,
+    this.confirmedImage,
     this.referralCode = '',
     this.referralByName = '',
     this.referralByStaffType = '',
@@ -1160,6 +1162,7 @@ class CustomerDetailsModel {
       oneTimeCustomer: map['ONE_TIME_CUSTOMER'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
+      confirmedImage: map['CONFIRMED_IMAGE'] ?? map['CONFIRMED_IMAGE_URL'],
       referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
       referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
       referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),

@@ -41,6 +41,7 @@ class FOCCombinedModel {
   final String? approvedByName;
   final String? approvedDate;
   final String? approvedPrice;
+  final String? customerTaxCategory;
 
   FOCCombinedModel({
     this.id,
@@ -75,6 +76,7 @@ class FOCCombinedModel {
     this.approvedByName,
     this.approvedDate,
     this.approvedPrice,
+    this.customerTaxCategory,
   });
 
   factory FOCCombinedModel.fromData({
@@ -156,6 +158,32 @@ class FOCCombinedModel {
       focData['DESIGNATION'],
     ]);
 
+    String? taxCat = _extractFirstNonEmpty([
+      focData['CUSTOMER_TAX_CATEGORY'],
+      focData['TAX_CATEGORY'],
+      focData['CUSTOMER_VAT_CATEGORY'],
+      focData['CUSTOMER_VAT_TYPE'],
+      focData['VAT_TYPE'],
+      focData['VAT_CATEGORY'],
+      focData['TAX_TYPE'],
+      focData['customerTaxCategory'],
+    ]);
+
+    if ((taxCat == null || taxCat.isEmpty) && rawProducts != null && rawProducts.isNotEmpty) {
+      for (var val in rawProducts.values) {
+        if (val is Map<String, dynamic>) {
+          taxCat = _extractFirstNonEmpty([
+            val['PRODUCT_VAT_CATEGORY'],
+            val['TAX_TYPE'],
+            val['CUSTOMER_TAX_CATEGORY'],
+            val['TAX_CATEGORY'],
+            val['VAT_TYPE'],
+          ]);
+          if (taxCat != null && taxCat.isNotEmpty) break;
+        }
+      }
+    }
+
     return FOCCombinedModel(
       id: id,
       enquiryId: focData['ENQUIRY_ID'] as String?,
@@ -208,6 +236,7 @@ class FOCCombinedModel {
       approvedByName: appByName,
       approvedDate: appDateStr,
       approvedPrice: appPriceStr,
+      customerTaxCategory: taxCat,
     );
   }
 

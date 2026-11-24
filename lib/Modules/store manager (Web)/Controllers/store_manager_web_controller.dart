@@ -2994,11 +2994,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       final toStr =
           "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-      // Localhost IP for testing (change port if backend server runs on a different port like 8080 or 5000)
-      // const String nodeBackendBaseUrl = "http://192.168.29.79:8080";
-      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      // Uses backendUrl from lib/utils/api_urls.dart (defaults to local or cloud based on configuration)
+      const String nodeBackendBaseUrl = backendUrl;
 
       String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=$effectiveLimit";
       if (selectedForStock.isNotEmpty) {
@@ -3270,18 +3267,84 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Process STOCK_TRANSFER - Loaded (with filtering)
+      final List<Map<String, dynamic>> loadedDocsList = [];
       for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data =
+            Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        data['_docId'] = doc.id;
+        data['_filledBottles'] =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        data['_emptyBottles'] =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        loadedDocsList.add(data);
+      }
 
+      // Apply deductions based on ROUTE_ID array and Sales Executive transfers
+      for (final docA in loadedDocsList) {
+        if ((docA['TRANSFER_STATUS']?.toString().trim() ?? '') != 'Approved') {
+          continue;
+        }
+        final deductQty =
+            (docA['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        if (deductQty <= 0) continue;
+
+        // 1. Route case: if fetched document has value in the array ROUTE_ID
+        final routeIdRaw = docA['ROUTE_ID'];
+        if (routeIdRaw is List && routeIdRaw.isNotEmpty) {
+          final routeIds = routeIdRaw
+              .map((id) => id?.toString().trim() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toList();
+          if (routeIds.isNotEmpty) {
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToRouteId =
+                  docB['TRANSFER_TO_ROUTE_ID']?.toString().trim() ?? '';
+              if (transferToRouteId.isNotEmpty &&
+                  routeIds.contains(transferToRouteId)) {
+                docB['_filledBottles'] =
+                    (docB['_filledBottles'] as int) - deductQty;
+                break;
+              }
+            }
+          }
+        }
+
+        // 2. Executive case: if ADDED_BY_TYPE equal to "Sales Executive"
+        if ((docA['ADDED_BY_TYPE']?.toString().trim() ?? '') ==
+            'Sales Executive') {
+          final addedBy = docA['ADDED_BY']?.toString().trim() ?? '';
+          if (addedBy.isNotEmpty) {
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToExecId =
+                  docB['TRANSFER_TO_EXECUTIVE_ID']?.toString().trim() ?? '';
+              if (transferToExecId.isNotEmpty && transferToExecId == addedBy) {
+                docB['_filledBottles'] =
+                    (docB['_filledBottles'] as int) - deductQty;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      for (final data in loadedDocsList) {
         if (selectedSalesExecutiveIds.isNotEmpty) {
           final addedById = data['ADDED_BY_ID']?.toString() ?? '';
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
 
-        final loadCount =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final loadCount = (data['_filledBottles'] as num?)?.toInt() ?? 0;
+        final emptyCount = (data['_emptyBottles'] as num?)?.toInt() ?? 0;
 
         totalLoadSum += loadCount;
         totalEmpty += emptyCount;
@@ -3720,12 +3783,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
+
+        // [3] STOCK_TRANSFER - Unloaded (Pet Bottles Return)
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+            .get(),
       ]);
 
       // Cast snapshots once
       final loadedSnapshot = futures[0];
       final returnAgreementsSnapshot = futures[1];
       final billsSnapshot = futures[2];
+      final unloadedSnapshot = futures[3];
 
       // Collect unique product names
       final uniqueProducts = <String>{};
@@ -3757,6 +3831,41 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      // From unloaded transfers (Pet Bottles)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ??
+              data['TRANSFER_TO_EXECUTIVE_ID']?.toString() ??
+              data['ADDED_BY']?.toString() ??
+              '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
+        void extractPetBottles(dynamic list) {
+          if (list is List) {
+            for (final product in list) {
+              if (product is Map) {
+                final category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  final productName = product['productName']?.toString() ?? '';
+                  if (productName.isNotEmpty) {
+                    uniqueProducts.add(productName);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          extractPetBottles(otherProducts);
+        } else if (otherProducts is Map && otherProducts.containsKey('UNLOADED')) {
+          extractPetBottles(otherProducts['UNLOADED']);
+        }
+      }
+
       // From SERVICE_AGREEMENTS returns — PRODUCTS is a Map
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3775,8 +3884,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
+                category == 'Others') {
               final productName = productEntry['NAME']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -3878,41 +3986,54 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // // Process unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   if (selectedSalesExecutiveIds.isNotEmpty) {
-      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-      //   }
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-      //   if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-      //     continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-      //
-      //         if (productName.isNotEmpty) {
-      //           final key = 'return_$productName';
-      //           routeDataMap[routeNumber]![key] =
-      //               (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
+      // Process unloaded transfers for Pet Bottles returns (with filtering)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ??
+              data['TRANSFER_TO_EXECUTIVE_ID']?.toString() ??
+              data['ADDED_BY']?.toString() ??
+              '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ??
+            (data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty
+                ? (data['ROUTE_NUMBER'] as List).first.toString()
+                : data['ROUTE_NUMBER']?.toString());
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) {
+          continue;
+        }
+
+        void addPetBottleReturns(dynamic list) {
+          if (list is List) {
+            for (final product in list) {
+              if (product is Map) {
+                final category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  final productName = product['productName']?.toString() ?? '';
+                  final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+
+                  if (productName.isNotEmpty &&
+                      productNames.contains(productName)) {
+                    final key = 'return_$productName';
+                    routeDataMap[routeNumber]![key] =
+                        (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          addPetBottleReturns(otherProducts);
+        } else if (otherProducts is Map && otherProducts.containsKey('UNLOADED')) {
+          addPetBottleReturns(otherProducts['UNLOADED']);
+        }
+      }
 
       // Process SERVICE_AGREEMENTS returns — PRODUCTS is a Map, ROUTE_NUMBER at root
       for (final doc in returnAgreementsSnapshot.docs) {
@@ -3937,8 +4058,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
+                category == 'Others') {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
@@ -4130,6 +4250,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
+
+        // [4] STOCK_TRANSFER - Unloaded (Pet Bottles Return)
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+            .get(),
       ]);
 
       // Cast snapshots once
@@ -4137,6 +4267,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final loadedSnapshot = futures[1];
       final returnAgreementsSnapshot = futures[2];
       final billsSnapshot = futures[3];
+      final unloadedSnapshot = futures[4];
 
       // Collect unique product names
       final uniqueProducts = <String>{};
@@ -4160,6 +4291,33 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      // From unloaded transfers (Pet Bottles)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        void extractPetBottles(dynamic list) {
+          if (list is List) {
+            for (final product in list) {
+              if (product is Map) {
+                final category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  final productName = product['productName']?.toString() ?? '';
+                  if (productName.isNotEmpty) {
+                    uniqueProducts.add(productName);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          extractPetBottles(otherProducts);
+        } else if (otherProducts is Map && otherProducts.containsKey('UNLOADED')) {
+          extractPetBottles(otherProducts['UNLOADED']);
+        }
+      }
+
       // From SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -4172,8 +4330,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
+                category == 'Others') {
               final productName = productEntry['NAME']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4292,6 +4449,52 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      // Process STOCK_TRANSFER - Unloaded for Pet Bottles returns
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ??
+            (data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty
+                ? (data['ROUTE_NUMBER'] as List).first.toString()
+                : data['ROUTE_NUMBER']?.toString());
+        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
+            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+        final execId = data['TRANSFER_TO_EXECUTIVE_ID']?.toString() ??
+            (isSalesExec ? (data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '') : '');
+
+        void addPetBottleReturns(dynamic list) {
+          if (list is List) {
+            for (final product in list) {
+              if (product is Map) {
+                final category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  final productName = product['productName']?.toString() ?? '';
+                  final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+
+                  if (productName.isNotEmpty && productNames.contains(productName)) {
+                    final key = 'return_$productName';
+                    if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+                      routeDataMap[routeNumber]![key] =
+                          (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                    }
+                    if (execId.isNotEmpty && executiveDataMap.containsKey(execId)) {
+                      executiveDataMap[execId]![key] =
+                          (executiveDataMap[execId]![key] as int? ?? 0) + quantity;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          addPetBottleReturns(otherProducts);
+        } else if (otherProducts is Map && otherProducts.containsKey('UNLOADED')) {
+          addPetBottleReturns(otherProducts['UNLOADED']);
+        }
+      }
+
       // Process SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -4314,8 +4517,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               final category = productEntry['CATEGORY']?.toString() ?? '';
               if (category == 'Accessories' ||
-                  category == 'Others' ||
-                  category == 'Pet Bottles') {
+                  category == 'Others') {
                 final productName = productEntry['NAME']?.toString() ?? '';
                 final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
@@ -4924,16 +5126,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
-        // // [1] STOCK_TRANSFER - Unloaded
-        // FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .get(),
-
         // [1] SERVICE_AGREEMENTS - RETURN
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
@@ -4950,13 +5142,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
+
+        // [3] STOCK_TRANSFER - Unloaded (Pet Bottles Return)
+        FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('TRANSFER_STATUS', isEqualTo: "Approved")
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .get(),
       ]);
 
       // Cast snapshots once
       final loadedSnapshot = futures[0] as QuerySnapshot;
-      // final unloadedSnapshot = futures[1] as QuerySnapshot;
       final returnAgreementsSnapshot = futures[1] as QuerySnapshot;
       final billsSnapshot = futures[2] as QuerySnapshot;
+      final unloadedSnapshot = futures[3] as QuerySnapshot;
 
       // Process loaded transfers (with filtering)
       for (final doc in loadedSnapshot.docs) {
@@ -4996,43 +5198,55 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // // Process unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   if (selectedSalesExecutiveIds.isNotEmpty) {
-      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-      //   }
-      //
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-      //   if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
-      //     continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-      //
-      //         if (productName.isNotEmpty) {
-      //           final key = 'return_$productName';
-      //           newRouteDataMap[routeNumber]![key] =
-      //               (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
-      //                   quantity;
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
+      // Process unloaded transfers for Pet Bottles returns (with filtering)
+      for (final doc in unloadedSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ??
+              data['TRANSFER_TO_EXECUTIVE_ID']?.toString() ??
+              data['ADDED_BY']?.toString() ??
+              '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
+        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ??
+            (data['ROUTE_NUMBER'] is List && (data['ROUTE_NUMBER'] as List).isNotEmpty
+                ? (data['ROUTE_NUMBER'] as List).first.toString()
+                : data['ROUTE_NUMBER']?.toString());
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) {
+          continue;
+        }
+
+        void addPetBottleReturns(dynamic list) {
+          if (list is List) {
+            for (final product in list) {
+              if (product is Map) {
+                final category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  final productName = product['productName']?.toString() ?? '';
+                  final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+
+                  if (productName.isNotEmpty &&
+                      productNames.contains(productName)) {
+                    final key = 'return_$productName';
+                    newRouteDataMap[routeNumber]![key] =
+                        (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+                            quantity;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          addPetBottleReturns(otherProducts);
+        } else if (otherProducts is Map && otherProducts.containsKey('UNLOADED')) {
+          addPetBottleReturns(otherProducts['UNLOADED']);
+        }
+      }
 
       // Process SERVICE_AGREEMENTS returns
       for (final doc in returnAgreementsSnapshot.docs) {
@@ -5056,8 +5270,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
+                category == 'Others') {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 

@@ -577,13 +577,17 @@ class CustomerCareTaskClass {
       customerMessage: json['CUSTOMER_MESSAGE'] ?? '-',
       customerName: json['CUSTOMER_NAME'] ?? '-',
       customerPhone: json['CUSTOMER_PHONE'] ?? '-',
-      customerCode: (json['CUSTOMER_CODE'] != null && json['CUSTOMER_CODE'].toString().trim().isNotEmpty)
-          ? json['CUSTOMER_CODE'].toString()
-          : (json['customerCode'] != null && json['customerCode'].toString().trim().isNotEmpty)
-          ? json['customerCode'].toString()
-          : (json['CUSTOMER_CODE_LEGACY'] != null && json['CUSTOMER_CODE_LEGACY'].toString().trim().isNotEmpty)
-          ? json['CUSTOMER_CODE_LEGACY'].toString()
-          : '-',
+      customerCode: () {
+        final code = (json['CUSTOMER_CODE'] ??
+                json['CUSTOMER_NUMBER'] ??
+                json['CUST_CODE'] ??
+                json['customerCode'] ??
+                json['CUSTOMER_CODE_LEGACY'] ??
+                '')
+            .toString()
+            .trim();
+        return (code.isEmpty || code == 'null' || code == '-') ? null : code;
+      }(),
       customerPhoneNumbers: List<String>.from(json['CUSTOMER_PHONE_NUMBERS'] ?? []),
       customerPrice: (json['CUSTOMER_PRICE'] is String
           ? double.tryParse(json['CUSTOMER_PRICE']) ?? 0.0
@@ -763,6 +767,7 @@ class CustomerCareTaskClass {
       'CREATED_AT': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
       'CUSTOMER_CATEGORY': customerCategory,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_MESSAGE': customerMessage,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,

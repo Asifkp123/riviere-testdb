@@ -11133,6 +11133,10 @@ pageSize        : $pageSize
     notifyListeners();
   }
 
+  void notifyCustomerDetailsChanged() {
+    notifyListeners();
+  }
+
   Future<void> submitAfterEditCustomerDetails(
       BuildContext context, String cusID) async {
     final session = FirestoreLogger.I.startSession(
@@ -11185,6 +11189,8 @@ pageSize        : $pageSize
           "CUSTOMER_PHONE": phoneNumbers.isNotEmpty
               ? phoneNumbers[0]
               : "", // Sync primary phone
+          if (customerDetailsForExistingCustomer?['COUNTRY_CODE'] != null)
+            "COUNTRY_CODE": customerDetailsForExistingCustomer!['COUNTRY_CODE'],
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,

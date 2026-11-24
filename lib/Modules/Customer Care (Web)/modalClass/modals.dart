@@ -396,7 +396,10 @@ region: map['REGION']?.toString() ?? '',
 buildingName: map['BUILDING_NAME']?.toString() ?? '',
 buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
 addedById: map['ADDED_BY_ID']?.toString() ?? '',
-addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+addedByName: map['ADDED_BY_NAME']?.toString() ??
+    map['addedByName']?.toString() ??
+    map['salesManName']?.toString() ??
+    '',
 addedByPhone: map['ADDED_BY_PHONE']?.toString() ?? '',
 totalPrice: _toDouble(map['TOTAL_PRICE']),
 dsrBottle: _toInt(map['DSR_BOTTLES']),
@@ -408,7 +411,11 @@ fiveGallonBottle: bottleData,
 remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ?? '',
 serviceDay: _formatServiceDay(map['DELIVERY_DAY']),
 streetName: map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
-addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
+addedByType: map["ADDED_ADMIN_TYPE"]?.toString() ??
+    map["addedByType"]?.toString() ??
+    map["addedAdminType"]?.toString() ??
+    map["staffType"]?.toString() ??
+    '',
 referralByName: map['REFERAL_BY_NAME']?.toString() ??
     map['referalByName']?.toString() ??
     map['REFERRAL_BY_NAME']?.toString() ??

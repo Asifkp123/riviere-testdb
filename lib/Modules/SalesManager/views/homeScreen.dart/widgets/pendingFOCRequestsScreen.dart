@@ -596,8 +596,9 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             price: customerType.price.toString(),
             customerlat: customerType.customerLat.toString(),
             customerlong: customerType.customerLong.toString(),
-            routenumber:customerType.routeNumber,
-            enquiryId:customerType.id ,
+            routenumber: customerType.routeNumber,
+            enquiryId: customerType.id,
+            customerTaxCategory: customerType.customerTaxCategory,
           ),
           if (customerType.petBottleProducts != null && customerType.petBottleProducts!.isNotEmpty)
             Padding(
@@ -1182,6 +1183,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
     this.routenumber,
     this.showContactButtons,
     this.enquiryId,
+    this.customerTaxCategory,
   });
   final String? roomType;
   final String? roomNumber;
@@ -1197,6 +1199,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
   final String? routenumber;
   final bool? showContactButtons;
   final String? enquiryId;
+  final String? customerTaxCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -1328,11 +1331,63 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(
-                          text: customereName ?? 'Customer Name',
-                          color: black0000,
-                          fontweight: wt500,
-                          fontSize: font13),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text_Widget(
+                                text: customereName ?? 'Customer Name',
+                                color: black0000,
+                                fontweight: wt500,
+                                fontSize: font13),
+                          ),
+                          if ((customerTaxCategory ?? '').isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 4, horizontal: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/tax.png",
+                                    scale: 33,
+                                    color: blue3F9D,
+                                  ),
+                                  const SizedBox(
+                                    width: 2,
+                                  ),
+                                  Text_Widget(
+                                    text: (customerTaxCategory ==
+                                                "EXCLUDING" ||
+                                            customerTaxCategory ==
+                                                "EXCL VAT" ||
+                                            (customerTaxCategory
+                                                    ?.toUpperCase()
+                                                    .contains("EXCL") ??
+                                                false))
+                                        ? "EXCL VAT"
+                                        : (customerTaxCategory ==
+                                                    "INCLUDING" ||
+                                                customerTaxCategory ==
+                                                    "INC VAT" ||
+                                                (customerTaxCategory
+                                                        ?.toUpperCase()
+                                                        .contains("INC") ??
+                                                    false))
+                                            ? "INC VAT"
+                                            : customerTaxCategory ?? "",
+                                    fontSize: font10,
+                                    color: blue3F9D,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                       sizedBoxHT5,
                       Row(
                         children: [
