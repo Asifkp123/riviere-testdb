@@ -453,8 +453,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final uniqueId =
-          _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
@@ -531,7 +529,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       // 1. Locate Today's Server Document:
       // Filter by .where('CREATED_AT', today date) and match by ROUTE (string/int) or ROUTE_ID.
       DocumentReference? existingDocRef;
-      String? existingDocId;
 
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
@@ -576,7 +573,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
           if (isMatch) {
             existingDocRef = doc.reference;
-            existingDocId = doc.id;
             break;
           }
         }
@@ -629,7 +625,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
             if (isToday || status == 'pending') {
               existingDocRef = doc.reference;
-              existingDocId = doc.id;
               break;
             }
           }
@@ -648,7 +643,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
-        'FLEET_CHECKLIST_ITEMS': checkItemsList,
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
         'INSPECTION_DATE': _todayUaeDate,
@@ -662,15 +656,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
         await existingDocRef.set(updateData, SetOptions(merge: true));
       } else {
-        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $uniqueId");
-        await FirebaseFirestore.instance
-            .collection('DAILY_ROUTE_INSPECTION')
-            .doc(uniqueId)
-            .set({
-          ...updateData,
-          'ID': uniqueId,
-          'CREATED_AT': nowTimestamp,
-        }, SetOptions(merge: true));
+        debugPrint("No existing server doc found in DAILY_ROUTE_INSPECTION for route $effectiveRoute today. Fallback doc creation is removed.");
       }
 
       // 2. Update ROUTES
