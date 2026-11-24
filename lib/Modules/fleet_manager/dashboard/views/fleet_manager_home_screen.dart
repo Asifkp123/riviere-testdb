@@ -414,7 +414,7 @@ class _FleetManagerHomeScreenState
                     onRefresh: _handleRefresh,
                     isRefreshing: dashboardProvider.isRefreshing,
                     onExportExcel: () async {
-                      if (allFilteredItems.isEmpty) return;
+                      if (allFilteredItems.isEmpty || _isExporting) return;
                       setState(() => _isExporting = true);
                       try {
                         await FleetManagerExcelService
