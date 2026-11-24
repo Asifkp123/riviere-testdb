@@ -356,6 +356,18 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       _uploadFailureImage(itemId, photo);
     }
   }
+
+
+
+
+
+
+
+
+
+
+
+  
    // submit inspection to firestore in  DAILYand_ROUTE_INSPECTION  and ROUTE
   Future<void> _submitInspection() async {
     // Prevent duplicate submissions
@@ -530,109 +542,118 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
 
       // 1. Locate Today's Server Document:
-      // Filter by .where('CREATED_AT', today date) and match by ROUTE (string/int) or ROUTE_ID.
+      // Match by ROUTE (string/int) or ROUTE_ID, and today's date / CREATED_AT.
       DocumentReference? existingDocRef;
 
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
       final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      try {
-        final querySnap = await FirebaseFirestore.instance
-            .collection('DAILY_ROUTE_INSPECTION')
-            .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfToday))
-            .get();
+      // Primary Search: Directly search by ROUTE or ROUTE_ID
+      if (effectiveRoute.isNotEmpty || routeId.isNotEmpty) {
+        try {
+          QuerySnapshot<Map<String, dynamic>>? routeSnap;
 
-        for (final doc in querySnap.docs) {
-          final data = doc.data();
-          final rawRoute = data['ROUTE'] ;
-          final docRoute = (rawRoute ?? '').toString().trim();
-          final docRouteId = (data['ROUTE_ID'] ?? '').toString().trim();
-
-          bool isMatch = false;
-
-          // Match by ROUTE (string or int)
           if (effectiveRoute.isNotEmpty) {
-            if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
-              isMatch = true;
-            }
-            final routeInt = int.tryParse(effectiveRoute);
-            if (!isMatch && routeInt != null) {
-              if (rawRoute is int && rawRoute == routeInt) {
-                isMatch = true;
-              } else if (int.tryParse(docRoute) == routeInt) {
-                isMatch = true;
+            routeSnap = await FirebaseFirestore.instance
+                .collection('DAILY_ROUTE_INSPECTION')
+                .where('ROUTE', isEqualTo: effectiveRoute)
+                .get();
+
+            if (routeSnap.docs.isEmpty) {
+              final rInt = int.tryParse(effectiveRoute);
+              if (rInt != null) {
+                routeSnap = await FirebaseFirestore.instance
+                    .collection('DAILY_ROUTE_INSPECTION')
+                    .where('ROUTE', isEqualTo: rInt)
+                    .get();
               }
             }
           }
 
-          // Match by ROUTE_ID
-          if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
-            if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
-              isMatch = true;
-            }
-          }
-
-          if (isMatch) {
-            existingDocRef = doc.reference;
-            break;
-          }
-        }
-      } catch (e) {
-        debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
-      }
-
-      // Fallback: If not found by CREATED_AT range, query by ROUTE or ROUTE_ID directly
-      if (existingDocRef == null && effectiveRoute.isNotEmpty) {
-        try {
-          var routeSnap = await FirebaseFirestore.instance
-              .collection('DAILY_ROUTE_INSPECTION')
-              .where('ROUTE', isEqualTo: effectiveRoute)
-              .get();
-
-          if (routeSnap.docs.isEmpty) {
-            final rInt = int.tryParse(effectiveRoute);
-            if (rInt != null) {
-              routeSnap = await FirebaseFirestore.instance
-                  .collection('DAILY_ROUTE_INSPECTION')
-                  .where('ROUTE', isEqualTo: rInt)
-                  .get();
-            }
-          }
-
-          if (routeSnap.docs.isEmpty && routeId.isNotEmpty) {
+          if ((routeSnap == null || routeSnap.docs.isEmpty) && routeId.isNotEmpty) {
             routeSnap = await FirebaseFirestore.instance
                 .collection('DAILY_ROUTE_INSPECTION')
                 .where('ROUTE_ID', isEqualTo: routeId)
                 .get();
           }
 
-          for (final doc in routeSnap.docs) {
-            final data = doc.data();
-            final createdAt = data['CREATED_AT'];
-            final inspDate = data['INSPECTION_DATE']?.toString().trim();
-            final status = (data['STATUS'] ?? '').toString().trim().toLowerCase();
+          if (routeSnap != null && routeSnap.docs.isNotEmpty) {
+            for (final doc in routeSnap.docs) {
+              final data = doc.data();
+              final createdAt = data['CREATED_AT'];
+              final inspDate = data['INSPECTION_DATE']?.toString().trim();
+              final status = (data['STATUS'] ?? '').toString().trim().toLowerCase();
 
-            bool isToday = false;
-            if (createdAt is Timestamp) {
-              final d = createdAt.toDate();
-              if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
-                  d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
+              bool isToday = false;
+              if (inspDate == _todayUaeDate) {
                 isToday = true;
               }
+              if (!isToday && createdAt is Timestamp) {
+                final d = createdAt.toDate();
+                if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
+                    d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
+                  isToday = true;
+                }
+              }
+
+              if (isToday || status == 'pending') {
+                existingDocRef = doc.reference;
+                break;
+              }
             }
-            if (inspDate == _todayUaeDate) {
-              isToday = true;
+          }
+        } catch (e) {
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE: $e');
+        }
+      }
+
+      // Secondary Search: Query by CREATED_AT today range if not matched by ROUTE query
+      if (existingDocRef == null) {
+        try {
+          final querySnap = await FirebaseFirestore.instance
+              .collection('DAILY_ROUTE_INSPECTION')
+              .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfToday))
+              .get();
+
+          for (final doc in querySnap.docs) {
+            final data = doc.data();
+            final rawRoute = data['ROUTE'];
+            final docRoute = (rawRoute ?? '').toString().trim();
+            final docRouteId = (data['ROUTE_ID'] ?? '').toString().trim();
+
+            bool isMatch = false;
+
+            // Match by ROUTE (string or int)
+            if (effectiveRoute.isNotEmpty) {
+              if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
+                isMatch = true;
+              }
+              final routeInt = int.tryParse(effectiveRoute);
+              if (!isMatch && routeInt != null) {
+                if (rawRoute is int && rawRoute == routeInt) {
+                  isMatch = true;
+                } else if (int.tryParse(docRoute) == routeInt) {
+                  isMatch = true;
+                }
+              }
             }
 
-            if (isToday || status == 'pending') {
+            // Match by ROUTE_ID
+            if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
+              if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
+                isMatch = true;
+              }
+            }
+
+            if (isMatch) {
               existingDocRef = doc.reference;
               break;
             }
           }
         } catch (e) {
-          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE/ROUTE_ID fallback: $e');
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
         }
       }
 
@@ -660,7 +681,16 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
         await existingDocRef.set(updateData, SetOptions(merge: true));
       } else {
-        debugPrint("No existing server doc found in DAILY_ROUTE_INSPECTION for route $effectiveRoute today. Fallback doc creation is removed.");
+        final newDocId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
+        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $newDocId");
+        await FirebaseFirestore.instance
+            .collection('DAILY_ROUTE_INSPECTION')
+            .doc(newDocId)
+            .set({
+          ...updateData,
+          'ID': newDocId,
+          'CREATED_AT': nowTimestamp,
+        }, SetOptions(merge: true));
       }
 
       // 2. Update ROUTES
