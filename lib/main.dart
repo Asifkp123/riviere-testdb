@@ -745,7 +745,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
-            // home: LoginScreen(),
+            // home: LoginScreen(), 
             // home: SplashScreenForRiviere(),
             // home: const SplashScreenForRiviere(),
             // home: LoopScreen(),
@@ -754,7 +754,7 @@ class _MyAppState extends State<MyApp> {
             //   home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: const SplashScreenForAdmin(),
+            home: const SplashScreenForAdmin(),
             // home:const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
@@ -778,7 +778,7 @@ class _MyAppState extends State<MyApp> {
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
             // home: const DayRouteSalesPage(),
             // home: const ConsumptionAddingPortalView(), // bdadasd
-             home: SplashScreenFleetManager(),
+            //  home: SplashScreenFleetManager(),
           );
         });
   }
