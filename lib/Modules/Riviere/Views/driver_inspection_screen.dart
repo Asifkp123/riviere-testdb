@@ -579,29 +579,53 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           }
 
           if (routeSnap != null && routeSnap.docs.isNotEmpty) {
-            for (final doc in routeSnap.docs) {
-              final data = doc.data();
-              final createdAt = data['CREATED_AT'];
-              final inspDate = data['INSPECTION_DATE']?.toString().trim();
-              final status = (data['STATUS'] ?? '').toString().trim().toLowerCase();
+            // Sort documents by CREATED_AT descending (newest first)
+            final sortedDocs = routeSnap.docs.toList()
+              ..sort((a, b) {
+                final aCreated = (a.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
+                    DateTime.fromMillisecondsSinceEpoch(0);
+                final bCreated = (b.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
+                    DateTime.fromMillisecondsSinceEpoch(0);
+                return bCreated.compareTo(aCreated);
+              });
 
-              bool isToday = false;
-              if (inspDate == _todayUaeDate) {
-                isToday = true;
-              }
-              if (!isToday && createdAt is Timestamp) {
-                final d = createdAt.toDate();
-                if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
-                    d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
-                  isToday = true;
-                }
-              }
-
-              if (isToday || status == 'pending') {
+            // Priority 1: Pick the newest document that is 'Pending' (today's active inspection)
+            for (final doc in sortedDocs) {
+              final status = (doc.data()['STATUS'] ?? '').toString().trim().toLowerCase();
+              if (status == 'pending') {
                 existingDocRef = doc.reference;
                 break;
               }
             }
+
+            // Priority 2: If none are Pending (e.g., driver re-submitting/editing today), pick the newest document for today
+            if (existingDocRef == null) {
+              for (final doc in sortedDocs) {
+                final data = doc.data();
+                final createdAt = data['CREATED_AT'];
+                final inspDate = data['INSPECTION_DATE']?.toString().trim();
+
+                bool isToday = false;
+                if (inspDate == _todayUaeDate) {
+                  isToday = true;
+                }
+                if (!isToday && createdAt is Timestamp) {
+                  final d = createdAt.toDate();
+                  if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
+                      d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
+                    isToday = true;
+                  }
+                }
+
+                if (isToday) {
+                  existingDocRef = doc.reference;
+                  break;
+                }
+              }
+            }
+
+            // Priority 3: Fallback to the latest document in sortedDocs
+            existingDocRef ??= sortedDocs.first.reference;
           }
         } catch (e) {
           debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE: $e');
@@ -667,6 +691,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
+        'FLEET_CHECK_ITEMS': checkItemsList,
         'EXTRA_COMMENTS': _extraCommentsController.text.trim(),
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
