@@ -304,7 +304,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                               ),
                               if (isChangeTab &&
                                   data?.customerStatus != null &&
-                                  data!.customerStatus != "ACTIVE")
+                                  data!.customerStatus.trim().toUpperCase() != "ACTIVE")
                                 SizedBox(
                                   width: isWide
                                       ? constraints.maxWidth / 3 - 20
@@ -312,9 +312,9 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   child: infoTile(
                                     title: "In-Active Date",
                                     value: isChangeTab
-                                        ? outputDateTimeFormat.format(
-                                            data!.inActiveDate ??
-                                                DateTime.now())
+                                        ? (data?.inActiveDate != null
+                                            ? outputDateFormat.format(data!.inActiveDate!)
+                                            : "-")
                                         : "-",
                                   ),
                                 ),
