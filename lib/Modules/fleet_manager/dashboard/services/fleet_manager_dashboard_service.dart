@@ -4,7 +4,7 @@ import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspe
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Service class handling dashboard data fetching and region retrieval
-/// from Firestore for the Fleet Manager module.
+/// from STAFF_DETAILS and DAILY_ROUTE_INSPECTION collection for the Fleet Manager module.
 class FleetManagerDashboardService {
   final FirebaseFirestore _db;
 
@@ -12,104 +12,6 @@ class FleetManagerDashboardService {
       : _db = firestore ?? FirebaseFirestore.instance;
 
   static const String dailyInspectionCollection = 'DAILY_ROUTE_INSPECTION';
-  static const String routesCollection = 'ROUTES';
-
-  static List<FleetRouteMasterModel>? _cachedMasterRoutes;
-
-  /// Invalidation helper for cached static routes master data
-  static void clearRoutesCache() {
-    _cachedMasterRoutes = null;
-  }
-
-  /// One-shot fetch for routes from the ROUTES collection using .get().
-  /// Filters routes by assigned regionNames if provided.
-  Future<List<FleetRouteMasterModel>> fetchRoutes({List<String>? regionNames}) async {
-    try {
-      List<FleetRouteMasterModel> allRoutes;
-      if (_cachedMasterRoutes != null) {
-        allRoutes = _cachedMasterRoutes!;
-      } else {
-        final snapshot = await _db.collection(routesCollection).get();
-        allRoutes = snapshot.docs
-            .map((doc) => FleetRouteMasterModel.fromSnapshot(doc))
-            .where((r) => r.routeNo.isNotEmpty)
-            .toList();
-        allRoutes.sort((a, b) => _naturalCompare(a.routeNo, b.routeNo));
-        _cachedMasterRoutes = allRoutes;
-      }
-
-      final regionSet = (regionNames ?? [])
-          .map((r) => r.trim().toLowerCase())
-          .where((r) => r.isNotEmpty)
-          .toSet();
-
-      if (regionSet.isEmpty) {
-        return List.from(allRoutes);
-      }
-
-      return allRoutes.where((route) {
-        return regionSet.contains(route.regionName.toLowerCase()) ||
-            regionSet.contains(route.regionId.toLowerCase());
-      }).toList();
-    } catch (e) {
-      debugPrint("Error fetching ROUTES records: $e");
-      rethrow;
-    }
-  }
-
-  /// Natural route comparison (e.g. "Route 2" < "Route 10", "8086" < "8087")
-  static int _naturalCompare(String a, String b) {
-    final reg = RegExp(r'\d+');
-    final matchA = reg.firstMatch(a);
-    final matchB = reg.firstMatch(b);
-    if (matchA != null && matchB != null) {
-      final numA = int.tryParse(matchA.group(0)!);
-      final numB = int.tryParse(matchB.group(0)!);
-      if (numA != null && numB != null && numA != numB) {
-        return numA.compareTo(numB);
-      }
-    }
-    return a.compareTo(b);
-  }
-
-  /// Returns a real-time stream of daily route inspections from DAILY_ROUTE_INSPECTION.
-  /// Sorts records by CREATED_AT descending in memory.
-  Stream<List<DailyRouteInspectionModel>> streamDailyRouteInspections() {
-    return _db.collection(dailyInspectionCollection).snapshots().map((snapshot) {
-      final list = snapshot.docs
-          .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
-          .toList();
-
-      list.sort((a, b) {
-        final aTime = a.createdAt?.toDate() ?? DateTime(1970);
-        final bTime = b.createdAt?.toDate() ?? DateTime(1970);
-        return bTime.compareTo(aTime);
-      });
-
-      return list;
-    });
-  }
-
-  /// One-shot fetch for daily route inspections from DAILY_ROUTE_INSPECTION.
-  Future<List<DailyRouteInspectionModel>> fetchDailyRouteInspections() async {
-    try {
-      final snapshot = await _db.collection(dailyInspectionCollection).get();
-      final list = snapshot.docs
-          .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
-          .toList();
-
-      list.sort((a, b) {
-        final aTime = a.createdAt?.toDate() ?? DateTime(1970);
-        final bTime = b.createdAt?.toDate() ?? DateTime(1970);
-        return bTime.compareTo(aTime);
-      });
-
-      return list;
-    } catch (e) {
-      debugPrint("Error fetching DAILY_ROUTE_INSPECTION records: $e");
-      rethrow;
-    }
-  }
 
   /// Fetches assigned regions from STAFF_DETAILS collection for the authenticated staff.
   /// Uses docId from SharedPreferences 'userId' and reads the 'STAFF_REGION' array.
@@ -118,10 +20,17 @@ class FleetManagerDashboardService {
       final prefs = await SharedPreferences.getInstance();
       final String docId = prefs.getString('userId') ?? '';
 
-      // Use cached regions if available for instant return
+      // Check cached region list
       final cachedRegions = prefs.getStringList('fmRegionNames');
       if (docId.isEmpty) {
-        return cachedRegions ?? [];
+        if (cachedRegions != null && cachedRegions.isNotEmpty) {
+          return cachedRegions;
+        }
+        final singleRegion = prefs.getString('region') ?? prefs.getString('staffRegion');
+        if (singleRegion != null && singleRegion.trim().isNotEmpty) {
+          return [singleRegion.trim()];
+        }
+        return [];
       }
 
       final doc = await _db.collection('STAFF_DETAILS').doc(docId).get();
@@ -149,183 +58,259 @@ class FleetManagerDashboardService {
         }
       }
 
-      return cachedRegions ?? [];
+      // Fallback to cached regions or single region in prefs
+      if (cachedRegions != null && cachedRegions.isNotEmpty) {
+        return cachedRegions;
+      }
+      final singleRegion = prefs.getString('region') ?? prefs.getString('staffRegion');
+      if (singleRegion != null && singleRegion.trim().isNotEmpty) {
+        return [singleRegion.trim()];
+      }
+      return [];
     } catch (e) {
-      debugPrint("Error fetching assigned regions in FleetManagerDashboardService: $e");
+      debugPrint("Error fetching assigned regions from STAFF_DETAILS: $e");
       final prefs = await SharedPreferences.getInstance();
       return prefs.getStringList('fmRegionNames') ?? [];
     }
   }
 
-  /// Returns a real-time stream of active driver documents from STAFF_DETAILS for the given regions.
-  Stream<List<DocumentSnapshot>> streamActiveDrivers({List<String>? regionNames}) {
-    return _db
+  /// Fetches total driver count in HOME page total drivers 
+ 
+Future<int> fetchTotalDrivers(
+  List<String> assignedRegions, {
+  String? selectedRegion,
+}) async {
+  try {
+    final effectiveRegion = (selectedRegion != null &&
+            selectedRegion != "All" &&
+            selectedRegion.trim().isNotEmpty)
+        ? selectedRegion.trim()
+        : null;
+
+    Query query = _db
         .collection('STAFF_DETAILS')
         .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-        .snapshots()
-        .map((snapshot) {
-      final regionSet = (regionNames ?? [])
-          .map((r) => r.trim().toLowerCase())
-          .where((r) => r.isNotEmpty)
-          .toSet();
+        .where('STATUS', isEqualTo: 'ACTIVE');
 
-      final List<DocumentSnapshot> matches = [];
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final status = (data['STATUS'] ?? '').toString().trim().toUpperCase();
-        final isDeactivated = data['IS_DEACTIVATED'] == true;
-        final activeCustomer =
-            (data['ACTIVE_CUSTOMER'] ?? '').toString().trim().toUpperCase();
-
-        final isActive = (status == 'ACTIVE' || status.isEmpty) &&
-            !isDeactivated &&
-            activeCustomer != 'NO';
-
-        if (!isActive) continue;
-
-        final regionStr = (data['REGION'] ?? data['STAFF_REGION'] ?? '')
-            .toString()
-            .trim()
-            .toLowerCase();
-        final regionIdStr =
-            (data['STAFF_REGION_ID'] ?? '').toString().trim().toLowerCase();
-
-        bool matchRegion = regionSet.isEmpty ||
-            regionSet.contains(regionStr) ||
-            regionSet.contains(regionIdStr);
-
-        if (!matchRegion && data['STAFF_REGION'] is List) {
-          final list = (data['STAFF_REGION'] as List)
-              .map((e) => e.toString().trim().toLowerCase());
-          matchRegion = list.any((e) => regionSet.contains(e));
-        }
-
-        if (matchRegion) {
-          matches.add(doc);
-        }
+    if (effectiveRegion != null) {
+      query = query.where('STAFF_REGION', isEqualTo: effectiveRegion);
+    } else if (assignedRegions.isNotEmpty) {
+      if (assignedRegions.length == 1) {
+        query = query.where(
+          'STAFF_REGION',
+          isEqualTo: assignedRegions.first,
+        );
+      } else {
+        query = query.where(
+          'STAFF_REGION',
+          whereIn: assignedRegions.take(30).toList(),
+        );
       }
-      return matches;
-    });
-  }
-
-  /// Fetches active driver documents from STAFF_DETAILS where STAFF_JOB_ROLE == 'Driver',
-  /// STATUS == 'ACTIVE', and REGION is within fmRegionNames.
-  Future<List<DocumentSnapshot>> fetchActiveDrivers({List<String>? regionNames}) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      List<String> fmRegionNames = (regionNames != null && regionNames.isNotEmpty)
-          ? regionNames
-          : (prefs.getStringList('fmRegionNames') ?? []);
-
-      if (fmRegionNames.isEmpty) {
-        // Fallback: try fetching assigned regions fresh from STAFF_DETAILS for the current user
-        fmRegionNames = await fetchAssignedRegions();
-      }
-
-      List<DocumentSnapshot> allDriverDocs = [];
-
-      // Attempt 1: Query with field 'REGION' as requested
-      if (fmRegionNames.isNotEmpty) {
-        try {
-          for (var i = 0; i < fmRegionNames.length; i += 30) {
-            final chunk = fmRegionNames.sublist(
-              i,
-              (i + 30 > fmRegionNames.length) ? fmRegionNames.length : i + 30,
-            );
-            final snapshot = await _db
-                .collection('STAFF_DETAILS')
-                .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-                .where('STATUS', isEqualTo: 'ACTIVE')
-                .where('REGION', whereIn: chunk)
-                .get();
-
-            allDriverDocs.addAll(snapshot.docs);
-          }
-        } catch (e) {
-          debugPrint("Query by REGION failed: $e");
-        }
-      }
-
-      // Attempt 2: If no docs found, try querying with field 'STAFF_REGION'
-      // (which is the standard field name across STAFF_DETAILS in this codebase)
-      if (allDriverDocs.isEmpty && fmRegionNames.isNotEmpty) {
-        try {
-          for (var i = 0; i < fmRegionNames.length; i += 30) {
-            final chunk = fmRegionNames.sublist(
-              i,
-              (i + 30 > fmRegionNames.length) ? fmRegionNames.length : i + 30,
-            );
-            final snapshot = await _db
-                .collection('STAFF_DETAILS')
-                .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-                .where('STATUS', isEqualTo: 'ACTIVE')
-                .where('STAFF_REGION', whereIn: chunk)
-                .get();
-
-            allDriverDocs.addAll(snapshot.docs);
-          }
-        } catch (e) {
-          debugPrint("Query by STAFF_REGION failed: $e");
-        }
-      }
-
-      // Attempt 3: Robust fallback if composite index is missing or fields differ
-      if (allDriverDocs.isEmpty) {
-        try {
-          final snapshot = await _db
-              .collection('STAFF_DETAILS')
-              .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
-              .get();
-
-          final regionSet = fmRegionNames
-              .map((r) => r.trim().toLowerCase())
-              .where((r) => r.isNotEmpty)
-              .toSet();
-
-          for (final doc in snapshot.docs) {
-            final data = doc.data();
-            final status = (data['STATUS'] ?? '').toString().trim().toUpperCase();
-            final isDeactivated = data['IS_DEACTIVATED'] == true;
-            final activeCustomer = (data['ACTIVE_CUSTOMER'] ?? '').toString().trim().toUpperCase();
-
-            final isActive = (status == 'ACTIVE' || status.isEmpty) &&
-                !isDeactivated &&
-                activeCustomer != 'NO';
-
-            if (!isActive) continue;
-
-            final regionStr = (data['REGION'] ?? data['STAFF_REGION'] ?? '').toString().trim().toLowerCase();
-            final regionIdStr = (data['STAFF_REGION_ID'] ?? '').toString().trim().toLowerCase();
-
-            bool matches = regionSet.isEmpty ||
-                regionSet.contains(regionStr) ||
-                regionSet.contains(regionIdStr);
-
-            if (!matches && data['STAFF_REGION'] is List) {
-              final list = (data['STAFF_REGION'] as List)
-                  .map((e) => e.toString().trim().toLowerCase());
-              matches = list.any((e) => regionSet.contains(e));
-            }
-
-            if (matches) {
-              allDriverDocs.add(doc);
-            }
-          }
-        } catch (e) {
-          debugPrint("Fallback query for drivers failed: $e");
-        }
-      }
-
-      final totalDrivers = allDriverDocs.length;
-      // ignore: avoid_print
-      print('Total Active Drivers: $totalDrivers');
-
-      return allDriverDocs;
-    } catch (e) {
-      debugPrint("Error fetching active drivers from STAFF_DETAILS: $e");
-      return [];
+    } else {
+      return 0;
     }
+
+    final countSnapshot = await query.count().get();
+    return countSnapshot.count ?? 0;
+  } catch (e) {
+    debugPrint('Error fetching total drivers: $e');
+    return 0;
   }
 }
 
 
+  /// One-shot fetch for DAILY_ROUTE_INSPECTION collection filtered by assigned regions and date.
+  /// Uses composite Firestore query with fallback for index-resilience.
+  Future<List<DailyRouteInspectionModel>> fetchDailyRouteInspections({
+    required List<String> assignedRegions,
+    String? selectedRegion,
+    DateTime? selectedDate,
+  }) async {
+    final effectiveRegion = (selectedRegion != null &&
+            selectedRegion != "All" &&
+            selectedRegion.trim().isNotEmpty)
+        ? selectedRegion.trim()
+        : null;
+
+    try {
+      Query query = _db.collection(dailyInspectionCollection);
+
+      // Filter records where REGION belongs to assignedRegions (or selectedRegion if chosen)
+      if (effectiveRegion != null) {
+        query = query.where('REGION', isEqualTo: effectiveRegion);
+      } else if (assignedRegions.isNotEmpty) {
+        if (assignedRegions.length == 1) {
+          query = query.where('REGION', isEqualTo: assignedRegions.first);
+        } else {
+          query = query.where('REGION', whereIn: assignedRegions.take(30).toList());
+        }
+      }
+
+      // Apply selected date filter using CREATED_AT timestamp
+      if (selectedDate != null) {
+        final startOfDay =
+            DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+        final endOfDay = DateTime(selectedDate.year, selectedDate.month,
+            selectedDate.day, 23, 59, 59, 999);
+        query = query
+            .where(
+              'CREATED_AT',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+            )
+            .where(
+              'CREATED_AT',
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+            );
+      }
+
+      List<DailyRouteInspectionModel> list = [];
+      try {
+        final snapshot = await query.get();
+        list = snapshot.docs
+            .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
+            .toList();
+      } catch (queryError) {
+        debugPrint(
+            "Primary query failed in DAILY_ROUTE_INSPECTION (composite index may be pending): $queryError");
+        // Safe fallback: Query by date only (or collection limit) and filter region in memory
+        Query fallbackQuery = _db.collection(dailyInspectionCollection);
+        if (selectedDate != null) {
+          final startOfDay =
+              DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+          final endOfDay = DateTime(selectedDate.year, selectedDate.month,
+              selectedDate.day, 23, 59, 59, 999);
+          fallbackQuery = fallbackQuery
+              .where(
+                'CREATED_AT',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+              )
+              .where(
+                'CREATED_AT',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+              );
+        }
+        final fallbackSnapshot = await fallbackQuery.get();
+        var fallbackList = fallbackSnapshot.docs
+            .map((doc) => DailyRouteInspectionModel.fromSnapshot(doc))
+            .toList();
+
+        if (effectiveRegion != null) {
+          fallbackList = fallbackList
+              .where((m) =>
+                  m.region.trim().toLowerCase() ==
+                  effectiveRegion.toLowerCase())
+              .toList();
+        } else if (assignedRegions.isNotEmpty) {
+          final regionSet =
+              assignedRegions.map((r) => r.trim().toLowerCase()).toSet();
+          fallbackList = fallbackList
+              .where((m) => regionSet.contains(m.region.trim().toLowerCase()))
+              .toList();
+        }
+        list = fallbackList;
+      }
+
+      list.sort((a, b) {
+        final aTime = a.createdAt?.toDate() ?? DateTime(1970);
+        final bTime = b.createdAt?.toDate() ?? DateTime(1970);
+        return bTime.compareTo(aTime);
+      });
+
+      return list;
+    } catch (e) {
+      debugPrint("Error fetching DAILY_ROUTE_INSPECTION in service: $e");
+      return [];
+    }
+  }
+
+  /// Updates a failed inspection checklist item inside DAILY_ROUTE_INSPECTION
+  /// to mark it as fixed with IS_FIXED = true and FIXED_REMARK = remark.
+  /// Updates existing document using docId without creating a new document.
+  Future<bool> updateInspectionItemFixedStatus({
+    required String docId,
+    String? itemId,
+    required String title,
+    int number = 0,
+    required String remark,
+  }) async {
+    final trimmedRemark = remark.trim();
+    final cleanDocId = docId.trim();
+    if (cleanDocId.isEmpty) {
+      throw Exception("Document ID cannot be empty.");
+    }
+
+    final docRef = _db.collection(dailyInspectionCollection).doc(cleanDocId);
+    final docSnap = await docRef.get();
+    if (!docSnap.exists) {
+      throw Exception(
+          "Document with ID '$cleanDocId' was not found in $dailyInspectionCollection.");
+    }
+
+    final docData = docSnap.data() as Map<String, dynamic>;
+    bool updatedInChecklist = false;
+
+    List<dynamic> updateItemsArray(dynamic rawList) {
+      if (rawList is! List) return [];
+      final list = List<dynamic>.from(rawList);
+
+      int targetIndex = -1;
+
+      // 1. Match by ITEM_ID where STATUS == 'Fail'
+      if (itemId != null && itemId.trim().isNotEmpty) {
+        targetIndex = list.indexWhere((e) =>
+            e is Map &&
+            (e['ITEM_ID']?.toString() == itemId ||
+                e['itemId']?.toString() == itemId) &&
+            e['STATUS']?.toString().trim().toLowerCase() == 'fail');
+      }
+
+      // 2. Match by TITLE where STATUS == 'Fail'
+      if (targetIndex == -1) {
+        targetIndex = list.indexWhere((e) =>
+            e is Map &&
+            e['TITLE']?.toString().trim().toLowerCase() ==
+                title.trim().toLowerCase() &&
+            e['STATUS']?.toString().trim().toLowerCase() == 'fail');
+      }
+
+      // 3. Fallback to 1-based number index if valid and STATUS == 'Fail'
+      if (targetIndex == -1 && number > 0 && number <= list.length) {
+        final candidate = list[number - 1];
+        if (candidate is Map &&
+            candidate['STATUS']?.toString().trim().toLowerCase() == 'fail') {
+          targetIndex = number - 1;
+        }
+      }
+
+      if (targetIndex != -1) {
+        final targetMap = Map<String, dynamic>.from(list[targetIndex] as Map);
+        targetMap['IS_FIXED'] = true;
+        targetMap['FIXED_REMARK'] = trimmedRemark;
+        list[targetIndex] = targetMap;
+        updatedInChecklist = true;
+      }
+
+      return list;
+    }
+
+    final rawChecklist =
+        docData['FLEET_CHECKLIST_ITEMS'] ?? docData['FLEET_CHECKLIST_ITEMS'];
+    final updatedChecklist = updateItemsArray(rawChecklist);
+
+    if (!updatedInChecklist) {
+      throw Exception(
+          "Could not find the corresponding item with STATUS == 'Fail' to update.");
+    }
+
+    final Map<String, dynamic> updatePayload = {
+      'FLEET_CHECKLIST_ITEMS': updatedChecklist,
+      if (docData.containsKey('FLEET_CHECKLIST_ITEMS'))
+        'FLEET_CHECKLIST_ITEMS': updateItemsArray(docData['FLEET_CHECKLIST_ITEMS']),
+      'UPDATED_AT': FieldValue.serverTimestamp(),
+    };
+
+    // Update existing document using its docId (never create a new doc)
+    await docRef.update(updatePayload);
+    return true;
+  }
+}

@@ -1,79 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
+import 'daily_fleet_check_item_model.dart';
 
-/// Sub-item model for individual checklist inspection results
-class DailyFleetCheckItem {
-  final String itemId;
-  final String title;
-  final String status; // 'Pass', 'Fail'
-  final String photo;
-  final List<String> photos;
-  final Timestamp? submittedTime;
-  final String driverNote;
-
-  DailyFleetCheckItem({
-    required this.itemId,
-    required this.title,
-    required this.status,
-    this.photo = '',
-    this.photos = const [],
-    this.submittedTime,
-    this.driverNote = '',
-  });
-
-  List<String> get effectivePhotos {
-    if (photos.isNotEmpty) return photos;
-    if (photo.trim().isNotEmpty) return [photo.trim()];
-    return const [];
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'ITEM_ID': itemId,
-      'TITLE': title,
-      'STATUS': status,
-      'PHOTO': photo,
-      'PHOTOS': photos,
-      if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
-      'DRIVER_NOTE': driverNote,
-    };
-  }
-
-  factory DailyFleetCheckItem.fromMap(Map<String, dynamic> map) {
-    Timestamp? parsedTime;
-    final rawTime = map['SUBMITTED_TIME'];
-    if (rawTime is Timestamp) {
-      parsedTime = rawTime;
-    } else if (rawTime is DateTime) {
-      parsedTime = Timestamp.fromDate(rawTime);
-    }
-
-    final rawPhoto = map['PHOTO'] ?? map['PHOTO_URL'] ?? map['IMAGE_URL'] ?? map['IMAGE'];
-    final rawPhotos = map['PHOTOS'] ?? map['IMAGES'] ?? map['PHOTO_URLS'];
-    final List<String> parsedPhotos = [];
-    if (rawPhotos is List) {
-      for (final p in rawPhotos) {
-        if (p != null && p.toString().trim().isNotEmpty) {
-          parsedPhotos.add(p.toString().trim());
-        }
-      }
-    }
-    if (parsedPhotos.isEmpty && rawPhoto != null && rawPhoto.toString().trim().isNotEmpty) {
-      parsedPhotos.add(rawPhoto.toString().trim());
-    }
-
-    return DailyFleetCheckItem(
-      itemId: map['ITEM_ID']?.toString() ?? '',
-      title: map['TITLE']?.toString() ?? '',
-      status: map['STATUS']?.toString() ?? 'Pass',
-      photo: rawPhoto?.toString() ?? (parsedPhotos.isNotEmpty ? parsedPhotos.first : ''),
-      photos: parsedPhotos,
-      submittedTime: parsedTime,
-      driverNote: map['DRIVER_NOTE']?.toString() ?? '',
-    );
-  }
-}
+export 'daily_fleet_check_item_model.dart';
+export 'fleet_route_master_model.dart';
 
 /// Model representing a record from DAILY_ROUTE_INSPECTION collection in Firestore
 class DailyRouteInspectionModel {
@@ -91,6 +22,7 @@ class DailyRouteInspectionModel {
   final String status; // 'Pending', 'Completed'
   final int passedCount;
   final int failedCount;
+  final int fixedCount;
   final List<DailyFleetCheckItem> fleetCheckItems;
   final Timestamp? submittedTime;
   final String driverNote;
@@ -110,6 +42,7 @@ class DailyRouteInspectionModel {
     this.status = 'Pending',
     this.passedCount = 0,
     this.failedCount = 0,
+    this.fixedCount = 0,
     this.fleetCheckItems = const [],
     this.submittedTime,
     this.driverNote = '',
@@ -131,7 +64,8 @@ class DailyRouteInspectionModel {
       'STATUS': status,
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
-      'FLEET_CHECK_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
+      if (fixedCount > 0) 'FIXED_COUNT': fixedCount,
+      'FLEET_CHECKLIST_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
     };
@@ -146,7 +80,7 @@ class DailyRouteInspectionModel {
     }
 
     final rawItems =
-        map['FLEET_CHECK_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
+        map['FLEET_CHECKLIST_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
     final List<DailyFleetCheckItem> items = [];
     if (rawItems is List) {
       for (final item in rawItems) {
@@ -212,17 +146,23 @@ class DailyRouteInspectionModel {
       status: map['STATUS']?.toString().trim().isNotEmpty == true
           ? map['STATUS'].toString().trim()
           : 'Pending',
-      passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ?? 0,
-      failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ?? 0,
+      passedCount: (map['PASSED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['PASSED_COUNT']?.toString().trim() ?? '') ??
+          0,
+      failedCount: (map['FAILED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['FAILED_COUNT']?.toString().trim() ?? '') ??
+          0,
+      fixedCount: (map['FIXED_COUNT'] as num?)?.toInt() ??
+          int.tryParse(map['FIXED_COUNT']?.toString().trim() ?? '') ??
+          items.where((c) => c.isFixed).length,
       fleetCheckItems: items,
       submittedTime: parsedSubmittedTime,
       driverNote: parsedDriverNote,
     );
   }
 
-  factory DailyRouteInspectionModel.fromSnapshot(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
+  factory DailyRouteInspectionModel.fromSnapshot(DocumentSnapshot doc) {
+    final data = (doc.data() as Map<String, dynamic>?) ?? {};
     return DailyRouteInspectionModel.fromMap(data, doc.id);
   }
 
@@ -256,6 +196,7 @@ class DailyRouteInspectionModel {
 
       return RouteInspectionItem(
         number: index,
+        itemId: check.itemId,
         title: check.title.isNotEmpty ? check.title : 'Checklist Item $index',
         note: noteText,
         time: timeStr,
@@ -265,19 +206,16 @@ class DailyRouteInspectionModel {
             ? check.photo
             : (effectivePhotoList.isNotEmpty ? effectivePhotoList.first : null),
         photos: effectivePhotoList,
+        isFixed: check.isFixed,
+        fixedRemark: check.fixedRemark,
       );
     }).toList();
 
-    int effectivePassed = passedCount;
-    int effectiveFailed = failedCount;
-    if (effectivePassed == 0 && effectiveFailed == 0 && fleetCheckItems.isNotEmpty) {
-      effectivePassed = fleetCheckItems
-          .where((c) => c.status.trim().toLowerCase() == 'pass')
-          .length;
-      effectiveFailed = fleetCheckItems
-          .where((c) => c.status.trim().toLowerCase() == 'fail')
-          .length;
-    }
+    final int effectivePassed = passedCount;
+    final int effectiveFailed = failedCount;
+    final int effectiveFixed = fixedCount > 0
+        ? fixedCount
+        : mappedInspections.where((i) => i.isFixed).length;
 
     String effectiveSubmittedTime = '-';
     final rawSubmitted = submittedTime ?? createdAt;
@@ -304,6 +242,7 @@ class DailyRouteInspectionModel {
       id: id,
       passedCount: effectivePassed,
       failedCount: effectiveFailed,
+      fixedCount: effectiveFixed,
       rawDate: createdAt?.toDate(),
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
       submittedTime: effectiveSubmittedTime,
@@ -311,52 +250,3 @@ class DailyRouteInspectionModel {
     );
   }
 }
-
-/// Model representing a route record from the ROUTES collection in Firestore
-class FleetRouteMasterModel {
-  final String id;
-  final String routeNo;
-  final String routeName;
-  final String regionName;
-  final String regionId;
-  final DateTime? addedDate;
-
-  FleetRouteMasterModel({
-    required this.id,
-    required this.routeNo,
-    this.routeName = '',
-    required this.regionName,
-    this.regionId = '',
-    this.addedDate,
-  });
-
-  factory FleetRouteMasterModel.fromSnapshot(DocumentSnapshot doc) {
-    final data = (doc.data() as Map<String, dynamic>?) ?? {};
-    DateTime? addedDate;
-    final rawDate = data['ADDED_DATE'];
-    if (rawDate is Timestamp) {
-      addedDate = rawDate.toDate();
-    } else if (rawDate is DateTime) {
-      addedDate = rawDate;
-    }
-
-    final rawRouteNo =
-        (data['ROUTE_NO'] ?? data['ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
-            .toString()
-            .trim();
-    final rawRouteName = (data['ROUTE_NAME'] ?? '').toString().trim();
-    final rawRegionName =
-        (data['REGION_NAME'] ?? data['REGION'] ?? '').toString().trim();
-    final rawRegionId = (data['REGION_ID'] ?? '').toString().trim();
-
-    return FleetRouteMasterModel(
-      id: (data['ROUTE_ID'] ?? doc.id).toString(),
-      routeNo: rawRouteNo,
-      routeName: rawRouteName,
-      regionName: rawRegionName,
-      regionId: rawRegionId,
-      addedDate: addedDate,
-    );
-  }
-}
-

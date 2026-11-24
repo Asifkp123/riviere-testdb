@@ -94,7 +94,7 @@ class DriverInspectionModel {
       'VEHICLE_NUMBER': vehicleNumber,
       'PASSED_COUNT': passedCount,
       'FAILED_COUNT': failedCount,
-      'FLEET_CHECK_ITEMS':
+      'FLEET_CHECKLIST_ITEMS':
           fleetCheckItems.map((item) => item.toMap()).toList(),
       'CREATED_AT': createdAt,
       'UPDATED_AT': updatedAt,

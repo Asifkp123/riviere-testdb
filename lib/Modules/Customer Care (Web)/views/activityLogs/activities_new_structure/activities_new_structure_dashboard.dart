@@ -2596,23 +2596,44 @@ class TaskListItem extends StatelessWidget {
                   ],
                 ),
 
+                // Effective Date Section
+                const SizedBox(height: 3),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/web/icons/calendarIcon.svg',
+                      width: 13,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Effective Date: ${getEffectiveDateTime(task)}',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+
                 // 2. Operational Date (Target / Rescheduled Delivery)
-                if (targetDateStr != null) ...[
+                if (isRescheduledDate && targetDateStr != null) ...[
                   const SizedBox(height: 3),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Icon(
-                        isRescheduledDate ? Icons.update_outlined : Icons.event_outlined,
+                        Icons.update_outlined,
                         size: 13.5,
-                        color: isRescheduledDate ? Colors.orange[800] : const Color(0xFF334155),
+                        color: Colors.orange[800],
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isRescheduledDate ? 'Rescheduled: $targetDateStr' : 'Delivery: $targetDateStr',
+                        'Rescheduled: $targetDateStr',
                         style: GoogleFonts.poppins(
-                          color: isRescheduledDate ? Colors.orange[900] : const Color(0xFF1E293B),
+                          color: Colors.orange[900],
                           fontWeight: FontWeight.w600,
                           fontSize: 12.5,
                         ),
@@ -2644,6 +2665,31 @@ class TaskListItem extends StatelessWidget {
                         ),
                       ],
                     ],
+                  ),
+                ] else if (expDel.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: const Color(0xFFCBD5E1), width: 0.6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.schedule_outlined, size: 11, color: Colors.blueGrey[700]),
+                        const SizedBox(width: 3),
+                        Text(
+                          expDel,
+                          style: GoogleFonts.poppins(
+                            color: Colors.blueGrey[800],
+                            fontWeight: FontWeight.w500,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
 
@@ -3371,7 +3417,13 @@ Widget _buildStatusDisplay(ActivityModel task) {
 
 String getBookingDateTime(ActivityModel task) {
   try {
-    if ((task.callType == 'NEW CUSTOMER' || task.callType == 'NEW_CONNECTION') &&
+    final ct = task.callType.trim().toUpperCase();
+    if ((ct == 'NEW CUSTOMER' ||
+         ct == 'NEW_CUSTOMER' ||
+         ct == 'EXISTING CUSTOMER' ||
+         ct == 'EXISTING_CUSTOMER' ||
+         ct == 'NEW CONNECTION' ||
+         ct == 'NEW_CONNECTION') &&
         task.createdDateTime.year > 1970) {
       return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
     }
@@ -3464,6 +3516,130 @@ String getBookingDateTime(ActivityModel task) {
   } catch (e) {
     return '${task.date}  ${task.time}'.trim();
   }
+}
+
+String _formatEffectiveDateTime(dynamic rawVal) {
+  if (rawVal == null) return "-";
+  String trimmed = rawVal.toString().trim();
+  if (trimmed.isEmpty ||
+      trimmed == '-' ||
+      trimmed.toLowerCase() == 'null' ||
+      trimmed.toLowerCase() == 'n/a' ||
+      trimmed == '---') {
+    return "-";
+  }
+
+  try {
+    DateTime? dt;
+    if (rawVal is Timestamp) {
+      dt = rawVal.toDate();
+    } else if (rawVal is DateTime) {
+      dt = rawVal;
+    } else {
+      final ts = int.tryParse(trimmed);
+      if (ts != null && ts > 0) {
+        DateTime epochDt = ts.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(ts);
+        dt = epochDt.toUtc().add(const Duration(hours: 4));
+      } else {
+        dt = DateTime.tryParse(trimmed);
+        if (dt == null) {
+          final patterns = [
+            'dd-MM-yyyy HH:mm:ss',
+            'dd-MM-yyyy hh:mm a',
+            'dd/MM/yyyy HH:mm:ss',
+            'dd/MM/yyyy hh:mm a',
+            'yyyy-MM-dd HH:mm:ss',
+            'dd-MM-yyyy',
+            'dd/MM/yyyy',
+            'yyyy-MM-dd',
+            'dd MMM yyyy',
+            'dd MMMM yyyy',
+          ];
+          for (final p in patterns) {
+            try {
+              dt = DateFormat(p).parse(trimmed);
+              break;
+            } catch (_) {}
+          }
+        }
+      }
+    }
+
+    if (dt != null) {
+      if (dt.hour != 0 || dt.minute != 0) {
+        return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
+      } else {
+        return DateFormat('dd MMMM yyyy').format(dt);
+      }
+    }
+  } catch (_) {}
+
+  return trimmed;
+}
+
+String getEffectiveDateTime(ActivityModel task) {
+  try {
+    if (task.effectiveDate.year > 1970) {
+      return _formatEffectiveDateTime(task.effectiveDate);
+    }
+    if (task.stringEffective.isNotEmpty &&
+        task.stringEffective != "-" &&
+        task.stringEffective != "null") {
+      return _formatEffectiveDateTime(task.stringEffective);
+    }
+
+    final type = task.callType.trim().toUpperCase();
+    if (type == "SHIFT_LOCATION" ||
+        type == "SHIFT LOCATION" ||
+        type == "LOCATION SHIFTED" ||
+        type == "LOCATION_SHIFTED" ||
+        type == "SHIFT - LOCATION") {
+      if (task.shiftedDate.isNotEmpty &&
+          task.shiftedDate != "-" &&
+          task.shiftedDate != "null") {
+        return _formatEffectiveDateTime(task.shiftedDate);
+      }
+    } else if (type == "MARK VACATION" ||
+        type == "MARK_VACATION" ||
+        type == "VACATION" ||
+        type == "ON VACATION") {
+      if (task.vacationFromDate.isNotEmpty &&
+          task.vacationFromDate != "-" &&
+          task.vacationFromDate != "null") {
+        return _formatEffectiveDateTime(task.vacationFromDate);
+      }
+    } else if (type == "PRODUCT RETURN" ||
+        type == "PRODUCT_RETURN" ||
+        type == "RETURN PRODUCT" ||
+        type == "RETURN_PRODUCT") {
+      if (task.productReturnData != null &&
+          task.productReturnData!['returnDate'] != null &&
+          task.productReturnData!['returnDate'].toString().isNotEmpty &&
+          task.productReturnData!['returnDate'].toString() != "-" &&
+          task.productReturnData!['returnDate'].toString() != "null") {
+        return _formatEffectiveDateTime(task.productReturnData!['returnDate']);
+      }
+      if (task.returnDate != null) {
+        return _formatEffectiveDateTime(task.returnDate);
+      }
+    }
+
+    if (task.deliveryDate.isNotEmpty &&
+        task.deliveryDate != "-" &&
+        task.deliveryDate != "null") {
+      return _formatEffectiveDateTime(task.deliveryDate);
+    }
+    if (task.date.isNotEmpty && task.date != "-" && task.date != "null") {
+      return _formatEffectiveDateTime(task.date);
+    }
+    if (task.createdDateTime.year > 1970) {
+      return _formatEffectiveDateTime(task.createdDateTime);
+    }
+  } catch (_) {}
+
+  return "-";
 }
 
 //description widget for Activities
@@ -4238,6 +4414,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                       'Next Delivery Date', formatDateStringToWords(activity.customerNextDeliveryDate))),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Effective date', getEffectiveDateTime(activity))),
               Expanded(child: _buildDetailItem('Added By', activity.agentName)),
               // Expanded(child: _buildDetailItem('Status', activity.customerStatus)),
             ],
@@ -4423,9 +4602,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 6: Rescheduled Date, Rescheduled reason, Cancelled date & time
+        // Row 6: Effective date, Rescheduled Date, Rescheduled reason, Cancelled date & time
         Row(
           children: [
+            Expanded(
+                child: _buildDetailItem('Effective date',
+                    getEffectiveDateTime(task))),
             Expanded(
                 child: _buildDetailItem('Rescheduled Date',
                     formatDateStringToWords(task.rescheduledDate))),
@@ -4447,7 +4629,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               )
             else
               const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         )
@@ -4758,10 +4939,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                           children: [
                             _buildDetailItem(
                                 'Effective date',
-                                activity.effectiveDate.year != 1970
-                                    ? DateFormat('dd MMMM yyyy')
-                                        .format(activity.effectiveDate)
-                                    : "-"),
+                                getEffectiveDateTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Accepted by',
@@ -5447,16 +5625,17 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // Second Row: Added Agent
+          // Second Row: Added Agent, Booking Date, Effective date, Rescheduled Date, Rescheduled reason, Accepted Date
           Row(
             children: [
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
-              const SizedBox(height: 16),
               Expanded(
                   child: _buildDetailItem(
                       'Booking Date', getBookingDateTime(activity))),
-              const SizedBox(height: 16),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Effective date', getEffectiveDateTime(activity))),
               Expanded(
                   child: _buildDetailItem(
                     'Rescheduled Date',
@@ -5634,7 +5813,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Fourth Row: Customer Phone, Booking Agent, Booking Date, Assigned To, Sales Manager
+          // Fourth Row: Booking Agent, Booking Date, Effective date, Assigned To, Sales Manager
           Row(
             children: [
               Expanded(
@@ -5642,6 +5821,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                       'Booking Date', getBookingDateTime(activity))),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Effective date', getEffectiveDateTime(activity))),
               Expanded(child: _buildAssignedToSection(activity)),
               Expanded(
                   child: _buildDetailItem(
@@ -5852,6 +6034,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       const SizedBox(height: 16),
                       _buildDetailItem(
                           'Booking Date', getBookingDateTime(activity)),
+                      const SizedBox(height: 16),
+                      _buildDetailItem(
+                          'Effective date', getEffectiveDateTime(activity)),
                       const SizedBox(height: 16),
                       _buildAssignedToSection(activity),
                       if (activity.acknowledgedAt.isNotEmpty &&
@@ -6090,6 +6275,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         'Booking Date', getBookingDateTime(activity)),
                     const SizedBox(height: 8),
                     _buildDetailItem(
+                        'Effective date', getEffectiveDateTime(activity)),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
                         'Rescheduled Date',
                         formatDateStringToWords(activity.rescheduledDate)),
                     const SizedBox(height: 8),
@@ -6240,6 +6428,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     const SizedBox(height: 8),
                     _buildDetailItem(
                         'Booking Date', getBookingDateTime(activity)),
+                    const SizedBox(height: 8),
+                    _buildDetailItem(
+                        'Effective date', getEffectiveDateTime(activity)),
                   ],
                 ),
               ),
@@ -6375,6 +6566,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
               Expanded(
                   child: _buildDetailItem(
                       'Next Delivery Date', formatDateStringToWords(activity.customerNextDeliveryDate))),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Effective date', getEffectiveDateTime(activity))),
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
@@ -6935,6 +7129,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem(
                     'Booking Date', getBookingDateTime(activity))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Effective date', getEffectiveDateTime(activity))),
             Expanded(child: _buildDetailItem('Remarks', activity.remarks)),
             Expanded(
                 child: _buildDetailItem(
@@ -7384,7 +7581,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Third Row: Assigned to, Booking Agent, Booking Date, Accepted Status, Accepted Date
+        // Third Row: Assigned to, Booking Agent, Booking Date, Effective date, Accepted Status, Accepted Date
         Row(
           children: [
             Expanded(child: _buildAssignedToSection(activity)),
@@ -7393,6 +7590,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child: _buildDetailItem(
                     'Booking Date', getBookingDateTime(activity))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Effective date', getEffectiveDateTime(activity))),
             Expanded(
                 child: _buildDetailItem(
                     'Accepted Status', activity.acknowledgmentStatus)),

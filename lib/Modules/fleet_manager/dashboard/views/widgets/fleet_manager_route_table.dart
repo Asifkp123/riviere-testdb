@@ -7,6 +7,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 /// Inspection detail item model for a driver checklist entry.
 class RouteInspectionItem {
   final int number;
+  final String? itemId;
   final String title;
   final String note;
   final String? time;
@@ -14,9 +15,12 @@ class RouteInspectionItem {
   final bool isPass;
   final String? photoAsset;
   final List<String> photos;
+  final bool isFixed;
+  final String? fixedRemark;
 
   const RouteInspectionItem({
     required this.number,
+    this.itemId,
     required this.title,
     required this.note,
     this.time,
@@ -24,7 +28,37 @@ class RouteInspectionItem {
     required this.isPass,
     this.photoAsset,
     this.photos = const [],
+    this.isFixed = false,
+    this.fixedRemark,
   });
+
+  RouteInspectionItem copyWith({
+    int? number,
+    String? itemId,
+    String? title,
+    String? note,
+    String? time,
+    String? secondaryStatus,
+    bool? isPass,
+    String? photoAsset,
+    List<String>? photos,
+    bool? isFixed,
+    String? fixedRemark,
+  }) {
+    return RouteInspectionItem(
+      number: number ?? this.number,
+      itemId: itemId ?? this.itemId,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      time: time ?? this.time,
+      secondaryStatus: secondaryStatus ?? this.secondaryStatus,
+      isPass: isPass ?? this.isPass,
+      photoAsset: photoAsset ?? this.photoAsset,
+      photos: photos ?? this.photos,
+      isFixed: isFixed ?? this.isFixed,
+      fixedRemark: fixedRemark ?? this.fixedRemark,
+    );
+  }
 
   List<String> get effectivePhotos {
     if (photos.isNotEmpty) return photos;
@@ -48,6 +82,7 @@ class RouteChecklistItem {
   final String? id;
   final int passedCount;
   final int failedCount;
+  final int fixedCount;
   final DateTime? rawDate;
   final List<RouteInspectionItem>? inspectionItems;
   final String? submittedTime;
@@ -65,11 +100,55 @@ class RouteChecklistItem {
     this.id,
     this.passedCount = 0,
     this.failedCount = 0,
+    this.fixedCount = 0,
     this.rawDate,
     this.inspectionItems,
     this.submittedTime,
     this.driverNote,
   });
+
+  bool get isFixed =>
+      fixedCount > 0 ||
+      (inspectionItems != null && inspectionItems!.any((i) => i.isFixed)) ||
+      status.trim().toLowerCase() == "fixed";
+
+  RouteChecklistItem copyWith({
+    int? slNo,
+    String? routeNo,
+    String? day,
+    String? date,
+    String? status,
+    String? vehicle,
+    String? staff,
+    String? region,
+    String? id,
+    int? passedCount,
+    int? failedCount,
+    int? fixedCount,
+    DateTime? rawDate,
+    List<RouteInspectionItem>? inspectionItems,
+    String? submittedTime,
+    String? driverNote,
+  }) {
+    return RouteChecklistItem(
+      slNo: slNo ?? this.slNo,
+      routeNo: routeNo ?? this.routeNo,
+      day: day ?? this.day,
+      date: date ?? this.date,
+      status: status ?? this.status,
+      vehicle: vehicle ?? this.vehicle,
+      staff: staff ?? this.staff,
+      region: region ?? this.region,
+      id: id ?? this.id,
+      passedCount: passedCount ?? this.passedCount,
+      failedCount: failedCount ?? this.failedCount,
+      fixedCount: fixedCount ?? this.fixedCount,
+      rawDate: rawDate ?? this.rawDate,
+      inspectionItems: inspectionItems ?? this.inspectionItems,
+      submittedTime: submittedTime ?? this.submittedTime,
+      driverNote: driverNote ?? this.driverNote,
+    );
+  }
 }
 
 /// Table widget displaying all routes and their checklist statuses with pagination controls.
@@ -81,6 +160,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final ValueChanged<RouteChecklistItem>? onRouteTap;
   final bool showPagination;
+  final bool showPassColumn;
 
   const FleetManagerRouteTable({
     super.key,
@@ -91,11 +171,20 @@ class FleetManagerRouteTable extends StatelessWidget {
     required this.onPageChanged,
     this.onRouteTap,
     this.showPagination = true,
+    this.showPassColumn = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    const double minTableWidth = 840.0;
+    final double minTableWidth = showPassColumn ? 840.0 : 720.0;
+    const int slNoFlex = 1;
+    const int routeFlex = 2;
+    final int dayFlex = showPassColumn ? 2 : 1;
+    const int dateFlex = 2;
+    const int vehicleFlex = 2;
+    final int staffFlex = showPassColumn ? 3 : 2;
+    const int failFlex = 1;
+    const int statusFlex = 2;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -122,15 +211,15 @@ class FleetManagerRouteTable extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    _buildHeaderCell("Sl No", flex: 1),
-                    _buildHeaderCell("Route No.", flex: 2),
-                    _buildHeaderCell("Day", flex: 2),
-                    _buildHeaderCell("Date", flex: 2),
-                    _buildHeaderCell("Vehicle", flex: 2),
-                    _buildHeaderCell("Staff", flex: 3),
-                    _buildHeaderCell("Pass", flex: 1),
-                    _buildHeaderCell("Fail", flex: 1),
-                    _buildHeaderCell("Status", flex: 2),
+                    _buildHeaderCell("Sl No", flex: slNoFlex),
+                    _buildHeaderCell("Route No.", flex: routeFlex),
+                    _buildHeaderCell("Day", flex: dayFlex),
+                    _buildHeaderCell("Date", flex: dateFlex),
+                    _buildHeaderCell("Vehicle", flex: vehicleFlex),
+                    _buildHeaderCell("Staff", flex: staffFlex),
+                    if (showPassColumn) _buildHeaderCell("Pass", flex: 1),
+                    _buildHeaderCell("Fail", flex: failFlex),
+                    _buildHeaderCell("Status", flex: statusFlex),
                   ],
                 ),
               ),
@@ -185,7 +274,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            flex: 1,
+                            flex: slNoFlex,
                             child: Text_Widget(
                               text: item.slNo.toString(),
                               fontSize: font12,
@@ -194,7 +283,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: routeFlex,
                             child: Text_Widget(
                               text: item.routeNo,
                               fontSize: font12,
@@ -203,7 +292,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: dayFlex,
                             child: Text_Widget(
                               text: item.day,
                               fontSize: font12,
@@ -212,7 +301,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: dateFlex,
                             child: Text_Widget(
                               text: item.date,
                               fontSize: font12,
@@ -221,7 +310,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: vehicleFlex,
                             child: Text_Widget(
                               text: item.vehicle,
                               fontSize: font12,
@@ -230,7 +319,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 3,
+                            flex: staffFlex,
                             child: Text_Widget(
                               text: item.staff,
                               fontSize: font12,
@@ -238,18 +327,19 @@ class FleetManagerRouteTable extends StatelessWidget {
                               color: grey7070,
                             ),
                           ),
-                          Expanded(
-                            flex: 1,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: _buildCountBadge(
-                                count: item.passedCount,
-                                isPass: true,
+                          if (showPassColumn)
+                            Expanded(
+                              flex: 1,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: _buildCountBadge(
+                                  count: item.passedCount,
+                                  isPass: true,
+                                ),
                               ),
                             ),
-                          ),
                           Expanded(
-                            flex: 1,
+                            flex: failFlex,
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: _buildCountBadge(
@@ -259,10 +349,24 @@ class FleetManagerRouteTable extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            flex: 2,
+                            flex: statusFlex,
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: _buildStatusBadge(item.status),
+                              child: Builder(
+                                builder: (context) {
+                                  final bool allFailuresFixed =
+                                      item.inspectionItems != null &&
+                                          item.inspectionItems!
+                                              .any((i) => !i.isPass) &&
+                                          item.inspectionItems!
+                                              .where((i) => !i.isPass)
+                                              .every((i) => i.isFixed);
+                                  return _buildStatusBadge(
+                                    item.status,
+                                    isFixed: allFailuresFixed,
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ],
@@ -411,13 +515,26 @@ class FleetManagerRouteTable extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(String status) {
+  Widget _buildStatusBadge(String status, {bool isFixed = false}) {
+    final bool effectiveFixed = isFixed || status.toLowerCase() == "fixed";
     final isCompleted = status.toLowerCase() == "completed";
+
+    final Color bgColor = effectiveFixed
+        ? const Color(0xFFDEF7EC)
+        : (isCompleted ? const Color(0xFFDEF7EC) : const Color(0xFFFEF3C7));
+    final Color dotColor = effectiveFixed
+        ? const Color(0xFF0E9F6E)
+        : (isCompleted ? const Color(0xFF0E9F6E) : const Color(0xFFD97706));
+    final Color textColor = effectiveFixed
+        ? const Color(0xFF03543F)
+        : (isCompleted ? const Color(0xFF03543F) : const Color(0xFF92400E));
+    final String label =
+        effectiveFixed ? "Fixed" : (isCompleted ? "Completed" : "Pending");
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isCompleted ? const Color(0xFFDEF7EC) : const Color(0xFFFEF3C7),
+        color: bgColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -428,16 +545,16 @@ class FleetManagerRouteTable extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isCompleted ? const Color(0xFF0E9F6E) : const Color(0xFFD97706),
+              color: dotColor,
             ),
           ),
           const SizedBox(width: 6),
           Text(
-            isCompleted ? "Completed" : "Pending",
+            label,
             style: TextStyle(
               fontSize: font10,
               fontWeight: wt600,
-              color: isCompleted ? const Color(0xFF03543F) : const Color(0xFF92400E),
+              color: textColor,
             ),
           ),
         ],
@@ -453,6 +570,18 @@ class FleetManagerRouteTable extends StatelessWidget {
     final Color textColor = isPass
         ? (hasCount ? const Color(0xFF03543F) : const Color(0xFF9CA3AF))
         : (hasCount ? const Color(0xFF9B1C1C) : const Color(0xFF9CA3AF));
+
+
+    if (hasCount) {
+      return Text(
+        count.toString(),
+        style: TextStyle(
+          fontSize: font11,
+          fontWeight: wt600,
+          color: textColor,
+        ),
+      );
+    }
 
     return Text(
       count.toString(),

@@ -153,6 +153,67 @@ class ActivityLogs_Widget extends StatelessWidget {
     return "-";
   }
 
+  String _getEffectiveDateString(ActivityModel log) {
+    if (log.effectiveDate.year > 1970) {
+      return _formatDateStringToWords(log.effectiveDate);
+    }
+    if (log.stringEffective.isNotEmpty &&
+        log.stringEffective != "-" &&
+        log.stringEffective != "null") {
+      return _formatDateStringToWords(log.stringEffective);
+    }
+
+    final type = log.callType.trim().toUpperCase();
+    if (type == "SHIFT_LOCATION" ||
+        type == "SHIFT LOCATION" ||
+        type == "LOCATION SHIFTED" ||
+        type == "LOCATION_SHIFTED" ||
+        type == "SHIFT - LOCATION") {
+      if (log.shiftedDate.isNotEmpty &&
+          log.shiftedDate != "-" &&
+          log.shiftedDate != "null") {
+        return _formatDateStringToWords(log.shiftedDate);
+      }
+    } else if (type == "MARK VACATION" ||
+        type == "MARK_VACATION" ||
+        type == "VACATION" ||
+        type == "ON VACATION") {
+      if (log.vacationFromDate.isNotEmpty &&
+          log.vacationFromDate != "-" &&
+          log.vacationFromDate != "null") {
+        return _formatDateStringToWords(log.vacationFromDate);
+      }
+    } else if (type == "PRODUCT RETURN" ||
+        type == "PRODUCT_RETURN" ||
+        type == "RETURN PRODUCT" ||
+        type == "RETURN_PRODUCT") {
+      if (log.productReturnData != null &&
+          log.productReturnData!['returnDate'] != null &&
+          log.productReturnData!['returnDate'].toString().isNotEmpty &&
+          log.productReturnData!['returnDate'].toString() != "-" &&
+          log.productReturnData!['returnDate'].toString() != "null") {
+        return _formatDateStringToWords(
+            log.productReturnData!['returnDate']);
+      }
+      if (log.returnDate != null) {
+        return _formatDateStringToWords(log.returnDate);
+      }
+    }
+
+    if (log.deliveryDate.isNotEmpty &&
+        log.deliveryDate != "-" &&
+        log.deliveryDate != "null") {
+      return _formatDateStringToWords(log.deliveryDate);
+    }
+    if (log.date.isNotEmpty && log.date != "-" && log.date != "null") {
+      return _formatDateStringToWords(log.date);
+    }
+    if (log.createdDateTime.year > 1970) {
+      return _formatDateStringToWords(log.createdDateTime);
+    }
+    return "-";
+  }
+
 
   String _getCallTypeIcon(String callType) {
     switch (callType.toUpperCase()) {
@@ -718,11 +779,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ? _formatTimeString(log.deliveredDate)
                         : "-";
 
-                    final formattedEffectiveDate = log.effectiveDate.year != 1970
-                        ? _formatDateStringToWords(log.effectiveDate)
-                        : (log.stringEffective != "-" && log.stringEffective.isNotEmpty
-                            ? _formatDateStringToWords(log.stringEffective)
-                            : "-");
+                    final formattedEffectiveDate = _getEffectiveDateString(log);
 
                     final dynamic rawRescheduledDate = (log.phoneOrderRescheduledDate.isNotEmpty &&
                             log.phoneOrderRescheduledDate != "-" &&
@@ -1416,20 +1473,14 @@ class ActivityLogs_Widget extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: "Return Date :",
+                          text: "Effective date :",
                           fontSize: font11,
                           fontweight: wt400,
                           color: grey5454,
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: (log.productReturnData?['returnDate'] != null &&
-                                  log.productReturnData!['returnDate']
-                                      .toString()
-                                      .isNotEmpty)
-                              ? _formatDateStringToWords(
-                                  log.productReturnData?['returnDate'])
-                              : "-",
+                          text: _getEffectiveDateString(log),
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,
@@ -1773,6 +1824,24 @@ class ActivityLogs_Widget extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
+                          text: "Effective date :",
+                          fontSize: font11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: _getEffectiveDateString(log),
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Text_Widget(
                           text: "Vacation:",
                           fontSize: font11,
                           fontweight: wt400,
@@ -2028,29 +2097,20 @@ class ActivityLogs_Widget extends StatelessWidget {
         log.calledStatus.trim().toUpperCase() == "RESCHEDULED" ||
         log.customerStatus.trim().toUpperCase() == "RESCHEDULED";
 
-    String dateLabel = "Date :";
-    String dateValue = "-";
+    final formattedEffectiveDate = _getEffectiveDateString(log);
 
-    if (isLogRescheduled) {
-      dateLabel = "Rescheduled Date :";
-      dateValue = (log.phoneOrderRescheduledDate.isNotEmpty && log.phoneOrderRescheduledDate != "-")
-          ? log.phoneOrderRescheduledDate
-          : (log.rescheduledDate.isNotEmpty && log.rescheduledDate != "-")
-              ? log.rescheduledDate
-              : (log.deliveryDate.isNotEmpty && log.deliveryDate != "-" ? log.deliveryDate : log.date);
-    } else if (log.callType.toUpperCase() == "SHIFT_LOCATION") {
-      dateLabel = "Shift Date :";
-      dateValue = log.shiftedDate.isNotEmpty && log.shiftedDate != "-"
-          ? log.shiftedDate
-          : (log.deliveryDate.isNotEmpty && log.deliveryDate != "-"
-              ? log.deliveryDate
-              : log.date);
-    } else {
-      dateLabel = "Date :";
-      dateValue = log.deliveryDate.isNotEmpty && log.deliveryDate != "-"
-          ? log.deliveryDate
-          : (log.date.isNotEmpty ? log.date : "-");
-    }
+    final dynamic rawRescheduledDate = (log.phoneOrderRescheduledDate.isNotEmpty &&
+            log.phoneOrderRescheduledDate != "-" &&
+            log.phoneOrderRescheduledDate != "null")
+        ? log.phoneOrderRescheduledDate
+        : (log.rescheduledDate.isNotEmpty &&
+                log.rescheduledDate != "-" &&
+                log.rescheduledDate != "null")
+            ? log.rescheduledDate
+            : "-";
+    final formattedRescheduledDate = rawRescheduledDate != "-"
+        ? _formatDateStringToWords(rawRescheduledDate)
+        : "-";
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
@@ -2161,20 +2221,40 @@ class ActivityLogs_Widget extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: dateLabel,
+                          text: "Effective date :",
                           fontSize: font11,
                           fontweight: wt400,
                           color: grey5454,
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: _formatDateStringToWords(dateValue),
+                          text: formattedEffectiveDate,
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,
                         ),
                       ],
                     ),
+                    if (isLogRescheduled && formattedRescheduledDate != "-") ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: "Rescheduled Date :",
+                            fontSize: font11,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: formattedRescheduledDate,
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ],
                     if (log.acknowledgmentStatus.isNotEmpty &&
                         log.acknowledgmentStatus != "-") ...[
                       const SizedBox(height: 6),
