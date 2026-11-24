@@ -34,6 +34,23 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   int get selectedItemIndex => _selectedItemIndex;
   FleetChecklistModel? get viewingItem => _viewingItem;
+  bool get isListening => _subscription != null;
+
+  /// Cancels live stream subscriptions and clears all loaded checklist items and viewing state.
+  void clearData() {
+    _subscription?.cancel();
+    _subscription = null;
+    _items = [];
+    _originalItems = [];
+    _isLoading = false;
+    _isSaving = false;
+    _isSavingOrder = false;
+    _hasOrderChanged = false;
+    _errorMessage = null;
+    _selectedItemIndex = 0;
+    _viewingItem = null;
+    notifyListeners();
+  }
 
   /// Starts listening to the real-time stream of checklist definitions.
   void listenToChecklist() {

@@ -1620,7 +1620,58 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'category': value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
             'price':
                 "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
-            'joined': value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
+            'joined': () {
+              if (value.customerDetailsForExistingCustomer == null) return "-";
+              final cMap = value.customerDetailsForExistingCustomer!;
+              final raw = cMap['CUSTOMER_JOINED_DATE'] ??
+                  cMap['JOINED_DATE'] ??
+                  cMap['customerJoinedDate'] ??
+                  cMap['joinedDate'] ??
+                  cMap['ADDED_BY_DATE_MILLIS'] ??
+                  cMap['ADDED_DATE'] ??
+                  cMap['addedDate'] ??
+                  cMap['ADDED_DATE_MILLIS'] ??
+                  cMap['SALE_DATE'] ??
+                  cMap['SALE_DATE_MILLI'] ??
+                  cMap['ENQUIRY_DATE'] ??
+                  cMap['DATE'] ??
+                  cMap['ADDED_BY_DATE'];
+              if (raw == null) return "-";
+              if (raw is Timestamp) {
+                return DateFormat("dd-MM-yyyy").format(raw.toDate());
+              }
+              if (raw is DateTime) {
+                return DateFormat("dd-MM-yyyy").format(raw);
+              }
+              if (raw is int) {
+                final ms = raw < 10000000000 ? raw * 1000 : raw;
+                return DateFormat("dd-MM-yyyy")
+                    .format(DateTime.fromMillisecondsSinceEpoch(ms));
+              }
+              if (raw is String) {
+                final numVal = int.tryParse(raw);
+                if (numVal != null && numVal > 1000000000) {
+                  final dt = DateTime.fromMillisecondsSinceEpoch(
+                      numVal < 10000000000 ? numVal * 1000 : numVal);
+                  return DateFormat("dd-MM-yyyy").format(dt);
+                }
+                final parsed = DateTime.tryParse(raw);
+                if (parsed != null) {
+                  return DateFormat("dd-MM-yyyy").format(parsed);
+                }
+                if (raw.contains('-')) {
+                  final parts = raw.split('-');
+                  if (parts.length == 3) {
+                    if (parts[0].length == 4) {
+                      return "${parts[2].padLeft(2, '0')}-${parts[1].padLeft(2, '0')}-${parts[0]}";
+                    }
+                    return raw;
+                  }
+                }
+                return raw.isNotEmpty ? raw : "-";
+              }
+              return "-";
+            }(),
             'inactiveDate': () {
               if (value.customerDetailsForExistingCustomer == null) return "-";
               final raw = value.customerDetailsForExistingCustomer!['INACTIVE_DATE'] ??

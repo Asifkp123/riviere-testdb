@@ -17,9 +17,6 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   DateTime? _selectedDate = DateTime.now();
   bool _isLoadingRegions = false;
   bool _isLoadingInspections = false;
-  bool _isLoadingTotalDrivers = false;
-
-  int _totalDrivers = 0;
 
   /// Combined inspections from ALL assigned regions (used for KPI Cards across all regions)
   List<DailyRouteInspectionModel> _allRegionInspections = [];
@@ -33,18 +30,16 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   DateTime? get selectedDate => _selectedDate;
   bool get isLoadingRegions => _isLoadingRegions;
   bool get isLoadingInspections => _isLoadingInspections;
-  bool get isLoadingTotalDrivers => _isLoadingTotalDrivers;
-  bool get isRefreshing =>
-      _isLoadingInspections || _isLoadingTotalDrivers || _isLoadingRegions;
+  bool get isRefreshing => _isLoadingInspections || _isLoadingRegions;
 
-  /// Total Drivers across ALL assigned regions (never filtered by selectedRegion)
-  int get totalDrivers {
-    if (_totalDrivers > 0) return _totalDrivers;
-    return _allRegionInspections
-        .map((e) => e.staffName.trim())
-        .where((s) => s.isNotEmpty && s != "-")
-        .toSet()
-        .length;
+  /// KPI 1: Total Routes across ALL assigned regions (never filtered by selectedRegion)
+  int get kpiTotalRoutesCount {
+    final routes = _allRegionInspections
+        .map((e) =>
+            e.route.trim().isNotEmpty ? e.route.trim() : e.routeId.trim())
+        .where((r) => r.isNotEmpty && r != "-" && r != "N/A")
+        .toSet();
+    return routes.isNotEmpty ? routes.length : _allRegionInspections.length;
   }
 
   /// KPI 2: Pending Today's Checklist across ALL assigned regions
@@ -74,30 +69,22 @@ class FleetManagerDashboardProvider with ChangeNotifier {
 
   Future<void> initialize() async {
     await loadAssignedRegions();
-    await Future.wait([
-      fetchDailyInspections(),
-      fetchTotalDrivers(),
-    ]);
+    await fetchDailyInspections();
   }
 
-  /// Full dashboard refresh: reloads assigned regions, inspections, and driver counts.
+  /// Full dashboard refresh: reloads assigned regions and inspections.
   Future<void> refreshDashboard() async {
     _isLoadingInspections = true;
-    _isLoadingTotalDrivers = true;
     _isLoadingRegions = true;
     notifyListeners();
 
     try {
       await loadAssignedRegions();
-      await Future.wait([
-        fetchDailyInspections(),
-        fetchTotalDrivers(),
-      ]);
+      await fetchDailyInspections();
     } catch (e) {
       debugPrint("Error refreshing fleet manager dashboard: $e");
     } finally {
       _isLoadingInspections = false;
-      _isLoadingTotalDrivers = false;
       _isLoadingRegions = false;
       notifyListeners();
     }
@@ -128,6 +115,19 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     fetchDailyInspections();
   }
 
+  /// Completely resets all dashboard inspection data, driver counts, assigned regions,
+  /// and active filters to ensure no residual data persists across user sessions.
+  void clearData() {
+    _assignedRegions = [];
+    _selectedRegion = null;
+    _selectedDate = DateTime.now();
+    _isLoadingRegions = false;
+    _isLoadingInspections = false;
+    _allRegionInspections = [];
+    _allInspections = [];
+    notifyListeners();
+  }
+
   /// Loads assigned regions from STAFF_DETAILS collection via service
   Future<void> loadAssignedRegions() async {
     _isLoadingRegions = true;
@@ -141,23 +141,6 @@ class FleetManagerDashboardProvider with ChangeNotifier {
           "Error loading assigned regions in FleetManagerDashboardProvider: $e");
     } finally {
       _isLoadingRegions = false;
-      notifyListeners();
-    }
-  }
-
-  /// Fetches total driver count from STAFF_DETAILS collection across ALL assigned regions.
-  Future<void> fetchTotalDrivers() async {
-    _isLoadingTotalDrivers = true;
-    notifyListeners();
-
-    try {
-      // Always pass _assignedRegions without selectedRegion so it counts all assigned regions.
-      final count = await _service.fetchTotalDrivers(_assignedRegions);
-      _totalDrivers = count;
-    } catch (e) {
-      debugPrint("Error fetching total drivers in provider: $e");
-    } finally {
-      _isLoadingTotalDrivers = false;
       notifyListeners();
     }
   }
