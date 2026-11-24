@@ -19877,19 +19877,15 @@ class AdminProvider with ChangeNotifier {
           ]);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
-          if (queryResults[0] != null) {
-            session.trackRead('TICKETS', 'rescheduled_query', queryResults[0]!.docs.length);
-            for (var doc in queryResults[0]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+          session.trackRead('TICKETS', 'rescheduled_query', queryResults[0].docs.length);
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[1] != null) {
-            session.trackRead('CUSTOMER_CARE_LOGS', 'care_rescheduled_query', queryResults[1]!.docs.length);
-            for (var doc in queryResults[1]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+                  session.trackRead('CUSTOMER_CARE_LOGS', 'care_rescheduled_query', queryResults[1].docs.length);
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
           }
-
+        
           ticketDocCount = mergedDocs.length;
           List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
           allDocs.sort((a, b) {
@@ -19989,25 +19985,19 @@ class AdminProvider with ChangeNotifier {
           ]);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
-          if (queryResults[0] != null) {
-            session.trackRead('TICKETS', 'created_query', queryResults[0]!.docs.length);
-            for (var doc in queryResults[0]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+          session.trackRead('TICKETS', 'created_query', queryResults[0].docs.length);
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[1] != null) {
-            session.trackRead('TICKETS', 'rescheduled_query', queryResults[1]!.docs.length);
-            for (var doc in queryResults[1]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+                  session.trackRead('TICKETS', 'rescheduled_query', queryResults[1].docs.length);
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[2] != null) {
-            session.trackRead('CUSTOMER_CARE_LOGS', 'care_query', queryResults[2]!.docs.length);
-            for (var doc in queryResults[2]!.docs) {
-              mergedDocs[doc.id] = doc; // care docs take precedence with updated reschedule fields
-            }
+                  session.trackRead('CUSTOMER_CARE_LOGS', 'care_query', queryResults[2].docs.length);
+          for (var doc in queryResults[2].docs) {
+            mergedDocs[doc.id] = doc; // care docs take precedence with updated reschedule fields
           }
-
+        
           ticketDocCount = mergedDocs.length;
           List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
           allDocs.sort((a, b) {
@@ -32553,7 +32543,7 @@ class AdminProvider with ChangeNotifier {
         queryParams['focQty'] = focQty.trim();
       }
       if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
-        queryParams['mFoc'] = mFoc.trim();
+        queryParams['mFoc'] = mFoc.trim();  
       }
       if (mFocQty != null && mFocQty.trim().isNotEmpty) {
         queryParams['mFocQty'] = mFocQty.trim();
@@ -33870,7 +33860,7 @@ class AdminProvider with ChangeNotifier {
       String staffRegionStr = '-';
       final rawStaffRegion = map['STAFF_REGION'] ?? map['REGION'];
       if (rawStaffRegion is List) {
-        final rList = (rawStaffRegion as List)
+        final rList = (rawStaffRegion)
             .map((e) => e.toString().trim())
             .where((e) => e.isNotEmpty)
             .toList();
@@ -47652,7 +47642,7 @@ $st
       List<int> getArchiveFileBytes(ArchiveFile f) {
         final dynamic content = f.content;
         if (content is List<int>) return content;
-        if (content is dynamic && content != null) {
+        if (content != null) {
           try {
             return (content as dynamic).toList().cast<int>();
           } catch (_) {}
@@ -49023,6 +49013,14 @@ $st
   bool isUsingAlgoliaForAgreements = false;
   final List<ServiceAgreementModel> _firestoreAgreementsMasterList = [];
 
+  // Service Agreement Summary (Staff Progress)
+  List<ServiceAgreementSummaryModel> serviceAgreementSummaryList = [];
+  bool isLoadingServiceAgreementSummary = false;
+  int serviceAgreementSummaryDocCount = 0;
+  int serviceAgreementSummaryCurrentPageIndex = 0;
+  int serviceAgreementSummaryTotalPages = 0;
+  int serviceAgreementSummaryPageSize = 100;
+
   void _processFetchedDataForServiceAgreements(
       List<ServiceAgreementModel> results) {
     serviceAgreementReportList = results;
@@ -49166,6 +49164,96 @@ $st
       print("Error in fetchServiceAgreementsFromBigQuery: $e\n$st");
     } finally {
       isLoadingServiceAgreements = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchServiceAgreementSummaryFromBigQuery({
+    String? regionQuery,
+    String? addedByStaffType,
+    String? addedByStaff,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 0,
+    int? pageSize,
+  }) async {
+    final limit = pageSize ?? serviceAgreementSummaryPageSize;
+    isLoadingServiceAgreementSummary = true;
+    notifyListeners();
+
+    try {
+      final now = DateTime.now();
+      final start = startDate ??
+          fromCustomerReportDate ??
+          DateTime(now.year, now.month, now.day);
+      final end = endDate ??
+          toCustomerReportDate ??
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final startStr = "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}";
+      final endStr = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}";
+
+      final Map<String, String> queryParams = {
+        'startDate': startStr,
+        'endDate': endStr,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery;
+      }
+      if (addedByStaffType != null && addedByStaffType != "Staff Type" && addedByStaffType != "All" && addedByStaffType.isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType;
+      }
+      if (addedByStaff != null && addedByStaff != "Added By Staff" && addedByStaff != "Select Staff" && addedByStaff != "All" && addedByStaff.isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff;
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/service-agreements-summary-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final startSerial = (page * limit) + 1;
+          serviceAgreementSummaryList = listData.asMap().entries.map((entry) {
+            final model = ServiceAgreementSummaryModel.fromMap(
+              Map<String, dynamic>.from(entry.value),
+              entry.key,
+            );
+            model.serialNumber = startSerial + entry.key;
+            return model;
+          }).toList();
+
+          serviceAgreementSummaryDocCount = jsonResponse['totalCount'] ?? serviceAgreementSummaryList.length;
+          serviceAgreementSummaryTotalPages = jsonResponse['totalPages'] ??
+              ((serviceAgreementSummaryDocCount / limit).ceil().clamp(1, 1 << 31));
+          serviceAgreementSummaryCurrentPageIndex = page;
+        } else {
+          serviceAgreementSummaryList = [];
+          serviceAgreementSummaryDocCount = 0;
+          serviceAgreementSummaryTotalPages = 0;
+          serviceAgreementSummaryCurrentPageIndex = 0;
+        }
+      } else {
+        serviceAgreementSummaryList = [];
+        serviceAgreementSummaryDocCount = 0;
+        serviceAgreementSummaryTotalPages = 0;
+        serviceAgreementSummaryCurrentPageIndex = 0;
+        print("Failed to load service agreement summary: ${response.statusCode}");
+      }
+    } catch (e, st) {
+      serviceAgreementSummaryList = [];
+      serviceAgreementSummaryDocCount = 0;
+      serviceAgreementSummaryTotalPages = 0;
+      serviceAgreementSummaryCurrentPageIndex = 0;
+      print("Error in fetchServiceAgreementSummaryFromBigQuery: $e\n$st");
+    } finally {
+      isLoadingServiceAgreementSummary = false;
       notifyListeners();
     }
   }
@@ -50344,8 +50432,11 @@ $st
         queryParams['serviceAgreementType'] = filter;
       }
 
-      final uri = Uri.parse(
-          "$backendUrl/api/admin/service-agreements-report-bigquery/excel")
+      final String endpoint = filter.toUpperCase() == 'SUMMARY'
+          ? "$backendUrl/api/admin/service-agreements-summary-bigquery/excel"
+          : "$backendUrl/api/admin/service-agreements-report-bigquery/excel";
+
+      final uri = Uri.parse(endpoint)
           .replace(queryParameters: queryParams);
       print("📥 SA Excel request: $uri");
 

@@ -116,6 +116,8 @@ class _ServiceAgreementReportScreenState
     AdminProvider adminPro,
     CustomerCareWebMainProvider custCare,
   ) async {
+    final isSummary = adminPro.selectedServiceAgreementFilter == 'SUMMARY';
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
@@ -130,13 +132,13 @@ class _ServiceAgreementReportScreenState
           // Enabled filters for Service Agreement Report
           showDate: true,
           showRegion: true,
-          showRoute: true,
-          showProduct: true,
-          showCustomerCategory: true,
-          showCustomerType: true,
-          showServiceDay: true,
-          showStaffType: true,
-          showStaff: true,
+          showRoute: !isSummary,
+          showProduct: !isSummary,
+          showCustomerCategory: !isSummary,
+          showCustomerType: !isSummary,
+          showServiceDay: !isSummary,
+          showStaffType: !isSummary,
+          showStaff: !isSummary,
           showAddedByStaffType: true,
           showAddedByStaff: true,
           // Disabled unused filters
@@ -295,24 +297,36 @@ class _ServiceAgreementReportScreenState
           result.addedByStaffType ?? 'Staff Type');
       adminPro.updateSelectedAddedByStaffReport(result.addedByStaff ?? '');
 
-      await adminPro.fetchServiceAgreementsFromBigQuery(
-        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-        customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
-        searchText: adminPro.agreementSearchController.text.trim(),
-        regionQuery: isBranchManager
-            ? effectiveRegion
-            : adminPro.selectedRegionForCustomerReport,
-        routeNumber: adminPro.selectedRouteNoForReport,
-        serviceDayQuery: adminPro.selectedServiceDayForReport,
-        staffType: adminPro.selectedStaffTypeReport,
-        salesManQuery: adminPro.selectedSalesMan,
-        addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
-        addedByStaff: adminPro.selectedAddedByStaffReport,
-        productName: custCare.selectedProductName.value?.productId,
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-        serviceAgreementType: adminPro.selectedServiceAgreementFilter,
-      );
+      if (adminPro.selectedServiceAgreementFilter != 'SUMMARY') {
+        await adminPro.fetchServiceAgreementsFromBigQuery(
+          customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+          customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
+          searchText: adminPro.agreementSearchController.text.trim(),
+          regionQuery: isBranchManager
+              ? effectiveRegion
+              : adminPro.selectedRegionForCustomerReport,
+          routeNumber: adminPro.selectedRouteNoForReport,
+          serviceDayQuery: adminPro.selectedServiceDayForReport,
+          staffType: adminPro.selectedStaffTypeReport,
+          salesManQuery: adminPro.selectedSalesMan,
+          addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
+          addedByStaff: adminPro.selectedAddedByStaffReport,
+          productName: custCare.selectedProductName.value?.productId,
+          fromDate: adminPro.fromCustomerReportDate,
+          toDate: adminPro.toCustomerReportDate,
+          serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+        );
+      } else {
+        await adminPro.fetchServiceAgreementSummaryFromBigQuery(
+          regionQuery: isBranchManager
+              ? effectiveRegion
+              : adminPro.selectedRegionForCustomerReport,
+          addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
+          addedByStaff: adminPro.selectedAddedByStaffReport,
+          startDate: adminPro.fromCustomerReportDate,
+          endDate: adminPro.toCustomerReportDate,
+        );
+      }
     }
   }
 
@@ -426,38 +440,54 @@ class _ServiceAgreementReportScreenState
                             const SizedBox(width: 10),
                             ReportSearchButton(
                               onTap: () {
-                                filterProvider.fetchServiceAgreementsFromBigQuery(
-                                  customerTypeQuery:
-                                      filterProvider.selectedCustomerTypeForReport,
-                                  customerCategoryQuery: filterProvider
-                                      .selectedCustomerCategoryForReport,
-                                  searchText: filterProvider
-                                      .agreementSearchController.text
-                                      .trim(),
-                                  regionQuery: isBranchManager
-                                      ? effectiveRegion
-                                      : filterProvider
-                                          .selectedRegionForCustomerReport,
-                                  routeNumber:
-                                      filterProvider.selectedRouteNoForReport,
-                                  serviceDayQuery: filterProvider
-                                      .selectedServiceDayForReport,
-                                  staffType:
-                                      filterProvider.selectedStaffTypeReport,
-                                  salesManQuery:
-                                      filterProvider.selectedSalesMan,
-                                  addedByStaffType:
-                                      filterProvider.selectedAddedByStaffTypeReport,
-                                  addedByStaff:
-                                      filterProvider.selectedAddedByStaffReport,
-                                  productName: custCare
-                                      .selectedProductName.value?.productId,
-                                  fromDate:
-                                      filterProvider.fromCustomerReportDate,
-                                  toDate: filterProvider.toCustomerReportDate,
-                                  serviceAgreementType: filterProvider
-                                      .selectedServiceAgreementFilter,
-                                );
+                                if (filterProvider.selectedServiceAgreementFilter != 'SUMMARY') {
+                                  filterProvider.fetchServiceAgreementsFromBigQuery(
+                                    customerTypeQuery:
+                                        filterProvider.selectedCustomerTypeForReport,
+                                    customerCategoryQuery: filterProvider
+                                        .selectedCustomerCategoryForReport,
+                                    searchText: filterProvider
+                                        .agreementSearchController.text
+                                        .trim(),
+                                    regionQuery: isBranchManager
+                                        ? effectiveRegion
+                                        : filterProvider
+                                            .selectedRegionForCustomerReport,
+                                    routeNumber:
+                                        filterProvider.selectedRouteNoForReport,
+                                    serviceDayQuery: filterProvider
+                                        .selectedServiceDayForReport,
+                                    staffType:
+                                        filterProvider.selectedStaffTypeReport,
+                                    salesManQuery:
+                                        filterProvider.selectedSalesMan,
+                                    addedByStaffType:
+                                        filterProvider.selectedAddedByStaffTypeReport,
+                                    addedByStaff:
+                                        filterProvider.selectedAddedByStaffReport,
+                                    productName: custCare
+                                        .selectedProductName.value?.productId,
+                                    fromDate:
+                                        filterProvider.fromCustomerReportDate,
+                                    toDate: filterProvider.toCustomerReportDate,
+                                    serviceAgreementType: filterProvider
+                                        .selectedServiceAgreementFilter,
+                                  );
+                                } else {
+                                  filterProvider.fetchServiceAgreementSummaryFromBigQuery(
+                                    regionQuery: isBranchManager
+                                        ? effectiveRegion
+                                        : filterProvider
+                                            .selectedRegionForCustomerReport,
+                                    addedByStaffType: filterProvider
+                                        .selectedAddedByStaffTypeReport,
+                                    addedByStaff: filterProvider
+                                        .selectedAddedByStaffReport,
+                                    startDate:
+                                        filterProvider.fromCustomerReportDate,
+                                    endDate: filterProvider.toCustomerReportDate,
+                                  );
+                                }
                               },
                             ),
                             const Spacer(),
@@ -496,14 +526,23 @@ class _ServiceAgreementReportScreenState
                                 filterProvider.updateSelectedAddedByStaffReport('');
                                 filterProvider.agreementSearchController.clear();
                                 final now = DateTime.now();
-                                filterProvider.fetchServiceAgreementsFromBigQuery(
-                                  serviceAgreementType: filterProvider
-                                      .selectedServiceAgreementFilter,
-                                  regionQuery: defaultRegion,
-                                  fromDate: DateTime(now.year, now.month, now.day),
-                                  toDate: DateTime(
-                                      now.year, now.month, now.day, 23, 59, 59, 999),
-                                );
+                                if (filterProvider.selectedServiceAgreementFilter != 'SUMMARY') {
+                                  filterProvider.fetchServiceAgreementsFromBigQuery(
+                                    serviceAgreementType: filterProvider
+                                        .selectedServiceAgreementFilter,
+                                    regionQuery: defaultRegion,
+                                    fromDate: DateTime(now.year, now.month, now.day),
+                                    toDate: DateTime(
+                                        now.year, now.month, now.day, 23, 59, 59, 999),
+                                  );
+                                } else {
+                                  filterProvider.fetchServiceAgreementSummaryFromBigQuery(
+                                    regionQuery: defaultRegion,
+                                    startDate: DateTime(now.year, now.month, now.day),
+                                    endDate: DateTime(
+                                        now.year, now.month, now.day, 23, 59, 59, 999),
+                                  );
+                                }
                               },
                             ),
                             const SizedBox(width: 10),
@@ -537,7 +576,8 @@ class _ServiceAgreementReportScreenState
                             'Extra',
                             'Return',
                             'Lost',
-                            'Cancel'
+                            'Cancel',
+                            'Summary',
                           ].map((filter) {
                             final agreementType = filter == 'New'
                                 ? 'NEW'
@@ -547,7 +587,9 @@ class _ServiceAgreementReportScreenState
                                         ? 'RETURN'
                                         : filter == 'Lost'
                                             ? 'LOST'
-                                            : 'CANCEL';
+                                            : filter == 'Cancel'
+                                                ? 'CANCEL'
+                                                : 'SUMMARY';
                             final isSelected = filterProvider
                                     .selectedServiceAgreementFilter ==
                                 agreementType;
@@ -558,41 +600,59 @@ class _ServiceAgreementReportScreenState
                                   filterProvider
                                       .setSelectedServiceAgreementFilter(
                                           agreementType, context);
-                                  filterProvider
-                                      .fetchServiceAgreementsFromBigQuery(
-                                    customerTypeQuery: filterProvider
-                                        .selectedCustomerTypeForReport,
-                                    customerCategoryQuery: filterProvider
-                                        .selectedCustomerCategoryForReport,
-                                    searchText: filterProvider
-                                        .agreementSearchController.text
-                                        .trim(),
-                                    regionQuery: isBranchManager
-                                        ? effectiveRegion
-                                        : filterProvider
-                                            .selectedRegionForCustomerReport,
-                                    routeNumber: filterProvider
-                                        .selectedRouteNoForReport,
-                                    serviceDayQuery: filterProvider
-                                        .selectedServiceDayForReport,
-                                    staffType: filterProvider
-                                        .selectedStaffTypeReport,
-                                    salesManQuery: filterProvider
-                                        .selectedSalesMan,
-                                    addedByStaffType: filterProvider
-                                        .selectedAddedByStaffTypeReport,
-                                    addedByStaff: filterProvider
-                                        .selectedAddedByStaffReport,
-                                    productName: custCare
-                                        .selectedProductName.value?.productId,
-                                    fromDate: filterProvider
-                                        .fromCustomerReportDate,
-                                    toDate:
-                                        filterProvider.toCustomerReportDate,
-                                    serviceAgreementType:
-                                        filterProvider
-                                            .selectedServiceAgreementFilter,
-                                  );
+                                  if (agreementType != 'SUMMARY') {
+                                    filterProvider
+                                        .fetchServiceAgreementsFromBigQuery(
+                                      customerTypeQuery: filterProvider
+                                          .selectedCustomerTypeForReport,
+                                      customerCategoryQuery: filterProvider
+                                          .selectedCustomerCategoryForReport,
+                                      searchText: filterProvider
+                                          .agreementSearchController.text
+                                          .trim(),
+                                      regionQuery: isBranchManager
+                                          ? effectiveRegion
+                                          : filterProvider
+                                              .selectedRegionForCustomerReport,
+                                      routeNumber: filterProvider
+                                          .selectedRouteNoForReport,
+                                      serviceDayQuery: filterProvider
+                                          .selectedServiceDayForReport,
+                                      staffType: filterProvider
+                                          .selectedStaffTypeReport,
+                                      salesManQuery: filterProvider
+                                          .selectedSalesMan,
+                                      addedByStaffType: filterProvider
+                                          .selectedAddedByStaffTypeReport,
+                                      addedByStaff: filterProvider
+                                          .selectedAddedByStaffReport,
+                                      productName: custCare
+                                          .selectedProductName.value?.productId,
+                                      fromDate: filterProvider
+                                          .fromCustomerReportDate,
+                                      toDate:
+                                          filterProvider.toCustomerReportDate,
+                                      serviceAgreementType:
+                                          filterProvider
+                                              .selectedServiceAgreementFilter,
+                                    );
+                                  } else {
+                                    filterProvider
+                                        .fetchServiceAgreementSummaryFromBigQuery(
+                                      regionQuery: isBranchManager
+                                          ? effectiveRegion
+                                          : filterProvider
+                                              .selectedRegionForCustomerReport,
+                                      addedByStaffType: filterProvider
+                                          .selectedAddedByStaffTypeReport,
+                                      addedByStaff: filterProvider
+                                          .selectedAddedByStaffReport,
+                                      startDate: filterProvider
+                                          .fromCustomerReportDate,
+                                      endDate:
+                                          filterProvider.toCustomerReportDate,
+                                    );
+                                  }
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
@@ -2594,8 +2654,163 @@ Widget _getTableForFilter(String filter, BuildContext context) {
       return const LostAgreementTable();
     case 'CANCEL':
       return const CancelAgreementTable();
+    case 'SUMMARY':
+      return const SummaryAgreementTable();
     default:
       return const NewAgreementTable();
+  }
+}
+
+
+// ==================== SUMMARY AGREEMENT TABLE ====================
+class SummaryAgreementTable extends StatelessWidget {
+  const SummaryAgreementTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final agreementProvider = Provider.of<AdminProvider>(context);
+
+    if (agreementProvider.isLoadingServiceAgreementSummary) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF3F9DFF),
+          ),
+        ),
+      );
+    }
+
+    final summaryList = agreementProvider.serviceAgreementSummaryList;
+
+    if (summaryList.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(32.0),
+        child: Center(child: Text('No data available')),
+      );
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 40,
+          dataRowMaxHeight: double.infinity,
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
+          border: TableBorder.all(color: Colors.white, width: 1.5),
+          columns: const [
+            DataColumn(
+              label: Text(
+                'SL',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Region',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Added By Staff Type',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Added By Staff Name',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'New Count',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'Cancel Count',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+            DataColumn(
+              label: Text(
+                'New Register Cancel',
+                style: TextStyle(
+                    color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+          rows: List.generate(summaryList.length, (index) {
+            final item = summaryList[index];
+            return DataRow(
+              color: WidgetStateProperty.all(
+                  index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+              cells: [
+                DataCell(Text(
+                  item.serialNumber.toString(),
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  item.region,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  item.addedByStaffType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  item.addedByStaffName,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  '${item.newCount}',
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  '${item.cancelCount}',
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  '${item.newRegisterCancel}',
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
   }
 }
 
@@ -2765,6 +2980,56 @@ class paginationWidget extends StatelessWidget {
     // Replace YourProvider with your actual provider name
     return Consumer2<AdminProvider, CustomerCareWebMainProvider>(
       builder: (context, provider, cust, child) {
+        final isSummary = provider.selectedServiceAgreementFilter == 'SUMMARY';
+
+        if (isSummary) {
+          return FirestorePaginationWidget(
+            totalDocCount: provider.serviceAgreementSummaryDocCount,
+            pageSize: provider.serviceAgreementSummaryPageSize,
+            currentPageIndex: provider.serviceAgreementSummaryCurrentPageIndex,
+            isLoading: provider.isLoadingServiceAgreementSummary,
+            callType: provider.selectedServiceAgreementFilter,
+            onPageSelected: (pageIndex, callType) {
+              provider.fetchServiceAgreementSummaryFromBigQuery(
+                page: pageIndex,
+                regionQuery: effectiveRegion ??
+                    provider.selectedRegionForCustomerReport,
+                addedByStaffType: provider.selectedAddedByStaffTypeReport,
+                addedByStaff: provider.selectedAddedByStaffReport,
+                startDate: provider.fromCustomerReportDate,
+                endDate: provider.toCustomerReportDate,
+              );
+            },
+            onPreviousPage: () {
+              provider.fetchServiceAgreementSummaryFromBigQuery(
+                page: provider.serviceAgreementSummaryCurrentPageIndex - 1,
+                regionQuery: effectiveRegion ??
+                    provider.selectedRegionForCustomerReport,
+                addedByStaffType: provider.selectedAddedByStaffTypeReport,
+                addedByStaff: provider.selectedAddedByStaffReport,
+                startDate: provider.fromCustomerReportDate,
+                endDate: provider.toCustomerReportDate,
+              );
+            },
+            onNextPage: (callType) {
+              provider.fetchServiceAgreementSummaryFromBigQuery(
+                page: provider.serviceAgreementSummaryCurrentPageIndex + 1,
+                regionQuery: effectiveRegion ??
+                    provider.selectedRegionForCustomerReport,
+                addedByStaffType: provider.selectedAddedByStaffTypeReport,
+                addedByStaff: provider.selectedAddedByStaffReport,
+                startDate: provider.fromCustomerReportDate,
+                endDate: provider.toCustomerReportDate,
+              );
+            },
+            selectedColor: const Color(0xFF3F9DFF),
+            unselectedColor: Colors.white,
+            borderColor: const Color(0xFF9B9B9B),
+            textColor: const Color(0xFF111111),
+            selectedTextColor: Colors.white,
+          );
+        }
+
         return FirestorePaginationWidget(
           totalDocCount: provider.serviceAgreementDocCount,
           pageSize: provider.serviceAgreementPageSize,
