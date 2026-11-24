@@ -3492,13 +3492,12 @@ class BranchManagerProvider extends ChangeNotifier {
       isLoadingCurrent = true;
       notifyListeners();
 
-      Query warehouseQuery =
-          db.collection("STOCKS").where("TYPE", isEqualTo: "WAREHOUSE");
+      Query warehouseQuery = db.collection("STOCKS").where("TYPE", isEqualTo: "WAREHOUSE");
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
-        warehouseQuery = warehouseQuery.where("REGION_ID",
-            isEqualTo: selectedRegionIdForSalesAndStock);
+          warehouseQuery = warehouseQuery.where("REGION_ID",
+          isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
       QuerySnapshot warehouseSnapshot = await warehouseQuery.get();
@@ -3508,14 +3507,13 @@ class BranchManagerProvider extends ChangeNotifier {
           selectedRegionNameForSalesAndStock.isNotEmpty &&
           selectedRegionNameForSalesAndStock != "All" &&
           selectedRegionNameForSalesAndStock != "all") {
-        warehouseSnapshot = await db
+          warehouseSnapshot = await db
             .collection("STOCKS")
             .where("TYPE", isEqualTo: "WAREHOUSE")
             .where("REGION", isEqualTo: selectedRegionNameForSalesAndStock)
             .get();
-        session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
+          session.trackRead('STOCKS', 'query', warehouseSnapshot.docs.length);
       }
-
       if (warehouseSnapshot.docs.isEmpty) {
         errorMessage = "Warehouse not found";
         fiveGallonData['filled'] = 0;
@@ -3670,9 +3668,7 @@ class BranchManagerProvider extends ChangeNotifier {
         }
       }
     }
-
-    print(
-        "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}, Coupons=${couponsData.length}");
+    print("Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}, Coupons=${couponsData.length}");
     notifyListeners();
     session.end();
   }

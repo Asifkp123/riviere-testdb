@@ -60,7 +60,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                           color: grey5454,
                           size: 24,
                         ),
-                        contentPadding: EdgeInsets.only(bottom: 10, left: 10),
+                        contentPadding: const EdgeInsets.only(bottom: 10, left: 10),
                         hintText: "Search Route",
                         hintStyle: GoogleFonts.inter(
                           fontWeight: FontWeight.w400,
@@ -68,7 +68,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                           color: grey9B9B,
                         ),
                         labelStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
+                          textStyle: const TextStyle(
                             fontWeight: FontWeight.w400,
                             fontSize: 14,
                             color: grey5454,
@@ -83,7 +83,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                   );
                 }
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Row(
@@ -238,7 +238,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                            child: Row(
                              children: [
                                Container(
-                                 padding: EdgeInsets.all(5),
+                                 padding: const EdgeInsets.all(5),
                                  decoration: BoxDecoration(
                                    color: blue008E.withOpacity(0.15),
                                    shape: BoxShape.circle,
@@ -248,7 +248,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                    scale: 4,
                                  ),
                                ),
-                               SizedBox(width: 5),
+                               const SizedBox(width: 5),
                                SizedBox(
                                  width: 70,
                                  child: Text(
@@ -260,7 +260,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                    ),
                                  ),
                                ),
-                               SizedBox(width: 5),
+                               const SizedBox(width: 5),
                                 Expanded(
                                   child: Table(
                                     border: TableBorder.all(

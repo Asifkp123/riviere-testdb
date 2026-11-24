@@ -561,6 +561,44 @@ static int _parseAddedByDateToMillis(dynamic addedByDateVal, dynamic addedByDate
 }
 }
 
+class ServiceAgreementSummaryModel {
+  int serialNumber;
+  final String region;
+  final String? addedByStaffId;
+  final String addedByStaffType;
+  final String addedByStaffName;
+  final int newCount;
+  final int cancelCount;
+  final int newRegisterCancel;
+
+  ServiceAgreementSummaryModel({
+    this.serialNumber = 0,
+    required this.region,
+    this.addedByStaffId,
+    required this.addedByStaffType,
+    required this.addedByStaffName,
+    required this.newCount,
+    required this.cancelCount,
+    required this.newRegisterCancel,
+  });
+
+  factory ServiceAgreementSummaryModel.fromMap(
+    Map<String, dynamic> map, [
+    int index = 0,
+  ]) {
+    return ServiceAgreementSummaryModel(
+      serialNumber: index + 1,
+      region: (map['region'] ?? '-').toString(),
+      addedByStaffId: map['addedByStaffId']?.toString(),
+      addedByStaffType: (map['addedByStaffType'] ?? '-').toString(),
+      addedByStaffName: (map['addedByStaffName'] ?? '-').toString(),
+      newCount: (map['newCount'] is num) ? (map['newCount'] as num).toInt() : int.tryParse(map['newCount']?.toString() ?? '0') ?? 0,
+      cancelCount: (map['cancelCount'] is num) ? (map['cancelCount'] as num).toInt() : int.tryParse(map['cancelCount']?.toString() ?? '0') ?? 0,
+      newRegisterCancel: (map['newRegisterCancel'] is num) ? (map['newRegisterCancel'] as num).toInt() : int.tryParse(map['newRegisterCancel']?.toString() ?? '0') ?? 0,
+    );
+  }
+}
+
 // class ServiceAgreementModel {
 //   final int serialNumber;
 //   final String? roomNumber;
