@@ -248,7 +248,7 @@ class DailyRouteInspectionModel {
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
       submittedTime: effectiveSubmittedTime,
       driverNote: driverNote.isNotEmpty ? driverNote : "-",
-      extraComments: extraComments.isNotEmpty ? extraComments : "-",
+      extraComments: extraComments.isNotEmpty ? extraComments : null,
     );
   }
 }
