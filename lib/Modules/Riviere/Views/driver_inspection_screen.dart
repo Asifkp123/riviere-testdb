@@ -546,9 +546,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
         for (final doc in querySnap.docs) {
           final data = doc.data();
-          final rawRoute = data['ROUTE'] ?? data['ROUTE_NO'] ?? data['ROUTE_NUMBER'];
+          final rawRoute = data['ROUTE'] ;
           final docRoute = (rawRoute ?? '').toString().trim();
-          final docRouteId = (data['ROUTE_ID'] ?? data['routeId'] ?? '').toString().trim();
+          final docRouteId = (data['ROUTE_ID'] ?? '').toString().trim();
 
           bool isMatch = false;
 
