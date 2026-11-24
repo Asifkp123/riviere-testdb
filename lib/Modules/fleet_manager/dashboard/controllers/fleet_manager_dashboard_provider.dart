@@ -32,6 +32,16 @@ class FleetManagerDashboardProvider with ChangeNotifier {
   bool get isLoadingInspections => _isLoadingInspections;
   bool get isRefreshing => _isLoadingInspections || _isLoadingRegions;
 
+  /// KPI 1: Total Routes across ALL assigned regions (never filtered by selectedRegion)
+  int get kpiTotalRoutesCount {
+    final routes = _allRegionInspections
+        .map((e) =>
+            e.route.trim().isNotEmpty ? e.route.trim() : e.routeId.trim())
+        .where((r) => r.isNotEmpty && r != "-" && r != "N/A")
+        .toSet();
+    return routes.isNotEmpty ? routes.length : _allRegionInspections.length;
+  }
+
   /// KPI 2: Pending Today's Checklist across ALL assigned regions
   int get kpiPendingCount => _allRegionInspections
       .where((e) => e.status.trim().toLowerCase() == 'pending')
