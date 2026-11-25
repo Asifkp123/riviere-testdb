@@ -31779,6 +31779,7 @@ class AdminProvider with ChangeNotifier {
   int customersTotalPages = 0;
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
+  bool filterCustomersByJoinedDate = false;
 
   bool hasActiveFilters({
     String? queryText,
@@ -32658,6 +32659,7 @@ class AdminProvider with ChangeNotifier {
             "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
         queryParams['toDate'] =
             "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+        queryParams['dateField'] = 'JOINED_DATE';
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -32774,6 +32776,105 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchCustomersReportViaSearchAtPage({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerCategoryQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? foc,
+    String? mFoc,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+  }) async {
+    if (page < 0) return;
+    if (page > 0 && customersTotalPages > 0 && page >= customersTotalPages) {
+      return;
+    }
+
+    final int limit = pageSize ?? customersPageSize;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    final bool prevJoinedDateFlag = filterCustomersByJoinedDate;
+    filterCustomersByJoinedDate = true;
+
+    try {
+      String? mappedStatus = statusQuery?.trim();
+      if (mappedStatus != null && mappedStatus.isNotEmpty) {
+        final lower = mappedStatus.toLowerCase();
+        if (lower == 'cancelled' || lower == 'cancel') {
+          mappedStatus = 'Cancel';
+        } else if (lower == 'on vacation' ||
+            lower == 'onvacation' ||
+            lower == 'vacation') {
+          mappedStatus = 'onVacation';
+        } else if (lower == 'inactive') {
+          mappedStatus = 'InActive';
+        } else if (lower == 'active') {
+          mappedStatus = 'Active';
+        }
+      }
+
+      String? mappedCustomerType = customerTypeQuery?.trim();
+      if (mappedCustomerType != null &&
+          mappedCustomerType.toLowerCase() == 'one time') {
+        mappedCustomerType = 'One Time Customer';
+      }
+
+      final String? mappedFoc =
+          (foc != null && foc.trim() == 'All') ? 'FOC' : foc;
+      final String? mappedMFoc =
+          (mFoc != null && mFoc.trim() == 'All') ? 'MFOC' : mFoc;
+
+      final results = await searchAllCustomers(
+        page: page,
+        hitsPerPageLimit: limit,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerCategory: customerCategoryQuery,
+        customerType: mappedCustomerType,
+        serviceDayQuery: serviceDayQuery,
+        staffTypeQuery: staffTypeQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        statusQuery: mappedStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        dsrBottlesQuery: dsrBottlesQuery,
+        foc: mappedFoc,
+        mFoc: mappedMFoc,
+        customIndexName: 'customers search in admin',
+      );
+
+      assignSerialNumbers(results, start: (page * limit) + 1);
+      customersCurrentPageIndex = page;
+      await _processFetchedDataForCustomers(results);
+    } catch (e, st) {
+      print("Error in fetchCustomersReportViaSearchAtPage: $e\n$st");
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+      customersDocCount = 0;
+      customersTotalPages = 0;
+      customersCurrentPageIndex = 0;
+    } finally {
+      filterCustomersByJoinedDate = prevJoinedDateFlag;
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> downloadAllCustomersReportBigQueryAsExcel({
     String? queryText,
     String? regionQuery,
@@ -32811,6 +32912,7 @@ class AdminProvider with ChangeNotifier {
             "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
         queryParams['toDate'] =
             "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+        queryParams['dateField'] = 'JOINED_DATE';
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -39396,6 +39498,9 @@ class AdminProvider with ChangeNotifier {
         'dsrBottles': dsrBottlesQuery ?? '',
         'startDate': fromDateStr,
         'endDate': toDateStr,
+        if (filterCustomersByJoinedDate &&
+            (fromDateStr != null || toDateStr != null))
+          'dateField': 'JOINED_DATE',
         'page': page,
         'pageSize': hitsPerPageLimit ?? customersPageSize,
       };
@@ -39494,6 +39599,7 @@ class AdminProvider with ChangeNotifier {
       customerBuildingNumber,
       staffTypeQuery,
       section,
+      if (filterCustomersByJoinedDate) 'JOINED_DATE',
     ].join('|');
   }
 
@@ -39936,8 +40042,10 @@ customIndexName  : "$customIndexName"
         final toMillis =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
-        filtersList
-            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        final queryDateField =
+            filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
+        filtersList.add(
+            '$queryDateField >= $fromMillis AND $queryDateField <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -40188,7 +40296,8 @@ $st
       }
     }
     if (fromDate != null && toDate != null) {
-      final rawDate = data['ADDED_DATE'];
+      final rawDate =
+          data[filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE'];
       DateTime? addedDate;
       if (rawDate is Timestamp) {
         addedDate = rawDate.toDate();
@@ -40515,15 +40624,17 @@ $st
     if (customerVatCategory?.isNotEmpty ?? false) {
       ref = ref.where('CUSTOMER_TAX_CATEGORY', isEqualTo: customerVatCategory);
     }
+    final dateField =
+        filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
     if (fromDate != null && toDate != null) {
       final startOfDay =
           DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endOfDay =
           DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       ref = ref
-          .where('ADDED_DATE',
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
@@ -40533,7 +40644,7 @@ $st
     // restrictions depending on field overlap. Applied in-memory below
     // instead, alongside the FOC/MFOC/pet-bottle-FOC logic.
 
-    return ref.orderBy('ADDED_DATE', descending: true);
+    return ref.orderBy(dateField, descending: true);
   }
 
   bool _customerMatchesLeftoverFilters(
@@ -42827,6 +42938,7 @@ $st
     isUsingAlgolia = false;
     isEnableMFoc = false;
     isEnableFoc = false;
+    filterCustomersByJoinedDate = false;
     notifyListeners();
 
     fetchAndAddSalesExecutiveNames();
@@ -44132,8 +44244,10 @@ $st
         final toMillis =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
-        filtersList
-            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        final queryDateField =
+            filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
+        filtersList.add(
+            '$queryDateField >= $fromMillis AND $queryDateField <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');

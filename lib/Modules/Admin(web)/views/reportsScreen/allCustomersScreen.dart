@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +11,6 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
 class AllCustomersScreen extends StatefulWidget {
   final String? userRole;
@@ -53,30 +50,29 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   int rowsPerPage = 50;
 
   final List<String> headingsForCustomerConsumption = const [
-    'SL',
-    'Added Date',
+    'SL NO',
+    'Joining Date',
     'Region',
     'Route',
     'Customer Category',
     'Customer Type',
-    'Customer Price',
+    'Customer Code',
     'Customer Name',
-    'Customer Code/ID',
     'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Foc',
-    'M-Foc',
     'Location',
     'Building Name',
     'Building Number',
     'Floor',
-    'Room Number',
-    'Sales Executive',
-    'Joined Date',
-    'Added By',
-    'Status',
-    'Products',
+    'Room',
+    'Customer Price',
+    'Service Day',
+    'DSR Bottle',
+    'MFOC',
+    'FOC',
+    'Added By Staff Type',
+    'Added By Staff',
+    'Customer Status',
+    'Customer Inhand Products',
   ];
 
   @override
@@ -120,7 +116,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   }
 
   void _fetchData(AdminProvider adminPro, {int page = 0}) {
-    adminPro.fetchCustomersReportFromBigQuery(
+    adminPro.fetchCustomersReportViaSearchAtPage(
       page: page,
       pageSize: rowsPerPage,
       fromPetBottle: (appliedFilters?.customerType != null &&
@@ -138,7 +134,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           ? (appliedFilters?.mfocQty ?? "All")
           : null,
       statusQuery: appliedFilters?.status ?? adminPro.selectedCustomerStatus,
-      salesExecutiveQuery: appliedFilters?.staff,
+      salesExecutiveQuery: appliedFilters?.addedByStaff,
       routeNumber: appliedFilters?.route,
       customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
@@ -148,12 +144,25 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       fromDate: appliedFilters?.dateRange?.start,
       toDate: appliedFilters?.dateRange?.end,
       dsrBottlesQuery: appliedFilters?.dsrBottles,
-      staffTypeQuery: appliedFilters?.staffType,
+      staffTypeQuery: appliedFilters?.addedByStaffType,
     );
   }
 
   Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter();
+    }
+    if (!mounted) return;
+
+    final addedByStaffNames = {
+      ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
+      ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
+      ...adminPro.salesExecutiveNames
+          .where((n) => n != 'Sales Executive' && n != 'All'),
+    }.where((name) => name.isNotEmpty).toList()
+      ..sort();
 
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
@@ -171,8 +180,10 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showCustomerCategory: true,
           showCustomerType: true,
           showStatus: true,
-          showStaffType: true,
-          showStaff: true,
+          showStaffType: false,
+          showStaff: false,
+          showAddedByStaffType: true,
+          showAddedByStaff: true,
           showServiceDay: true,
           showProduct: false,
           showBuildingDetails: false,
@@ -194,9 +205,16 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
             return adminPro.getRoutesByRegion(
                 context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
           },
-          onGetStaffsByRegionAndType: (region, staffType) {
+          onGetAddedByStaffsByRegionRouteAndType: (region, route, type) {
             return adminPro.getStaffsByRegionAndType(
-                region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region', staffType);
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              type,
+              route: route,
+            );
+          },
+          onGetAddedByStaffsByRegionAndType: (region, type) {
+            return adminPro.getStaffsByRegionAndType(
+                region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region', type);
           },
           serviceDays: const [
             'Sunday',
@@ -225,12 +243,15 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
             'Inactive',
             'Cancelled',
           ],
-          staffTypes: const [
+          addedByStaffTypes: const [
             'Sales Man',
             'Sales Executive',
             'Driver',
             'Customer Care',
           ],
+          addedByStaffs: addedByStaffNames,
+          addedByStaffHeading: 'Added By Staff',
+          addedByStaffHintText: 'Select Added By Staff',
         );
       },
     );
@@ -266,6 +287,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       adminPro.searchControllerforCustomerReport.clear();
     });
     adminPro.refreshCustomerReport();
+    _fetchData(adminPro, page: 0);
   }
 
   void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
@@ -307,12 +329,13 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
         );
       }).toList(),
     ).then((int? newValue) {
+      if (!mounted) return;
       if (newValue != null && newValue != rowsPerPage) {
         setState(() {
           rowsPerPage = newValue;
           currentPage = 1;
         });
-        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        final adminPro = Provider.of<AdminProvider>(this.context, listen: false);
         _fetchData(adminPro, page: 0);
       }
     });
@@ -400,11 +423,11 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                                                 : null))) ||
                                                 appliedFilters!.route != null ||
                                                 appliedFilters!.serviceDay != null ||
-                                                appliedFilters!.staff != null ||
+                                                appliedFilters!.addedByStaff != null ||
                                                 appliedFilters!.customerCategory != null ||
                                                 appliedFilters!.customerType != null ||
                                                 appliedFilters!.status != null ||
-                                                appliedFilters!.staffType != null ||
+                                                appliedFilters!.addedByStaffType != null ||
                                                 appliedFilters!.dateRange != null ||
                                                 appliedFilters!.isFoc ||
                                                 appliedFilters!.isMfoc ||
@@ -446,7 +469,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                        statusQuery: appliedFilters?.status ??
                                             adminPro.selectedCustomerStatus,
                                        salesExecutiveQuery:
-                                           appliedFilters?.staff,
+                                           appliedFilters?.addedByStaff,
                                        routeNumber: appliedFilters?.route,
                                        customerCategoryQuery:
                                            appliedFilters?.customerCategory,
@@ -463,7 +486,8 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                       toDate: appliedFilters?.dateRange?.end,
                                       dsrBottlesQuery:
                                           appliedFilters?.dsrBottles,
-                                      staffTypeQuery: appliedFilters?.staffType,
+                                      staffTypeQuery:
+                                          appliedFilters?.addedByStaffType,
                                     ),
                                   ),
                                 ],
@@ -547,30 +571,29 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
     }
 
     final List<double> colWidths = [
-      50, // SL
-      120, // Added Date
+      60, // SL NO
+      120, // Joining Date
       120, // Region
       100, // Route
       150, // Customer Category
       140, // Customer Type
-      120, // Customer Price
+      130, // Customer Code
       200, // Customer Name
-      130, // Customer Code/ID
       130, // Phone Number
-      120, // Service Day
-      100, // DSR Bottles
-      80, // Foc
-      80, // M-Foc
-      250, // Location
+      220, // Location
       150, // Building Name
-      120, // Building Number
+      130, // Building Number
       80, // Floor
-      100, // Room Number
-      160, // Sales Executive
-      120, // Joined Date
-      160, // Added By
-      120, // Status
-      250, // Products
+      100, // Room
+      120, // Customer Price
+      120, // Service Day
+      100, // DSR Bottle
+      80, // MFOC
+      80, // FOC
+      150, // Added By Staff Type
+      160, // Added By Staff
+      130, // Customer Status
+      250, // Customer Inhand Products
     ];
 
     double totalWidth =
@@ -746,32 +769,29 @@ List<List<String>> convertCustomerReportToRows(
   return reports.map((report) {
     return [
       report.serialNo?.toString() ?? '-',
-      report.addedDate != null
-          ? DateFormat('dd-MM-yyyy').format(report.addedDate!)
+      report.joinedDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.joinedDate!.toLocal())
           : '-',
       report.region,
       report.route,
       report.customerCategory.isNotEmpty ? report.customerCategory : '-',
       getCustomerTypeDisplay(report),
-      report.customerPrice > 0 ? report.customerPrice.toStringAsFixed(2) : '0',
-      report.customerName,
       report.customerCode.trim().isNotEmpty
           ? report.customerCode.trim()
           : report.customerId,
+      report.customerName,
       report.customerPhone,
-      report.serviceDay.join(', '),
-      report.dsrBottles.toString(),
-      report.foc.toString(),
-      report.mFoc.toString(),
       report.location,
       report.buildingName,
       report.buildingNumber,
       report.floor,
       report.roomNumber,
-      report.salesexecutive,
-      report.joinedDate != null
-          ? DateFormat('dd-MM-yyyy').format(report.joinedDate!.toLocal())
-          : '-',
+      report.customerPrice > 0 ? report.customerPrice.toStringAsFixed(2) : '0',
+      report.serviceDay.join(', '),
+      report.dsrBottles.toString(),
+      report.mFoc.toString(),
+      report.foc.toString(),
+      report.addedType.trim().isNotEmpty ? report.addedType.trim() : '-',
       report.addedByName.isNotEmpty ? report.addedByName : '-',
       getCustomerStatusDisplay(report),
       formatProductsAndCoupons(report),

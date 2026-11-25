@@ -1,4 +1,4 @@
-# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
+l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 
 > **Purpose of this document**: This guide records every file modified, exact function changes, and precise step-by-step instructions to **revert any function back to its original state** if ever needed in the future.
 
@@ -13,7 +13,6 @@
 5. [`Driver_provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart)
 6. [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
 7. [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
-8. [`pendingMarketingFOCRequestsScreen.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart)
 
 ---
 
@@ -490,7 +489,6 @@
 ---
 
 ### 7. [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
-8. [`pendingMarketingFOCRequestsScreen.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart)
 
 #### A. `getRoutesByRegionCC`
 * **File Line**: [Line ~2321](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L2321)
@@ -1347,7 +1345,6 @@
 * **Files Affected**:
   - [`customer_consumption_report_new.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart)
   - [`admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
-  - [`modals.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/modals.dart)
   - Backend: `index.js` (`/api/admin/customer-consumption-report-bigquery` and `/excel`)
   - Backend: `fetchCustomerConsumptionBigQuery.js`
 * **What was changed**:
@@ -1355,10 +1352,6 @@
     - Added `Added By Staff Type` (`REFERAL_BY_STAFF_TYPE` / `model.referralByStaffType`).
     - Added `Added By Staff Name` (`REFERAL_BY_NAME` / `model.referralByName`).
     - Standardized `Joined Date` column header and mapping (`JOINED_DATE` or `CUSTOMER_JOINED_DATE` / `model.customerJoinedDate`).
-    - 3-Tier Fallback Hierarchy for `Added By Staff Type` and `Added By Staff Name`:
-      1. First (1st): `REFERAL_BY_STAFF_TYPE` and `REFERAL_BY_NAME`.
-      2. Then (2nd): `ADDED_ADMIN_TYPE` and `ADDED_BY_NAME` (from the customer / `CUSTOMERS` collection).
-      3. At last only (3rd): from the collection `BILLS` (`ADDED_BY_DESIGNATION` and `ADDED_BY_NAME`).
   2. **Separate Filters for Added By Staff**:
     - Enabled `showAddedByStaffType: true` and `showAddedByStaff: true` in `ReportFilterDialog`.
     - Populated staff dropdowns with `adminPro.salesManNames`, `adminPro.salesExecutiveNames`, `adminPro.phoneOrderStaffList`, and dynamic region/route/type loaders (`onGetAddedByStaffsByRegionAndType`, `onGetStaffsByRegionAndType`).
@@ -2599,10 +2592,25 @@
     - UAE Timezone display (UTC+4) without seconds in 12-hour AM/PM format: `06-11-2026 04:45 PM` (`dd-MM-yyyy hh:mm a`)
     - Initial screen load is unconstrained (fetches all logs across all regions initially without pre-filtering)
     - BigQuery Table Lifecycle: Table `riviere-a1ff4.INVALID_COUPON_LOGS.invalid_coupon_logs_raw_changelog` is deduplicated via `QUALIFY ROW_NUMBER() = 1` and filtered via `WHERE operation != 'DELETE'`. Truncated clean using `TRUNCATE TABLE`.
+  - **Unsold COUPONBOOKS Price Sync & Dual-Case Field Fix**: In `admin_controllers.dart` (`addCoupon` edit mode), fixed the query updating unsold coupon books when coupon price is edited: replaced `.where('salesStatus', isEqualTo: false)` with an in-memory check for both `salesStatus` and `salesstatus`, and updated all price key variations (`couponBookPrice`, `couponbook price`, `leafPrice`, `leafprice`, `pricePerLeaf`). In `CouponBookModel.toMap()`, added both camelCase and space-separated keys. In `salesExecutiveProvider.dart`, added multi-key fallback reading for leaf price.
 * **How to Revert**:
   - Remove `logInvalidCouponScan` calls in `salesExecutiveProvider.dart` and `Driver_provider.dart`.
   - Revert SnackBar message in `showCouponLeafScanDialog.dart`.
   - Remove navigation buttons in `cashierMainHome_screen.dart` and `CashierCouponStockPage.dart`.
+
+### 28. Serialized Coupon Flow: Disabled Manual Coupon Book Grid & Manual Coupon Redemption Dropdown
+
+* **Files Added / Modified**:
+  - [`sales_details_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart)
+* **What was changed**:
+  - Under the serialized coupon tracking workflow, all coupon books sold and coupon leaves redeemed must be verified through serialized scanning rather than manual selection.
+  - **Coupon Book Sales Grid**: Disabled the manual `GridView.builder` of coupon cards and its View More toggle buttons in favor of the **"Scan Book"** button (`ShowCouponBookScanDialog`). Staff scan/type the tangible coupon book barcode, which verifies ownership in `COUPONBOOKS`, matches the coupon master, increments the order count, and displays the verified scanned book chips.
+  - **Coupon Payment Dropdown**: Disabled the manual **"Select From Coupons"** button (`showMultiCouponDialog`) in payment type `"Coupon"` in favor of the **"Scan Barcode and Redeem"** button (`ShowCouponLeafScanDialog`). Staff scan physical leaf barcodes (`AA379523`), ensuring leaf burning in `COUPONBOOKS` and invalid scan audit logging in `INVALID_COUPON_LOGS`.
+* **How to Revert**:
+  - In `sales_details_screen.dart`:
+    - Remove `if (false) ...[` and `], // End of disabled coupon cards grid` around lines 3939–4424.
+    - Uncomment top View More toggle around line 3814.
+    - Remove `false &&` from `if (false && salesmanPro.selectedPaymentTypes.contains("Coupon"))` around line 4485.
 
 ### 40. Coupon Customers Report BigQuery Migration (`couponCustomersReport.dart`, `reports_provider.dart`, `coupon_customers_model.dart`, `rivierabackend-new`)
 * **Files Affected**:
@@ -2637,83 +2645,145 @@
   - In `reports_provider.dart`, revert `fetchInitialCouponCustomers` and `fetchCouponCustomerAtPage` back to calling `searchCouponCustomers`.
   - In `rivierabackend-new/src/index.js`, restore references to `fetch-coupon-customer-report-fetch`.
 
----
-### 40. Activity Logs Added Agent Display Across All Call Types (`ActivityLogs_Widget.dart`, `activityModel.dart`)
-* **Files**:
-  - [`lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart)
-  - [`lib/Modules/Customer Care (Web)/Widgets/Container/ActivityLogs_Widget.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart)
+### 41. In-Hand Coupon Books Expansion Accordion & Pure STOCKS/PRODUCTS Coupon Fetching
+* **Files Affected**:
+  - [`currentStatusScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart)
+  - [`homeScreen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Driver/views/homeScreen.dart/homeScreen.dart)
+  - [`Driver_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart)
 * **What was changed**:
-  1. **ActivityModel Agent Name Resolution**:
-     - Updated `ActivityModel.fromMap` to take `agentName` from the field `ADDED_BY_NAME` (falling back to `ORDER_BY_NAME` if empty or missing, for legacy phone orders).
-  2. **ActivityLogs_Widget Added Agent Display**:
-     - Reverted card widgets to directly check and display `log.agentName`, which now consistently contains the agent name from `ADDED_BY_NAME` across all call types.
-* **Impact**:
-  - Ensures the "Added Agent" row displays consistently across all call types, exactly as it does for Phone Orders, sourced cleanly from `ADDED_BY_NAME`.
+  - **Strict `STOCKS/{staffId}/PRODUCTS` Stock Fetching**: In `getStaffCouponsHome`, eliminated redundant `COUPONBOOKS` and `COUPON_STOCKS` recalculation queries and writes. Coupon cards now read base stock numbers exclusively and directly from `STOCKS/{staffId}/PRODUCTS`, matching how pet bottles, accessories, and all other items are handled.
+  - In `toggleCouponExpanded`, stopped overwriting `STOCKS/{staffId}/PRODUCTS` with `numbers.length`, keeping transactional product stock authoritative.
+  - Restored the expandable accordion on each coupon item card for Salesmen (`currentStatusScreen.dart`) and Drivers (`homeScreen.dart`).
+  - Tapping anywhere on the coupon header or the stock count badge triggers `driverPro.toggleCouponExpanded(staffId, coupon.couponId)`.
+  - When expanded, displays:
+    1. A circular progress indicator while fetching in-hand coupon serial numbers (`loadingCouponIds`).
+    2. An italicized message `"No specific coupon numbers found in stock."` if empty.
+    3. A chip list with header `"Current Held Books (count):"` listing all serial book numbers held by the staff member (e.g. `XX 1001`, `XX 1002`).
+  - Displays `coupon.stock` directly from `STOCKS/{staffId}/PRODUCTS`.
 * **How to Revert**:
-  - In `activityModel.dart`, change `agentName` back to `map["ORDER_BY_NAME"]?.toString() ?? "-"`.
+  - In `Driver_provider.dart`, restore `COUPONBOOKS` queries in `getStaffCouponsHome`.
+  - Revert the `Column` inside the coupon item builder in `currentStatusScreen.dart` and `homeScreen.dart` back to a single `Row` without `InkWell` and expansion widgets.
 
----
-
-### Customer Care Booking Agent & ID Resolution (`BOOKING_AGENT` & `BOOKING_AGENT_ID` Fields)
-
-* **Files**:
-  - [`lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart)
-  - [`lib/Modules/Customer Care (Web)/modalClass/activityModel.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart)
-  - [`lib/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart)
+### 42. Serialized Coupon Flow: Simultaneous Purchase & Leaf Redemption Support
+* **Files Affected**:
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+  - [`showCouponLeafScanDialog.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart)
+  - [`sales_details_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart)
+  - [`salesManProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
 * **What was changed**:
-  1. **Write-Side**:
-     - In `addNewCustomerForCC` and `addExistingCustomerForAdmin`, instead of the commented `ADDED_BY_NAME`, added `map["BOOKING_AGENT"] = bookingAgent;` and `map["BOOKING_AGENT_ID"] = bookingAgentId;` where `bookingAgent` and `bookingAgentId` are retrieved from `SharedPreferences` (`user_name` / `id` / `hotelName` / `hotelID` / `STAFF_NAME`).
-     - Added `'BOOKING_AGENT': forwardedByName,` and `'BOOKING_AGENT_ID': forwardedById,` in call/order creation maps.
-  2. **Read-Side / Activity Display**:
-     - In `CustomerCareWebMainProvider.dart` (`processFetchedActivities`), `ActivityModel.fromMap`, and `BranchManagerProvider`, updated the `agentName` and `forwardedById` resolution logic to prioritize `map["BOOKING_AGENT"]` and `map["BOOKING_AGENT_ID"]`.
-* **Impact**:
-  - Eliminates `-` for "Booking Agent" on Customer Care orders/tasks and correctly lists both the agent's name and ID under dedicated `BOOKING_AGENT` and `BOOKING_AGENT_ID` fields.
+  - Supported simultaneous coupon book purchase and serialized leaf redemption in the same sales transaction:
+    1. In `verifyCouponLeafBarcode`, added check for parent book in active sales staging (`_scannedSaleCouponBooks`). If the book is being purchased in the current order, the verification bypasses `!isSold` rejection (`isSold || isBeingSoldInCurrentOrder`). Note: Restricted strictly to the exact scanned book (`_scannedSaleCouponBooks`) rather than generic `selectedCustomerCoupons` to prevent leaves of arbitrary unsold books from being accepted when a coupon is in the cart.
+    2. Added leaf limit safeguards: ensures redeemed leaf count does not exceed `totalLeafCount` for the book.
+    3. In `removeScannedCouponBookForSale`, added auto-cleanup: if a scanned sale coupon book is removed from the cart, any leaves redeemed from that book in `_scannedRedeemedLeafs` are automatically removed and payment amounts revalidated.
+    4. In `showCouponLeafScanDialog.dart`, surfaces the actual validation error text rather than a generic `"Invalid coupon"` snackbar.
+    5. In `sales_details_screen.dart` (`buildPaymentCheckbox`) and `salesManProvider.dart`, synchronized payment type switching: whenever "Coupon" is unchecked or re-selected, or payment selections are cleared, `salesEx.clearScannedRedeemedLeafs()` is triggered so stale scanned leaf chips do not linger in memory when changing payment types.
+    6. Enforced the bottle quantity restriction on leaf redemption: ensures total redeemed coupon leaves cannot exceed the sold bottle quantity (`salesmanPro.dsrSaleCount`), matching the rule from the legacy coupon system. Prevents scanning or redeeming when `dsrSaleCount <= 0` or when scanned leaf count reaches `dsrSaleCount`.
 * **How to Revert**:
-  - Remove `map["BOOKING_AGENT"]` and `map["BOOKING_AGENT_ID"]` assignments in `addNewCustomerForCC`, `addExistingCustomerForAdmin`, and call creation methods.
-  - Revert `agentName` and `forwardedById` resolution back to reading `map["ADDED_BY_NAME"]` and `map["FORWARDED_BY_ID"]`.
+  - In `salesExecutiveProvider.dart`, revert `verifyCouponLeafBarcode` to check only `final isSold = ...; if (!isSold) throw ...;` and remove the leaf removal loop from `removeScannedCouponBookForSale`.
+  - In `sales_details_screen.dart`, revert `buildPaymentCheckbox` to the original code without `salesEx.clearScannedRedeemedLeafs()`.
 
----
-
-### 41. Admin Task Screen Tab Filter Synchronization, Total Count & Refresh Reset
-
-* **Files**:
-  - [`lib/Modules/Admin(web)/views/task/admin_task_screen.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/views/task/admin_task_screen.dart)
-  - [`lib/Modules/Admin(web)/controllers/admin_controllers.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+### 43. Coupon Leaf Price & Redemption Calculation Alignment
+* **Files Affected**:
+  - [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+  - [`sales_details_screen.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart)
 * **What was changed**:
-  1. **Tab Task Counts**:
-     - Updated `_taskTabButton` in `admin_task_screen.dart` to display matching task counts using the server count properties on `AdminProvider` (`phoneOrderDocCount`, `ticketDocCount`, `locationShiftedDocCount`, etc.).
-     - Conditioned count badge rendering on `count != null && count > 0` so cleared/zero counts do not render stale or cluttered badges.
-  2. **Cross-Tab Filter Synchronization**:
-     - Added `_onSelectTaskTab` and helper functions (`_getActiveStatus`, `_setActiveStatus`, `_fetchTasksForTab`, `_getSearchController`) so that switching between task tabs carries over the active filters (date range, region, route, staff, status, and search query) and immediately fetches matching tasks without needing to tap the search button.
-  3. **Refresh Button Reset**:
-     - Added `clearAllTaskDocCounts()` to `AdminProvider` and called it in `refresh(context)` and all `refreshXxx(context)` methods. When the refresh button is tapped on any tab, it resets the count variables across all task tabs so all badges are cleared immediately.
+  1. In `salesExecutiveProvider.dart` (`scanAndRedeemCouponLeaf`), aligned barcode-scanned coupon leaf pricing strictly with `SalesManProvider.calculateLeafPrice()`:
+     - First attempts to match the coupon from `salesmanPro.combinedFullCoupon`, `selectedCustomerCoupons`, or `couponPurchaseList` and calls `salesmanPro.calculateLeafPrice(matchedCoupon, customerTaxCategory)`.
+     - If not preloaded in memory, calculates from the parent book's `couponBookPrice` using `calculateLeafPrice`, ensuring ex-VAT calculation (`price / 1.05 / leafCount`) is applied for `INCLUDING` tax category customers.
+     - If price per leaf is available, applies tax category awareness (`/ 1.05` for `INCLUDING`).
+     - **Removed all fallbacks to `customerPrice`**: If the coupon book has no price or master definition, throws an explicit exception (`'Cannot determine coupon price for Book "$parentBookId"'`) to prevent any bill from ever adopting the single-bottle customer price.
+     - Saves calculated `leafPrice` directly on the returned `leafItem` map.
+  2. In `sales_details_screen.dart`:
+     - Switched `Consumer<SalesExecutiveProvider>` to `Consumer2<SalesExecutiveProvider, SalesManProvider>`.
+     - Updated the "Total Value" badge above the scanned leaves list to dynamically sum each scanned leaf's actual `leafPrice` instead of multiplying `leaves.length * widget.customerData.customerPrice`.
 * **Impact**:
-  - Eliminates stale counts and ensures seamless navigation where applied filters propagate across tabs automatically, and refreshing cleans all tab count indicators.
+  - Completely eliminates discrepancies where scanned leaf redemptions fell back to full customer bottle price (e.g., 7.0 AED vs 6.0606 AED). All coupon redemptions now strictly use genuine coupon ex-VAT leaf pricing.
 * **How to Revert**:
-  - Remove `clearAllTaskDocCounts()` calls from `admin_controllers.dart` and revert `_taskTabButton` and `_onSelectTaskTab` in `admin_task_screen.dart`.
+  - In `salesExecutiveProvider.dart` (`scanAndRedeemCouponLeaf`), restore the previous fallback to `customerData.customerPrice.toDouble()`.
+  - In `sales_details_screen.dart`, revert the Consumer and the `Total Value` text back to `(leaves.length * widget.customerData.customerPrice).toStringAsFixed(2)`.
 
----
-
-### 42. Marketing FOC Pending Requests - Building Consumption 7-Day Query Optimization
-
-* **Files**:
-  - [`lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart)
-* **Function**: `_fetchBuildingBottleConsumptionLast7Days(FOCCombinedModel customerType)` (~Line 532)
+### 44. Coupon Leaf Sale: Added `ISSUED_CUSTOMER_NAME` and `ISSUED_CUSTOMER_CODE` to `BILLS`
+* **Files Affected**:
+  - [`salesExecutiveProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+  - [`sales_details_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart)
+  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
 * **What was changed**:
-  1. **Primary Query Date Pruning**:
-     - Added `.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: last7DaysStr)` and `.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(last7Days))` in parallel to `BUILDING_ID` query against `BILLS`.
-     - Leveraged existing composite index: `BILLS (BUILDING_ID ASC, ADDED_BY_DATE ASC, __name__ ASC)`.
-  2. **Route/Region In-Memory Validation**:
-     - Shifted `ROUTE_NUMBER` and `REGION_ID` matching to Dart processing loop to avoid needing an unindexed 3-field composite index in Firestore while maintaining strict route/region scoping.
-  3. **Guarded Fallback Execution**:
-     - Guarded the expensive fallback path (`CUSTOMERS` lookup and all-time `BILLS` queries by customer chunk/name/number) so it only triggers if `buildingId` is empty or missing, preventing redundant fallback queries when a building simply had 0 deliveries in the last 7 days.
+  1. In `salesExecutiveProvider.dart`:
+     - In `verifyCouponLeafBarcode`, extracted the parent coupon book's original customer name and customer code from the `COUPONBOOKS` document data (`customerName`, `customerCode`, `CUSTOMER_CODE`, `customer details` map, with fallback to `CUSTOMERS` lookup by `bookCustomerId` or current order customer details). Added `'issuedCustomerName'` and `'issuedCustomerCode'` to the returned leaf map.
+     - In `scanAndRedeemCouponLeaf`, attached scanned leaf numbers to `selectedCoupons[i].leafNumbers`.
+     - In `burnScannedCouponLeafs`, when writing to Firestore collection `'BILLS'`, merged `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'` both at the top-level and inside each map of `'COUPON_DETAILS'`. Supported both direct doc resolution and `BILL_ID` query fallback.
+     - In `finalizeScannedCouponBooksSale`, added optional `customerCode` parameter to store `customerCode` on `COUPONBOOKS` document when a book is sold.
+     - In `enquiryToBillsFromContinue`, also populated `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'` inside each map of `COUPON_DETAILS`.
+  2. In `sales_details_screen.dart`:
+     - In `handleSale`, extracted `issuedNamesFromLeaves` and `issuedCodesFromLeaves` from `salesExPro.scannedRedeemedLeafs` and included `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'` in the initial merge write to `BILLS`.
+     - Passed `customerCode: widget.customerData.customerCode` to `finalizeScannedCouponBooksSale`.
+     - Passed `billId: "${billRoute}_$key"` to `burnAllCurrentScannedLeafs`.
+  3. In `salesManProvider.dart`:
+     - In `addDailySales`, during multi-coupon data saving with leaf number resolution, extracted `customerName` and `customerCode` from the resolved `COUPONBOOKS` docs for both scanned leaves and auto-resolved customer coupon leaves.
+     - Added `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'` directly inside each map element of `salesMap["COUPON_DETAILS"]` as well as at top-level before writing to `BILLS`, `STOCK_TRANSFER`, and `TRANSACTIONS`.
 * **Impact**:
-  - Drops document reads and network payload by 95%–99% for high-consumption buildings, eliminating multi-second card loading lag and reducing load latency from 5–15 seconds to ~200–300 ms.
+  - Whenever a sale is made using coupon leaves, the issued customer's name and code from the saved `COUPONBOOKS` collection are accurately saved to the `'BILLS'` collection in Firestore inside each map of `'COUPON_DETAILS'` (and at top-level) under `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'`.
 * **How to Revert**:
-  - In `_fetchBuildingBottleConsumptionLast7Days`:
-    - Remove `ADDED_BY_DATE` range filters from `bIdQuery`.
-    - Restore `bIdQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber)` or `bIdQuery.where('REGION_ID', isEqualTo: regionId)`.
-    - Restore fallback trigger condition to `if (billSnapshots.isEmpty)`.
+  - Remove `'ISSUED_CUSTOMER_NAME'` and `'ISSUED_CUSTOMER_CODE'` assignments from `salesExecutiveProvider.dart`, `sales_details_screen.dart`, and `salesManProvider.dart`.
+
+### 45. Coupon Redemption Report: Display 'Issued Customer Name' & 'Issued Customer Code'
+* **Files Affected**:
+  - [`coupon_redemption_model.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin%28web%29/models/coupon_redemption_model.dart)
+  - [`reports_provider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/reports_provider.dart)
+  - [`couponRedemptionReport.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Admin%28web%29/views/reportsScreen/couponRedemptionReport.dart)
+* **What was changed**:
+  1. In `coupon_redemption_model.dart`:
+     - Added `issuedCustomerName` and `issuedCustomerCode` properties to both `CouponRedemptionReportModel` and `CouponRedemptionDetailModel`.
+     - In `fromMap`, parsed `ISSUED_CUSTOMER_NAME` and `ISSUED_CUSTOMER_CODE` from the root bill map as well as within `COUPON_DETAILS` map elements.
+     - Added helper getters `displayIssuedCustomerName`, `displayIssuedCustomerCode`, `getEffectiveIssuedCustomerName(c)`, and `getEffectiveIssuedCustomerCode(c)` with automatic fallback to `customerName` and `customerCode` if issued details are missing/empty.
+  2. In `reports_provider.dart`:
+     - In `_enrichCouponRedemptionListWithLeafNumbers`, extracted `ISSUED_CUSTOMER_NAME` and `ISSUED_CUSTOMER_CODE` directly from `COUPON_DETAILS` (and root document level) when querying `BILLS` in Firestore and enriched rows accordingly.
+     - In `downloadCouponRedemptionReportAsExcel` and `downloadCouponRedemptionReportAsExcelApi`, added `Customer Code`, `Issued Customer Name`, `Issued Customer Code`, `Coupon Name`, and `Redeemed Leaf Count` columns to headers and data rows with automatic fallback to customer details when issued fields are missing.
+  3. In `couponRedemptionReport.dart`:
+     - Added `'Issued Customer Name'` and `'Issued Customer Code'` to `headingsForCustomerConsumption`.
+     - Added column widths (200 for Issued Customer Name, 160 for Issued Customer Code) in `colWidths`.
+     - Rendered cell containers for indices 9 and 10 displaying the effective issued customer name and code per coupon row (or bill-level fallback).
+     - Connected `ExcelDownloadButton` to directly trigger the updated Excel generator.
+* **Impact**:
+  - Displays original coupon purchaser's name and customer code in the Coupon Redemption Report table. If missing/empty, gracefully displays the redeeming customer's name and code instead.
+* **How to Revert**:
+  - Revert `headingsForCustomerConsumption` and table cells in `couponRedemptionReport.dart`.
+  - Revert `_enrichCouponRedemptionListWithLeafNumbers` in `reports_provider.dart`.
+  - Remove `issuedCustomerName` and `issuedCustomerCode` from `coupon_redemption_model.dart`.
+
+### 46. Cashier Web Coupon Blocking & Lifecycle Restricting (Book & Single/Multiple Leaf-Level)
+* **Files Affected**:
+  - [`blocked_coupon_model.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier%28Web%29/models/blocked_coupon_model.dart)
+  - [`block_coupons_provider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier%28Web%29/Controllers/block_coupons_provider.dart)
+  - [`block_coupons_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier%28Web%29/Views/block_coupons_screen.dart)
+  - [`cashierMainHome_screen.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier%28Web%29/Views/cashierMainHome_screen.dart)
+  - [`salesExecutiveProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+  - [`salesManProvider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart)
+  - [`casher_controller.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Cashier%28Web%29/Controllers/casher_controller.dart)
+  - [`Driver_provider.dart`](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart)
+* **What was changed**:
+  1. In `cashierMainHome_screen.dart`:
+     - Added "Block Coupons" navigation action button on the Cashier Home screen beside "Coupon Transfer", navigating to `BlockCouponsScreen`.
+  2. Created `BlockedCouponModel` and `BlockCouponsProvider`:
+     - Multi-strategy coupon book lookup supporting Book ID, Book Number, and Leaf Barcode with camera scanner dialog integration.
+     - Supports selecting individual leaves, multiple leaves, and "Select All" / "Deselect All".
+     - Implemented blocking: Entire book blocking (`isBlocked: true`, `status: 'BLOCKED'`) and individual leaf blocking (`blockedLeafNumbers`, `blockedLeafs`). Records audit entry in `COUPONBOOKS/{id}/history` and creates document in `BLOCKED_COUPONS`.
+     - Implemented unlocking: Unlocks entire book or single leaves, restores proper status (`WITH_STAFF`, `WITH_CASHIER`, `SOLD`), records history, and cleans `BLOCKED_COUPONS`.
+     - List active blocked coupons: Dedicated tab displaying blocked leaf number(s), book ID, coupon name & series, blocked date, blocked by details, reason, and one-click unlock action.
+  3. In `salesExecutiveProvider.dart`:
+     - In `scanAndAddCouponBookForSale`: Checks `isBlocked == true` or `status == 'BLOCKED'`. If blocked, logs to `INVALID_COUPON_LOGS` with reason `'Coupon book is blocked'` and throws an error blocking the sale.
+     - In `verifyCouponLeafBarcode`: Checks if parent book is blocked or if the leaf is in `blockedLeafNumbers` / `blockedLeafs`. If blocked, logs to `INVALID_COUPON_LOGS` with reason and throws an error blocking leaf redemption.
+  4. In `salesManProvider.dart`:
+     - When auto-resolving customer leaves for coupon sales/billing, skips any blocked books or blocked leaves.
+  5. In `casher_controller.dart` & `Driver_provider.dart`:
+     - Added blocked checks to disallow transferring blocked coupon books between cashiers, drivers, or salesmen.
+* **Impact**:
+  - Provides cashiers with full controls to block or unlock whole coupon books or specific leaves. Prevents any blocked coupon book from being sold and any blocked leaf from being redeemed, logging unauthorized scan attempts automatically to `INVALID_COUPON_LOGS` and displaying them in the Invalid Coupon Logs screen.
+* **How to Revert**:
+  - Remove the "Block Coupons" button from `cashierMainHome_screen.dart`.
+  - Revert `scanAndAddCouponBookForSale` and `verifyCouponLeafBarcode` in `salesExecutiveProvider.dart`.
+  - Revert `salesManProvider.dart` lines 10715-10775.
+  - Delete `block_coupons_screen.dart`, `block_coupons_provider.dart`, and `blocked_coupon_model.dart`.
 
 ---
 
@@ -2780,18 +2850,17 @@
 
 ---
 
-### 11. Products Report Pet Bottles Return Fetch from STOCK_TRANSFER UNLOADED (`store_manager_web_controller.dart`)
+### 12. All Customers Report Date Filter Using `JOINED_DATE` (`admin_controllers.dart`)
 * **Files**:
-  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
 * **What was changed**:
-  - In `getProductsReport`, `getProductsReportForExport`, and `loadMoreProductsRoutes`:
-    - Added query to fetch from `STOCK_TRANSFER` with `TRANSFER_TYPE == 'UNLOADED'`, `TRANSFER_STATUS == 'Approved'`, `REGION_ID == regionId`, and within the selected date range (`ADDED_DATE`).
-    - Populated Pet Bottles return quantities (`return_$productName`) from the `OTHER_PRODUCTS` array where `productCategory == 'Pet Bottles'`.
-    - Added Pet Bottles from the unloaded transfers to `uniqueProducts`.
-    - Excluded `Pet Bottles` from `SERVICE_AGREEMENTS` return processing so pet bottle return values are accurately and exclusively sourced from approved `UNLOADED` stock transfers.
+  - Added `bool filterCustomersByJoinedDate = false;` on `AdminProvider` (scoped in `fetchCustomersReportViaSearchAtPage` via `try/finally` and reset in `refreshCustomerReport`).
+  - When `filterCustomersByJoinedDate` is `true`, `_searchAllCustomersWithBigQuery` sends `'dateField': 'JOINED_DATE'`, `_searchAllCustomersWithAlgolia` / `searchAllCustomersForExcel` filter on `JOINED_DATE`, `_buildCustomersFilterSignature` appends `'JOINED_DATE'`, and `_buildCustomersBaseQuery` filters and orders by `JOINED_DATE` instead of `ADDED_DATE`.
+  - Updated `fetchCustomersReportFromBigQuery` and `downloadAllCustomersReportBigQueryAsExcel` to include `queryParams['dateField'] = 'JOINED_DATE'` when `fromDate` and `toDate` are provided.
 * **How to Revert**:
-  - In `store_manager_web_controller.dart`, remove the UNLOADED query from the `Future.wait` in `getProductsReport`, `getProductsReportForExport`, and `loadMoreProductsRoutes`.
-  - Restore `'Pet Bottles'` into the `SERVICE_AGREEMENTS` return check (`category == 'Accessories' || category == 'Others' || category == 'Pet Bottles'`).
+  - Remove `filterCustomersByJoinedDate` and its `try/finally` toggle in `fetchCustomersReportViaSearchAtPage` and `refreshCustomerReport`.
+  - Remove `'dateField': 'JOINED_DATE'` from `fetchCustomersReportFromBigQuery`, `downloadAllCustomersReportBigQueryAsExcel`, and `_searchAllCustomersWithBigQuery`.
+  - Restore `'ADDED_DATE'` in `_searchAllCustomersWithAlgolia`, `searchAllCustomersForExcel`, `_buildCustomersBaseQuery`, and remove the `'JOINED_DATE'` entry from `_buildCustomersFilterSignature`.
 
 ---
 ## ⚡ Emergency Reversal Command / Prompt for AI
