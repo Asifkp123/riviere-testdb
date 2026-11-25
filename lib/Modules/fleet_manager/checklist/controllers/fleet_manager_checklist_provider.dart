@@ -116,6 +116,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   Future<bool> addItem({
     required String title,
     required String description,
+    String inspectionFrequency = 'not found plz edit',
     PlatformFile? photoFile,
   }) async {
     _isSaving = true;
@@ -125,6 +126,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
       await _service.addChecklistItem(
         title: title,
         description: description,
+        inspectionFrequency: inspectionFrequency,
         photoFile: photoFile,
       );
       return true;
@@ -143,6 +145,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
     required String itemId,
     required String title,
     required String description,
+    String? inspectionFrequency,
     PlatformFile? photoFile,
     String? existingPhotoUrl,
   }) async {
@@ -154,6 +157,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
         itemId: itemId,
         title: title,
         description: description,
+        inspectionFrequency: inspectionFrequency,
         photoFile: photoFile,
         existingPhotoUrl: existingPhotoUrl,
       );

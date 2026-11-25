@@ -128,6 +128,7 @@ class FleetManagerChecklistService {
   Future<void> addChecklistItem({
     required String title,
     required String description,
+    String inspectionFrequency = 'Daily',
     PlatformFile? photoFile,
     int? sortOrder,
   }) async {
@@ -157,6 +158,8 @@ class FleetManagerChecklistService {
         'ITEM_ID': itemId,
         'TITLE': title.trim(),
         'DESCRIPTION': description.trim(),
+        'INSPECTION_FREQUENCY':
+            FleetChecklistModel.normalizeFrequency(inspectionFrequency),
         'SORT_ORDER': finalSortOrder,
         'PHOTO': photoUrl,
         'CREATED_TIME': FieldValue.serverTimestamp(),
@@ -180,6 +183,7 @@ class FleetManagerChecklistService {
     required String itemId,
     required String title,
     required String description,
+    String? inspectionFrequency,
     PlatformFile? photoFile,
     String? existingPhotoUrl,
     int? sortOrder,
@@ -201,6 +205,9 @@ class FleetManagerChecklistService {
       final Map<String, dynamic> updateData = {
         'TITLE': title.trim(),
         'DESCRIPTION': description.trim(),
+        if (inspectionFrequency != null)
+          'INSPECTION_FREQUENCY':
+              FleetChecklistModel.normalizeFrequency(inspectionFrequency),
         'PHOTO': photoUrl,
         'EDITED_BY': jobRole,
         'EDITED_BY_NAME': userName,

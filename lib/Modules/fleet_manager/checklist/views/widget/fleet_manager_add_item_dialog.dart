@@ -14,10 +14,12 @@ class FleetManagerAddItemDialog extends StatefulWidget {
   final bool isEdit;
   final String? initialHeading;
   final String? initialDescription;
+  final String? initialInspectionFrequency;
   final String? initialPhotoUrl;
   final Future<void> Function(
     String heading,
     String description,
+    String inspectionFrequency,
     PlatformFile? referenceImage,
     String? existingPhotoUrl,
   ) onAddItem;
@@ -27,6 +29,7 @@ class FleetManagerAddItemDialog extends StatefulWidget {
     this.isEdit = false,
     this.initialHeading,
     this.initialDescription,
+    this.initialInspectionFrequency,
     this.initialPhotoUrl,
     required this.onAddItem,
   });
@@ -37,13 +40,17 @@ class FleetManagerAddItemDialog extends StatefulWidget {
 }
 
 class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
+  static const List<String> _frequencyOptions = ['Daily', 'Weekly', 'Monthly'];
+
   late final TextEditingController _headingController;
   late final TextEditingController _descController;
+  String? _selectedFrequency;
   PlatformFile? _pickedImage;
   String? _existingPhotoUrl;
   bool _isSubmitting = false;
   String? _headingError;
   String? _descError;
+  String? _frequencyError;
 
   String _resolvePreviewUrl(String url) {
     final trimmed = url.trim();
@@ -64,6 +71,19 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
     _descController =
         TextEditingController(text: widget.initialDescription ?? "");
     _existingPhotoUrl = widget.initialPhotoUrl;
+    if (widget.initialInspectionFrequency != null &&
+        widget.initialInspectionFrequency!.trim().isNotEmpty) {
+      final lower = widget.initialInspectionFrequency!.trim().toLowerCase();
+      if (lower == 'weekly') {
+        _selectedFrequency = 'Weekly';
+      } else if (lower == 'monthly') {
+        _selectedFrequency = 'Monthly';
+      } else {
+        _selectedFrequency = 'Daily';
+      }
+    } else if (widget.isEdit) {
+      _selectedFrequency = 'Daily';
+    }
   }
 
   @override
@@ -405,6 +425,114 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                       color: Color(0xFF9CA3AF),
                     ),
                   ),
+
+                  const SizedBox(height: 18),
+
+                  // 3b. Inspection Frequency (Required Row Container: Daily, Weekly, Monthly)
+                  const Row(
+                    children: [
+                      Text(
+                        "Inspection Frequency",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        "*",
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFEF4444),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: _frequencyOptions.asMap().entries.map((entry) {
+                      final idx = entry.key;
+                      final freq = entry.value;
+                      final isSelected = _selectedFrequency == freq;
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: idx < _frequencyOptions.length - 1 ? 8 : 0,
+                          ),
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _selectedFrequency = freq;
+                                _frequencyError = null;
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 11,
+                                horizontal: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFFEBF4FC)
+                                    : whiteFFFF,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: _frequencyError != null
+                                      ? const Color(0xFFEF4444)
+                                      : (isSelected
+                                          ? const Color(0xFF0077D7)
+                                          : const Color(0xFFE5E7EB)),
+                                  width: isSelected ? 1.5 : 1,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isSelected
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_unchecked,
+                                    size: 15,
+                                    color: isSelected
+                                        ? const Color(0xFF0077D7)
+                                        : const Color(0xFF9CA3AF),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    freq,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? const Color(0xFF0077D7)
+                                          : const Color(0xFF374151),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  if (_frequencyError != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _frequencyError!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFFDC2626),
+                      ),
+                    ),
+                  ],
 
                   const SizedBox(height: 18),
 
@@ -930,6 +1058,15 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                                   _descError = null;
                                 }
 
+                                if (_selectedFrequency == null ||
+                                    _selectedFrequency!.isEmpty) {
+                                  _frequencyError =
+                                      "Inspection frequency is required";
+                                  hasError = true;
+                                } else {
+                                  _frequencyError = null;
+                                }
+
                                 if (hasError) {
                                   setState(() {});
                                   return;
@@ -940,6 +1077,7 @@ class _FleetManagerAddItemDialogState extends State<FleetManagerAddItemDialog> {
                                   await widget.onAddItem(
                                     heading,
                                     desc,
+                                    _selectedFrequency!,
                                     _pickedImage,
                                     _existingPhotoUrl,
                                   );
