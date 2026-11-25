@@ -193,7 +193,9 @@ class Serviceagreementinvoicescreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    "Customer Id  : ${customerData.customerId}",
+                                    customerData.customerCode.trim().isNotEmpty
+                                        ? "Customer Code: ${customerData.customerCode.trim()}"
+                                        : "Customer Id  : ${customerData.customerId}",
                                     style: GoogleFonts.inter(
                                       fontSize: 8,
                                       color: Colors.black,
@@ -706,7 +708,9 @@ class Serviceagreementinvoicescreen extends StatelessWidget {
                                                 ),
 
                                                 Text(
-                                                  "Customer Id  : ${customerData.customerId}",
+                                                  customerData.customerCode.trim().isNotEmpty
+                                                      ? "Customer Code: ${customerData.customerCode.trim()}"
+                                                      : "Customer Id  : ${customerData.customerId}",
                                                   style: GoogleFonts.inter(
                                                     fontSize: 8,
                                                     color: Colors.black,
@@ -1325,7 +1329,9 @@ class ServiceAgreementReturnContainer extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Customer Id  : ${customerData.customerId}",
+                        customerData.customerCode.trim().isNotEmpty
+                            ? "Customer Code: ${customerData.customerCode.trim()}"
+                            : "Customer Id  : ${customerData.customerId}",
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,
