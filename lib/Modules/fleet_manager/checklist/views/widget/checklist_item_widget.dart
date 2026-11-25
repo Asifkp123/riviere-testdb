@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -8,6 +7,7 @@ import 'package:riviere/Constants/myColors.dart';
 class ChecklistItemWidget extends StatelessWidget {
   final String title;
   final String description;
+  final String inspectionFrequency;
   final IconData icon;
   final bool isSelected;
   final VoidCallback onTap;
@@ -17,6 +17,7 @@ class ChecklistItemWidget extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
+    this.inspectionFrequency = 'not found plz edit',
     required this.icon,
     required this.isSelected,
     required this.onTap,
@@ -34,14 +35,11 @@ class ChecklistItemWidget extends StatelessWidget {
           vertical: 14,
         ),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFEBF4FC)
-              : whiteFFFF,
+          color: isSelected ? const Color(0xFFEBF4FC) : whiteFFFF,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFFBFDBFE)
-                : const Color(0xFFF3F4F6),
+            color:
+                isSelected ? const Color(0xFFBFDBFE) : const Color(0xFFF3F4F6),
           ),
         ),
         child: Row(
@@ -78,7 +76,6 @@ class ChecklistItemWidget extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 10),
-
             Container(
               height: 36,
               width: 36,
@@ -93,7 +90,6 @@ class ChecklistItemWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +110,6 @@ class ChecklistItemWidget extends StatelessWidget {
                 ],
               ),
             ),
-
             Icon(
               Icons.chevron_right,
               size: 20,
