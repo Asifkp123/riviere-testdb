@@ -461,7 +461,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     dateController.text = DateFormat('E, dd MMM').format(picked);
     notifyListeners();
 
-    if (status == "Pending") {
+    if (status == "Pending" || status == "Reassigned") {
       await fetchCustomerTask(staffId, regionIdParam: regionId);
     } else if (status == "Assigned") {
       await fetchCustomerTaskAssigned(staffId, regionIdParam: regionId);
@@ -474,7 +474,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     selectedFilterDate = null;
     dateController.clear();
     notifyListeners();
-    if (status == "Pending") {
+    if (status == "Pending" || status == "Reassigned") {
       fetchCustomerTask(staffId, regionIdParam: regionId);
     } else if (status == "Assigned") {
       fetchCustomerTaskAssigned(staffId, regionIdParam: regionId);
@@ -2128,6 +2128,55 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .collection('CUSTOMER_LOGS')
             .doc(newLogId)
             .set(newTaskData, SetOptions(merge: true));
+
+        // Update the previous log in CUSTOMER_CARE_LOGS and CUSTOMER_LOGS
+        // so it marks reassignment complete and is no longer picked up by fetchCustomerTask
+        final Map<String, dynamic> oldLogUpdate = {
+          'CALL_TYPE_STATUS': 'REASSIGNED',
+          'STATUS': 'REASSIGNED',
+          'ACTIVE_LOG_ID': newLogId,
+          'ASSIGNED_STAFF_ID': [],
+          'REASSIGNED_TO_LOG_ID': newLogId,
+          'REASSIGNED_AT': FieldValue.serverTimestamp(),
+          'REASSIGNED_BY': userName ?? '',
+          'REASSIGNED_BY_ID': userId ?? '',
+        };
+
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(taskId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(taskId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+
+        if (taskId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_LOGS')
+              .doc(rootTaskId)
+              .set(oldLogUpdate, SetOptions(merge: true));
+
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_LOGS')
+              .doc(rootTaskId)
+              .set(oldLogUpdate, SetOptions(merge: true));
+        }
+
+        if (origActiveLogId.isNotEmpty &&
+            origActiveLogId != taskId &&
+            origActiveLogId != rootTaskId) {
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_LOGS')
+              .doc(origActiveLogId)
+              .set(oldLogUpdate, SetOptions(merge: true));
+
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_LOGS')
+              .doc(origActiveLogId)
+              .set(oldLogUpdate, SetOptions(merge: true));
+        }
 
         // Update the master/parent document with the pointer to newLogId
         final Map<String, dynamic> parentUpdate = {

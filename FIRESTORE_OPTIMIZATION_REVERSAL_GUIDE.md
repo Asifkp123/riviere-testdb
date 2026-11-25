@@ -100,6 +100,22 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 * **How to Revert**:
   - Revert `fetchCompletedAssignedTasks` queries back to the original `Future.wait` block.
 
+#### I. `searchPhoneOrCustomerIdForDetails` - Sales Executive Combined Route & Added-By Search
+* **File Line**: [Lines ~3051-3150](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L3051)
+* **What was changed**:
+  - Updated `searchPhoneOrCustomerIdForDetails` to accept optional `{String? addedById}` parameter.
+  - In `CreatePhoneOrderScreen`, passed `addedById: addedById` to the search function.
+  - When `fromWhere == 'SALES_EXECUTIVE'`, queries BOTH:
+    1. Assigned routes via `.where("ROUTE_NUMBER", whereIn: executiveRoutes)`.
+    2. Customers onboarded by this executive via `.where('ADDED_BY_ID', isEqualTo: effectiveAddedById)` (without restricting `ADDED_ADMIN_TYPE` which can vary between 'Sales Executive' and 'Salesman').
+  - Merges and deduplicates matching documents by document ID.
+  - Supports fallback by `CUSTOMER_CODE` (exact and uppercase) and `CUSTOMER_ID` in addition to `CUSTOMER_PHONE`.
+* **Impact**: Sales Executives can find customers belonging to their assigned routes AND customers they personally onboarded (even if the customer or executive was transferred to another route).
+* **How to Revert**:
+  - In `salesManProvider.dart`, in the `else` block of `searchPhoneOrCustomerIdForDetails`, revert back to the single `whereIn: routes` query block.
+  - Remove `{String? addedById}` optional parameter.
+  - In `createPhoneOrderScreen.dart`, remove `addedById: addedById` argument.
+
 ---
 
 
@@ -2863,6 +2879,20 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Restore `'ADDED_DATE'` in `_searchAllCustomersWithAlgolia`, `searchAllCustomersForExcel`, `_buildCustomersBaseQuery`, and remove the `'JOINED_DATE'` entry from `_buildCustomersFilterSignature`.
 
 ---
+### 43. Sales Manager - Reassigned Task Lifecycle on Route Reassignment
+
+* **Files**:
+  - [`lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart)
+* **Function**: `assignRouteToTask` (~Line 2125)
+* **What was changed**:
+  - When reassigning a task (`isReassign == true`), in addition to creating the new active log (`newLogId`) and updating the parent ticket, explicitly updated the previous document in `CUSTOMER_CARE_LOGS` and `CUSTOMER_LOGS` (`taskId`, `rootTaskId`, and `origActiveLogId`) with `'CALL_TYPE_STATUS': 'REASSIGNED'`, `'STATUS': 'REASSIGNED'`, and `'ASSIGNED_STAFF_ID': []`.
+* **Impact**:
+  - Prevents stale rejected documents from remaining in `REASSIGN` status with the Sales Manager's ID. When the Sales Manager assigns a rejected task, it completely leaves the "Reassigned" tab and does not re-appear on tab refresh.
+* **How to Revert**:
+  - Remove `oldLogUpdate` and the corresponding `set` calls on `taskId`, `rootTaskId`, and `origActiveLogId` in `assignRouteToTask`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

@@ -3049,13 +3049,18 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query) async {
+      String fromWhere, String route, String regionId, String query,
+      {String? addedById}) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
+    final String effectiveAddedById = (addedById != null && addedById.isNotEmpty)
+        ? addedById
+        : (prefs.getString('userId') ?? '');
 
     print("jnfjffnfnjfnfjfnfjn : $route");
     print("regionId : $regionId");
     print("queryquery : $query");
+    print("fromWhere : $fromWhere, effectiveAddedById : $effectiveAddedById");
     List<CustomerDetailsModel> customerList = [];
 
     try {
@@ -3073,14 +3078,13 @@ class SalesManProvider extends ChangeNotifier {
       //       .where('CUSTOMER_PHONE', isEqualTo: query.trim())
       //       .get();
       // }
-      var phoneSnapshot;
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> matchedDocs = [];
       if (fromWhere != 'SALES_EXECUTIVE') {
-        phoneSnapshot = await db
+        var phoneSnapshot = await db
             .collection('CUSTOMERS')
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
-
 
         if (phoneSnapshot.docs.isEmpty) {
           phoneSnapshot = await db
@@ -3097,31 +3101,55 @@ class SalesManProvider extends ChangeNotifier {
                 .get();
           }
         }
+        matchedDocs = phoneSnapshot.docs;
       } else {
-        phoneSnapshot = await db
-            .collection('CUSTOMERS')
-            .where("ROUTE_NUMBER", whereIn: routes)
-            .where('CUSTOMER_PHONE', isEqualTo: query.trim())
-            .get();
+        // Sales Executive: Search BOTH by assigned routes AND by customers added by this executive
+        final Set<String> executiveRoutes = Set.from(routes);
+        if (route.isNotEmpty) executiveRoutes.add(route);
 
-
-        if (phoneSnapshot.docs.isEmpty) {
-          phoneSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("ROUTE_NUMBER", whereIn: routes)
-              .where('CUSTOMER_CODE', isEqualTo: query.trim())
-              .get();
-
-          if (phoneSnapshot.docs.isEmpty && query.trim() != query.trim().toUpperCase()) {
-            phoneSnapshot = await db
+        Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> executeSeQuery(
+            String field, String val) async {
+          List<Future<QuerySnapshot<Map<String, dynamic>>>> futures = [];
+          if (executiveRoutes.isNotEmpty) {
+            futures.add(db
                 .collection('CUSTOMERS')
-                .where("ROUTE_NUMBER", whereIn: routes)
-                .where('CUSTOMER_CODE', isEqualTo: query.trim().toUpperCase())
-                .get();
+                .where("ROUTE_NUMBER", whereIn: executiveRoutes.take(30).toList())
+                .where(field, isEqualTo: val)
+                .get());
+          }
+          if (effectiveAddedById.isNotEmpty) {
+            futures.add(db
+                .collection('CUSTOMERS')
+                .where('ADDED_BY_ID', isEqualTo: effectiveAddedById)
+                .where(field, isEqualTo: val)
+                .get());
+          }
+          if (futures.isEmpty) return [];
+          final snapshots = await Future.wait(futures);
+          Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueMap = {};
+          for (var snap in snapshots) {
+            for (var doc in snap.docs) {
+              uniqueMap[doc.id] = doc;
+            }
+          }
+          return uniqueMap.values.toList();
+        }
+
+        matchedDocs = await executeSeQuery('CUSTOMER_PHONE', query.trim());
+
+        if (matchedDocs.isEmpty) {
+          matchedDocs = await executeSeQuery('CUSTOMER_CODE', query.trim());
+
+          if (matchedDocs.isEmpty && query.trim() != query.trim().toUpperCase()) {
+            matchedDocs = await executeSeQuery('CUSTOMER_CODE', query.trim().toUpperCase());
+          }
+
+          if (matchedDocs.isEmpty) {
+            matchedDocs = await executeSeQuery('CUSTOMER_ID', query.trim());
           }
         }
       }
-      for (var doc in phoneSnapshot.docs) {
+      for (var doc in matchedDocs) {
         try {
           final data = doc.data();
           final id = doc.id;
