@@ -113,11 +113,11 @@ class _FleetManagerHomeScreenState
     final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
     if (_selectedRoute != null) {
+      final statusTab = _selectedStatusTab.trim().toLowerCase();
       return FleetManagerRouteDetailsView(
         route: _selectedRoute!,
-        onlyFailedItems:
-            _selectedStatusTab.trim().toLowerCase() == "failed inspections" ||
-            _selectedStatusTab.trim().toLowerCase() == "fixed inspections",
+        onlyFailedItems: statusTab == "failed inspections",
+        onlyFixedItems: statusTab == "fixed inspections",
         onBack: () {
           setState(() {
             _selectedRoute = null;
