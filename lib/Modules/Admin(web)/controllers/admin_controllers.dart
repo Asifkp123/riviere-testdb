@@ -1785,7 +1785,8 @@ class AdminProvider with ChangeNotifier {
       if (refStaffType.isEmpty) {
         refStaffType = (customerData.addedByType ?? "").trim();
       }
-      if ((refName.isEmpty || refStaffType.isEmpty) && customerData.customerId.isNotEmpty) {
+      String refId = (customerData.addedById ?? "").trim();
+      if ((refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) && customerData.customerId.isNotEmpty) {
         try {
           final cDoc = await db.collection("CUSTOMERS").doc(customerData.customerId).get();
           if (cDoc.exists) {
@@ -1797,6 +1798,9 @@ class AdminProvider with ChangeNotifier {
             if (refStaffType.isEmpty) {
               refStaffType = (cMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
               if (refStaffType.isEmpty) refStaffType = (cMap["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+            }
+            if (refId.isEmpty) {
+              refId = (cMap["REFERAL_BY_ID"] ?? cMap["ADDED_BY_ID"] ?? "").toString().trim();
             }
           }
         } catch (e) {
@@ -1818,6 +1822,7 @@ class AdminProvider with ChangeNotifier {
           "ADDED_BY_NAME": adminName ?? "",
           "REFERAL_BY_NAME": refName,
           "REFERAL_BY_STAFF_TYPE": refStaffType,
+          "REFERAL_BY_ID": refId,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
@@ -1843,6 +1848,7 @@ class AdminProvider with ChangeNotifier {
           "ADDED_BY_NAME": adminName ?? "",
           "REFERAL_BY_NAME": refName,
           "REFERAL_BY_STAFF_TYPE": refStaffType,
+          "REFERAL_BY_ID": refId,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,

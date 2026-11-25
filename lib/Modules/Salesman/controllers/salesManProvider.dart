@@ -11740,11 +11740,16 @@ class SalesManProvider extends ChangeNotifier {
             refStaffType = (cData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
           }
 
+          String refId = (cData["REFERAL_BY_ID"] ?? cData["ADDED_BY_ID"] ?? "").toString().trim();
+
           if (refName.isNotEmpty) {
             salesMap["REFERAL_BY_NAME"] = refName;
           }
           if (refStaffType.isNotEmpty) {
             salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+          }
+          if (refId.isNotEmpty) {
+            salesMap["REFERAL_BY_ID"] = refId;
           }
 
           String refCode = (cData["REFERRAL_CODE"] ?? "").toString().trim();
@@ -11777,6 +11782,13 @@ class SalesManProvider extends ChangeNotifier {
       }
       if (refStaffType.isNotEmpty) {
         salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERAL_BY_ID") || (salesMap["REFERAL_BY_ID"] ?? "").toString().trim().isEmpty) {
+      String refId = (customerData.addedById ?? "").trim();
+      if (refId.isNotEmpty) {
+        salesMap["REFERAL_BY_ID"] = refId;
       }
     }
 
@@ -12410,6 +12422,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    cancelAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -12600,6 +12613,7 @@ class SalesManProvider extends ChangeNotifier {
       );
       cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
       cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+      cancelAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
       await db
           .collection("SERVICE_AGREEMENTS")
@@ -13322,11 +13336,13 @@ class SalesManProvider extends ChangeNotifier {
   }) async {
     String refName = "";
     String refStaffType = "";
+    String refId = "";
 
     // 1. Check if salesMap already has them
     if (salesMap != null) {
       refName = (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim();
       refStaffType = (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+      refId = (salesMap["REFERAL_BY_ID"] ?? "").toString().trim();
     }
 
     // 2. Check customerData model if available
@@ -13343,10 +13359,13 @@ class SalesManProvider extends ChangeNotifier {
           refStaffType = (customerData.addedByType ?? "").trim();
         }
       }
+      if (refId.isEmpty) {
+        refId = (customerData.addedById ?? "").trim();
+      }
     }
 
     // 3. Fallback: fetch directly from CUSTOMERS collection
-    if ((refName.isEmpty || refStaffType.isEmpty) && customerId.isNotEmpty) {
+    if ((refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) && customerId.isNotEmpty) {
       try {
         final doc = await db.collection("CUSTOMERS").doc(customerId).get();
         if (doc.exists) {
@@ -13363,6 +13382,9 @@ class SalesManProvider extends ChangeNotifier {
               refStaffType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
             }
           }
+          if (refId.isEmpty) {
+            refId = (data["REFERAL_BY_ID"] ?? data["ADDED_BY_ID"] ?? "").toString().trim();
+          }
         }
       } catch (e) {
         print("Error fetching referral data from CUSTOMERS for $customerId: $e");
@@ -13372,6 +13394,7 @@ class SalesManProvider extends ChangeNotifier {
     return {
       "REFERAL_BY_NAME": refName,
       "REFERAL_BY_STAFF_TYPE": refStaffType,
+      "REFERAL_BY_ID": refId,
     };
   }
 
@@ -13690,6 +13713,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     agreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     agreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    agreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -13840,6 +13864,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     lostAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     lostAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    lostAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")

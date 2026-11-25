@@ -1061,6 +1061,7 @@ class CustomerDetailsModel {
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
       addedByName: map['ADDED_BY_NAME'] ?? '',
+      addedById: map['ADDED_BY_ID']?.toString() ?? '',
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID'] ?? '',

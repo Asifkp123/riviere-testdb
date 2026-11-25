@@ -8,6 +8,7 @@ class FleetChecklistModel {
   final String itemId;
   final String title;
   final String description;
+  final String inspectionFrequency;
   final int sortOrder;
   final String photo;
   final DateTime? createdTime;
@@ -22,6 +23,7 @@ class FleetChecklistModel {
     required this.itemId,
     required this.title,
     required this.description,
+    this.inspectionFrequency = 'not found plz edit',
     required this.sortOrder,
     required this.photo,
     this.createdTime,
@@ -32,6 +34,19 @@ class FleetChecklistModel {
     required this.editedByName,
     required this.editedById,
   });
+
+  static String normalizeFrequency(String? raw) {
+    final lower = (raw ?? '').trim().toLowerCase();
+    switch (lower) {
+      case 'weekly':
+        return 'Weekly';
+      case 'monthly':
+        return 'Monthly';
+      case 'daily':
+      default:
+        return 'Daily';
+    }
+  }
 
   /// Provides an icon based on title or default icon for UI display
   IconData get icon {
@@ -88,6 +103,9 @@ class FleetChecklistModel {
       itemId: (map['ITEM_ID'] ?? docId ?? '').toString().trim(),
       title: (map['TITLE'] ?? '').toString().trim(),
       description: (map['DESCRIPTION'] ?? '').toString().trim(),
+      inspectionFrequency: normalizeFrequency(
+        map['INSPECTION_FREQUENCY']?.toString(),
+      ),
       sortOrder: parsedSortOrder,
       photo: (map['PHOTO'] ?? '').toString().trim(),
       createdTime: parsedCreatedTime,
@@ -105,6 +123,7 @@ class FleetChecklistModel {
       'ITEM_ID': itemId,
       'TITLE': title,
       'DESCRIPTION': description,
+      'INSPECTION_FREQUENCY': inspectionFrequency,
       'SORT_ORDER': sortOrder,
       'PHOTO': photo,
       'CREATED_TIME': createdTime != null
@@ -123,6 +142,7 @@ class FleetChecklistModel {
     String? itemId,
     String? title,
     String? description,
+    String? inspectionFrequency,
     int? sortOrder,
     String? photo,
     DateTime? createdTime,
@@ -137,6 +157,7 @@ class FleetChecklistModel {
       itemId: itemId ?? this.itemId,
       title: title ?? this.title,
       description: description ?? this.description,
+      inspectionFrequency: inspectionFrequency ?? this.inspectionFrequency,
       sortOrder: sortOrder ?? this.sortOrder,
       photo: photo ?? this.photo,
       createdTime: createdTime ?? this.createdTime,

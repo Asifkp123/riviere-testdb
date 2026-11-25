@@ -3983,6 +3983,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["REFERAL_BY_STAFF_TYPE"] =
               refDetails["REFERAL_BY_STAFF_TYPE"]!;
         }
+        if ((refDetails["STAFF_ID"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_ID"] = refDetails["STAFF_ID"]!;
+        }
       }
 
       enquiryMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
@@ -6235,6 +6238,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["REFERAL_BY_STAFF_TYPE"] =
               refDetails["REFERAL_BY_STAFF_TYPE"]!;
         }
+        if ((refDetails["STAFF_ID"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_ID"] = refDetails["STAFF_ID"]!;
+        }
       }
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
@@ -8077,6 +8083,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["REFERAL_BY_STAFF_TYPE"] =
               refDetails["REFERAL_BY_STAFF_TYPE"]!;
         }
+        if ((refDetails["STAFF_ID"] ?? "").isNotEmpty) {
+          enquiryMap["REFERAL_BY_ID"] = refDetails["STAFF_ID"]!;
+        }
       }
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
@@ -8763,6 +8772,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String refName = customerData.referralByName.trim();
     String refStaffType = customerData.referralByStaffType.trim();
     String refCode = customerData.referralCode.trim();
+    String refId = (customerData.addedById ?? "").trim();
 
     if (refCode.isEmpty) {
       refCode = enquiryCustomerReferralCodeCt.text.trim();
@@ -8774,7 +8784,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       lookupEnquiryId = documentId;
     }
 
-    if ((refCode.isEmpty || refName.isEmpty || refStaffType.isEmpty) &&
+    if ((refCode.isEmpty || refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) &&
         lookupEnquiryId.isNotEmpty) {
       try {
         final enqSnap =
@@ -8791,6 +8801,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             refStaffType =
                 (enqData?["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
           }
+          if (refId.isEmpty) {
+            refId = (enqData?["REFERAL_BY_ID"] ?? enqData?["ADDED_BY_ID"] ?? "")
+                .toString()
+                .trim();
+          }
         }
       } catch (e) {
         print(
@@ -8798,7 +8813,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
-    if ((refName.isEmpty || refStaffType.isEmpty) &&
+    if ((refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) &&
         refCode.isNotEmpty &&
         refCode.toLowerCase() != "company") {
       final refDetails = await getReferralStaffDetails(refCode);
@@ -8809,6 +8824,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           (refDetails["REFERAL_BY_STAFF_TYPE"] ?? "").isNotEmpty) {
         refStaffType = refDetails["REFERAL_BY_STAFF_TYPE"]!;
       }
+      if (refId.isEmpty && (refDetails["STAFF_ID"] ?? "").isNotEmpty) {
+        refId = refDetails["STAFF_ID"]!;
+      }
     }
 
     if (refName.isNotEmpty) {
@@ -8816,6 +8834,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
     if (refStaffType.isNotEmpty) {
       salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+    }
+    if (refId.isNotEmpty) {
+      salesMap["REFERAL_BY_ID"] = refId;
     }
     if (refCode.isNotEmpty && refCode.toLowerCase() != "company") {
       salesMap["REFERRAL_CODE"] = refCode;
