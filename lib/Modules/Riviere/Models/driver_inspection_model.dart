@@ -62,6 +62,7 @@ class DriverInspectionModel {
   final Timestamp createdAt;
   final Timestamp updatedAt;
   final String? inspectionDate;
+  final String? extraComments;
 
   DriverInspectionModel({
     required this.id,
@@ -79,6 +80,7 @@ class DriverInspectionModel {
     required this.createdAt,
     required this.updatedAt,
     this.inspectionDate,
+    this.extraComments,
   });
 
   Map<String, dynamic> toMap() {
@@ -101,6 +103,9 @@ class DriverInspectionModel {
     };
     if (inspectionDate != null && inspectionDate!.isNotEmpty) {
       map['INSPECTION_DATE'] = inspectionDate;
+    }
+    if (extraComments != null && extraComments!.isNotEmpty) {
+      map['EXTRA_COMMENTS'] = extraComments;
     }
     return map;
   }
@@ -138,6 +143,7 @@ class DriverInspectionModel {
           ? map['UPDATED_AT'] as Timestamp
           : Timestamp.now(),
       inspectionDate: map['INSPECTION_DATE']?.toString(),
+      extraComments: map['EXTRA_COMMENTS']?.toString(),
     );
   }
 }

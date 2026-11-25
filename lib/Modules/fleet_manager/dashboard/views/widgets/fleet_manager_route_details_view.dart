@@ -1043,6 +1043,18 @@ class _FleetManagerRouteDetailsViewState
                   );
                 },
               ),
+
+              // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty)
+              if (widget.route.hasExtraComments) ...[
+                const SizedBox(height: 24),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: Color(0xFFF3F4F6),
+                ),
+                const SizedBox(height: 20),
+                _buildOtherExtraCommentsCard(),
+              ],
             ],
           ),
         ),
@@ -1053,6 +1065,43 @@ class _FleetManagerRouteDetailsViewState
       ],
     );
   }
+
+  
+Widget _buildOtherExtraCommentsCard() {
+  final comment = widget.route.extraComments?.trim() ?? '';
+
+  if (comment.isEmpty || comment == '-') {
+    return const SizedBox.shrink();
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Other',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF111827),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          comment,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF475569),
+            height: 1.4,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 
   Widget _buildInspectionReason(RouteInspectionItem item) {
     final note = item.note.trim();

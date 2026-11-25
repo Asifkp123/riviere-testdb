@@ -87,6 +87,7 @@ class RouteChecklistItem {
   final List<RouteInspectionItem>? inspectionItems;
   final String? submittedTime;
   final String? driverNote;
+  final String? extraComments;
 
   const RouteChecklistItem({
     required this.slNo,
@@ -105,7 +106,13 @@ class RouteChecklistItem {
     this.inspectionItems,
     this.submittedTime,
     this.driverNote,
+    this.extraComments,
   });
+
+  bool get hasExtraComments =>
+      extraComments != null &&
+      extraComments!.trim().isNotEmpty &&
+      extraComments!.trim() != "-";
 
   bool get isFixed =>
       fixedCount > 0 ||
@@ -129,6 +136,7 @@ class RouteChecklistItem {
     List<RouteInspectionItem>? inspectionItems,
     String? submittedTime,
     String? driverNote,
+    String? extraComments,
   }) {
     return RouteChecklistItem(
       slNo: slNo ?? this.slNo,
@@ -147,6 +155,7 @@ class RouteChecklistItem {
       inspectionItems: inspectionItems ?? this.inspectionItems,
       submittedTime: submittedTime ?? this.submittedTime,
       driverNote: driverNote ?? this.driverNote,
+      extraComments: extraComments ?? this.extraComments,
     );
   }
 }
@@ -161,6 +170,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final ValueChanged<RouteChecklistItem>? onRouteTap;
   final bool showPagination;
   final bool showPassColumn;
+  final bool showExtraCommentsColumn;
 
   const FleetManagerRouteTable({
     super.key,
@@ -172,17 +182,22 @@ class FleetManagerRouteTable extends StatelessWidget {
     this.onRouteTap,
     this.showPagination = true,
     this.showPassColumn = true,
+    this.showExtraCommentsColumn = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final double minTableWidth = showPassColumn ? 840.0 : 720.0;
+    final bool isExtraCommentsTab = showExtraCommentsColumn;
+    final double minTableWidth = isExtraCommentsTab
+        ? 960.0
+        : (showPassColumn ? 840.0 : 720.0);
     const int slNoFlex = 1;
     const int routeFlex = 2;
-    final int dayFlex = showPassColumn ? 2 : 1;
+    final int dayFlex = isExtraCommentsTab ? 1 : (showPassColumn ? 2 : 1);
     const int dateFlex = 2;
     const int vehicleFlex = 2;
-    final int staffFlex = showPassColumn ? 3 : 2;
+    final int staffFlex = isExtraCommentsTab ? 2 : (showPassColumn ? 3 : 2);
+    const int commentsFlex = 4;
     const int failFlex = 1;
     const int statusFlex = 2;
 
@@ -217,7 +232,10 @@ class FleetManagerRouteTable extends StatelessWidget {
                     _buildHeaderCell("Date", flex: dateFlex),
                     _buildHeaderCell("Vehicle", flex: vehicleFlex),
                     _buildHeaderCell("Staff", flex: staffFlex),
-                    if (showPassColumn) _buildHeaderCell("Pass", flex: 1),
+                    if (showExtraCommentsColumn)
+                      _buildHeaderCell("Extra Comments", flex: commentsFlex),
+                    if (showPassColumn && !showExtraCommentsColumn)
+                      _buildHeaderCell("Pass", flex: 1),
                     _buildHeaderCell("Fail", flex: failFlex),
                     _buildHeaderCell("Status", flex: statusFlex),
                   ],
@@ -327,7 +345,30 @@ class FleetManagerRouteTable extends StatelessWidget {
                               color: grey7070,
                             ),
                           ),
-                          if (showPassColumn)
+                          if (showExtraCommentsColumn)
+                            Expanded(
+                              flex: commentsFlex,
+                              child: Tooltip(
+                                message: (item.extraComments != null &&
+                                        item.extraComments!.isNotEmpty &&
+                                        item.extraComments != "-")
+                                    ? item.extraComments!
+                                    : (item.driverNote ?? "-"),
+                                child: Text_Widget(
+                                  text: (item.extraComments != null &&
+                                          item.extraComments!.isNotEmpty &&
+                                          item.extraComments != "-")
+                                      ? item.extraComments!
+                                      : (item.driverNote ?? "-"),
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  maxLine: 1,
+                                ),
+                              ),
+                            ),
+                          if (showPassColumn && !showExtraCommentsColumn)
                             Expanded(
                               flex: 1,
                               child: Align(
