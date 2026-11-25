@@ -2729,7 +2729,9 @@ class AgreementPdfExport {
                               ),
                             ),
                             pw.Text(
-                              customerData.customerId,
+                              customerData.customerCode.trim().isNotEmpty
+                                  ? customerData.customerCode.trim()
+                                  : customerData.customerId,
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -3924,7 +3926,9 @@ class CombinedPdfExport {
                               ),
                             ),
                             pw.Text(
-                              customerData.customerId,
+                              customerData.customerCode.trim().isNotEmpty
+                                  ? customerData.customerCode.trim()
+                                  : customerData.customerId,
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -6243,7 +6247,10 @@ class CombinedPdfExport {
                                   style: pw.TextStyle(
                                       fontSize: 10,
                                       fontWeight: pw.FontWeight.bold)),
-                              pw.Text(customerData.customerId,
+                              pw.Text(
+                                  customerData.customerCode.trim().isNotEmpty
+                                      ? customerData.customerCode.trim()
+                                      : customerData.customerId,
                                   style: pw.TextStyle(fontSize: 8),
                                   maxLines: 1),
                               pw.Text(customerData.customerPhone,
@@ -6433,7 +6440,10 @@ class CombinedPdfExport {
                                 style: pw.TextStyle(
                                     fontSize: 10,
                                     fontWeight: pw.FontWeight.bold)),
-                            pw.Text(customerData.customerId,
+                            pw.Text(
+                                customerData.customerCode.trim().isNotEmpty
+                                    ? customerData.customerCode.trim()
+                                    : customerData.customerId,
                                 style: pw.TextStyle(fontSize: 8), maxLines: 1),
                             pw.Text(customerData.customerPhone,
                                 style: pw.TextStyle(fontSize: 8)),
@@ -6666,7 +6676,9 @@ class CombinedPdfExport {
                                 ),
                               ),
                               pw.Text(
-                                customerData.customerId,
+                                customerData.customerCode.trim().isNotEmpty
+                                    ? customerData.customerCode.trim()
+                                    : customerData.customerId,
                                 style: pw.TextStyle(
                                   fontSize: 8,
                                   color: PdfColors.black,
@@ -8422,7 +8434,9 @@ class ServiceAgreementsPdfExportInDb {
                                 ),
                               ),
                               pw.Text(
-                                customerData.customerId,
+                                customerData.customerCode.trim().isNotEmpty
+                                    ? customerData.customerCode.trim()
+                                    : customerData.customerId,
                                 style: pw.TextStyle(
                                   fontSize: 8,
                                   color: PdfColors.black,
@@ -9189,7 +9203,9 @@ class ServiceAgreementsPdfExportInDb {
                                 ),
                               ),
                               pw.Text(
-                                customerData.customerId,
+                                customerData.customerCode.trim().isNotEmpty
+                                    ? customerData.customerCode.trim()
+                                    : customerData.customerId,
                                 style: pw.TextStyle(
                                   fontSize: 8,
                                   color: PdfColors.black,
@@ -12446,7 +12462,9 @@ class InvoicePdfExportSR {
                               ),
                             ),
                             pw.Text(
-                              customerData.customerId,
+                              customerData.customerCode.trim().isNotEmpty
+                                  ? customerData.customerCode.trim()
+                                  : customerData.customerId,
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
@@ -12721,7 +12739,7 @@ class InvoicePdfExportSR {
         4: pw.Alignment.center,
       },
       headerStyle: pw.TextStyle(
-        color: PdfColors.black,
+      color: PdfColors.black,
         fontSize: 8,
         fontWeight: pw.FontWeight.bold,
       ),
@@ -12762,7 +12780,6 @@ class AgreementPdfExportSR {
     final ByteData backImageBytes =
         await rootBundle.load('assets/invoice_backside.png');
     final Uint8List backImage = backImageBytes.buffer.asUint8List();
-    // Add a page to the PDF
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
@@ -12886,7 +12903,9 @@ class AgreementPdfExportSR {
                               ),
                             ),
                             pw.Text(
-                              customerData.customerId,
+                              customerData.customerCode.trim().isNotEmpty
+                                  ? customerData.customerCode.trim()
+                                  : customerData.customerId,
                               style: pw.TextStyle(
                                 fontSize: 8,
                                 color: PdfColors.black,
