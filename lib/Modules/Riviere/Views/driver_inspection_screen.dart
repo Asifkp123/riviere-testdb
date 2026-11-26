@@ -613,6 +613,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
             photo: photoUrl,
             submittedTime: nowTimestamp,
             driverNote: note,
+            inspectionFrequency: item.inspectionFrequency,
           ),
         );
       }
