@@ -2863,6 +2863,35 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Restore `'ADDED_DATE'` in `_searchAllCustomersWithAlgolia`, `searchAllCustomersForExcel`, `_buildCustomersBaseQuery`, and remove the `'JOINED_DATE'` entry from `_buildCustomersFilterSignature`.
 
 ---
+
+### 13. All Customers Report In-Hand Products Matching `ProductStatus_widget` (`admin_controllers.dart`, `adminModels.dart`, `allCustomersScreen.dart`)
+* **Files**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `lib/Modules/Admin(web)/models/adminModels.dart`
+  - `lib/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart`
+* **What was changed**:
+  - In `AdminProvider.fetchCustomersReportViaSearchAtPage`: Replaced `_processFetchedDataForCustomers(results)` with `_enrichCustomersInHandProductsFromAgreements(results)` (which batch-fetches `CUSTOMERS` and `SERVICE_AGREEMENTS` in chunks of 10 across concurrent waves of 10 chunks, enriches missing `foc`/`mFoc`, and computes `inHandProducts` via `_computeInHandFromCustomerAndAgreements` using the exact same `DSR_CLEARED` + `APPROVED_FOC_BOTTLES`/`APPROVED_MARKETING_FOC_BOTTLES` + `SERVICE_AGREEMENTS` net logic as `CustomerDetailsProvider.fetchInHandProducts`).
+  - In `AdminProvider.downloadAllCustomersReportBigQueryAsExcel`: Switched from the static BigQuery Excel endpoint to paginated `searchAllCustomers` + `_enrichCustomersInHandProductsFromAgreements` + `syncfusion_flutter_xlsio` workbook export so the Excel file exports the exact same 23 columns and `Customer Inhand Products` calculation as `AllCustomersScreen`.
+  - In `CustomerReportModel`: Made `inHandProducts` mutable, updated `CustomerReportModel.formatProductsAndCoupons` to format `Five Gallon (totalCount)` and product `name (totalCount)` from `report.inHandProducts` when present, and added shared `getCustomerStatusDisplay` / `getCustomerTypeDisplay` helpers used by both `allCustomersScreen.dart` and the Excel export.
+* **How to Revert**:
+  - In `admin_controllers.dart`, revert `fetchCustomersReportViaSearchAtPage` back to `await _processFetchedDataForCustomers(results);`, revert `downloadAllCustomersReportBigQueryAsExcel` back to the `$backendUrl/api/admin/all-customers-report-bigquery/excel` HTTP call, and remove `_normalizeAllCustomersReportFilters`, `_enrichCustomersInHandProductsFromAgreements`, `_computeInHandFromCustomerAndAgreements`, and `_parseDoubleSafe`.
+  - In `adminModels.dart` and `allCustomersScreen.dart`, restore `final Map<String, dynamic>? inHandProducts;`, remove the `if (report.inHandProducts != null)` block in `formatProductsAndCoupons`, and restore the inline `getCustomerStatusDisplay` / `getCustomerTypeDisplay` implementations in `allCustomersScreen.dart`.
+
+---
+
+### 14. Products Report Issued / Loaded Product Deduction for Route Handover and Sales Executive (`store_manager_web_controller.dart`)
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+* **What was changed**:
+  - In `StoreManagerWebProvider._fetchAndProcessProductsReportData`: Added deduction logic for loaded stock transfers (`STOCK_TRANSFER`) when calculating issued products (`issued_<product>`).
+  - If a fetched document `docA` has `TRANSFER_STATUS == 'Approved'`:
+    - **Route case**: If `docA.ROUTE_ID` is a non-empty array, for each product in `docA.OTHER_PRODUCTS` with quantity > 0, find matching `docB` where `docB.TRANSFER_STATUS == 'Approved'` and `docA.ROUTE_ID.contains(docB.TRANSFER_TO_ROUTE_ID)`, and deduct `prodA.quantity` from `docB`'s matching product quantity in `OTHER_PRODUCTS`.
+    - **Executive case**: If `docA.ADDED_BY_TYPE == 'Sales Executive'`, for each product in `docA.OTHER_PRODUCTS` with quantity > 0, find matching `docB` where `docB.TRANSFER_STATUS == 'Approved'` and `docB.TRANSFER_TO_EXECUTIVE_ID == docA.ADDED_BY`, and deduct `prodA.quantity` from `docB`'s matching product quantity in `OTHER_PRODUCTS`.
+  - The deducted quantities are accumulated into `routeDataMap` and `executiveDataMap`, updating both route/executive rows and the table's `Total` row.
+* **How to Revert**:
+  - In `_fetchAndProcessProductsReportData`, revert lines 3867–4010 back to directly iterating `loadedSnapshot.docs` without building `loadedDocsList` and deduction passes.
+
+---
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

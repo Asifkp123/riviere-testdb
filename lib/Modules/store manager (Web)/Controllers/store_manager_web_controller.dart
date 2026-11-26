@@ -3685,6 +3685,549 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<Map<String, dynamic>> _fetchAndProcessProductsReportData(
+    String regionId,
+    DateTime fromDate,
+    DateTime toDate,
+  ) async {
+    if (salesExecutiveIds.isEmpty) {
+      await fetchSalesExecutives();
+    }
+
+    final startOfDay =
+        "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
+    final endOfDay =
+        "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+    Query routesQuery = FirebaseFirestore.instance
+        .collection('ROUTES')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ROUTE_NO');
+
+    // Fetch all data in parallel
+    final futures = await Future.wait([
+      // [0] Routes
+      routesQuery.get(),
+
+      // [1] STOCK_TRANSFER - Loaded
+      FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+          .where('TRANSFER_STATUS', isEqualTo: "Approved")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+          .get(),
+
+      // [2] SERVICE_AGREEMENTS - RETURN
+      FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get(),
+
+      // [3] BILLS
+      FirebaseFirestore.instance
+          .collection('BILLS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+          .get(),
+    ]);
+
+    final routesSnapshot = futures[0];
+    final loadedSnapshot = futures[1];
+    final returnAgreementsSnapshot = futures[2];
+    final billsSnapshot = futures[3];
+
+    // Collect unique product names
+    final uniqueProducts = <String>{};
+
+    // From loaded transfers
+    for (final doc in loadedSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final otherProducts = data['OTHER_PRODUCTS'];
+      if (otherProducts is List) {
+        for (final product in otherProducts) {
+          final category = product['productCategory']?.toString() ?? '';
+          if (category == 'Accessories' ||
+              category == 'Others' ||
+              category == 'Pet Bottles') {
+            final productName = product['productName']?.toString() ?? '';
+            if (productName.isNotEmpty) {
+              uniqueProducts.add(productName);
+            }
+          }
+        }
+      }
+    }
+
+    // From SERVICE_AGREEMENTS returns
+    for (final doc in returnAgreementsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final products = data['PRODUCTS'];
+      if (products is Map) {
+        for (final productEntry in products.values) {
+          final agreementType =
+              productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+          if (agreementType != 'RETURN') continue;
+
+          final category = productEntry['CATEGORY']?.toString() ?? '';
+          if (category == 'Accessories' ||
+              category == 'Others' ||
+              category == 'Pet Bottles') {
+            final productName = productEntry['NAME']?.toString() ?? '';
+            if (productName.isNotEmpty) {
+              uniqueProducts.add(productName);
+            }
+          }
+        }
+      }
+    }
+
+    // From bills
+    for (final doc in billsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final products = data['PRODUCTS'];
+      if (products is Map) {
+        for (final productEntry in products.values) {
+          final name = productEntry['NAME']?.toString() ?? '';
+          if (name.isNotEmpty) {
+            uniqueProducts.add(name);
+          }
+        }
+      }
+    }
+
+    // Sort product names
+    final sortedProducts = uniqueProducts.toList()..sort();
+
+    // Initialize route data map
+    final routeDataMap = <String, Map<String, dynamic>>{};
+    for (final doc in routesSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final routeNumber = data['ROUTE_NO']?.toString() ?? '';
+
+      if (routeNumber.isEmpty) continue;
+
+      routeDataMap[routeNumber] = {
+        'rowType': 'route',
+        'routeName': routeNumber,
+        ...{for (var p in sortedProducts) 'issued_$p': 0},
+        ...{for (var p in sortedProducts) 'return_$p': 0},
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'sales_$p',
+          value: (p) => 0,
+        ),
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'facility_$p',
+          value: (p) => 0,
+        ),
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'amount_$p',
+          value: (p) => 0.0,
+        ),
+      };
+    }
+
+    // Initialize executive data map
+    final executiveDataMap = <String, Map<String, dynamic>>{};
+    for (int i = 0; i < salesExecutiveIds.length; i++) {
+      final id = salesExecutiveIds[i];
+      final name = i < salesExecutiveNames.length ? salesExecutiveNames[i] : id;
+      executiveDataMap[id] = {
+        'rowType': 'executive',
+        'executiveId': id,
+        'routeName': name,
+        ...{for (var p in sortedProducts) 'issued_$p': 0},
+        ...{for (var p in sortedProducts) 'return_$p': 0},
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'sales_$p',
+          value: (p) => 0,
+        ),
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'facility_$p',
+          value: (p) => 0,
+        ),
+        ...Map.fromIterable(
+          sortedProducts,
+          key: (p) => 'amount_$p',
+          value: (p) => 0.0,
+        ),
+      };
+    }
+
+    // Process loaded transfers (with deduction logic)
+    final List<Map<String, dynamic>> loadedDocsList = [];
+    for (final doc in loadedSnapshot.docs) {
+      final docData = doc.data() as Map<String, dynamic>;
+      final Map<String, dynamic> docCopy = Map<String, dynamic>.from(docData);
+      docCopy['_docId'] = doc.id;
+
+      final rawOtherProducts = docData['OTHER_PRODUCTS'];
+      final List<Map<String, dynamic>> otherProductsCopy = [];
+      if (rawOtherProducts is List) {
+        for (final item in rawOtherProducts) {
+          if (item is Map) {
+            otherProductsCopy.add(Map<String, dynamic>.from(item));
+          }
+        }
+      }
+      docCopy['_otherProducts'] = otherProductsCopy;
+      loadedDocsList.add(docCopy);
+    }
+
+    // Apply deductions based on ROUTE_ID array and Sales Executive transfers
+    for (final docA in loadedDocsList) {
+      if ((docA['TRANSFER_STATUS']?.toString().trim() ?? '') != 'Approved') {
+        continue;
+      }
+      final List<Map<String, dynamic>> productsA =
+          docA['_otherProducts'] as List<Map<String, dynamic>>;
+      if (productsA.isEmpty) continue;
+
+      // 1. Route case: if fetched document has value in the array ROUTE_ID
+      final routeIdRaw = docA['ROUTE_ID'];
+      if (routeIdRaw is List && routeIdRaw.isNotEmpty) {
+        final routeIds = routeIdRaw
+            .map((id) => id?.toString().trim() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        if (routeIds.isNotEmpty) {
+          for (final prodA in productsA) {
+            final prodNameA =
+                (prodA['productName'] ?? prodA['PRODUCT_NAME'] ?? '')
+                    .toString()
+                    .trim();
+            final deductQty =
+                (prodA['quantity'] ?? prodA['PRODUCT_QUANTITY'] as num?)
+                        ?.toInt() ??
+                    0;
+            if (prodNameA.isEmpty || deductQty <= 0) continue;
+
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToRouteId =
+                  docB['TRANSFER_TO_ROUTE_ID']?.toString().trim() ?? '';
+              if (transferToRouteId.isNotEmpty &&
+                  routeIds.contains(transferToRouteId)) {
+                final List<Map<String, dynamic>> productsB =
+                    docB['_otherProducts'] as List<Map<String, dynamic>>;
+                for (final prodB in productsB) {
+                  final prodNameB = (prodB['productName'] ??
+                          prodB['PRODUCT_NAME'] ??
+                          '')
+                      .toString()
+                      .trim();
+                  if (prodNameB.isNotEmpty &&
+                      prodNameB.toLowerCase() == prodNameA.toLowerCase()) {
+                    final currentQty = (prodB['quantity'] ??
+                            prodB['PRODUCT_QUANTITY'] as num?)
+                        ?.toInt() ??
+                        0;
+                    final newQty = currentQty - deductQty;
+                    if (prodB.containsKey('quantity')) {
+                      prodB['quantity'] = newQty;
+                    } else if (prodB.containsKey('PRODUCT_QUANTITY')) {
+                      prodB['PRODUCT_QUANTITY'] = newQty;
+                    } else {
+                      prodB['quantity'] = newQty;
+                    }
+                    break;
+                  }
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Executive case: if ADDED_BY_TYPE equal to "Sales Executive"
+      if ((docA['ADDED_BY_TYPE']?.toString().trim() ?? '') ==
+          'Sales Executive') {
+        final addedBy = docA['ADDED_BY']?.toString().trim() ?? '';
+        if (addedBy.isNotEmpty) {
+          for (final prodA in productsA) {
+            final prodNameA =
+                (prodA['productName'] ?? prodA['PRODUCT_NAME'] ?? '')
+                    .toString()
+                    .trim();
+            final deductQty =
+                (prodA['quantity'] ?? prodA['PRODUCT_QUANTITY'] as num?)
+                        ?.toInt() ??
+                    0;
+            if (prodNameA.isEmpty || deductQty <= 0) continue;
+
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToExecId =
+                  docB['TRANSFER_TO_EXECUTIVE_ID']?.toString().trim() ?? '';
+              if (transferToExecId.isNotEmpty && transferToExecId == addedBy) {
+                final List<Map<String, dynamic>> productsB =
+                    docB['_otherProducts'] as List<Map<String, dynamic>>;
+                for (final prodB in productsB) {
+                  final prodNameB = (prodB['productName'] ??
+                          prodB['PRODUCT_NAME'] ??
+                          '')
+                      .toString()
+                      .trim();
+                  if (prodNameB.isNotEmpty &&
+                      prodNameB.toLowerCase() == prodNameA.toLowerCase()) {
+                    final currentQty = (prodB['quantity'] ??
+                            prodB['PRODUCT_QUANTITY'] as num?)
+                        ?.toInt() ??
+                        0;
+                    final newQty = currentQty - deductQty;
+                    if (prodB.containsKey('quantity')) {
+                      prodB['quantity'] = newQty;
+                    } else if (prodB.containsKey('PRODUCT_QUANTITY')) {
+                      prodB['PRODUCT_QUANTITY'] = newQty;
+                    } else {
+                      prodB['quantity'] = newQty;
+                    }
+                    break;
+                  }
+                }
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Process loaded transfers
+    for (final doc in loadedDocsList) {
+      final routeNumber = doc['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+      final execId = doc['TRANSFER_TO_EXECUTIVE_ID']?.toString();
+
+      final otherProducts = doc['_otherProducts'];
+      if (otherProducts is List) {
+        for (final product in otherProducts) {
+          final category = product['productCategory']?.toString() ??
+              product['PRODUCT_CATEGORY']?.toString() ??
+              '';
+          if (category == 'Accessories' ||
+              category == 'Others' ||
+              category == 'Pet Bottles') {
+            final productName = product['productName']?.toString() ??
+                product['PRODUCT_NAME']?.toString() ??
+                '';
+            final quantity = (product['quantity'] ??
+                    product['PRODUCT_QUANTITY'] as num?)
+                ?.toInt() ??
+                0;
+
+            if (productName.isNotEmpty) {
+              final key = 'issued_$productName';
+              if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
+                routeDataMap[routeNumber]![key] =
+                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+              }
+              if (execId != null && executiveDataMap.containsKey(execId)) {
+                executiveDataMap[execId]![key] =
+                    (executiveDataMap[execId]![key] as int? ?? 0) + quantity;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Process SERVICE_AGREEMENTS returns
+    for (final doc in returnAgreementsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final isSalesExec =
+          data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() ==
+                  'SALES EXECUTIVE' ||
+              data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+      final execId =
+          data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
+      final routeNumber = data['ROUTE_NUMBER']?.toString();
+
+      final Map<String, dynamic>? target =
+          (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+              ? executiveDataMap[execId]
+              : (routeNumber != null && routeDataMap.containsKey(routeNumber)
+                  ? routeDataMap[routeNumber]
+                  : null);
+
+      if (target != null) {
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
+
+            final category = productEntry['CATEGORY']?.toString() ?? '';
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
+              final productName = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+
+              if (productName.isNotEmpty &&
+                  sortedProducts.contains(productName)) {
+                final key = 'return_$productName';
+                target[key] = (target[key] as int? ?? 0) + quantity;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Process bills
+    for (final doc in billsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final isSalesExec =
+          data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() ==
+                  'SALES EXECUTIVE' ||
+              data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
+      final execId =
+          data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
+      final routeNumber = data['ROUTE_NUMBER']?.toString();
+
+      final Map<String, dynamic>? target =
+          (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
+              ? executiveDataMap[execId]
+              : (routeNumber != null && routeDataMap.containsKey(routeNumber)
+                  ? routeDataMap[routeNumber]
+                  : null);
+
+      if (target != null) {
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final plan = productEntry['PLAN']?.toString() ?? '';
+            final name = productEntry['NAME']?.toString() ?? '';
+            final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
+            final amount =
+                (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ??
+                    0.0;
+            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
+
+            if (name.isEmpty || !sortedProducts.contains(name)) continue;
+
+            if (plan == "Sale") {
+              target['sales_$name'] =
+                  (target['sales_$name'] as int? ?? 0) + quantity;
+              target['amount_$name'] =
+                  (target['amount_$name'] as double? ?? 0.0) + amount;
+              target['facility_$name'] =
+                  (target['facility_$name'] as int? ?? 0) + foc;
+            } else if (plan == "Facility") {
+              target['facility_$name'] =
+                  (target['facility_$name'] as int? ?? 0) + (quantity + foc);
+            } else {
+              target['sales_$name'] =
+                  (target['sales_$name'] as int? ?? 0) + quantity;
+              target['facility_$name'] =
+                  (target['facility_$name'] as int? ?? 0) + foc;
+              target['amount_$name'] =
+                  (target['amount_$name'] as double? ?? 0.0) + amount;
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      'productNames': sortedProducts,
+      'routeRows': routeDataMap.values.toList(),
+      'execRows': executiveDataMap.values.toList(),
+    };
+  }
+
+  List<Map<String, dynamic>> _filterCombinedProductRows(
+    List<Map<String, dynamic>> routeRows,
+    List<Map<String, dynamic>> execRows,
+  ) {
+    final String activeRoute = (selectedRouteForCurrentReport != null &&
+            selectedRouteForCurrentReport!.isNotEmpty &&
+            selectedRouteForCurrentReport != 'No assigned routes')
+        ? selectedRouteForCurrentReport!
+        : (selectedForStock.isNotEmpty &&
+                selectedForStock != 'No assigned routes'
+            ? selectedForStock
+            : '');
+    final bool isRouteActive = activeRoute.isNotEmpty;
+    final bool isExecActive = selectedSalesExecutiveIds.isNotEmpty;
+
+    List<Map<String, dynamic>> filteredRoutes = routeRows;
+    if (isRouteActive) {
+      filteredRoutes = filteredRoutes
+          .where((route) => (route['routeName']?.toString() ?? '') == activeRoute)
+          .toList();
+    }
+
+    List<Map<String, dynamic>> filteredExecs = execRows;
+    if (isExecActive) {
+      filteredExecs = filteredExecs
+          .where((exec) => selectedSalesExecutiveIds
+              .contains(exec['executiveId']?.toString() ?? ''))
+          .toList();
+    }
+
+    final bool showRoutes = isRouteActive || !isExecActive;
+    final bool showExecutives = isExecActive || !isRouteActive;
+
+    final List<Map<String, dynamic>> combinedRows = [];
+    if (showRoutes) {
+      combinedRows.addAll(filteredRoutes);
+    }
+    if (showExecutives) {
+      combinedRows.addAll(filteredExecs);
+    }
+    return combinedRows;
+  }
+
+  Map<String, dynamic> _calculateProductTotals(
+    List<Map<String, dynamic>> rows,
+    List<String> products,
+  ) {
+    final totals = <String, dynamic>{'routeName': 'Total'};
+    for (final product in products) {
+      var issuedTotal = 0;
+      var returnTotal = 0;
+      var salesTotal = 0;
+      var facilityTotal = 0;
+      var amountTotal = 0.0;
+
+      for (final rowData in rows) {
+        issuedTotal += rowData['issued_$product'] as int? ?? 0;
+        returnTotal += rowData['return_$product'] as int? ?? 0;
+        salesTotal += rowData['sales_$product'] as int? ?? 0;
+        facilityTotal += rowData['facility_$product'] as int? ?? 0;
+        amountTotal += (rowData['amount_$product'] as num?)?.toDouble() ?? 0.0;
+      }
+
+      totals['issued_$product'] = issuedTotal;
+      totals['return_$product'] = returnTotal;
+      totals['sales_$product'] = salesTotal;
+      totals['facility_$product'] = facilityTotal;
+      totals['amount_$product'] = amountTotal;
+    }
+    return totals;
+  }
+
   Future<void> getProductsReport(
     DateTime fromDate,
     DateTime toDate, {
@@ -3705,7 +4248,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     try {
       print(
-          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate, page: $page");
+          "Fetching products report for region: ${currentStaffDetails?.staffRegionId}, date: $selectedDate, page: $page");
       productDataList.clear();
       productTotalRow = null;
       productNames.clear();
@@ -3717,401 +4260,38 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      final regionId = currentStaffDetails!.staffRegionId;
-      final startOfDay =
-          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
+      final regionId = currentStaffDetails!.staffRegionId!;
+      final processed = await _fetchAndProcessProductsReportData(
+        regionId,
+        fromDate,
+        toDate,
+      );
 
-      Query routesQuery = FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ROUTE_NO');
+      productNames = List<String>.from(processed['productNames'] as List);
+      final routeRows =
+          List<Map<String, dynamic>>.from(processed['routeRows'] as List);
+      final execRows =
+          List<Map<String, dynamic>>.from(processed['execRows'] as List);
 
-      List<QueryDocumentSnapshot> pageRouteDocs = [];
+      final combinedRows = _filterCombinedProductRows(routeRows, execRows);
+      totalProductsReportRoutesCount = combinedRows.length;
+      productTotalRow = _calculateProductTotals(combinedRows, productNames);
 
-      if (selectedForStock.isNotEmpty) {
-        // IF FILTERED → NO PAGINATION
-        final filteredRoutesSnap =
-            await routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock).get();
-        pageRouteDocs = filteredRoutesSnap.docs;
-        totalProductsReportRoutesCount = pageRouteDocs.length;
-        hasMoreRoutes = false;
+      final int startIndex = (page - 1) * effectiveLimit;
+      if (startIndex < combinedRows.length) {
+        int endIndex = startIndex + effectiveLimit;
+        if (endIndex > combinedRows.length) {
+          endIndex = combinedRows.length;
+        }
+        productDataList = combinedRows.sublist(startIndex, endIndex);
+        hasMoreRoutes = endIndex < combinedRows.length;
       } else {
-        final allRoutesSnap = await routesQuery.get();
-        totalProductsReportRoutesCount = allRoutesSnap.docs.length;
-        int startIndex = (page - 1) * effectiveLimit;
-        if (startIndex < allRoutesSnap.docs.length) {
-          int endIndex = startIndex + effectiveLimit;
-          if (endIndex > allRoutesSnap.docs.length) {
-            endIndex = allRoutesSnap.docs.length;
-          }
-          pageRouteDocs = allRoutesSnap.docs.sublist(startIndex, endIndex);
-        }
-        hasMoreRoutes = (startIndex + effectiveLimit) < allRoutesSnap.docs.length;
+        productDataList = [];
+        hasMoreRoutes = false;
       }
-
-      if (pageRouteDocs.isNotEmpty) {
-        lastRouteDocument = pageRouteDocs.last;
-      }
-
-      // Fetch all data in parallel
-      final futures = await Future.wait([
-        // [0] STOCK_TRANSFER - Loaded
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [1] SERVICE_AGREEMENTS (RETURN)
-        FirebaseFirestore.instance
-            .collection('SERVICE_AGREEMENTS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [2] BILLS
-        FirebaseFirestore.instance
-            .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-      ]);
-
-      // Cast snapshots once
-      final loadedSnapshot = futures[0];
-      final returnAgreementsSnapshot = futures[1];
-      final billsSnapshot = futures[2];
-
-      // Collect unique product names
-      final uniqueProducts = <String>{};
-
-      // From loaded transfers (with filtering)
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              if (productName.isNotEmpty) {
-                uniqueProducts.add(productName);
-              }
-            }
-          }
-        }
-      }
-
-      // From SERVICE_AGREEMENTS returns — PRODUCTS is a Map
-      for (final doc in returnAgreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final agreementType =
-                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-            if (agreementType != 'RETURN') continue;
-
-            final category = productEntry['CATEGORY']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = productEntry['NAME']?.toString() ?? '';
-              if (productName.isNotEmpty) {
-                uniqueProducts.add(productName);
-              }
-            }
-          }
-        }
-      }
-
-      // From bills (with filtering)
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final name = productEntry['NAME']?.toString() ?? '';
-            if (name.isNotEmpty) {
-              uniqueProducts.add(name);
-            }
-          }
-        }
-      }
-
-      // Sort product names
-      productNames = uniqueProducts.toList()..sort();
-
-      // Initialize route data map
-      final routeDataMap = <String, Map<String, dynamic>>{};
-
-      for (final doc in pageRouteDocs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
-
-        if (routeNumber.isEmpty) continue;
-
-        routeDataMap[routeNumber] = {
-          'routeName': routeNumber,
-          ...{for (var p in productNames) 'issued_$p': 0},
-          ...{for (var p in productNames) 'return_$p': 0},
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'sales_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'facility_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'amount_$p',
-            value: (p) => 0.0,
-          ),
-        };
-      }
-
-      // Process loaded transfers (with filtering)
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
-
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-
-              if (productName.isNotEmpty) {
-                final key = 'issued_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-              }
-            }
-          }
-        }
-      }
-
-      // // Process unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   if (selectedSalesExecutiveIds.isNotEmpty) {
-      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-      //   }
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-      //   if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-      //     continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-      //
-      //         if (productName.isNotEmpty) {
-      //           final key = 'return_$productName';
-      //           routeDataMap[routeNumber]![key] =
-      //               (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
-
-      // Process SERVICE_AGREEMENTS returns — PRODUCTS is a Map, ROUTE_NUMBER at root
-      for (final doc in returnAgreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-
-        final routeNumber =
-            data['ROUTE_NUMBER']?.toString(); // root-level field
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
-
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final agreementType =
-                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-            if (agreementType != 'RETURN') continue;
-
-            final category = productEntry['CATEGORY']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = productEntry['NAME']?.toString() ?? '';
-              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-
-              if (productName.isNotEmpty &&
-                  productNames.contains(productName)) {
-                final key = 'return_$productName';
-                routeDataMap[routeNumber]![key] =
-                    (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-              }
-            }
-          }
-        }
-      }
-
-      // Process bills (with filtering)
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        if (selectedSalesExecutiveIds.isNotEmpty) {
-          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-        }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
-
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final plan = productEntry['PLAN']?.toString() ?? '';
-            final name = productEntry['NAME']?.toString() ?? '';
-            final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
-                    ?.toDouble() ??
-                0.0;
-            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
-            if (name.isEmpty || !productNames.contains(name)) continue;
-
-            if (plan == "Sale") {
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-            } else if (plan == "Facility") {
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      (quantity + foc);
-            }
-
-            ///
-            else {
-              //  Any other plan → treat like normal + FOC to facility
-              routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
-                      quantity;
-
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
-                      foc;
-
-              routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
-                          0.0) +
-                      amount;
-            }
-          }
-        }
-      }
-
-      // Calculate totals
-      final totals = <String, dynamic>{'routeName': 'Total'};
-
-      for (final product in productNames) {
-        var issuedTotal = 0;
-        var returnTotal = 0;
-        var salesTotal = 0;
-        var facilityTotal = 0;
-        var amountTotal = 0.0;
-
-        for (final routeData in routeDataMap.values) {
-          issuedTotal += routeData['issued_$product'] as int? ?? 0;
-          returnTotal += routeData['return_$product'] as int? ?? 0;
-          salesTotal += routeData['sales_$product'] as int? ?? 0;
-          facilityTotal += routeData['facility_$product'] as int? ?? 0;
-          amountTotal +=
-              (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
-        }
-
-        totals['issued_$product'] = issuedTotal;
-        totals['return_$product'] = returnTotal;
-        totals['sales_$product'] = salesTotal;
-        totals['facility_$product'] = facilityTotal;
-        totals['amount_$product'] = amountTotal;
-      }
-
-      productDataList = routeDataMap.values.toList();
-      productTotalRow = totals;
 
       print(
-          "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+          "Products report fetched. Routes/Execs: ${combinedRows.length}, Page rows: ${productDataList.length}, Products: ${productNames.length}");
 
       isLoadingTable = false;
       notifyListeners();
@@ -4136,7 +4316,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     try {
       print(
-          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+          "Fetching products report for region: ${currentStaffDetails?.staffRegionId}, date: $selectedDate");
       exportProductDataList.clear();
       exportExecutiveProductDataList.clear();
       exportProductTotalRow = null;
@@ -4148,341 +4328,22 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      if (salesExecutiveIds.isEmpty) {
-        await fetchSalesExecutives();
-      }
+      final regionId = currentStaffDetails!.staffRegionId!;
+      final processed = await _fetchAndProcessProductsReportData(
+        regionId,
+        fromDate,
+        toDate,
+      );
 
-      final regionId = currentStaffDetails!.staffRegionId;
-      final startOfDay =
-          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
-      Query routesQuery = FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ROUTE_NO');
-
-      // Fetch all data in parallel
-      final futures = await Future.wait([
-        // [0] Routes
-        routesQuery.get(),
-
-        // [1] STOCK_TRANSFER - Loaded
-        FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [2] SERVICE_AGREEMENTS - RETURN
-        FirebaseFirestore.instance
-            .collection('SERVICE_AGREEMENTS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-
-        // [3] BILLS
-        FirebaseFirestore.instance
-            .collection('BILLS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
-            .get(),
-      ]);
-
-      // Cast snapshots once
-      final routesSnapshot = futures[0];
-      final loadedSnapshot = futures[1];
-      final returnAgreementsSnapshot = futures[2];
-      final billsSnapshot = futures[3];
-
-      // Collect unique product names
-      final uniqueProducts = <String>{};
-
-      // From loaded transfers
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              if (productName.isNotEmpty) {
-                uniqueProducts.add(productName);
-              }
-            }
-          }
-        }
-      }
-
-      // From SERVICE_AGREEMENTS returns
-      for (final doc in returnAgreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final agreementType =
-                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-            if (agreementType != 'RETURN') continue;
-
-            final category = productEntry['CATEGORY']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = productEntry['NAME']?.toString() ?? '';
-              if (productName.isNotEmpty) {
-                uniqueProducts.add(productName);
-              }
-            }
-          }
-        }
-      }
-
-      // From bills
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final products = data['PRODUCTS'];
-        if (products is Map) {
-          for (final productEntry in products.values) {
-            final name = productEntry['NAME']?.toString() ?? '';
-            if (name.isNotEmpty) {
-              uniqueProducts.add(name);
-            }
-          }
-        }
-      }
-
-      // Sort product names
-      productNames = uniqueProducts.toList()..sort();
-
-      // Initialize route data map
-      final routeDataMap = <String, Map<String, dynamic>>{};
-      for (final doc in routesSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final routeNumber = data['ROUTE_NO']?.toString() ?? '';
-
-        if (routeNumber.isEmpty) continue;
-
-        routeDataMap[routeNumber] = {
-          'rowType': 'route',
-          'routeName': routeNumber,
-          ...{for (var p in productNames) 'issued_$p': 0},
-          ...{for (var p in productNames) 'return_$p': 0},
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'sales_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'facility_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'amount_$p',
-            value: (p) => 0.0,
-          ),
-        };
-      }
-
-      // Initialize executive data map
-      final executiveDataMap = <String, Map<String, dynamic>>{};
-      for (int i = 0; i < salesExecutiveIds.length; i++) {
-        final id = salesExecutiveIds[i];
-        final name = i < salesExecutiveNames.length ? salesExecutiveNames[i] : id;
-        executiveDataMap[id] = {
-          'rowType': 'executive',
-          'executiveId': id,
-          'routeName': name,
-          ...{for (var p in productNames) 'issued_$p': 0},
-          ...{for (var p in productNames) 'return_$p': 0},
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'sales_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'facility_$p',
-            value: (p) => 0,
-          ),
-          ...Map.fromIterable(
-            productNames,
-            key: (p) => 'amount_$p',
-            value: (p) => 0.0,
-          ),
-        };
-      }
-
-      // Process loaded transfers
-      for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        final execId = data['TRANSFER_TO_EXECUTIVE_ID']?.toString();
-
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' ||
-                category == 'Others' ||
-                category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
-
-              if (productName.isNotEmpty) {
-                final key = 'issued_$productName';
-                if (routeNumber != null && routeDataMap.containsKey(routeNumber)) {
-                  routeDataMap[routeNumber]![key] =
-                      (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
-                }
-                if (execId != null && executiveDataMap.containsKey(execId)) {
-                  executiveDataMap[execId]![key] =
-                      (executiveDataMap[execId]![key] as int? ?? 0) + quantity;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Process SERVICE_AGREEMENTS returns
-      for (final doc in returnAgreementsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
-            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
-        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
-        final routeNumber = data['ROUTE_NUMBER']?.toString();
-
-        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
-            ? executiveDataMap[execId]
-            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
-
-        if (target != null) {
-          final products = data['PRODUCTS'];
-          if (products is Map) {
-            for (final productEntry in products.values) {
-              final agreementType =
-                  productEntry['AGREEMENT_TYPE']?.toString() ?? '';
-              if (agreementType != 'RETURN') continue;
-
-              final category = productEntry['CATEGORY']?.toString() ?? '';
-              if (category == 'Accessories' ||
-                  category == 'Others' ||
-                  category == 'Pet Bottles') {
-                final productName = productEntry['NAME']?.toString() ?? '';
-                final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-
-                if (productName.isNotEmpty &&
-                    productNames.contains(productName)) {
-                  final key = 'return_$productName';
-                  target[key] =
-                      (target[key] as int? ?? 0) + quantity;
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Process bills
-      for (final doc in billsSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final isSalesExec = data['ADDED_BY_DESIGNATION']?.toString().toUpperCase() == 'SALES EXECUTIVE' ||
-            data['ADDED_BY_TYPE']?.toString() == 'Sales Executive';
-        final execId = data['ADDED_BY_ID']?.toString() ?? data['ADDED_BY']?.toString() ?? '';
-        final routeNumber = data['ROUTE_NUMBER']?.toString();
-
-        final Map<String, dynamic>? target = (isSalesExec && execId.isNotEmpty && executiveDataMap.containsKey(execId))
-            ? executiveDataMap[execId]
-            : (routeNumber != null && routeDataMap.containsKey(routeNumber) ? routeDataMap[routeNumber] : null);
-
-        if (target != null) {
-          final products = data['PRODUCTS'];
-          if (products is Map) {
-            for (final productEntry in products.values) {
-              final plan = productEntry['PLAN']?.toString() ?? '';
-              final name = productEntry['NAME']?.toString() ?? '';
-              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-              final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
-                      ?.toDouble() ??
-                  0.0;
-              final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
-
-              if (name.isEmpty || !productNames.contains(name)) continue;
-
-              if (plan == "Sale") {
-                target['sales_$name'] =
-                    (target['sales_$name'] as int? ?? 0) +
-                        quantity;
-                target['amount_$name'] =
-                    (target['amount_$name'] as double? ??
-                            0.0) +
-                        amount;
-                target['facility_$name'] =
-                    (target['facility_$name'] as int? ?? 0) +
-                        foc;
-              } else if (plan == "Facility") {
-                target['facility_$name'] =
-                    (target['facility_$name'] as int? ?? 0) +
-                        (quantity + foc);
-              } else {
-                target['sales_$name'] =
-                    (target['sales_$name'] as int? ?? 0) +
-                        quantity;
-                target['facility_$name'] =
-                    (target['facility_$name'] as int? ?? 0) +
-                        foc;
-                target['amount_$name'] =
-                    (target['amount_$name'] as double? ??
-                            0.0) +
-                        amount;
-              }
-            }
-          }
-        }
-      }
-
-      // Calculate totals
-      final totals = <String, dynamic>{'routeName': 'Total'};
-
-      for (final product in productNames) {
-        var issuedTotal = 0;
-        var returnTotal = 0;
-        var salesTotal = 0;
-        var facilityTotal = 0;
-        var amountTotal = 0.0;
-
-        for (final routeData in routeDataMap.values) {
-          issuedTotal += routeData['issued_$product'] as int? ?? 0;
-          returnTotal += routeData['return_$product'] as int? ?? 0;
-          salesTotal += routeData['sales_$product'] as int? ?? 0;
-          facilityTotal += routeData['facility_$product'] as int? ?? 0;
-          amountTotal +=
-              (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
-        }
-
-        totals['issued_$product'] = issuedTotal;
-        totals['return_$product'] = returnTotal;
-        totals['sales_$product'] = salesTotal;
-        totals['facility_$product'] = facilityTotal;
-        totals['amount_$product'] = amountTotal;
-      }
-
-      exportProductDataList = routeDataMap.values.toList();
-      exportExecutiveProductDataList = executiveDataMap.values.toList();
-      exportProductTotalRow = totals;
+      productNames = List<String>.from(processed['productNames'] as List);
+      exportProductDataList =
+          List<Map<String, dynamic>>.from(processed['routeRows'] as List);
+      exportExecutiveProductDataList =
+          List<Map<String, dynamic>>.from(processed['execRows'] as List);
+      exportProductTotalRow =
+          _calculateProductTotals(exportProductDataList, productNames);
       print(
-          "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+          "Products report fetched. Routes: ${exportProductDataList.length}, Products: ${productNames.length}");
 
       isLoadingExcel = false;
       notifyListeners();

@@ -758,10 +758,10 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     width: constraints.maxWidth,
                                     child: infoTile(
                                       title: "Joined date",
-                                      value: data?.createdAt == null
+                                      value: data?.joinedDate == null
                                           ? ""
                                           : DateFormat('d MMMM yyyy')
-                                              .format(data!.createdAt!),
+                                              .format(data!.joinedDate!),
                                     ),
                                   ),
                               ],

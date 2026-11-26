@@ -1782,29 +1782,33 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
         ? productNames
         : productNames.where((p) => selectedFilters.contains(p)).toList();
 
-    List<Map<String, dynamic>> filteredProductData = productDataList;
+    final List<Map<String, dynamic>> filteredProductData = productDataList;
 
-
-
-    bool isExecutiveFilterActive =
+    final String activeRoute = (provider.selectedRouteForCurrentReport != null &&
+            provider.selectedRouteForCurrentReport!.isNotEmpty &&
+            provider.selectedRouteForCurrentReport != 'No assigned routes')
+        ? provider.selectedRouteForCurrentReport!
+        : (provider.selectedForStock.isNotEmpty &&
+                provider.selectedForStock != 'No assigned routes'
+            ? provider.selectedForStock
+            : '');
+    final bool isRouteFilterActive = activeRoute.isNotEmpty;
+    final bool isExecutiveFilterActive =
         provider.selectedSalesExecutiveIds.isNotEmpty;
 
-    if (isExecutiveFilterActive) {
-      filteredProductData = filteredProductData.where((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        return provider.selectedSalesExecutiveIds.any((id) =>
-            provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
-      }).toList();
+    String primaryColumnHeader = 'Route';
+    if (isRouteFilterActive && isExecutiveFilterActive) {
+      primaryColumnHeader = 'Route/Executive';
+    } else if (isExecutiveFilterActive) {
+      primaryColumnHeader = 'Executive';
+    } else if (!isRouteFilterActive && !isExecutiveFilterActive) {
+      primaryColumnHeader = 'Route/Executive';
     }
 
     List<String> columns = [
       'SL',
-      'Route',
+      primaryColumnHeader,
     ];
-
-    if (isExecutiveFilterActive) {
-      columns.add('Executive');
-    }
 
     columns.addAll(displayProducts
         .expand((product) => product == 'Service Cooler'
@@ -1817,19 +1821,6 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
       List<String> row = [
         routeName,
       ];
-
-      if (isExecutiveFilterActive) {
-        List<String> matchedNames = [];
-        for (String id in provider.selectedSalesExecutiveIds) {
-          if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
-            int idx = provider.salesExecutiveIds.indexOf(id);
-            if (idx != -1 && idx < provider.salesExecutiveNames.length) {
-              matchedNames.add(provider.salesExecutiveNames[idx]);
-            }
-          }
-        }
-        row.add(matchedNames.join(', '));
-      }
 
       row.addAll(displayProducts
           .expand((product) => product == 'Service Cooler'
@@ -1851,37 +1842,46 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
     }).toList();
 
     if (filteredProductData.isNotEmpty) {
-      Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
+      final Map<String, dynamic> calculatedTotalRow = {'routeName': 'Total'};
 
       for (String product in displayProducts) {
-        int issuedTotal = 0;
-        int returnTotal = 0;
-        int sales = 0;
-        int facility = 0;
-        num amount = 0.0;
+        if (totalRow != null) {
+          calculatedTotalRow['issued_$product'] =
+              totalRow['issued_$product'] ?? 0;
+          calculatedTotalRow['return_$product'] =
+              totalRow['return_$product'] ?? 0;
+          calculatedTotalRow['sales_$product'] =
+              totalRow['sales_$product'] ?? 0;
+          calculatedTotalRow['facility_$product'] =
+              totalRow['facility_$product'] ?? 0;
+          calculatedTotalRow['amount_$product'] =
+              totalRow['amount_$product'] ?? 0.0;
+        } else {
+          int issuedTotal = 0;
+          int returnTotal = 0;
+          int sales = 0;
+          int facility = 0;
+          num amount = 0.0;
 
-        for (var routeData in filteredProductData) {
-          issuedTotal += routeData['issued_$product'] as int? ?? 0;
-          returnTotal += routeData['return_$product'] as int? ?? 0;
-          sales += routeData['sales_$product'] as int? ?? 0;
-          facility += routeData['facility_$product'] as int? ?? 0;
-          amount += routeData['amount_$product'] as num? ?? 0;
+          for (var routeData in filteredProductData) {
+            issuedTotal += routeData['issued_$product'] as int? ?? 0;
+            returnTotal += routeData['return_$product'] as int? ?? 0;
+            sales += routeData['sales_$product'] as int? ?? 0;
+            facility += routeData['facility_$product'] as int? ?? 0;
+            amount += routeData['amount_$product'] as num? ?? 0;
+          }
+
+          calculatedTotalRow['issued_$product'] = issuedTotal;
+          calculatedTotalRow['return_$product'] = returnTotal;
+          calculatedTotalRow['sales_$product'] = sales;
+          calculatedTotalRow['facility_$product'] = facility;
+          calculatedTotalRow['amount_$product'] = amount;
         }
-
-        calculatedTotalRow['issued_$product'] = issuedTotal;
-        calculatedTotalRow['return_$product'] = returnTotal;
-        calculatedTotalRow['sales_$product'] = sales;
-        calculatedTotalRow['facility_$product'] = facility;
-        calculatedTotalRow['amount_$product'] = amount;
       }
 
       List<String> totalRowList = [
         'Total',
       ];
-
-      if (isExecutiveFilterActive) {
-        totalRowList.add('');
-      }
 
       totalRowList.addAll(
         displayProducts.expand<String>((product) => product == 'Service Cooler'
@@ -2068,6 +2068,9 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
                                           const Spacer(),
                                           InkWell(
                                             onTap: () {
+                                              setState(() {
+                                                currentPage = 1;
+                                              });
                                               provider.lastRouteDocument = null;
                                               provider.hasMoreRoutes = true;
                                               provider.productDataList.clear();
@@ -2076,6 +2079,7 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
                                               provider.getProductsReport(
                                                 provider.fromDateProducts ?? DateTime.now(),
                                                 provider.toDateProducts ?? DateTime.now(),
+                                                page: 1,
                                                 limit: rowsPerPage,
                                               );
                                             },
@@ -2113,6 +2117,9 @@ class _ProductsReportScreenState extends State<ProductsReportScreen> {
                                           const SizedBox(width: 10),
                                           InkWell(
                                             onTap: () {
+                                              setState(() {
+                                                currentPage = 1;
+                                              });
                                               provider.clearProductsFilters();
                                             },
                                             child: Container(
