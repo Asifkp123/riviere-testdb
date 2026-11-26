@@ -760,7 +760,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
 
       // 1. Locate Today's Server Document:
       // Match by ROUTE_ID and today's date / CREATED_AT.
-      DocumentReference? existingDocRef;
+      final List<QueryDocumentSnapshot<Map<String, dynamic>>> matchingDocs = [];
 
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
@@ -774,54 +774,25 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
               .where('ROUTE_ID', isEqualTo: routeId)
               .get();
 
-          if (routeSnap.docs.isNotEmpty) {
-            // Sort documents by CREATED_AT descending (newest first)
-            final sortedDocs = routeSnap.docs.toList()
-              ..sort((a, b) {
-                final aCreated = (a.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
-                    DateTime.fromMillisecondsSinceEpoch(0);
-                final bCreated = (b.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
-                    DateTime.fromMillisecondsSinceEpoch(0);
-                return bCreated.compareTo(aCreated);
-              });
+          for (final doc in routeSnap.docs) {
+            final data = doc.data();
+            final createdAt = data['CREATED_AT'];
+            final inspDate = data['INSPECTION_DATE']?.toString().trim();
 
-            // Priority 1: Pick the newest document that is 'Pending' (today's active inspection)
-            for (final doc in sortedDocs) {
-              final status = (doc.data()['STATUS'] ?? '').toString().trim().toLowerCase();
-              if (status == 'pending') {
-                existingDocRef = doc.reference;
-                break;
+            bool isToday = false;
+            if (inspDate == _todayUaeDate) {
+              isToday = true;
+            }
+            if (!isToday && createdAt is Timestamp) {
+              final d = createdAt.toDate();
+              if (!d.isBefore(startOfToday) && !d.isAfter(endOfToday)) {
+                isToday = true;
               }
             }
 
-            // Priority 2: If none are Pending (e.g., driver re-submitting/editing today), pick the newest document for today
-            if (existingDocRef == null) {
-              for (final doc in sortedDocs) {
-                final data = doc.data();
-                final createdAt = data['CREATED_AT'];
-                final inspDate = data['INSPECTION_DATE']?.toString().trim();
-
-                bool isToday = false;
-                if (inspDate == _todayUaeDate) {
-                  isToday = true;
-                }
-                if (!isToday && createdAt is Timestamp) {
-                  final d = createdAt.toDate();
-                  if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
-                      d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
-                    isToday = true;
-                  }
-                }
-
-                if (isToday) {
-                  existingDocRef = doc.reference;
-                  break;
-                }
-              }
+            if (isToday) {
+              matchingDocs.add(doc);
             }
-
-            // Priority 3: Fallback to the latest document in sortedDocs
-            existingDocRef ??= sortedDocs.first.reference;
           }
         } catch (e) {
           debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE_ID: $e');
@@ -829,7 +800,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
       }
 
       // Secondary Search: Query by CREATED_AT today range if not matched by ROUTE_ID query
-      if (existingDocRef == null && routeId.isNotEmpty) {
+      if (matchingDocs.isEmpty && routeId.isNotEmpty) {
         try {
           final querySnap = await FirebaseFirestore.instance
               .collection('DAILY_ROUTE_INSPECTION')
@@ -844,14 +815,38 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
             if (docRouteId.isNotEmpty &&
                 (docRouteId == routeId ||
                     docRouteId.toLowerCase() == routeId.toLowerCase())) {
-              existingDocRef = doc.reference;
-              break;
+              matchingDocs.add(doc);
             }
           }
         } catch (e) {
           debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
         }
       }
+
+      if (matchingDocs.isEmpty) {
+        throw Exception(
+          'No matching inspection found. Please contact Fleet Manager.',
+        );
+      }
+
+      if (matchingDocs.length > 1) {
+        throw Exception(
+          'Multiple inspections found for this route. Please contact Fleet Manager.',
+        );
+      }
+
+      final inspectionDoc = matchingDocs.single;
+
+      final status = (inspectionDoc.data()['STATUS'] ?? '')
+          .toString()
+          .trim()
+          .toLowerCase();
+
+      if (status != 'pending') {
+        throw Exception('Inspection is already submitted or unavailable.');
+      }
+
+      final existingDocRef = inspectionDoc.reference;
 
       final checkItemsList = checkItems.map((item) => item.toMap()).toList();
 
@@ -873,21 +868,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
         'DAY': _dayOfWeek,
       };
 
-      if (existingDocRef != null) {
-        debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
-        await existingDocRef.set(updateData, SetOptions(merge: true));
-      } else {
-        final newDocId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
-        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $newDocId");
-        await FirebaseFirestore.instance
-            .collection('DAILY_ROUTE_INSPECTION')
-            .doc(newDocId)
-            .set({
-          ...updateData,
-          'ID': newDocId,
-          'CREATED_AT': nowTimestamp,
-        }, SetOptions(merge: true));
-      }
+      debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
+      await existingDocRef.update(updateData);
 
       // 2. Update ROUTES
       if (effectiveRoute.isNotEmpty) {
