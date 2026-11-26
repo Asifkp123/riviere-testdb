@@ -3896,8 +3896,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalPetBottles = 0;
 
       final url = Uri.parse(
-        "$backendUrl/api/today-delivery-overview"
-        // "http://localhost:8080/api/today-delivery-overview"
+        // "$backendUrl/api/today-delivery-overview"
+        "$backendUrl/api/today-delivery-overview-bigquery"
         "?regionId=$regionId"
         "&startDate=${startDate.toIso8601String()}"
         "&endDate=${endDate.toIso8601String()}",
@@ -4016,7 +4016,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> fetchTodayDeliveriesCountGM(
       DateTime startDate, DateTime endDate) async {
-    print("fetching today deliveries count gm,,,,,...");
+    print(">>> [fetchTodayDeliveriesCountGM] Started with startDate: $startDate, endDate: $endDate");
     setGMLoading(true);
 
     // ---------- reset ----------
@@ -4060,6 +4060,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         "&endDate=${endDate.toIso8601String()}",
       );
 
+      print(">>> [fetchTodayDeliveriesCountGM] Sending GET request to: $url");
       final response = await http.get(url);
 
       if (response.statusCode != 200) {
@@ -4147,6 +4148,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       notifyListeners();
 
+      print(">>> [fetchTodayDeliveriesCountGM] Success! Total Customers: $totalCustomersCount, Total Bottles: $totalBottlesCount, Percentage: $smCurrentPercent%");
       print("GM Dashboard loaded successfully from backend");
     } catch (e) {
       print("Error in fetchTodayDeliveriesCountGM: $e");
