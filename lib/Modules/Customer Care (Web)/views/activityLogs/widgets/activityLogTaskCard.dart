@@ -1212,11 +1212,7 @@ class ActivityLogTaskCard extends StatelessWidget {
                     _buildInfoField(
                       Icons.assignment_ind_outlined,
                       "Assigned To",
-                      task.assignedRoute.isNotEmpty && task.assignedRoute != ''
-                          ? task.assignedRoute
-                          : task.assignedStaffName.isNotEmpty
-                              ? task.assignedStaffName.join(', ')
-                              : task.assignedTo,
+                      task.assignedToDisplay,
                       iconColor: Colors.blue[700],
                     ),
                   if ((task.callType.toLowerCase() == 'phone orders' ||
