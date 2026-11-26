@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +17,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../Driver/Provider/authProviderForDriver.dart';
 import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../Store Operator/native_date_monitor.dart';
 import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
 import '../Models/driver_inspection_model.dart';
 import 'widgets/checklist_item_card_widget.dart';
@@ -59,7 +63,8 @@ class DriverInspectionScreen extends StatefulWidget {
 typedef driver_inspection_screen = DriverInspectionScreen;
 typedef DriverHomeScreen = DriverInspectionScreen;
 
-class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
+class _DriverInspectionScreenState extends State<DriverInspectionScreen>
+    with WidgetsBindingObserver {
   // Step 0: Start Inspection Card
   // Step 1: Inspection Checklist
   int _currentStep = 0;
@@ -99,6 +104,13 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
   String? _inspectionId;
 
+  static const Duration _timeTolerance = Duration(minutes: 2);
+  bool _isTimeMismatch = false;
+  bool _isCheckingTime = false;
+  DateTime? _lastServerUtc;
+  final Stopwatch _serverStopwatch = Stopwatch();
+  Timer? _timeRevalidationTimer;
+
   int get _passedCount =>
       _itemStatus.values.where((status) => status == 'Pass').length;
 
@@ -108,12 +120,16 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _validateDeviceTime();
     _initPrefilledData();
     _loadScheduledChecklistItems();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timeRevalidationTimer?.cancel();
     _vehiclePlateController.dispose();
     _driverNameController.dispose();
     _extraCommentsController.dispose();
@@ -122,6 +138,110 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     }
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _validateDeviceTime();
+    }
+  }
+
+  DateTime? get _currentServerLocalTime {
+    if (_lastServerUtc == null) return null;
+    return _lastServerUtc!.add(_serverStopwatch.elapsed).toLocal();
+  }
+
+  Future<DateTime?> _fetchServerUtcTime() async {
+    try {
+      final response = await http
+          .head(Uri.parse('https://www.google.com'))
+          .timeout(const Duration(seconds: 5));
+      final dateHeader = response.headers['date'];
+      if (dateHeader != null && dateHeader.isNotEmpty) {
+        final cleaned = dateHeader
+            .replaceAll(' GMT', '')
+            .replaceAll(' UTC', '')
+            .trim();
+        return DateFormat('EEE, d MMM yyyy HH:mm:ss', 'en_US')
+            .parseUtc(cleaned);
+      }
+    } catch (_) {
+      // Fallback to Firebase RTDB serverTimeOffset below
+    }
+
+    try {
+      final snap = await FirebaseDatabase.instance
+          .ref('.info/serverTimeOffset')
+          .get()
+          .timeout(const Duration(seconds: 5));
+      if (snap.exists && snap.value != null) {
+        final offsetMs = (snap.value as num).toInt();
+        return DateTime.fromMillisecondsSinceEpoch(
+          DateTime.now().millisecondsSinceEpoch + offsetMs,
+          isUtc: true,
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching server time: $e');
+    }
+
+    return null;
+  }
+
+  bool _isWithinTolerance(DateTime serverUtc) {
+    final deviceUtc = DateTime.now().toUtc();
+    return deviceUtc.difference(serverUtc).abs() <= _timeTolerance;
+  }
+
+  Future<void> _validateDeviceTime() async {
+    if (_isCheckingTime) return;
+    _isCheckingTime = true;
+
+    try {
+      final serverUtc = await _fetchServerUtcTime();
+      if (!mounted || serverUtc == null) return;
+
+      _lastServerUtc = serverUtc;
+      _serverStopwatch
+        ..reset()
+        ..start();
+
+      final isValid = _isWithinTolerance(serverUtc);
+      if (isValid) {
+        _timeRevalidationTimer?.cancel();
+        _timeRevalidationTimer = null;
+        if (_isTimeMismatch) {
+          setState(() {
+            _isTimeMismatch = false;
+          });
+        }
+      } else {
+        _startTimeRevalidationTimer();
+        setState(() {
+          _isTimeMismatch = true;
+        });
+      }
+    } finally {
+      _isCheckingTime = false;
+    }
+  }
+
+  void _startTimeRevalidationTimer() {
+    if (_timeRevalidationTimer?.isActive ?? false) return;
+    _timeRevalidationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (!mounted) return;
+      if (_lastServerUtc == null) {
+        _validateDeviceTime();
+        return;
+      }
+      final estimatedServerUtc = _lastServerUtc!.add(_serverStopwatch.elapsed);
+      if (_isWithinTolerance(estimatedServerUtc)) {
+        _validateDeviceTime();
+      } else if (_isTimeMismatch) {
+        setState(() {});
+      }
+    });
   }
   // prefilled data function
   Future<void> _initPrefilledData() async {
@@ -254,6 +374,16 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   }
   // inspection start button function
   Future<void> _onStartInspectionTapped() async {
+    if (_isTimeMismatch) {
+      _validateDeviceTime();
+      return;
+    }
+    if (_lastServerUtc != null &&
+        !_isWithinTolerance(_lastServerUtc!.add(_serverStopwatch.elapsed))) {
+      await _validateDeviceTime();
+      if (_isTimeMismatch || !mounted) return;
+    }
+
     final plate = _vehiclePlateController.text.trim();
     final name = _driverNameController.text.trim();
 
@@ -448,6 +578,16 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   Future<void> _submitInspection() async {
     // Prevent duplicate submissions
     if (_isSubmitting) return;
+
+    if (_isTimeMismatch) {
+      _validateDeviceTime();
+      return;
+    }
+    if (_lastServerUtc != null &&
+        !_isWithinTolerance(_lastServerUtc!.add(_serverStopwatch.elapsed))) {
+      await _validateDeviceTime();
+      if (_isTimeMismatch || !mounted) return;
+    }
 
     if (_checklistItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -962,9 +1102,9 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_isFromSalesman && _currentStep == 0,
+      canPop: !_isTimeMismatch && !_isFromSalesman && _currentStep == 0,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
+        if (didPop || _isTimeMismatch) return;
         if (_currentStep == 1) {
           setState(() => _currentStep = 0);
           return;
@@ -974,66 +1114,220 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           return;
         }
       },
-      child: Scaffold(
-        backgroundColor: const Color(0xffF8FAFC),
-        appBar: AppBar(
-          scrolledUnderElevation: 0,
-          backgroundColor: whiteFFFF,
-          elevation: 0,
-          centerTitle: true,
-          automaticallyImplyLeading: false,
-          leading: _currentStep == 1
-              ? IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: black1111,
-                    size: 20,
-                  ),
-                  onPressed: () => setState(() => _currentStep = 0),
-                )
-              : (_isFromSalesman
+      child: Stack(
+        children: [
+          Scaffold(
+            backgroundColor: const Color(0xffF8FAFC),
+            appBar: AppBar(
+              scrolledUnderElevation: 0,
+              backgroundColor: whiteFFFF,
+              elevation: 0,
+              centerTitle: true,
+              automaticallyImplyLeading: false,
+              leading: _currentStep == 1
                   ? IconButton(
                       icon: const Icon(
                         Icons.arrow_back_ios_new_rounded,
                         color: black1111,
                         size: 20,
                       ),
-                      onPressed: _onLogoutPressed,
+                      onPressed: () => setState(() => _currentStep = 0),
                     )
-                  : null),
-          title: Text(
-            _currentStep == 0
-                ? 'Daily Vehicle Inspection'
-                : 'Pre-Trip Checklist',
-            style: GoogleFonts.poppins(
-              fontSize: font16,
-              fontWeight: wt600,
-              color: black1111,
+                  : (_isFromSalesman
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: black1111,
+                            size: 20,
+                          ),
+                          onPressed: _onLogoutPressed,
+                        )
+                      : null),
+              title: Text(
+                _currentStep == 0
+                    ? 'Daily Vehicle Inspection'
+                    : 'Pre-Trip Checklist',
+                style: GoogleFonts.poppins(
+                  fontSize: font16,
+                  fontWeight: wt600,
+                  color: black1111,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: _isFromSalesman ? 'Back to Salesman' : 'Logout',
+                  icon: const Icon(
+                    Icons.logout_rounded,
+                    color: black1111,
+                    size: 22,
+                  ),
+                  onPressed: _onLogoutPressed,
+                ),
+              ],
+            ),
+            body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
+            bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
+                ? InspectionSummaryBarWidget(
+                    totalItems: _checklistItems.length,
+                    passedCount: _passedCount,
+                    failedCount: _failedCount,
+                    isSubmitting: _isSubmitting,
+                    isUploading: _uploadingItemIds.isNotEmpty,
+                    onSubmit: _submitInspection,
+                  )
+                : null,
+          ),
+          if (_isTimeMismatch) _buildTimeMismatchOverlay(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeMismatchOverlay() {
+    final serverLocal = _currentServerLocalTime ?? DateTime.now();
+    final serverDateStr = DateFormat('dd-MM-yyyy').format(serverLocal);
+    final serverTimeStr = DateFormat('hh:mm a').format(serverLocal);
+
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.65),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(maxWidth: 400),
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffFEE2E2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.access_time_filled_rounded,
+                        color: Color(0xffDC2626),
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Date & Time Mismatch',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: font18,
+                        fontWeight: wt600,
+                        color: black1111,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Your device date and time do not match the server date and time.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: font13,
+                        fontWeight: wt400,
+                        color: grey5A5A,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xffF8FAFC),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xffE2E8F0)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Correct Server Date: $serverDateStr',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: font14,
+                              fontWeight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Correct Server Time: $serverTimeStr',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: font14,
+                              fontWeight: wt600,
+                              color: blue4E9E,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Please correct your device date and time to continue.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: font13,
+                        fontWeight: wt500,
+                        color: const Color(0xffDC2626),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          NativeDateMonitor.openDateSettings();
+                        },
+                        icon: const Icon(
+                          Icons.settings_rounded,
+                          color: whiteFFFF,
+                          size: 18,
+                        ),
+                        label: Text(
+                          'Open Date Settings',
+                          style: GoogleFonts.poppins(
+                            fontSize: font14,
+                            fontWeight: wt600,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: blue4E9E,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          actions: [
-            IconButton(
-              tooltip: _isFromSalesman ? 'Back to Salesman' : 'Logout',
-              icon: const Icon(
-                Icons.logout_rounded,
-                color: black1111,
-                size: 22,
-              ),
-              onPressed: _onLogoutPressed,
-            ),
-          ],
         ),
-      body: _currentStep == 0 ? _buildStartStep() : _buildChecklistStep(),
-      bottomNavigationBar: _currentStep == 1 && !_isLoadingChecklist
-          ? InspectionSummaryBarWidget(
-              totalItems: _checklistItems.length,
-              passedCount: _passedCount,
-              failedCount: _failedCount,
-              isSubmitting: _isSubmitting,
-              isUploading: _uploadingItemIds.isNotEmpty,
-              onSubmit: _submitInspection,
-            )
-          : null,
       ),
     );
   }
