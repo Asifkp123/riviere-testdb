@@ -1579,22 +1579,89 @@ class SalesManProvider extends ChangeNotifier {
     try {
       WriteBatch batch = db.batch();
 
-      Map<String, dynamic> updateData = {
+      // Read existing doc from CUSTOMER_CARE_LOGS (fallback to CUSTOMER_LOGS)
+      Map<String, dynamic> oldDocData = {};
+      final careSnap =
+          await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careSnap.exists && careSnap.data() != null) {
+        oldDocData = Map<String, dynamic>.from(careSnap.data()!);
+      } else {
+        final logSnap = await db.collection('CUSTOMER_LOGS').doc(docId).get();
+        if (logSnap.exists && logSnap.data() != null) {
+          oldDocData = Map<String, dynamic>.from(logSnap.data()!);
+        }
+      }
+
+      final dynamic candidateRoot = oldDocData['PHONE_ORDER_ID'] ??
+          oldDocData['TICKET_ID'] ??
+          oldDocData['SHIFT_LOCATION_ID'];
+      final String rootId = (candidateRoot != null &&
+              candidateRoot.toString().trim().isNotEmpty)
+          ? candidateRoot.toString().trim()
+          : (RegExp(r'_\d{10,}$').hasMatch(docId)
+              ? docId.substring(0, docId.lastIndexOf('_'))
+              : docId);
+      final String newLogId =
+          "${rootId}_${DateTime.now().millisecondsSinceEpoch}";
+      // Use noon (12:00) for date-only Timestamps so UTC / UAE (+04) / IST (+05:30)
+      // conversions never shift the calendar date backward by 1 day.
+      final Timestamp reschedTs = Timestamp.fromDate(DateTime(
+          rescheduledDate.year,
+          rescheduledDate.month,
+          rescheduledDate.day,
+          12,
+          0,
+          0));
+      final String reschedDateIso =
+          DateFormat('yyyy-MM-dd').format(rescheduledDate);
+      final String reschedDateDmy =
+          DateFormat('dd-MM-yyyy').format(rescheduledDate);
+
+      // Old doc update: mark Rescheduled without overwriting EFFECTIVE_DATE / CREATED_AT
+      final Map<String, dynamic> oldLogUpdate = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
         "COMPLAINT_STATUS": "Rescheduled",
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
-        "RESCHEDULED_DATE": Timestamp.fromDate(rescheduledDate),
-        "RESCHEDULED_DATE_STR":
-            DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "PHONE_ORDER_RESCHEDULED_DATE":
-            DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "EFFECTIVE_DATE": Timestamp.fromDate(rescheduledDate),
-        "DATE": DateFormat('yyyy-MM-dd')
-            .format(rescheduledDate), // Update main date field
+        "RESCHEDULED_DATE": reschedTs,
+        "RESCHEDULED_DATE_STR": reschedDateDmy,
+        "PHONE_ORDER_RESCHEDULED_DATE": reschedDateDmy,
+        "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
+        "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
+        "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
+        "REMARKS": remark,
+        "RESCHEDULED_REMARK": remark,
+        "RESCHEDULED_MESSAGE": remark,
+        "RESCHEDULED_REASON": remark,
+        "ACTIVE_LOG_ID": newLogId,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+      };
+
+      // New doc data: fork under rescheduled date with same ORDER_NUMBER
+      // (preserve original DATE/TIME/CREATED_AT so "Booked:" stays as old)
+      final Map<String, dynamic> newLogData = {
+        ...oldDocData,
+        "ID": newLogId,
+        "DOC_ID": newLogId,
+        "ACTIVE_LOG_ID": newLogId,
+        if (oldDocData['ORDER_NUMBER'] != null)
+          "ORDER_NUMBER": oldDocData['ORDER_NUMBER'],
+        "CALLED_STATUS": "Pending",
+        "CALL_TYPE_STATUS": "PENDING",
+        "COMPLAINT_STATUS": "PENDING",
+        "ORDER_STATUS": "PENDING",
+        "PHONE_ORDER_STATUS": "PENDING",
+        "STATUS": "PENDING",
+        "ACKNOWLEDGMENT_STATUS": "PENDING",
+        "RESCHEDULED_DATE": reschedTs,
+        "RESCHEDULED_DATE_STR": reschedDateDmy,
+        "PHONE_ORDER_RESCHEDULED_DATE": reschedDateDmy,
+        "DELIVERY_DATE": reschedDateDmy,
+        "EFFECTIVE_DATE": reschedTs,
+        if (oldDocData['CREATED_AT'] == null)
+          "CREATED_AT": FieldValue.serverTimestamp(),
         "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
         "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
         "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
@@ -1604,34 +1671,62 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_REASON": remark,
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
+      newLogData.remove('REJECTION_REMARK');
 
-      print("Update Data for Reschedule: $updateData");
+      // Master collections update in-place on rootId
+      final Map<String, dynamic> masterUpdate = {
+        ...oldLogUpdate,
+        "DELIVERY_DATE": reschedDateDmy,
+        "EFFECTIVE_DATE": reschedTs,
+        "DATE": reschedDateIso,
+      };
 
-      // Update multiple collections where this task might be stored
-      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), updateData,
+      // Update old log as Rescheduled (keeps original date)
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), oldLogUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
-      batch.set(db.collection('CUSTOMER_LOGS').doc(docId), updateData,
+      batch.set(db.collection('CUSTOMER_LOGS').doc(docId), oldLogUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_LOGS', 'doc');
-      batch.set(db.collection('PHONE_ORDERS').doc(docId), updateData,
+
+      // Create new log for rescheduled date with same ORDER_NUMBER
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(newLogId), newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      batch.set(db.collection('CUSTOMER_LOGS').doc(newLogId), newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+      // Replace pending task entry with newLogId
+      batch.delete(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId));
+      if (rootId != docId) {
+        batch.delete(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootId));
+      }
+      batch.set(
+          db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(newLogId),
+          newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_CARE_PENDING_TASKS', 'doc');
+
+      // Update master collections in-place on rootId
+      batch.set(db.collection('PHONE_ORDERS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('PHONE_ORDERS', 'doc');
-      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(docId), updateData,
+      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
-      batch.set(db.collection('TICKETS').doc(docId), updateData,
+      batch.set(db.collection('TICKETS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('TICKETS', 'doc');
 
       // Also update SERVICE_REQUEST if it exists
       batch.set(
-          db.collection('SERVICE_REQUEST').doc(docId),
+          db.collection('SERVICE_REQUEST').doc(rootId),
           {
             'REQUEST_STATUS': 'RESCHEDULED',
-            'POSTPONED_TIME': Timestamp.fromDate(rescheduledDate),
-            'DATE': DateFormat('yyyy-MM-dd').format(rescheduledDate),
-            ...updateData,
+            'POSTPONED_TIME': reschedTs,
+            'DATE': reschedDateIso,
+            ...masterUpdate,
           },
           SetOptions(merge: true));
       session.trackWrite('SERVICE_REQUEST', 'doc');
@@ -19756,11 +19851,31 @@ class SalesManProvider extends ChangeNotifier {
         "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       };
 
-      // --- Update PHONE_ORDERS ---
+      final String newLogId =
+          "${orderId}_${DateTime.now().millisecondsSinceEpoch}";
+      final Timestamp? reschedTs = rescheduleSelectDatetime != null
+          ? Timestamp.fromDate(DateTime(
+              rescheduleSelectDatetime!.year,
+              rescheduleSelectDatetime!.month,
+              rescheduleSelectDatetime!.day,
+              12,
+              0,
+              0))
+          : null;
+      final String? reschedDateIso = rescheduleSelectDatetime != null
+          ? DateFormat('yyyy-MM-dd').format(rescheduleSelectDatetime!)
+          : null;
+
+      // --- Update PHONE_ORDERS in-place on orderId ---
       await db
           .collection("PHONE_ORDERS")
           .doc(orderId)
-          .set(data, SetOptions(merge: true));
+          .set({
+        ...data,
+        "ACTIVE_LOG_ID": newLogId,
+        if (reschedTs != null) "EFFECTIVE_DATE": reschedTs,
+        if (reschedDateIso != null) "DATE": reschedDateIso,
+      }, SetOptions(merge: true));
       session.trackWrite('PHONE_ORDERS', 'doc');
 
       // --- Add entry to ORDER_STATUS_HISTORY ---
@@ -19776,22 +19891,100 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       });
 
-      // --- Safe update for CUSTOMER_LOGS ---
+      // --- Mark old log as Rescheduled (keeps original date) & fork new log ---
       final customerLogDoc = db.collection("CUSTOMER_LOGS").doc(orderId);
       final customerLogSnap = await customerLogDoc.get();
       session.trackRead('CUSTOMER_LOGS', 'query', 1);
-      if (customerLogSnap.exists) {
-        await customerLogDoc.set(data, SetOptions(merge: true));
-        session.trackWrite('CUSTOMER_LOGS', 'doc');
-      }
 
-      // --- Safe update for CUSTOMER_CARE_LOGS ---
       final customerCareDoc = db.collection("CUSTOMER_CARE_LOGS").doc(orderId);
       final customerCareSnap = await customerCareDoc.get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
+
+      Map<String, dynamic>? baseLogData;
+      if (customerCareSnap.exists && customerCareSnap.data() != null) {
+        baseLogData = Map<String, dynamic>.from(customerCareSnap.data()!);
+      } else if (customerLogSnap.exists && customerLogSnap.data() != null) {
+        baseLogData = Map<String, dynamic>.from(customerLogSnap.data()!);
+      }
+
+      // Also check if an ACTIVE_LOG_ID doc exists when orderId itself is root
+      final String oldLogDocId = (baseLogData?['ACTIVE_LOG_ID'] != null &&
+              baseLogData!['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? baseLogData['ACTIVE_LOG_ID'].toString()
+          : orderId;
+
+      final Map<String, dynamic> oldLogUpdate = {
+        ...data,
+        "CALLED_STATUS": "Rescheduled",
+        "CALL_TYPE_STATUS": "RESCHEDULED",
+        "STATUS": "Rescheduled",
+        "ACTIVE_LOG_ID": newLogId,
+      };
+
+      if (customerLogSnap.exists) {
+        await customerLogDoc.set(oldLogUpdate, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_LOGS', 'doc');
+      }
       if (customerCareSnap.exists) {
-        await customerCareDoc.set(data, SetOptions(merge: true));
+        await customerCareDoc.set(oldLogUpdate, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      }
+      if (oldLogDocId != orderId) {
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(oldLogDocId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(oldLogDocId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+      }
+
+      if (baseLogData != null) {
+        final Map<String, dynamic> newLogData = {
+          ...baseLogData,
+          ...data,
+          "ID": newLogId,
+          "DOC_ID": newLogId,
+          "ACTIVE_LOG_ID": newLogId,
+          "PHONE_ORDER_ID": orderId,
+          if (baseLogData['ORDER_NUMBER'] != null)
+            "ORDER_NUMBER": baseLogData['ORDER_NUMBER'],
+          "ORDER_STATUS": "PENDING",
+          "PHONE_ORDER_STATUS": "PENDING",
+          "STATUS": "PENDING",
+          "CALL_TYPE_STATUS": "PENDING",
+          "CALLED_STATUS": "Pending",
+          "ACKNOWLEDGMENT_STATUS": "PENDING",
+          if (reschedTs != null) "EFFECTIVE_DATE": reschedTs,
+          if (baseLogData['CREATED_AT'] == null)
+            "CREATED_AT": FieldValue.serverTimestamp(),
+        };
+        newLogData.remove('REJECTION_REMARK');
+
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(orderId).delete();
+        if (oldLogDocId != orderId) {
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(oldLogDocId)
+              .delete();
+        }
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
       }
     } catch (e) {
       print("Error updating rescheduled data: $e");

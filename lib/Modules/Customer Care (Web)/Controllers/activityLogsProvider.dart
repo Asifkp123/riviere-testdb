@@ -2365,115 +2365,236 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   // Reschedule order in Firestore
+  /// Resolves the root document ID (stripping any `_timestamp` suffix).
+  String _resolveRootDocId(String logId, Map<String, dynamic> oldDocData) {
+    final dynamic candidate = oldDocData['PHONE_ORDER_ID'] ??
+        oldDocData['TICKET_ID'] ??
+        oldDocData['SHIFT_LOCATION_ID'];
+    if (candidate != null && candidate.toString().trim().isNotEmpty) {
+      return candidate.toString().trim();
+    }
+    if (RegExp(r'_\d{10,}$').hasMatch(logId)) {
+      return logId.substring(0, logId.lastIndexOf('_'));
+    }
+    return logId;
+  }
+
+  /// Marks the old log as Rescheduled on its original date, forks a new log
+  /// with the same ORDER_NUMBER under [EFFECTIVE_DATE]/[CREATED_AT] = [parsedDate],
+  /// and updates the master collection in-place on `rootId`.
+  Future<void> _executeRescheduleWithNewDoc({
+    required String logId,
+    required String callType,
+    required String newDate,
+    required String message,
+    required DateTime parsedDate,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final String agentID = prefs.getString('id') ?? 'Unknown';
+    final String agentName = prefs.getString('user_name') ?? 'Unknown';
+    final String? agentDesignation = prefs.getString('Designation');
+
+    // 1. Read existing doc from CUSTOMER_CARE_LOGS (fallback to CUSTOMER_LOGS)
+    Map<String, dynamic> oldDocData = {};
+    final careSnap =
+        await db.collection('CUSTOMER_CARE_LOGS').doc(logId).get();
+    if (careSnap.exists && careSnap.data() != null) {
+      oldDocData = Map<String, dynamic>.from(careSnap.data()!);
+    } else {
+      final logSnap = await db.collection('CUSTOMER_LOGS').doc(logId).get();
+      if (logSnap.exists && logSnap.data() != null) {
+        oldDocData = Map<String, dynamic>.from(logSnap.data()!);
+      }
+    }
+
+    final String rootId = _resolveRootDocId(logId, oldDocData);
+    final String newLogId =
+        "${rootId}_${DateTime.now().millisecondsSinceEpoch}";
+    final DateTime reschedMidday = DateTime(
+        parsedDate.year, parsedDate.month, parsedDate.day, 12, 0, 0);
+    final Timestamp reschedTs = Timestamp.fromDate(reschedMidday);
+    final String reschedDateIso = DateFormat('yyyy-MM-dd').format(parsedDate);
+
+    // 2. Old doc update: mark Rescheduled without overwriting EFFECTIVE_DATE / CREATED_AT
+    final Map<String, dynamic> oldDocUpdate = {
+      "RESCHEDULED_BY": agentID,
+      "RESCHEDULED_BY_NAME": agentName,
+      "RESCHEDULED_BY_DESIGNATION": agentDesignation,
+      "UPDATED_AT": FieldValue.serverTimestamp(),
+      "CALLED_STATUS": "Rescheduled",
+      "CALL_TYPE_STATUS": "RESCHEDULED",
+      "STATUS": "Rescheduled",
+      "RESCHEDULED_DATE": reschedTs,
+      "RESCHEDULED_DATE_STR": reschedDateIso,
+      "RESCHEDULED_REMARK": message,
+      "ACTIVE_LOG_ID": newLogId,
+    };
+
+    // 3. New doc data: copy old doc (keeping original DATE/TIME/CREATED_AT for "Booked:"),
+    //    set EFFECTIVE_DATE to rescheduled date so it lists on that date.
+    final Map<String, dynamic> newDocData = {
+      ...oldDocData,
+      "ID": newLogId,
+      "DOC_ID": newLogId,
+      "ACTIVE_LOG_ID": newLogId,
+      if (oldDocData['ORDER_NUMBER'] != null)
+        "ORDER_NUMBER": oldDocData['ORDER_NUMBER'],
+      "RESCHEDULED_BY": agentID,
+      "RESCHEDULED_BY_NAME": agentName,
+      "RESCHEDULED_BY_DESIGNATION": agentDesignation,
+      "UPDATED_AT": FieldValue.serverTimestamp(),
+      if (oldDocData['CREATED_AT'] == null)
+        "CREATED_AT": FieldValue.serverTimestamp(),
+      "EFFECTIVE_DATE": reschedTs,
+      "RESCHEDULED_DATE": reschedTs,
+      "RESCHEDULED_DATE_STR": reschedDateIso,
+      "RESCHEDULED_REMARK": message,
+      "CALLED_STATUS": "Pending",
+      "CALL_TYPE_STATUS": "PENDING",
+      "STATUS": "PENDING",
+      "ACKNOWLEDGMENT_STATUS": "PENDING",
+    };
+    newDocData.remove('REJECTION_REMARK');
+
+    // 4. Master doc update (keeps Rescheduled status + new dates in-place on rootId)
+    final Map<String, dynamic> masterUpdate = {
+      ...oldDocUpdate,
+      "DATE": reschedDateIso,
+      "EFFECTIVE_DATE": reschedTs,
+    };
+
+    if (callType == "PHONEORDER") {
+      oldDocUpdate["PHONE_ORDER_STATUS"] = "Rescheduled";
+      oldDocUpdate["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      oldDocUpdate["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
+
+      newDocData["PHONE_ORDER_ID"] = rootId;
+      newDocData["PHONE_ORDER_STATUS"] = "PENDING";
+      newDocData["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      newDocData["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
+      newDocData["DELIVERY_DATE"] = newDate;
+      newDocData["DELIVERY_DATE_MILLIES"] = parsedDate;
+      newDocData["PHONE_ORDER_DELIVERY_DATE"] = parsedDate;
+      newDocData["updatedAt"] = newDate;
+
+      masterUpdate["PHONE_ORDER_STATUS"] = "Rescheduled";
+      masterUpdate["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
+      masterUpdate["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
+      masterUpdate["DELIVERY_DATE"] = newDate;
+      masterUpdate["DELIVERY_DATE_MILLIES"] = parsedDate;
+      masterUpdate["PHONE_ORDER_DELIVERY_DATE"] = parsedDate;
+      masterUpdate["updatedAt"] = newDate;
+    } else if (callType == "SHIFT_LOCATION") {
+      oldDocUpdate["SHIFTED_STATUS"] = "Rescheduled";
+      newDocData["SHIFT_LOCATION_ID"] = rootId;
+      newDocData["SHIFTED_STATUS"] = "PENDING";
+      masterUpdate["SHIFTED_STATUS"] = "Rescheduled";
+    } else if (callType == "PRODUCT RETURN") {
+      oldDocUpdate["RETURN_STATUS"] = "Rescheduled";
+      newDocData["RETURN_STATUS"] = "PENDING";
+      masterUpdate["RETURN_STATUS"] = "Rescheduled";
+    } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+      oldDocUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+      newDocData["CUSTOMER_STATUS"] = "PENDING";
+      masterUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+    } else if (callType == "TICKET" ||
+        callType == "Other" ||
+        callType == "OTHERCALL" ||
+        callType == "Quality") {
+      oldDocUpdate["COMPLAINT_STATUS"] = "Rescheduled";
+      newDocData["TICKET_ID"] = rootId;
+      newDocData["COMPLAINT_STATUS"] = "PENDING";
+      masterUpdate["COMPLAINT_STATUS"] = "Rescheduled";
+    } else if (callType == "SERVICE_REQUEST") {
+      oldDocUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+      newDocData["REQUEST_STATUS"] = "PENDING";
+      newDocData["POSTPONED_TIME"] = reschedTs;
+      masterUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+      masterUpdate["POSTPONED_TIME"] = reschedTs;
+    }
+
+    final List<Future<void>> futures = [
+      // Update old doc as Rescheduled (keeps original date)
+      db
+          .collection('CUSTOMER_LOGS')
+          .doc(logId)
+          .set(oldDocUpdate, SetOptions(merge: true)),
+      db
+          .collection('CUSTOMER_CARE_LOGS')
+          .doc(logId)
+          .set(oldDocUpdate, SetOptions(merge: true)),
+      // Write new doc for the rescheduled date with same ORDER_NUMBER
+      db
+          .collection('CUSTOMER_LOGS')
+          .doc(newLogId)
+          .set(newDocData, SetOptions(merge: true)),
+      db
+          .collection('CUSTOMER_CARE_LOGS')
+          .doc(newLogId)
+          .set(newDocData, SetOptions(merge: true)),
+      // Replace pending task entry with newLogId
+      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId).delete(),
+      db
+          .collection('CUSTOMER_CARE_PENDING_TASKS')
+          .doc(newLogId)
+          .set(newDocData, SetOptions(merge: true)),
+    ];
+
+    if (rootId != logId) {
+      futures
+          .add(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootId).delete());
+    }
+
+    // Update master collection in-place on rootId
+    if (callType == "PHONEORDER") {
+      futures.add(db
+          .collection('PHONE_ORDERS')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+      futures.add(addToCustomerOrders(rootId, 'Rescheduled'));
+    } else if (callType == "SHIFT_LOCATION") {
+      futures.add(db
+          .collection('SHIFT_LOCATION_REQUEST')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+    } else if (callType == "PRODUCT RETURN") {
+      futures.add(db
+          .collection('PRODUCT RETURN')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+    } else if (callType == "SERVICE_REQUEST") {
+      futures.add(db
+          .collection('SERVICE_REQUEST')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+    } else if (callType == "TICKET" ||
+        callType == "Other" ||
+        callType == "OTHERCALL" ||
+        callType == "Quality") {
+      futures.add(db
+          .collection('CUSTOMER_COMPLAINTS')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+      futures.add(db
+          .collection('TICKETS')
+          .doc(rootId)
+          .set(masterUpdate, SetOptions(merge: true)));
+    }
+
+    await Future.wait(futures);
+  }
+
   Future<void> rescheduleOrder(String logId, String newDate, String message,
       BuildContext context, int index, DateTime parsedDate) async {
     try {
-      print(parsedDate);
-      print("parsedDateparsedDate");
-      Map<String, dynamic> map = {};
-      final prefs = await SharedPreferences.getInstance();
-
-      String agentID = prefs.getString('id') ?? 'Unknown';
-      String agentName = prefs.getString('user_name') ?? 'Unknown';
-      String? agentDesignation = prefs.getString('Designation');
-
       String callType = ThreeitemfilteractivityLogsList[index].callType;
-
-      map["RESCHEDULED_BY"] = agentID;
-      map["RESCHEDULED_BY_NAME"] = agentName;
-      map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
-      map["UPDATED_AT"] = FieldValue.serverTimestamp();
-
-      map["CALLED_STATUS"] = "Rescheduled";
-      map["CALL_TYPE_STATUS"] = "RESCHEDULED";
-      map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
-      map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
-      map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);
-      map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
-      map["RESCHEDULED_REMARK"] = message;
-
-      if (callType == "PHONEORDER") {
-        map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
-        map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] = parsedDate;
-        map["PHONE_ORDER_STATUS"] = "Rescheduled";
-        map['DELIVERY_DATE'] = newDate;
-        map['DELIVERY_DATE_MILLIES'] = parsedDate;
-        map['PHONE_ORDER_DELIVERY_DATE'] = parsedDate;
-        map['updatedAt'] = newDate;
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "SHIFT_LOCATION") {
-        map["SHIFTED_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "PRODUCT RETURN") {
-        map["RETURN_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
-        map["CUSTOMER_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "TICKET" ||
-          callType == "Other" ||
-          callType == "OTHERCALL" ||
-          callType == "Quality") {
-        map["COMPLAINT_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "SERVICE_REQUEST") {
-        map["REQUEST_STATUS"] = "RESCHEDULED";
-        map["STATUS"] = "Rescheduled";
-      }
-
-      final List<Future<void>> futures = [
-        db
-            .collection('CUSTOMER_LOGS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-        db
-            .collection('CUSTOMER_CARE_LOGS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-        db
-            .collection('CUSTOMER_CARE_PENDING_TASKS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-      ];
-
-      if (callType == "PHONEORDER") {
-        futures.add(db
-            .collection('PHONE_ORDERS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-        futures.add(addToCustomerOrders(logId, 'Rescheduled'));
-      } else if (callType == "SHIFT_LOCATION") {
-        futures.add(db
-            .collection('SHIFT_LOCATION_REQUEST')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      } else if (callType == "PRODUCT RETURN") {
-        futures.add(db
-            .collection('PRODUCT RETURN')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      } else if (callType == "SERVICE_REQUEST") {
-        futures.add(db.collection('SERVICE_REQUEST').doc(logId).set({
-          'REQUEST_STATUS': 'RESCHEDULED',
-          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-          ...map,
-        }, SetOptions(merge: true)));
-      } else if (callType == "TICKET" ||
-          callType == "Other" ||
-          callType == "OTHERCALL" ||
-          callType == "Quality") {
-        futures.add(db
-            .collection('CUSTOMER_COMPLAINTS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-        futures.add(db
-            .collection('TICKETS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      }
-
-      await Future.wait(futures);
+      await _executeRescheduleWithNewDoc(
+        logId: logId,
+        callType: callType,
+        newDate: newDate,
+        message: message,
+        parsedDate: parsedDate,
+      );
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
@@ -2542,18 +2663,6 @@ class ActivityLogsProvider with ChangeNotifier {
       final pendingTasksProvider =
           Provider.of<PendingTasksProvider>(context, listen: false);
 
-      print(logId);
-      print("logId");
-      Map<String, dynamic> map = {};
-      final prefs = await SharedPreferences.getInstance();
-
-      String agentID = prefs.getString('id') ?? 'Unknown';
-      String agentName = prefs.getString('user_name') ?? 'Unknown';
-      String? agentDesignation = prefs.getString('Designation');
-
-      print(agentDesignation);
-      print("agentDesignation");
-
       String callType = pendingTasksProvider.pendingTaskList[index].callType;
       DateTime parsedDate;
       try {
@@ -2562,96 +2671,13 @@ class ActivityLogsProvider with ChangeNotifier {
         parsedDate = DateTime.now();
       }
 
-      map["RESCHEDULED_BY"] = agentID;
-      map["RESCHEDULED_BY_NAME"] = agentName;
-      map["RESCHEDULED_BY_DESIGNATION"] = agentDesignation;
-      map["UPDATED_AT"] = FieldValue.serverTimestamp();
-
-      map["CALLED_STATUS"] = "Rescheduled";
-      map["CALL_TYPE_STATUS"] = "RESCHEDULED";
-      map["DATE"] = DateFormat('yyyy-MM-dd').format(parsedDate);
-      map["RESCHEDULED_DATE"] = Timestamp.fromDate(parsedDate);
-      map["EFFECTIVE_DATE"] = Timestamp.fromDate(parsedDate);
-      map["RESCHEDULED_DATE_STR"] = DateFormat('yyyy-MM-dd').format(parsedDate);
-      map["RESCHEDULED_REMARK"] = message;
-
-      if (callType == "PHONEORDER") {
-        map["PHONE_ORDER_RESCHEDULED_DATE"] = newDate;
-        map["PHONE_ORDER_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "SHIFT_LOCATION") {
-        map["SHIFTED_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "PRODUCT RETURN") {
-        map["RETURN_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
-        map["CUSTOMER_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "TICKET" ||
-          callType == "Other" ||
-          callType == "OTHERCALL" ||
-          callType == "Quality") {
-        map["COMPLAINT_STATUS"] = "Rescheduled";
-        map["STATUS"] = "Rescheduled";
-      } else if (callType == "SERVICE_REQUEST") {
-        map["REQUEST_STATUS"] = "RESCHEDULED";
-        map["STATUS"] = "Rescheduled";
-      }
-
-      final List<Future<void>> futures = [
-        db
-            .collection('CUSTOMER_LOGS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-        db
-            .collection('CUSTOMER_CARE_LOGS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-        db
-            .collection('CUSTOMER_CARE_PENDING_TASKS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)),
-      ];
-
-      if (callType == "PHONEORDER") {
-        futures.add(db
-            .collection('PHONE_ORDERS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-        futures.add(addToCustomerOrders(logId, 'Rescheduled'));
-      } else if (callType == "SHIFT_LOCATION") {
-        futures.add(db
-            .collection('SHIFT_LOCATION_REQUEST')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      } else if (callType == "PRODUCT RETURN") {
-        futures.add(db
-            .collection('PRODUCT RETURN')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      } else if (callType == "SERVICE_REQUEST") {
-        futures.add(db.collection('SERVICE_REQUEST').doc(logId).set({
-          'REQUEST_STATUS': 'RESCHEDULED',
-          'POSTPONED_TIME': Timestamp.fromDate(parsedDate),
-          'DATE': DateFormat('yyyy-MM-dd').format(parsedDate),
-          ...map,
-        }, SetOptions(merge: true)));
-      } else if (callType == "TICKET" ||
-          callType == "Other" ||
-          callType == "OTHERCALL" ||
-          callType == "Quality") {
-        futures.add(db
-            .collection('CUSTOMER_COMPLAINTS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-        futures.add(db
-            .collection('TICKETS')
-            .doc(logId)
-            .set(map, SetOptions(merge: true)));
-      }
-
-      await Future.wait(futures);
+      await _executeRescheduleWithNewDoc(
+        logId: logId,
+        callType: callType,
+        newDate: newDate,
+        message: message,
+        parsedDate: parsedDate,
+      );
 
       // Update local state
       ThreeitemfilteractivityLogsList[index].deliveryDate = newDate;
