@@ -195,7 +195,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
       // 2. Determine which frequencies are due today (UAE timezone)
       final now = _uaeNow;
-      final todayWeekday = DateFormat('EEEE').format(now).toLowerCase();
+      final todayWeekday = DateFormat('EEEE', 'en_US').format(now).toLowerCase();
       final bool isWeeklyDue =
           weeklyDay != null && todayWeekday == weeklyDay.toLowerCase();
 
@@ -204,7 +204,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         final DateTime baseMonthlyDate =
             DateTime(now.year, now.month, monthlyDay);
         final String baseMonthlyWeekday =
-            DateFormat('EEEE').format(baseMonthlyDate).toLowerCase();
+            DateFormat('EEEE', 'en_US').format(baseMonthlyDate).toLowerCase();
         final DateTime effectiveMonthlyDate = (monthlyHolidayDay != null &&
                 baseMonthlyWeekday == monthlyHolidayDay.toLowerCase())
             ? baseMonthlyDate.add(const Duration(days: 1))
