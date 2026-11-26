@@ -744,7 +744,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: SplashScreenForRiviere(),
-            // home: SplashScreenForRiviere(),
+            home: SplashScreenForRiviere(),
             // home: LoginScreen(), 
             // home: SplashScreenForRiviere(),
             // home: const SplashScreenForRiviere(),
