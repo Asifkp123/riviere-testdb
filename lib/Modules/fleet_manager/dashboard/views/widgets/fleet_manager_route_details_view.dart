@@ -14,6 +14,7 @@ class FleetManagerRouteDetailsView extends StatefulWidget {
   final VoidCallback onBack;
   final bool onlyFailedItems;
   final bool onlyFixedItems;
+  final bool onlyExtraComments;
 
   const FleetManagerRouteDetailsView({
     super.key,
@@ -21,6 +22,7 @@ class FleetManagerRouteDetailsView extends StatefulWidget {
     required this.onBack,
     this.onlyFailedItems = false,
     this.onlyFixedItems = false,
+    this.onlyExtraComments = false,
   });
 
   @override
@@ -690,11 +692,13 @@ class _FleetManagerRouteDetailsViewState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _filterFixedOnly
-                          ? "Driver checklist (Fixed Items)"
-                          : (_filterFailedOnly
-                              ? "Driver checklist (Failed Items)"
-                              : "Driver checklist"),
+                      widget.onlyExtraComments
+                          ? "Extra Comments"
+                          : (_filterFixedOnly
+                              ? "Driver checklist (Fixed Items)"
+                              : (_filterFailedOnly
+                                  ? "Driver checklist (Failed Items)"
+                                  : "Driver checklist")),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -710,7 +714,7 @@ class _FleetManagerRouteDetailsViewState
                         color: Color(0xFF6B7280),
                       ),
                     ),
-                    if (allInspections.isNotEmpty) ...[
+                    if (!widget.onlyExtraComments && allInspections.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       Container(
                         decoration: BoxDecoration(
@@ -771,11 +775,13 @@ class _FleetManagerRouteDetailsViewState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _filterFixedOnly
-                                ? "Driver checklist (Fixed Items)"
-                                : (_filterFailedOnly
-                                    ? "Driver checklist (Failed Items)"
-                                    : "Driver checklist"),
+                            widget.onlyExtraComments
+                                ? "Extra Comments"
+                                : (_filterFixedOnly
+                                    ? "Driver checklist (Fixed Items)"
+                                    : (_filterFailedOnly
+                                        ? "Driver checklist (Failed Items)"
+                                        : "Driver checklist")),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -807,7 +813,8 @@ class _FleetManagerRouteDetailsViewState
               const SizedBox(height: 16),
 
               // Inspection Items List
-              if (inspections.isEmpty)
+              if (!widget.onlyExtraComments) ...[
+                if (inspections.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     vertical: 36,
@@ -1093,18 +1100,36 @@ class _FleetManagerRouteDetailsViewState
                   );
                 },
               ),
+              ],
 
               // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty)
               if (widget.route.hasExtraComments) ...[
-                const SizedBox(height: 24),
-                const Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: Color(0xFFF3F4F6),
-                ),
-                const SizedBox(height: 20),
+                if (!widget.onlyExtraComments) ...[
+                  const SizedBox(height: 24),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Color(0xFFF3F4F6),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 _buildOtherExtraCommentsCard(),
-              ],
+              ] else if (widget.onlyExtraComments)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 36,
+                    horizontal: 16,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    "No extra comments recorded",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

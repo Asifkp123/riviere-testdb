@@ -119,6 +119,7 @@ class _FleetManagerHomeScreenState
         route: _selectedRoute!,
         onlyFailedItems: statusTab == "failed inspections",
         onlyFixedItems: statusTab == "fixed inspections",
+        onlyExtraComments: statusTab == "extra comments",
         onBack: () {
           setState(() {
             _selectedRoute = null;
