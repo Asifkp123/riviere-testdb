@@ -248,11 +248,7 @@ class ActivityLogTaskCard extends StatelessWidget {
       }
 
       if (dt != null) {
-        if (dt.hour != 0 || dt.minute != 0) {
-          return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
-        } else {
-          return DateFormat('dd MMMM yyyy').format(dt);
-        }
+        return DateFormat('dd MMMM yyyy').format(dt);
       }
     } catch (_) {}
 
@@ -1216,11 +1212,7 @@ class ActivityLogTaskCard extends StatelessWidget {
                     _buildInfoField(
                       Icons.assignment_ind_outlined,
                       "Assigned To",
-                      task.assignedRoute.isNotEmpty && task.assignedRoute != ''
-                          ? task.assignedRoute
-                          : task.assignedStaffName.isNotEmpty
-                              ? task.assignedStaffName.join(', ')
-                              : task.assignedTo,
+                      task.assignedToDisplay,
                       iconColor: Colors.blue[700],
                     ),
                   if ((task.callType.toLowerCase() == 'phone orders' ||
@@ -1249,7 +1241,7 @@ class ActivityLogTaskCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // 1. Booked Date Section
-            Row(
+            Row(  
               mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(

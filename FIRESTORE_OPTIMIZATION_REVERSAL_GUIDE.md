@@ -100,6 +100,22 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 * **How to Revert**:
   - Revert `fetchCompletedAssignedTasks` queries back to the original `Future.wait` block.
 
+#### I. `searchPhoneOrCustomerIdForDetails` - Sales Executive Combined Route & Added-By Search
+* **File Line**: [Lines ~3051-3150](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L3051)
+* **What was changed**:
+  - Updated `searchPhoneOrCustomerIdForDetails` to accept optional `{String? addedById}` parameter.
+  - In `CreatePhoneOrderScreen`, passed `addedById: addedById` to the search function.
+  - When `fromWhere == 'SALES_EXECUTIVE'`, queries BOTH:
+    1. Assigned routes via `.where("ROUTE_NUMBER", whereIn: executiveRoutes)`.
+    2. Customers onboarded by this executive via `.where('ADDED_BY_ID', isEqualTo: effectiveAddedById)` (without restricting `ADDED_ADMIN_TYPE` which can vary between 'Sales Executive' and 'Salesman').
+  - Merges and deduplicates matching documents by document ID.
+  - Supports fallback by `CUSTOMER_CODE` (exact and uppercase) and `CUSTOMER_ID` in addition to `CUSTOMER_PHONE`.
+* **Impact**: Sales Executives can find customers belonging to their assigned routes AND customers they personally onboarded (even if the customer or executive was transferred to another route).
+* **How to Revert**:
+  - In `salesManProvider.dart`, in the `else` block of `searchPhoneOrCustomerIdForDetails`, revert back to the single `whereIn: routes` query block.
+  - Remove `{String? addedById}` optional parameter.
+  - In `createPhoneOrderScreen.dart`, remove `addedById: addedById` argument.
+
 ---
 
 
@@ -2863,35 +2879,20 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Restore `'ADDED_DATE'` in `_searchAllCustomersWithAlgolia`, `searchAllCustomersForExcel`, `_buildCustomersBaseQuery`, and remove the `'JOINED_DATE'` entry from `_buildCustomersFilterSignature`.
 
 ---
+### 43. Sales Manager - Reassigned Task Lifecycle on Route Reassignment
 
-### 13. All Customers Report In-Hand Products Matching `ProductStatus_widget` (`admin_controllers.dart`, `adminModels.dart`, `allCustomersScreen.dart`)
 * **Files**:
-  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
-  - `lib/Modules/Admin(web)/models/adminModels.dart`
-  - `lib/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart`
+  - [`lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart)
+* **Function**: `assignRouteToTask` (~Line 2125)
 * **What was changed**:
-  - In `AdminProvider.fetchCustomersReportViaSearchAtPage`: Replaced `_processFetchedDataForCustomers(results)` with `_enrichCustomersInHandProductsFromAgreements(results)` (which batch-fetches `CUSTOMERS` and `SERVICE_AGREEMENTS` in chunks of 10 across concurrent waves of 10 chunks, enriches missing `foc`/`mFoc`, and computes `inHandProducts` via `_computeInHandFromCustomerAndAgreements` using the exact same `DSR_CLEARED` + `APPROVED_FOC_BOTTLES`/`APPROVED_MARKETING_FOC_BOTTLES` + `SERVICE_AGREEMENTS` net logic as `CustomerDetailsProvider.fetchInHandProducts`).
-  - In `AdminProvider.downloadAllCustomersReportBigQueryAsExcel`: Switched from the static BigQuery Excel endpoint to paginated `searchAllCustomers` + `_enrichCustomersInHandProductsFromAgreements` + `syncfusion_flutter_xlsio` workbook export so the Excel file exports the exact same 23 columns and `Customer Inhand Products` calculation as `AllCustomersScreen`.
-  - In `CustomerReportModel`: Made `inHandProducts` mutable, updated `CustomerReportModel.formatProductsAndCoupons` to format `Five Gallon (totalCount)` and product `name (totalCount)` from `report.inHandProducts` when present, and added shared `getCustomerStatusDisplay` / `getCustomerTypeDisplay` helpers used by both `allCustomersScreen.dart` and the Excel export.
+  - When reassigning a task (`isReassign == true`), in addition to creating the new active log (`newLogId`) and updating the parent ticket, explicitly updated the previous document in `CUSTOMER_CARE_LOGS` and `CUSTOMER_LOGS` (`taskId`, `rootTaskId`, and `origActiveLogId`) with `'CALL_TYPE_STATUS': 'REASSIGNED'`, `'STATUS': 'REASSIGNED'`, and `'ASSIGNED_STAFF_ID': []`.
+* **Impact**:
+  - Prevents stale rejected documents from remaining in `REASSIGN` status with the Sales Manager's ID. When the Sales Manager assigns a rejected task, it completely leaves the "Reassigned" tab and does not re-appear on tab refresh.
 * **How to Revert**:
-  - In `admin_controllers.dart`, revert `fetchCustomersReportViaSearchAtPage` back to `await _processFetchedDataForCustomers(results);`, revert `downloadAllCustomersReportBigQueryAsExcel` back to the `$backendUrl/api/admin/all-customers-report-bigquery/excel` HTTP call, and remove `_normalizeAllCustomersReportFilters`, `_enrichCustomersInHandProductsFromAgreements`, `_computeInHandFromCustomerAndAgreements`, and `_parseDoubleSafe`.
-  - In `adminModels.dart` and `allCustomersScreen.dart`, restore `final Map<String, dynamic>? inHandProducts;`, remove the `if (report.inHandProducts != null)` block in `formatProductsAndCoupons`, and restore the inline `getCustomerStatusDisplay` / `getCustomerTypeDisplay` implementations in `allCustomersScreen.dart`.
+  - Remove `oldLogUpdate` and the corresponding `set` calls on `taskId`, `rootTaskId`, and `origActiveLogId` in `assignRouteToTask`.
 
 ---
 
-### 14. Products Report Issued / Loaded Product Deduction for Route Handover and Sales Executive (`store_manager_web_controller.dart`)
-* **Files**:
-  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
-* **What was changed**:
-  - In `StoreManagerWebProvider._fetchAndProcessProductsReportData`: Added deduction logic for loaded stock transfers (`STOCK_TRANSFER`) when calculating issued products (`issued_<product>`).
-  - If a fetched document `docA` has `TRANSFER_STATUS == 'Approved'`:
-    - **Route case**: If `docA.ROUTE_ID` is a non-empty array, for each product in `docA.OTHER_PRODUCTS` with quantity > 0, find matching `docB` where `docB.TRANSFER_STATUS == 'Approved'` and `docA.ROUTE_ID.contains(docB.TRANSFER_TO_ROUTE_ID)`, and deduct `prodA.quantity` from `docB`'s matching product quantity in `OTHER_PRODUCTS`.
-    - **Executive case**: If `docA.ADDED_BY_TYPE == 'Sales Executive'`, for each product in `docA.OTHER_PRODUCTS` with quantity > 0, find matching `docB` where `docB.TRANSFER_STATUS == 'Approved'` and `docB.TRANSFER_TO_EXECUTIVE_ID == docA.ADDED_BY`, and deduct `prodA.quantity` from `docB`'s matching product quantity in `OTHER_PRODUCTS`.
-  - The deducted quantities are accumulated into `routeDataMap` and `executiveDataMap`, updating both route/executive rows and the table's `Total` row.
-* **How to Revert**:
-  - In `_fetchAndProcessProductsReportData`, revert lines 3867–4010 back to directly iterating `loadedSnapshot.docs` without building `loadedDocsList` and deduction passes.
-
----
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

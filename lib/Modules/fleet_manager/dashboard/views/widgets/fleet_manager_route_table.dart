@@ -17,6 +17,7 @@ class RouteInspectionItem {
   final List<String> photos;
   final bool isFixed;
   final String? fixedRemark;
+  final String inspectionFrequency;
 
   const RouteInspectionItem({
     required this.number,
@@ -30,6 +31,7 @@ class RouteInspectionItem {
     this.photos = const [],
     this.isFixed = false,
     this.fixedRemark,
+    this.inspectionFrequency = '',
   });
 
   RouteInspectionItem copyWith({
@@ -44,6 +46,7 @@ class RouteInspectionItem {
     List<String>? photos,
     bool? isFixed,
     String? fixedRemark,
+    String? inspectionFrequency,
   }) {
     return RouteInspectionItem(
       number: number ?? this.number,
@@ -57,6 +60,7 @@ class RouteInspectionItem {
       photos: photos ?? this.photos,
       isFixed: isFixed ?? this.isFixed,
       fixedRemark: fixedRemark ?? this.fixedRemark,
+      inspectionFrequency: inspectionFrequency ?? this.inspectionFrequency,
     );
   }
 

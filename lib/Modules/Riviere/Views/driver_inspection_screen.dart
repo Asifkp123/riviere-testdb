@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +15,6 @@ import '../../Driver/Provider/authProviderForDriver.dart';
 import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
-import '../../fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
 import '../Models/driver_inspection_model.dart';
 import 'widgets/checklist_item_card_widget.dart';
 import 'widgets/image_preview_dialog.dart';
@@ -78,8 +78,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final Map<String, String> _uploadErrors = {};
 
   final ImagePicker _imagePicker = ImagePicker();
-  final FleetManagerChecklistService _checklistService =
-      FleetManagerChecklistService();
 
   List<FleetChecklistModel> _checklistItems = [];
   bool _isLoadingChecklist = true;
@@ -111,7 +109,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   void initState() {
     super.initState();
     _initPrefilledData();
-    _fetchChecklistItems();
+    _loadScheduledChecklistItems();
   }
 
   @override
@@ -150,16 +148,94 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     if (mounted) setState(() {});
   }
-   //list the checklist items from the database
-  Future<void> _fetchChecklistItems() async {
+  /// Fetches `INSPECTION_SCHEDULE` from Firebase Realtime Database, then loads
+  /// `FLEET_CHECKLIST_ITEMS` from Firestore and filters them by `INSPECTION_FREQUENCY`
+  /// for the current UAE date.
+  Future<void> _loadScheduledChecklistItems() async {
     setState(() {
       _isLoadingChecklist = true;
       _checklistError = null;
     });
 
     try {
-      final items = await _checklistService.fetchChecklist();
+      String? weeklyDay;
+      int? monthlyDay;
+      String? monthlyHolidayDay;
+
+      // 1. Fetch schedule configuration from Firebase Realtime Database
+      final rtdb = FirebaseDatabase.instance.ref();
+      final DataSnapshot snap = await rtdb
+          .child('0')
+          .child('INSPECTION_SCHEDULE')
+          .get()
+          .timeout(const Duration(seconds: 5));
+      if (snap.exists && snap.value is Map) {
+        final config = Map<dynamic, dynamic>.from(snap.value as Map);
+        final weekly = config['WEEKLY'];
+        if (weekly is Map && weekly['DAY'] != null) {
+          final rawDay = weekly['DAY'].toString().trim();
+          if (rawDay.isNotEmpty) weeklyDay = rawDay;
+        }
+        final monthly =
+            config['MONTHLY'] ?? (weekly is Map ? weekly['MONTHLY'] : null);
+        if (monthly is Map) {
+          final rawMonthlyDay =
+              int.tryParse((monthly['DAY'] ?? '').toString());
+          if (rawMonthlyDay != null &&
+              rawMonthlyDay >= 1 &&
+              rawMonthlyDay <= 31) {
+            monthlyDay = rawMonthlyDay;
+          }
+          if (monthly['HOLIDAY_DAY'] != null) {
+            final rawHoliday = monthly['HOLIDAY_DAY'].toString().trim();
+            if (rawHoliday.isNotEmpty) monthlyHolidayDay = rawHoliday;
+          }
+        }
+      }
+
+      // 2. Determine which frequencies are due today (UAE timezone)
+      final now = _uaeNow;
+      final todayWeekday = DateFormat('EEEE', 'en_US').format(now).toLowerCase();
+      final bool isWeeklyDue =
+          weeklyDay != null && todayWeekday == weeklyDay.toLowerCase();
+
+      bool isMonthlyDue = false;
+      if (monthlyDay != null) {
+        final DateTime baseMonthlyDate =
+            DateTime(now.year, now.month, monthlyDay);
+        final String baseMonthlyWeekday =
+            DateFormat('EEEE', 'en_US').format(baseMonthlyDate).toLowerCase();
+        final DateTime effectiveMonthlyDate = (monthlyHolidayDay != null &&
+                baseMonthlyWeekday == monthlyHolidayDay.toLowerCase())
+            ? baseMonthlyDate.add(const Duration(days: 1))
+            : baseMonthlyDate;
+
+        isMonthlyDue = now.year == effectiveMonthlyDate.year &&
+            now.month == effectiveMonthlyDate.month &&
+            now.day == effectiveMonthlyDate.day;
+      }
+
+      // 3. Fetch checklist items from Firestore and filter by INSPECTION_FREQUENCY
+      final snapshot = await FirebaseFirestore.instance
+          .collection('FLEET_CHECKLIST_ITEMS')
+          .get();
+
+      final items = snapshot.docs
+          .map((doc) => FleetChecklistModel.fromMap(doc.data(), doc.id))
+          .where((item) {
+        switch (item.inspectionFrequency.toLowerCase()) {
+          case 'weekly':
+            return isWeeklyDue;
+          case 'monthly':
+            return isMonthlyDue;
+          case 'daily':
+          default:
+            return true;
+        }
+      }).toList();
+
       items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
       if (mounted) {
         setState(() {
           _checklistItems = items;
@@ -167,7 +243,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Error fetching FLEET_CHECKLIST_ITEMS items: $e");
+      debugPrint("Error loading scheduled FLEET_CHECKLIST_ITEMS: $e");
       if (mounted) {
         setState(() {
           _checklistError = e.toString();
@@ -537,6 +613,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
             photo: photoUrl,
             submittedTime: nowTimestamp,
             driverNote: note,
+            inspectionFrequency: item.inspectionFrequency,
           ),
         );
       }
@@ -1011,7 +1088,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: _fetchChecklistItems,
+                onPressed: _loadScheduledChecklistItems,
                 icon: const Icon(Icons.refresh, color: whiteFFFF, size: 18),
                 label: Text(
                   'Retry',
@@ -1140,6 +1217,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 26,
@@ -1157,12 +1235,28 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                'other',
-                style: GoogleFonts.poppins(
-                  fontSize: font14,
-                  fontWeight: wt600,
-                  color: black1111,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Additional Comments',
+                      style: GoogleFonts.poppins(
+                        fontSize: font14,
+                        fontWeight: wt600,
+                        color: black1111,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Add any observations or information not covered in the checklist.',
+                      style: GoogleFonts.poppins(
+                        fontSize: font11,
+                        fontWeight: wt400,
+                        color: grey8080,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

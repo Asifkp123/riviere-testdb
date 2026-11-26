@@ -5464,9 +5464,16 @@ Widget _buildCategory(
                               border: Border.all(color: Colors.black26),
                               borderRadius: BorderRadius.circular(15)),
                           child: Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}",
+                              item.productImage,
                               width: 30,
-                              height: 30)),
+                              height: 30,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 20,
+                                  color: Colors.grey,
+                                );
+                              })),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -5587,9 +5594,16 @@ Widget _buildCategoryForCoupon(
                               border: Border.all(color: Colors.black26),
                               borderRadius: BorderRadius.circular(15)),
                           child: Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
+                              item.couponImage,
                               width: 30,
-                              height: 30)),
+                              height: 30,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.confirmation_number_outlined,
+                                  size: 20,
+                                  color: Colors.grey,
+                                );
+                              })),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(

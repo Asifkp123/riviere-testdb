@@ -741,10 +741,24 @@ class CustomerCareTaskClass {
       acknowledgedById: json['ACKNOWLEDGED_BY_ID']?.toString() ?? '-',
       acknowledgedAt: json['ACKNOWLEDGED_AT'],
       acknowledgmentStatus: json['ACKNOWLEDGMENT_STATUS']?.toString() ?? '-',
-      rejectionRemark: json['REJECTION_REMARK']?.toString() ??
-          json['REJECTED_REASON']?.toString() ??
-          json['REMARKS']?.toString() ??
-          '-',
+      rejectionRemark: () {
+        for (var key in [
+          'REJECTION_REMARK',
+          'REJECTED_REASON',
+          'REJECTION_REASON',
+          'REASON',
+          'CANCELLED_REASON',
+          'CANCELLATION_REASON',
+          'CANCEL_REMARK',
+          'REMARKS',
+        ]) {
+          final val = json[key]?.toString().trim();
+          if (val != null && val.isNotEmpty && val != '-' && val != 'null') {
+            return val;
+          }
+        }
+        return '-';
+      }(),
       calledStatus: json['CALLED_STATUS']?.toString(),
       attentingBy: json['ATTENDED_BY']?.toString() ?? json['ATTENTING_BY']?.toString(),
     );
@@ -876,6 +890,7 @@ class CustomerCareTaskClass {
       'AGREEMENTS_ID': agreementsIdArray,
       'AGREEMENT_ID': lostAgreementId,
       'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveStaffName,
+      'REJECTION_REMARK': rejectionRemark,
 
     };
   }

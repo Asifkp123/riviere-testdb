@@ -2728,11 +2728,7 @@ print(" task.selectedChannel");
       }
 
       if (dt != null) {
-        if (dt.hour != 0 || dt.minute != 0) {
-          return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
-        } else {
-          return DateFormat('dd MMMM yyyy').format(dt);
-        }
+        return DateFormat('dd MMMM yyyy').format(dt);
       }
     } catch (_) {}
 
