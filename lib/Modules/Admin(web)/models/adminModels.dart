@@ -1232,9 +1232,10 @@ class CustomerReportModel {
   final int depositCount;
   final int facilityCount;
   final int hotAndCoolDispenserCount;
-  final Map<String, dynamic>? products;
+  Map<String, dynamic>? products;
   final Map<String, dynamic>? oldProducts;
-  final Map<String, dynamic>? couponData;
+  Map<String, dynamic>? couponData;
+  Map<String, dynamic>? fiveGallonBottle;
   final Map<String, dynamic>? inHandProducts;
   final List<String> customerPhoneNumbers;
    String foc;
@@ -1323,7 +1324,8 @@ class CustomerReportModel {
       this.creditLimit = "",
       this.paymentMode = "",
       this.paymentTerm = "",
-      this.existingCustomer = ""});
+      this.existingCustomer = "",
+      this.fiveGallonBottle});
 
    CustomerReportModel copyWith({
     String? customerName,
@@ -1374,6 +1376,7 @@ class CustomerReportModel {
     String? paymentMode,
     String? paymentTerm,
     String? existingCustomer,
+    Map<String, dynamic>? fiveGallonBottle,
   }) {
     return CustomerReportModel(
       enquiryId,
@@ -1445,6 +1448,7 @@ class CustomerReportModel {
       paymentMode: paymentMode ?? this.paymentMode,
       paymentTerm: paymentTerm ?? this.paymentTerm,
       existingCustomer: existingCustomer ?? this.existingCustomer,
+      fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
     );
   }
 
@@ -1514,24 +1518,16 @@ class CustomerReportModel {
         _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
         _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"] ?? map["dsrBottles"])),
         _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
-        map["PRODUCTS"] != null && map["PRODUCTS"] is Map
-            ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
-            : (map["products"] != null && map["products"] is Map ? Map<String, dynamic>.from(map["products"] as Map) : null),
-        map["PRE_PRODUCTS"] != null && map["PRE_PRODUCTS"] is Map
-            ? Map<String, dynamic>.from(map["PRE_PRODUCTS"] as Map)
-            : null,
-        map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map
-            ? Map<String, dynamic>.from(map["COUPON_DATA"] as Map)
-            : null,
-        map["inHandProducts"] != null && map["inHandProducts"] is Map
-            ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
-            : null,
+        parseDynamicMap(map["PRODUCTS"] ?? map["products"]),
+        parseDynamicMap(map["PRE_PRODUCTS"]),
+        parseDynamicMap(map["COUPON_DATA"]),
+        parseDynamicMap(map["inHandProducts"]),
         _parseStringList(map["CUSTOMER_PHONE_NUMBERS"] ?? map["customerPhoneNumbers"]),
         _parseFirstNonEmptyString([map["PET_BOTTLE_CUSTOMER"], map["petBottleCustomer"]]),
         _parseFirstNonEmptyString([map["ONE_TIME_CUSTOMER"], map["oneTimeCustomer"]]),
         _parseFirstNonEmptyString([map["CREDIT_CUSTOMER"], map["creditCustomer"]]),
-        _parseFirstNonEmptyString([map["APPROVED_FOC_BOTTLES"], map["EXTRA_APPROVED_FOC_COUNT"], map["foc"], map["FOC"]]),
-        _parseFirstNonEmptyString([map["APPROVED_MARKETING_FOC_BOTTLES"], map["NUMBER_OF_MARKETING_FOC_BOTTLES"], map["mFoc"], map["MFOC"]]),
+        parseFocCountFromMap(map),
+        parseMFocCountFromMap(map),
         inactiveDate: _parseFirstValidDate([
           map["INACTIVE_DATE"],
           map["inactiveDate"],
@@ -1592,6 +1588,8 @@ class CustomerReportModel {
           }
           return str;
         })(),
+        fiveGallonBottle: parseDynamicMap(
+            map["FIVE_GALLON_BOTTLE"] ?? map["fiveGallonBottle"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1654,6 +1652,299 @@ class CustomerReportModel {
           '',
           buildingLocation: '');
     }
+  }
+
+  static Map<String, dynamic>? parseDynamicMap(dynamic val) {
+    if (val == null) return null;
+    if (val is Map) {
+      return Map<String, dynamic>.from(val);
+    }
+    if (val is String && val.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(val);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  static String formatProductsAndCoupons(CustomerReportModel report) {
+    final List<String> productLines = [];
+    final Map<String, int> productCounts = {};
+
+    int parseIntSafe(dynamic val) {
+      if (val == null) return 0;
+      if (val is int) return val;
+      if (val is double) return val.toInt();
+      if (val is num) return val.toInt();
+      return int.tryParse(val.toString()) ?? 0;
+    }
+
+    // Five Gallon (Deposit / Facility / Total) matching serviceAgreementReportScreen method
+    Map<dynamic, dynamic>? fgMap = report.fiveGallonBottle;
+    int deposit = 0;
+    int facility = 0;
+    int totalCount = 0;
+
+    if (fgMap != null && fgMap.isNotEmpty) {
+      deposit = parseIntSafe(fgMap['DEPOSIT'] ?? fgMap['deposit']);
+      facility = parseIntSafe(fgMap['FACILITY'] ?? fgMap['facility']);
+      final rawTotal = fgMap['TOTAL_COUNT'] ?? fgMap['totalCount'];
+      totalCount = rawTotal != null ? parseIntSafe(rawTotal) : (deposit + facility);
+    } else {
+      deposit = report.depositCount;
+      facility = report.facilityCount;
+      totalCount = deposit + facility;
+      if (deposit == 0 && facility == 0 && report.dsrBottles > 0) {
+        totalCount = report.dsrBottles;
+      }
+    }
+
+    if (deposit > 0) {
+      productLines.add("Five Gallon - Deposit ($deposit)");
+    }
+    if (facility > 0) {
+      productLines.add("Five Gallon - Facility ($facility)");
+    }
+    if (totalCount > 0 && deposit == 0 && facility == 0) {
+      productLines.add("Five Gallon ($totalCount)");
+    }
+
+    void extractMapItem(dynamic value, {bool isCoupon = false}) {
+      if (value == null) return;
+      if (isCoupon) return; // Do not display coupons
+
+      Map<dynamic, dynamic>? mapVal;
+      if (value is Map) {
+        mapVal = value;
+      } else if (value is String && value.trim().isNotEmpty) {
+        try {
+          final decoded = jsonDecode(value);
+          if (decoded is Map) mapVal = decoded;
+        } catch (_) {}
+      }
+      if (mapVal == null) return;
+
+      final String cat = (mapVal['CATEGORY'] ??
+              mapVal['category'] ??
+              mapVal['PRODUCT_CATEGORY'] ??
+              mapVal['PRODUCT_CATEGORY_NAME'] ??
+              mapVal['productCategory'] ??
+              mapVal['productCategoryName'] ??
+              '')
+          .toString()
+          .trim();
+      final String catLower = cat.toLowerCase();
+
+      final String name = (mapVal['NAME'] ??
+              mapVal['name'] ??
+              mapVal['PRODUCT_NAME'] ??
+              mapVal['productName'] ??
+              mapVal['COUPON_NAME'] ??
+              mapVal['DESCRIPTION'] ??
+              '')
+          .toString()
+          .trim();
+
+      if (name.isEmpty) return;
+
+      final String nameLower = name.toLowerCase();
+
+      // Skip coupons
+      final bool isItemCoupon = mapVal['IS_COUPON'] == true ||
+          mapVal['isCoupon'] == true ||
+          mapVal['COUPON_ID'] != null ||
+          mapVal['COUPON_NAME'] != null ||
+          catLower == 'coupon' ||
+          catLower == 'coupons' ||
+          catLower.contains('coupon') ||
+          nameLower.contains('coupon');
+      if (isItemCoupon) return;
+
+      // Skip products from PRODUCT map whose CATEGORY is 'Pet Bottle'
+      if (catLower == 'pet bottle' ||
+          catLower == 'pet bottles' ||
+          catLower.contains('pet bottle')) {
+        return;
+      }
+
+      final dynamic rawQty = (mapVal['QUANTITY'] ??
+          mapVal['quantity'] ??
+          mapVal['QTY'] ??
+          mapVal['qty'] ??
+          0);
+
+      int qty = 0;
+      if (rawQty is num) {
+        qty = rawQty.toInt();
+      } else if (rawQty is String) {
+        qty = int.tryParse(rawQty) ?? (double.tryParse(rawQty)?.toInt() ?? 0);
+      }
+
+      if (qty > 0) {
+        productCounts[name] = (productCounts[name] ?? 0) + qty;
+      }
+    }
+
+    if (report.products != null && report.products!.isNotEmpty) {
+      report.products!.forEach((key, value) {
+        extractMapItem(value, isCoupon: false);
+      });
+    }
+
+    // Coupons are not displayed; report.couponData is intentionally ignored
+
+    if (productCounts.isNotEmpty) {
+      productLines.addAll(productCounts.entries.map((e) => '${e.key} (${e.value})'));
+    }
+
+    if (productLines.isEmpty) return '-';
+    return productLines.join(', ');
+  }
+
+  static int _extractFirstPositiveInt(List<dynamic> values) {
+    for (final v in values) {
+      if (v == null) continue;
+      if (v is int && v > 0) return v;
+      if (v is double && v > 0) return v.toInt();
+      if (v is num && v > 0) return v.toInt();
+      final str = v.toString().trim();
+      if (str.isNotEmpty && str != 'null') {
+        final parsed = int.tryParse(str) ?? (double.tryParse(str)?.toInt() ?? 0);
+        if (parsed > 0) return parsed;
+      }
+    }
+    return 0;
+  }
+
+  static String parseMFocCountFromMap(dynamic rawMap) {
+    if (rawMap == null || rawMap is! Map) return "0";
+    final Map<String, dynamic> map = Map<String, dynamic>.from(rawMap);
+
+    final int approved = _extractFirstPositiveInt([
+      map["APPROVED_MARKETING_FOC_BOTTLES"],
+      map["approved_marketing_foc_bottles"],
+      map["approvedMarketingFocBottles"],
+      map["NUMBER_OF_MARKETING_FOC_BOTTLES"],
+      map["number_of_marketing_foc_bottles"],
+      map["numberOfMarketingFocBottles"],
+      map["M_FOC_BOTTLES"],
+      map["m_foc_bottles"],
+      map["MARKETING_FOC_BOTTLES"],
+      map["marketing_foc_bottles"],
+      map["marketingFocBottles"],
+      map["MARKETING_FOC"],
+      map["marketing_foc"],
+      map["marketingFoc"],
+      map["MFOC_BOTTLES"],
+      map["mfoc_bottles"],
+      map["MFOC_COUNT"],
+      map["MFOC"],
+      map["mFoc"],
+      map["mfoc"],
+      map["m_foc"],
+    ]);
+
+    final int extra = _extractFirstPositiveInt([
+      map["EXTRA_MFOC_REQUESTED"],
+      map["extra_mfoc_requested"],
+      map["extraMfocRequested"],
+      map["EXTRA_APPROVED_MFOC_COUNT"],
+      map["extra_approved_mfoc_count"],
+      map["extraApprovedMfocCount"],
+    ]);
+
+    int nested = 0;
+    final fg = map["FIVE_GALLON_BOTTLE"] ?? map["fiveGallonBottle"];
+    if (fg is Map) {
+      nested = _extractFirstPositiveInt([
+        fg["APPROVED_MARKETING_FOC_BOTTLES"],
+        fg["approved_marketing_foc_bottles"],
+        fg["approvedMarketingFocBottles"],
+        fg["NUMBER_OF_MARKETING_FOC_BOTTLES"],
+        fg["number_of_marketing_foc_bottles"],
+        fg["EXTRA_MFOC_REQUESTED"],
+        fg["extra_mfoc_requested"],
+        fg["EXTRA_APPROVED_MFOC_COUNT"],
+        fg["extra_approved_mfoc_count"],
+        fg["M_FOC_BOTTLES"],
+        fg["m_foc_bottles"],
+        fg["MARKETING_FOC_BOTTLES"],
+        fg["marketing_foc_bottles"],
+        fg["MARKETING_FOC"],
+        fg["marketing_foc"],
+        fg["MFOC_BOTTLES"],
+        fg["MFOC"],
+        fg["M_FOC"],
+        fg["mFoc"],
+        fg["mfoc"],
+        fg["m_foc"],
+      ]);
+    }
+
+    if (approved > 0 && extra > 0 && approved != extra) {
+      return (approved + extra).toString();
+    }
+    if (approved > 0) return approved.toString();
+    if (extra > 0) return extra.toString();
+    if (nested > 0) return nested.toString();
+    return "0";
+  }
+
+  static String parseFocCountFromMap(dynamic rawMap) {
+    if (rawMap == null || rawMap is! Map) return "0";
+    final Map<String, dynamic> map = Map<String, dynamic>.from(rawMap);
+
+    final int approved = _extractFirstPositiveInt([
+      map["APPROVED_FOC_BOTTLES"],
+      map["approved_foc_bottles"],
+      map["approvedFocBottles"],
+      map["NUMBER_OF_FOC_BOTTLES"],
+      map["number_of_foc_bottles"],
+      map["numberOfFocBottles"],
+      map["FOC_BOTTLES"],
+      map["foc_bottles"],
+      map["focBottles"],
+      map["FOC"],
+      map["foc"],
+    ]);
+
+    final int extra = _extractFirstPositiveInt([
+      map["EXTRA_APPROVED_FOC_COUNT"],
+      map["extra_approved_foc_count"],
+      map["extraApprovedFocCount"],
+      map["EXTRA_FOC_REQUESTED"],
+      map["extra_foc_requested"],
+      map["extraFocRequested"],
+    ]);
+
+    int nested = 0;
+    final fg = map["FIVE_GALLON_BOTTLE"] ?? map["fiveGallonBottle"];
+    if (fg is Map) {
+      nested = _extractFirstPositiveInt([
+        fg["APPROVED_FOC_BOTTLES"],
+        fg["approved_foc_bottles"],
+        fg["approvedFocBottles"],
+        fg["EXTRA_APPROVED_FOC_COUNT"],
+        fg["extra_approved_foc_count"],
+        fg["EXTRA_FOC_REQUESTED"],
+        fg["extra_foc_requested"],
+        fg["FOC_BOTTLES"],
+        fg["foc_bottles"],
+        fg["FOC"],
+        fg["foc"],
+      ]);
+    }
+
+    if (approved > 0 && extra > 0 && approved != extra) {
+      return (approved + extra).toString();
+    }
+    if (approved > 0) return approved.toString();
+    if (extra > 0) return extra.toString();
+    if (nested > 0) return nested.toString();
+    return "0";
   }
 
   static String _parseFirstNonEmptyString(List<dynamic> values) {

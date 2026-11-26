@@ -259,6 +259,26 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                     ? constraints.maxWidth / 3 - 20
                                     : constraints.maxWidth,
                                 child: infoTile(
+                                  context: context,
+                                  title: "Customer Code",
+                                  value: isChangeTab
+                                      ? (data?.customerCode != null &&
+                                              data!.customerCode.trim().isNotEmpty
+                                          ? data!.customerCode.trim()
+                                          : "-")
+                                      : (exData?.customerCode != null &&
+                                              exData!.customerCode.trim().isNotEmpty
+                                          ? exData!.customerCode.trim()
+                                          : "-"),
+                                  showCopy: true,
+                                  copyMessage: "Customer Code copied",
+                                ),
+                              ),
+                              SizedBox(
+                                width: isWide
+                                    ? constraints.maxWidth / 3 - 20
+                                    : constraints.maxWidth,
+                                child: infoTile(
                                   title: "Customer Category",
                                   value: isChangeTab
                                       ? (data?.classification != null &&
@@ -284,7 +304,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                               ),
                               if (isChangeTab &&
                                   data?.customerStatus != null &&
-                                  data!.customerStatus != "ACTIVE")
+                                  data!.customerStatus.trim().toUpperCase() != "ACTIVE")
                                 SizedBox(
                                   width: isWide
                                       ? constraints.maxWidth / 3 - 20
@@ -292,24 +312,17 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                   child: infoTile(
                                     title: "In-Active Date",
                                     value: isChangeTab
-                                        ? outputDateTimeFormat.format(
-                                            data!.inActiveDate ??
-                                                DateTime.now())
+                                        ? (data?.inActiveDate != null
+                                            ? outputDateFormat.format(data!.inActiveDate!)
+                                            : "-")
                                         : "-",
                                   ),
                                 ),
-                              ...(isChangeTab
-                                          ? data!.customerPhoneNumbers
-                                          : exData!.customerPhoneNumbers)
-                                      .isNotEmpty
-                                  ? (isChangeTab
-                                          ? data!.customerPhoneNumbers
-                                          : exData!.customerPhoneNumbers)
+                              ..._getCustomerPhones(isChangeTab).isNotEmpty
+                                  ? _getCustomerPhones(isChangeTab)
                                       .asMap()
                                       .entries
                                       .map((entry) {
-                                      print(
-                                          "Phone number index: ${entry.key}, value: ${entry.value}");
                                       final index = entry.key;
                                       final label = index == 0
                                           ? "Phone Number 1"
@@ -323,8 +336,11 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                             ? constraints.maxWidth / 3 - 20
                                             : constraints.maxWidth,
                                         child: infoTile(
+                                          context: context,
                                           title: label,
                                           value: entry.value,
+                                          showCopy: true,
+                                          copyMessage: "$label copied",
                                         ),
                                       );
                                     }).toList()
@@ -334,6 +350,7 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                             ? constraints.maxWidth / 3 - 20
                                             : constraints.maxWidth,
                                         child: infoTile(
+                                          context: context,
                                           title: "Mobile Number",
                                           value: '-',
                                         ),
@@ -540,14 +557,8 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 }),
 
                                 /// --- PHONE NUMBERS ---
-                                ...(isChangeTab
-                                                ? data!.customerPhoneNumbers
-                                                : exData!.customerPhoneNumbers)
-                                            .length >
-                                        1
-                                    ? (isChangeTab
-                                            ? data!.customerPhoneNumbers
-                                            : exData!.customerPhoneNumbers)
+                                ..._getCustomerPhones(isChangeTab).length > 1
+                                    ? _getCustomerPhones(isChangeTab)
                                         .asMap()
                                         .entries
                                         .where((e) => e.key > 0)
@@ -563,8 +574,11 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                         return SizedBox(
                                           width: itemWidth,
                                           child: infoTile(
+                                            context: context,
                                             title: label,
                                             value: entry.value,
+                                            showCopy: true,
+                                            copyMessage: "$label copied",
                                           ),
                                         );
                                       }).toList()
@@ -573,10 +587,13 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
                                 SizedBox(
                                   width: itemWidth,
                                   child: infoTile(
+                                    context: context,
                                     title: "WhatsApp Number",
                                     value: isChangeTab
                                         ? data!.whatsappNumber
                                         : exData!.whatsappNumber,
+                                    showCopy: true,
+                                    copyMessage: "WhatsApp Number copied",
                                   ),
                                 ),
                                 SizedBox(
@@ -1213,7 +1230,19 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
     required String title,
     required String value,
     CrossAxisAlignment align = CrossAxisAlignment.start,
+    bool showCopy = false,
+    String? copyValue,
+    String? copyMessage,
+    BuildContext? context,
   }) {
+    final displayValue = value.trim().isNotEmpty ? value : "Nil";
+    final textToCopy = (copyValue ?? value).trim();
+    final canCopy = showCopy &&
+        textToCopy.isNotEmpty &&
+        textToCopy != '-' &&
+        textToCopy.toLowerCase() != 'nil' &&
+        textToCopy.toLowerCase() != 'null';
+
     return Column(
       crossAxisAlignment: align,
       children: [
@@ -1223,12 +1252,84 @@ class ViewExisitingCustomerDetails extends StatelessWidget {
           fontSize: font12,
         ),
         sizedBoxHT5,
-        Text_Widget(
-          text: value.isNotEmpty ? value : "Nil",
-          fontSize: font14,
-        ),
+        if (canCopy)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text_Widget(
+                  text: displayValue,
+                  fontSize: font14,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Tooltip(
+                message: "Copy",
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: textToCopy));
+                    if (context != null) {
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            copyMessage ?? '$title copied',
+                          ),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.all(2.0),
+                    child: Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: blue3F9D,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        else
+          Text_Widget(
+            text: displayValue,
+            fontSize: font14,
+          ),
       ],
     );
+  }
+
+  List<String> _getCustomerPhones(bool isChangeTab) {
+    final rawList = (isChangeTab
+            ? data?.customerPhoneNumbers
+            : exData?.customerPhoneNumbers) ??
+        [];
+    List<String> phoneList = rawList
+        .map((e) => e?.toString().trim() ?? '')
+        .where((s) =>
+            s.isNotEmpty &&
+            s != '-' &&
+            s.toLowerCase() != 'nil' &&
+            s.toLowerCase() != 'null')
+        .toList();
+
+    final singlePhone = (isChangeTab
+            ? (data?.customerPhone ?? '')
+            : (exData?.customerPhone ?? ''))
+        .trim();
+
+    if (singlePhone.isNotEmpty &&
+        singlePhone != '-' &&
+        singlePhone.toLowerCase() != 'nil' &&
+        singlePhone.toLowerCase() != 'null' &&
+        !phoneList.contains(singlePhone)) {
+      phoneList.insert(0, singlePhone);
+    }
+    return phoneList;
   }
 
   String _getCustomerTypeForExisting(CustomerDetailsModel? d) {

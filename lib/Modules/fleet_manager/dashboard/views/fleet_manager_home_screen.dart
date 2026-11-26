@@ -113,11 +113,11 @@ class _FleetManagerHomeScreenState
     final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
     if (_selectedRoute != null) {
+      final statusTab = _selectedStatusTab.trim().toLowerCase();
       return FleetManagerRouteDetailsView(
         route: _selectedRoute!,
-        onlyFailedItems:
-            _selectedStatusTab.trim().toLowerCase() == "failed inspections" ||
-            _selectedStatusTab.trim().toLowerCase() == "fixed inspections",
+        onlyFailedItems: statusTab == "failed inspections",
+        onlyFixedItems: statusTab == "fixed inspections",
         onBack: () {
           setState(() {
             _selectedRoute = null;
@@ -190,10 +190,7 @@ class _FleetManagerHomeScreenState
             e.status.trim().toLowerCase() == "fixed")
         .length;
     final int extraCommentsCount = searchFilteredItems
-        .where((e) =>
-            e.driverNote != null &&
-            e.driverNote!.trim().isNotEmpty &&
-            e.driverNote!.trim() != "-")
+        .where((e) => e.hasExtraComments)
         .length;
 
     // 3. Status tab filtering
@@ -219,10 +216,7 @@ class _FleetManagerHomeScreenState
           .toList();
     } else if (_selectedStatusTab == "Extra Comments") {
       allFilteredItems = searchFilteredItems
-          .where((e) =>
-              e.driverNote != null &&
-              e.driverNote!.trim().isNotEmpty &&
-              e.driverNote!.trim() != "-")
+          .where((e) => e.hasExtraComments)
           .toList();
     } else {
       allFilteredItems = searchFilteredItems;
@@ -420,7 +414,7 @@ class _FleetManagerHomeScreenState
                     onRefresh: _handleRefresh,
                     isRefreshing: dashboardProvider.isRefreshing,
                     onExportExcel: () async {
-                      if (allFilteredItems.isEmpty) return;
+                      if (allFilteredItems.isEmpty || _isExporting) return;
                       setState(() => _isExporting = true);
                       try {
                         await FleetManagerExcelService
@@ -461,6 +455,10 @@ class _FleetManagerHomeScreenState
                               "failed inspections" &&
                           _selectedStatusTab.trim().toLowerCase() !=
                               "fixed inspections",
+                      showExtraCommentsColumn: _selectedStatusTab
+                              .trim()
+                              .toLowerCase() ==
+                          "extra comments",
                       onPageChanged: (page) {
                         setState(() {
                           currentPage = page;

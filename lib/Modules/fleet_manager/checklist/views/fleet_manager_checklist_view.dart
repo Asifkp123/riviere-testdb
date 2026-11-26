@@ -95,10 +95,12 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
       barrierDismissible: true,
       builder: (ctx) => FleetManagerAddItemDialog(
         isEdit: false,
-        onAddItem: (heading, description, referenceImage, existingUrl) async {
+        onAddItem: (heading, description, inspectionFrequency, referenceImage,
+            existingUrl) async {
           final success = await provider.addItem(
             title: heading,
             description: description,
+            inspectionFrequency: inspectionFrequency,
             photoFile: referenceImage,
           );
           if (!success && context.mounted) {
@@ -126,12 +128,15 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
         isEdit: true,
         initialHeading: item.title,
         initialDescription: item.description,
+        initialInspectionFrequency: item.inspectionFrequency,
         initialPhotoUrl: item.photo,
-        onAddItem: (heading, description, referenceImage, existingUrl) async {
+        onAddItem: (heading, description, inspectionFrequency, referenceImage,
+            existingUrl) async {
           final success = await provider.editItem(
             itemId: item.itemId,
             title: heading,
             description: description,
+            inspectionFrequency: inspectionFrequency,
             photoFile: referenceImage,
             existingPhotoUrl: existingUrl,
           );
@@ -231,7 +236,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
             vertical: isDesktop ? 28 : (isMobile ? 16 : 20),
           ),
           child: viewingItem != null
-              ? _buildItemDetailView(context, provider, viewingItem, isDesktop, isMobile)
+              ? _buildItemDetailView(
+                  context, provider, viewingItem, isDesktop, isMobile)
               : _buildListView(context, provider, isDesktop, isMobile),
         );
       },
@@ -539,7 +545,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
               else if (items.isEmpty)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
                   alignment: Alignment.center,
                   child: const Column(
                     mainAxisSize: MainAxisSize.min,
@@ -567,7 +574,6 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      
                     ],
                   ),
                 )
@@ -599,6 +605,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                       child: ChecklistItemWidget(
                         title: item.title,
                         description: item.description,
+                        inspectionFrequency: item.inspectionFrequency,
                         icon: item.icon,
                         isSelected: index == provider.selectedItemIndex,
                         dragIndex: provider.isSavingOrder ? null : index,
@@ -705,6 +712,7 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
             children: [
               // Item Badge, Icon & Title Row
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     height: 42,
@@ -757,6 +765,8 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  _buildFrequencyBadge(item.inspectionFrequency),
                 ],
               ),
 
@@ -971,6 +981,31 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFrequencyBadge(String frequency) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2E8F0),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: const Color(0xFFCBD5E1),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        frequency,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF1E293B),
+        ),
+      ),
     );
   }
 }

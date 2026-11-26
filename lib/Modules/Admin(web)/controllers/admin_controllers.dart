@@ -1785,7 +1785,8 @@ class AdminProvider with ChangeNotifier {
       if (refStaffType.isEmpty) {
         refStaffType = (customerData.addedByType ?? "").trim();
       }
-      if ((refName.isEmpty || refStaffType.isEmpty) && customerData.customerId.isNotEmpty) {
+      String refId = (customerData.addedById ?? "").trim();
+      if ((refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) && customerData.customerId.isNotEmpty) {
         try {
           final cDoc = await db.collection("CUSTOMERS").doc(customerData.customerId).get();
           if (cDoc.exists) {
@@ -1797,6 +1798,9 @@ class AdminProvider with ChangeNotifier {
             if (refStaffType.isEmpty) {
               refStaffType = (cMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
               if (refStaffType.isEmpty) refStaffType = (cMap["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+            }
+            if (refId.isEmpty) {
+              refId = (cMap["REFERAL_BY_ID"] ?? cMap["ADDED_BY_ID"] ?? "").toString().trim();
             }
           }
         } catch (e) {
@@ -1818,6 +1822,7 @@ class AdminProvider with ChangeNotifier {
           "ADDED_BY_NAME": adminName ?? "",
           "REFERAL_BY_NAME": refName,
           "REFERAL_BY_STAFF_TYPE": refStaffType,
+          "REFERAL_BY_ID": refId,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": extraDeposit,
@@ -1843,6 +1848,7 @@ class AdminProvider with ChangeNotifier {
           "ADDED_BY_NAME": adminName ?? "",
           "REFERAL_BY_NAME": refName,
           "REFERAL_BY_STAFF_TYPE": refStaffType,
+          "REFERAL_BY_ID": refId,
           "STATUS": "COMPLETED",
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": cancelDeposit,
@@ -19877,19 +19883,15 @@ class AdminProvider with ChangeNotifier {
           ]);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
-          if (queryResults[0] != null) {
-            session.trackRead('TICKETS', 'rescheduled_query', queryResults[0]!.docs.length);
-            for (var doc in queryResults[0]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+          session.trackRead('TICKETS', 'rescheduled_query', queryResults[0].docs.length);
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[1] != null) {
-            session.trackRead('CUSTOMER_CARE_LOGS', 'care_rescheduled_query', queryResults[1]!.docs.length);
-            for (var doc in queryResults[1]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+                  session.trackRead('CUSTOMER_CARE_LOGS', 'care_rescheduled_query', queryResults[1].docs.length);
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
           }
-
+        
           ticketDocCount = mergedDocs.length;
           List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
           allDocs.sort((a, b) {
@@ -19989,25 +19991,19 @@ class AdminProvider with ChangeNotifier {
           ]);
 
           final Map<String, DocumentSnapshot> mergedDocs = {};
-          if (queryResults[0] != null) {
-            session.trackRead('TICKETS', 'created_query', queryResults[0]!.docs.length);
-            for (var doc in queryResults[0]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+          session.trackRead('TICKETS', 'created_query', queryResults[0].docs.length);
+          for (var doc in queryResults[0].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[1] != null) {
-            session.trackRead('TICKETS', 'rescheduled_query', queryResults[1]!.docs.length);
-            for (var doc in queryResults[1]!.docs) {
-              mergedDocs[doc.id] = doc;
-            }
+                  session.trackRead('TICKETS', 'rescheduled_query', queryResults[1].docs.length);
+          for (var doc in queryResults[1].docs) {
+            mergedDocs[doc.id] = doc;
           }
-          if (queryResults[2] != null) {
-            session.trackRead('CUSTOMER_CARE_LOGS', 'care_query', queryResults[2]!.docs.length);
-            for (var doc in queryResults[2]!.docs) {
-              mergedDocs[doc.id] = doc; // care docs take precedence with updated reschedule fields
-            }
+                  session.trackRead('CUSTOMER_CARE_LOGS', 'care_query', queryResults[2].docs.length);
+          for (var doc in queryResults[2].docs) {
+            mergedDocs[doc.id] = doc; // care docs take precedence with updated reschedule fields
           }
-
+        
           ticketDocCount = mergedDocs.length;
           List<DocumentSnapshot> allDocs = mergedDocs.values.toList();
           allDocs.sort((a, b) {
@@ -31789,6 +31785,7 @@ class AdminProvider with ChangeNotifier {
   int customersTotalPages = 0;
   int customersDocCount = 0;
   bool isUsingAlgolia = false;
+  bool filterCustomersByJoinedDate = false;
 
   bool hasActiveFilters({
     String? queryText,
@@ -31841,10 +31838,184 @@ class AdminProvider with ChangeNotifier {
     return value;
   }
 
-  void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
+  Future<void> _processFetchedDataForCustomers(List<CustomerReportModel> results) async {
     customersReportList = results;
     filterCustomersReportList = List<CustomerReportModel>.from(results);
     notifyListeners();
+
+    await _enrichCustomerReportProductsAndCoupons(results);
+    notifyListeners();
+  }
+
+  Future<void> _enrichCustomerReportProductsAndCoupons(
+      List<CustomerReportModel> customers) async {
+    if (customers.isEmpty) return;
+
+    final List<Future<void>> futures = [];
+
+    for (final customer in customers) {
+      futures.add(() async {
+        try {
+          final docId = customer.customerId.isNotEmpty
+              ? customer.customerId
+              : customer.customerCode;
+          if (docId.isEmpty) return;
+
+          // 1. If products or fiveGallonBottle is missing, or foc/mFoc is missing/0, fetch from CUSTOMERS doc
+          if ((customer.products == null || customer.products!.isEmpty) ||
+              customer.fiveGallonBottle == null ||
+              customer.mFoc.isEmpty ||
+              customer.mFoc == '0' ||
+              customer.foc.isEmpty ||
+              customer.foc == '0') {
+            DocumentSnapshot<Map<String, dynamic>> snap =
+                await FirebaseFirestore.instance
+                    .collection('CUSTOMERS')
+                    .doc(docId)
+                    .get();
+            if (!snap.exists && customer.enquiryId.isNotEmpty) {
+              final enqSnap = await FirebaseFirestore.instance
+                  .collection('CUSTOMERS')
+                  .doc(customer.enquiryId)
+                  .get();
+              if (enqSnap.exists) {
+                snap = enqSnap;
+              }
+            }
+            if (snap.exists) {
+              final data = snap.data();
+              if (data != null) {
+                if (customer.products == null || customer.products!.isEmpty) {
+                  final rawProducts = CustomerReportModel.parseDynamicMap(
+                      data['PRODUCTS'] ?? data['products'] ?? data['PRODUCT'] ?? data['product']);
+                  if (rawProducts != null && rawProducts.isNotEmpty) {
+                    final Map<String, dynamic> filteredProducts = {};
+                    rawProducts.forEach((key, value) {
+                      Map<dynamic, dynamic>? mapVal;
+                      if (value is Map) {
+                        mapVal = value;
+                      } else if (value is String && value.trim().isNotEmpty) {
+                        try {
+                          final decoded = jsonDecode(value);
+                          if (decoded is Map) mapVal = decoded;
+                        } catch (_) {}
+                      }
+                      if (mapVal != null) {
+                        final cat = (mapVal['CATEGORY'] ??
+                                mapVal['category'] ??
+                                mapVal['PRODUCT_CATEGORY'] ??
+                                mapVal['PRODUCT_CATEGORY_NAME'] ??
+                                '')
+                            .toString()
+                            .trim()
+                            .toLowerCase();
+                        final name = (mapVal['NAME'] ??
+                                mapVal['name'] ??
+                                mapVal['PRODUCT_NAME'] ??
+                                mapVal['productName'] ??
+                                mapVal['COUPON_NAME'] ??
+                                '')
+                            .toString()
+                            .trim()
+                            .toLowerCase();
+                        final bool isCoupon = mapVal['IS_COUPON'] == true ||
+                            mapVal['isCoupon'] == true ||
+                            mapVal['COUPON_ID'] != null ||
+                            mapVal['COUPON_NAME'] != null ||
+                            cat.contains('coupon') ||
+                            name.contains('coupon');
+                        final bool isPetBottle = cat == 'pet bottle' ||
+                            cat == 'pet bottles' ||
+                            cat.contains('pet bottle');
+
+                        if (!isCoupon && !isPetBottle) {
+                          filteredProducts[key.toString()] = value;
+                        }
+                      }
+                    });
+                    customer.products = filteredProducts;
+                  }
+                }
+                if (customer.fiveGallonBottle == null) {
+                  customer.fiveGallonBottle = CustomerReportModel.parseDynamicMap(
+                      data['FIVE_GALLON_BOTTLE'] ?? data['fiveGallonBottle']);
+                }
+                if (customer.foc.isEmpty || customer.foc == '0') {
+                  final parsedFoc =
+                      CustomerReportModel.parseFocCountFromMap(data);
+                  if (parsedFoc != '0') {
+                    customer.foc = parsedFoc;
+                  }
+                }
+                if (customer.mFoc.isEmpty || customer.mFoc == '0') {
+                  final parsedMFoc =
+                      CustomerReportModel.parseMFocCountFromMap(data);
+                  if (parsedMFoc != '0') {
+                    customer.mFoc = parsedMFoc;
+                  }
+                }
+              }
+            }
+          }
+
+          // 2. Ensure coupons and Pet Bottle products from PRODUCT map are not stored/displayed
+          if (customer.products != null && customer.products!.isNotEmpty) {
+            final Map<String, dynamic> filtered = {};
+            customer.products!.forEach((key, value) {
+              Map<dynamic, dynamic>? mapVal;
+              if (value is Map) {
+                mapVal = value;
+              } else if (value is String && value.trim().isNotEmpty) {
+                try {
+                  final decoded = jsonDecode(value);
+                  if (decoded is Map) mapVal = decoded;
+                } catch (_) {}
+              }
+              if (mapVal != null) {
+                final cat = (mapVal['CATEGORY'] ??
+                        mapVal['category'] ??
+                        mapVal['PRODUCT_CATEGORY'] ??
+                        mapVal['PRODUCT_CATEGORY_NAME'] ??
+                        '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                final name = (mapVal['NAME'] ??
+                        mapVal['name'] ??
+                        mapVal['PRODUCT_NAME'] ??
+                        mapVal['productName'] ??
+                        mapVal['COUPON_NAME'] ??
+                        '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+                final bool isCoupon = mapVal['IS_COUPON'] == true ||
+                    mapVal['isCoupon'] == true ||
+                    mapVal['COUPON_ID'] != null ||
+                    mapVal['COUPON_NAME'] != null ||
+                    cat.contains('coupon') ||
+                    name.contains('coupon');
+                final bool isPetBottle = cat == 'pet bottle' ||
+                    cat == 'pet bottles' ||
+                    cat.contains('pet bottle');
+
+                if (!isCoupon && !isPetBottle) {
+                  filtered[key.toString()] = value;
+                }
+              }
+            });
+            customer.products = filtered;
+          }
+          customer.couponData = null;
+
+          // Coupons are intentionally not fetched for all customers report
+        } catch (e) {
+          debugPrint("Error enriching customer ${customer.customerId}: $e");
+        }
+      }());
+    }
+
+    await Future.wait(futures);
   }
 
   void assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
@@ -32494,6 +32665,7 @@ class AdminProvider with ChangeNotifier {
             "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
         queryParams['toDate'] =
             "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+        queryParams['dateField'] = 'JOINED_DATE';
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -32553,7 +32725,7 @@ class AdminProvider with ChangeNotifier {
         queryParams['focQty'] = focQty.trim();
       }
       if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
-        queryParams['mFoc'] = mFoc.trim();
+        queryParams['mFoc'] = mFoc.trim();  
       }
       if (mFocQty != null && mFocQty.trim().isNotEmpty) {
         queryParams['mFocQty'] = mFocQty.trim();
@@ -32610,6 +32782,105 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchCustomersReportViaSearchAtPage({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerCategoryQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? foc,
+    String? mFoc,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+  }) async {
+    if (page < 0) return;
+    if (page > 0 && customersTotalPages > 0 && page >= customersTotalPages) {
+      return;
+    }
+
+    final int limit = pageSize ?? customersPageSize;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    final bool prevJoinedDateFlag = filterCustomersByJoinedDate;
+    filterCustomersByJoinedDate = true;
+
+    try {
+      String? mappedStatus = statusQuery?.trim();
+      if (mappedStatus != null && mappedStatus.isNotEmpty) {
+        final lower = mappedStatus.toLowerCase();
+        if (lower == 'cancelled' || lower == 'cancel') {
+          mappedStatus = 'Cancel';
+        } else if (lower == 'on vacation' ||
+            lower == 'onvacation' ||
+            lower == 'vacation') {
+          mappedStatus = 'onVacation';
+        } else if (lower == 'inactive') {
+          mappedStatus = 'InActive';
+        } else if (lower == 'active') {
+          mappedStatus = 'Active';
+        }
+      }
+
+      String? mappedCustomerType = customerTypeQuery?.trim();
+      if (mappedCustomerType != null &&
+          mappedCustomerType.toLowerCase() == 'one time') {
+        mappedCustomerType = 'One Time Customer';
+      }
+
+      final String? mappedFoc =
+          (foc != null && foc.trim() == 'All') ? 'FOC' : foc;
+      final String? mappedMFoc =
+          (mFoc != null && mFoc.trim() == 'All') ? 'MFOC' : mFoc;
+
+      final results = await searchAllCustomers(
+        page: page,
+        hitsPerPageLimit: limit,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerCategory: customerCategoryQuery,
+        customerType: mappedCustomerType,
+        serviceDayQuery: serviceDayQuery,
+        staffTypeQuery: staffTypeQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        statusQuery: mappedStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        dsrBottlesQuery: dsrBottlesQuery,
+        foc: mappedFoc,
+        mFoc: mappedMFoc,
+        customIndexName: 'customers search in admin',
+      );
+
+      assignSerialNumbers(results, start: (page * limit) + 1);
+      customersCurrentPageIndex = page;
+      await _processFetchedDataForCustomers(results);
+    } catch (e, st) {
+      print("Error in fetchCustomersReportViaSearchAtPage: $e\n$st");
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+      customersDocCount = 0;
+      customersTotalPages = 0;
+      customersCurrentPageIndex = 0;
+    } finally {
+      filterCustomersByJoinedDate = prevJoinedDateFlag;
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> downloadAllCustomersReportBigQueryAsExcel({
     String? queryText,
     String? regionQuery,
@@ -32638,6 +32909,8 @@ class AdminProvider with ChangeNotifier {
     try {
       final queryParams = <String, String>{
         'isExport': 'true',
+        'excludeCoupons': 'true',
+        'excludePetBottleProducts': 'true',
       };
 
       if (fromDate != null && toDate != null) {
@@ -32645,6 +32918,7 @@ class AdminProvider with ChangeNotifier {
             "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
         queryParams['toDate'] =
             "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+        queryParams['dateField'] = 'JOINED_DATE';
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -33870,7 +34144,7 @@ class AdminProvider with ChangeNotifier {
       String staffRegionStr = '-';
       final rawStaffRegion = map['STAFF_REGION'] ?? map['REGION'];
       if (rawStaffRegion is List) {
-        final rList = (rawStaffRegion as List)
+        final rList = (rawStaffRegion)
             .map((e) => e.toString().trim())
             .where((e) => e.isNotEmpty)
             .toList();
@@ -39230,6 +39504,9 @@ class AdminProvider with ChangeNotifier {
         'dsrBottles': dsrBottlesQuery ?? '',
         'startDate': fromDateStr,
         'endDate': toDateStr,
+        if (filterCustomersByJoinedDate &&
+            (fromDateStr != null || toDateStr != null))
+          'dateField': 'JOINED_DATE',
         'page': page,
         'pageSize': hitsPerPageLimit ?? customersPageSize,
       };
@@ -39328,6 +39605,7 @@ class AdminProvider with ChangeNotifier {
       customerBuildingNumber,
       staffTypeQuery,
       section,
+      if (filterCustomersByJoinedDate) 'JOINED_DATE',
     ].join('|');
   }
 
@@ -39770,8 +40048,10 @@ customIndexName  : "$customIndexName"
         final toMillis =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
-        filtersList
-            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        final queryDateField =
+            filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
+        filtersList.add(
+            '$queryDateField >= $fromMillis AND $queryDateField <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -40022,7 +40302,8 @@ $st
       }
     }
     if (fromDate != null && toDate != null) {
-      final rawDate = data['ADDED_DATE'];
+      final rawDate =
+          data[filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE'];
       DateTime? addedDate;
       if (rawDate is Timestamp) {
         addedDate = rawDate.toDate();
@@ -40349,15 +40630,17 @@ $st
     if (customerVatCategory?.isNotEmpty ?? false) {
       ref = ref.where('CUSTOMER_TAX_CATEGORY', isEqualTo: customerVatCategory);
     }
+    final dateField =
+        filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
     if (fromDate != null && toDate != null) {
       final startOfDay =
           DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endOfDay =
           DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       ref = ref
-          .where('ADDED_DATE',
+          .where(dateField,
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
+          .where(dateField,
               isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
@@ -40367,7 +40650,7 @@ $st
     // restrictions depending on field overlap. Applied in-memory below
     // instead, alongside the FOC/MFOC/pet-bottle-FOC logic.
 
-    return ref.orderBy('ADDED_DATE', descending: true);
+    return ref.orderBy(dateField, descending: true);
   }
 
   bool _customerMatchesLeftoverFilters(
@@ -42661,6 +42944,7 @@ $st
     isUsingAlgolia = false;
     isEnableMFoc = false;
     isEnableFoc = false;
+    filterCustomersByJoinedDate = false;
     notifyListeners();
 
     fetchAndAddSalesExecutiveNames();
@@ -42706,6 +42990,7 @@ $st
           hitsPerPageLimit: 10000,
           isForExcel: true,
         );
+        await _enrichCustomerReportProductsAndCoupons(excelDataList);
       } else {
         excelDataList = filterCustomersReportList;
       }
@@ -42748,6 +43033,8 @@ $st
         'SERVICE DAY',
         'ENQUIRY ADDED BY ',
         'DSR BOTTLES',
+        'FOC',
+        'M-FOC',
         'Deposit Gallon Bottle',
         'Facility Gallon Bottle',
         'Facility Hot & Cool Dispenser',
@@ -42824,6 +43111,8 @@ $st
                   ? settlement.salesexecutive
                   : ''), // ENQUIREY ADDED BY (ADDED_BY_NAMEIN DATABSE )
           settlement.dsrBottles, // DSR BOTTLES
+          settlement.foc, // FOC
+          settlement.mFoc, // M-FOC
           settlement.depositCount, // Deposit Gallon Bottle
           settlement.facilityCount, // Facility Gallon Bottle
           settlement.hotAndCoolDispenserCount, // Facility Hot & Cool Dispenser
@@ -43122,6 +43411,7 @@ $st
           totalPages = customersTotalPages;
           currentPage++;
         } while (currentPage < totalPages);
+        await _enrichCustomerReportProductsAndCoupons(excelDataList);
       } else {
         excelDataList = filterCustomersReportList;
       }
@@ -43156,6 +43446,8 @@ $st
         'SERVICE DAY',
         'ENQUIRY ADDED BY',
         'DSR BOTTLES',
+        'FOC',
+        'M-FOC',
         'Deposit Gallon Bottle',
         'Facility Gallon Bottle',
         'Facility Hot & Cool Dispenser',
@@ -43270,6 +43562,8 @@ $st
               ? settlement.addedBy
               : settlement.salesexecutive,
           settlement.dsrBottles.toString(),
+          settlement.foc,
+          settlement.mFoc,
           settlement.depositCount.toString(),
           settlement.facilityCount.toString(),
           settlement.hotAndCoolDispenserCount.toString(),
@@ -43956,8 +44250,10 @@ $st
         final toMillis =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
-        filtersList
-            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        final queryDateField =
+            filterCustomersByJoinedDate ? 'JOINED_DATE' : 'ADDED_DATE';
+        filtersList.add(
+            '$queryDateField >= $fromMillis AND $queryDateField <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -47652,7 +47948,7 @@ $st
       List<int> getArchiveFileBytes(ArchiveFile f) {
         final dynamic content = f.content;
         if (content is List<int>) return content;
-        if (content is dynamic && content != null) {
+        if (content != null) {
           try {
             return (content as dynamic).toList().cast<int>();
           } catch (_) {}
@@ -49023,6 +49319,14 @@ $st
   bool isUsingAlgoliaForAgreements = false;
   final List<ServiceAgreementModel> _firestoreAgreementsMasterList = [];
 
+  // Service Agreement Summary (Staff Progress)
+  List<ServiceAgreementSummaryModel> serviceAgreementSummaryList = [];
+  bool isLoadingServiceAgreementSummary = false;
+  int serviceAgreementSummaryDocCount = 0;
+  int serviceAgreementSummaryCurrentPageIndex = 0;
+  int serviceAgreementSummaryTotalPages = 0;
+  int serviceAgreementSummaryPageSize = 100;
+
   void _processFetchedDataForServiceAgreements(
       List<ServiceAgreementModel> results) {
     serviceAgreementReportList = results;
@@ -49166,6 +49470,96 @@ $st
       print("Error in fetchServiceAgreementsFromBigQuery: $e\n$st");
     } finally {
       isLoadingServiceAgreements = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchServiceAgreementSummaryFromBigQuery({
+    String? regionQuery,
+    String? addedByStaffType,
+    String? addedByStaff,
+    DateTime? startDate,
+    DateTime? endDate,
+    int page = 0,
+    int? pageSize,
+  }) async {
+    final limit = pageSize ?? serviceAgreementSummaryPageSize;
+    isLoadingServiceAgreementSummary = true;
+    notifyListeners();
+
+    try {
+      final now = DateTime.now();
+      final start = startDate ??
+          fromCustomerReportDate ??
+          DateTime(now.year, now.month, now.day);
+      final end = endDate ??
+          toCustomerReportDate ??
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final startStr = "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}";
+      final endStr = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}";
+
+      final Map<String, String> queryParams = {
+        'startDate': startStr,
+        'endDate': endStr,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery;
+      }
+      if (addedByStaffType != null && addedByStaffType != "Staff Type" && addedByStaffType != "All" && addedByStaffType.isNotEmpty) {
+        queryParams['addedByStaffType'] = addedByStaffType;
+      }
+      if (addedByStaff != null && addedByStaff != "Added By Staff" && addedByStaff != "Select Staff" && addedByStaff != "All" && addedByStaff.isNotEmpty) {
+        queryParams['addedByStaff'] = addedByStaff;
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/service-agreements-summary-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final startSerial = (page * limit) + 1;
+          serviceAgreementSummaryList = listData.asMap().entries.map((entry) {
+            final model = ServiceAgreementSummaryModel.fromMap(
+              Map<String, dynamic>.from(entry.value),
+              entry.key,
+            );
+            model.serialNumber = startSerial + entry.key;
+            return model;
+          }).toList();
+
+          serviceAgreementSummaryDocCount = jsonResponse['totalCount'] ?? serviceAgreementSummaryList.length;
+          serviceAgreementSummaryTotalPages = jsonResponse['totalPages'] ??
+              ((serviceAgreementSummaryDocCount / limit).ceil().clamp(1, 1 << 31));
+          serviceAgreementSummaryCurrentPageIndex = page;
+        } else {
+          serviceAgreementSummaryList = [];
+          serviceAgreementSummaryDocCount = 0;
+          serviceAgreementSummaryTotalPages = 0;
+          serviceAgreementSummaryCurrentPageIndex = 0;
+        }
+      } else {
+        serviceAgreementSummaryList = [];
+        serviceAgreementSummaryDocCount = 0;
+        serviceAgreementSummaryTotalPages = 0;
+        serviceAgreementSummaryCurrentPageIndex = 0;
+        print("Failed to load service agreement summary: ${response.statusCode}");
+      }
+    } catch (e, st) {
+      serviceAgreementSummaryList = [];
+      serviceAgreementSummaryDocCount = 0;
+      serviceAgreementSummaryTotalPages = 0;
+      serviceAgreementSummaryCurrentPageIndex = 0;
+      print("Error in fetchServiceAgreementSummaryFromBigQuery: $e\n$st");
+    } finally {
+      isLoadingServiceAgreementSummary = false;
       notifyListeners();
     }
   }
@@ -50344,8 +50738,11 @@ $st
         queryParams['serviceAgreementType'] = filter;
       }
 
-      final uri = Uri.parse(
-          "$backendUrl/api/admin/service-agreements-report-bigquery/excel")
+      final String endpoint = filter.toUpperCase() == 'SUMMARY'
+          ? "$backendUrl/api/admin/service-agreements-summary-bigquery/excel"
+          : "$backendUrl/api/admin/service-agreements-report-bigquery/excel";
+
+      final uri = Uri.parse(endpoint)
           .replace(queryParameters: queryParams);
       print("📥 SA Excel request: $uri");
 

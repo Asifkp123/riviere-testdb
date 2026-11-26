@@ -353,7 +353,9 @@ print("callType in CancelAgreement widget : $callType");
                         ),
                       ),
                       Text(
-                        customerData.customerId,
+                        customerData.customerCode.trim().isNotEmpty
+                            ? customerData.customerCode.trim()
+                            : customerData.customerId,
                         style: GoogleFonts.inter(
                           fontSize: 8.5,
                           color: Colors.black,

@@ -26,6 +26,7 @@ class DailyRouteInspectionModel {
   final List<DailyFleetCheckItem> fleetCheckItems;
   final Timestamp? submittedTime;
   final String driverNote;
+  final String extraComments;
 
   DailyRouteInspectionModel({
     required this.id,
@@ -46,7 +47,11 @@ class DailyRouteInspectionModel {
     this.fleetCheckItems = const [],
     this.submittedTime,
     this.driverNote = '',
+    this.extraComments = '',
   });
+
+  bool get hasExtraComments =>
+      extraComments.trim().isNotEmpty && extraComments.trim() != '-';
 
   Map<String, dynamic> toMap() {
     return {
@@ -68,6 +73,7 @@ class DailyRouteInspectionModel {
       'FLEET_CHECKLIST_ITEMS': fleetCheckItems.map((e) => e.toMap()).toList(),
       if (submittedTime != null) 'SUBMITTED_TIME': submittedTime,
       if (driverNote.isNotEmpty) 'DRIVER_NOTE': driverNote,
+      if (extraComments.isNotEmpty) 'EXTRA_COMMENTS': extraComments,
     };
   }
 
@@ -80,7 +86,7 @@ class DailyRouteInspectionModel {
     }
 
     final rawItems =
-        map['FLEET_CHECKLIST_ITEMS'] ?? map['FLEET_CHECKLIST_ITEMS'];
+        map['FLEET_CHECKLIST_ITEMS'] ?? map['FLEET_CHECK_ITEMS'];
     final List<DailyFleetCheckItem> items = [];
     if (rawItems is List) {
       for (final item in rawItems) {
@@ -95,6 +101,10 @@ class DailyRouteInspectionModel {
     Timestamp? parsedSubmittedTime = parseTimestamp(map['SUBMITTED_TIME']) ??
         parseTimestamp(map['SUBMITTED_AT']);
 
+    final String parsedExtraComments = (map['EXTRA_COMMENTS'] ?? '')
+        .toString()
+        .trim();
+
     String parsedDriverNote = (map['DRIVER_NOTE'] ??
             map['DRIVER_NOTES'] ??
             map['NOTE'] ??
@@ -106,7 +116,8 @@ class DailyRouteInspectionModel {
 
     if (parsedDriverNote.isEmpty && items.isNotEmpty) {
       final itemNotes = items
-          .where((i) => i.driverNote.trim().isNotEmpty)
+          .where((i) =>
+              i.driverNote.trim().isNotEmpty && i.driverNote.trim() != '-')
           .map((i) {
             final title = i.title.trim();
             final note = i.driverNote.trim();
@@ -129,7 +140,7 @@ class DailyRouteInspectionModel {
       }
     }
 
-    return DailyRouteInspectionModel(
+    final model = DailyRouteInspectionModel(
       id: map['ID']?.toString().isNotEmpty == true
           ? map['ID'].toString()
           : docId,
@@ -139,8 +150,15 @@ class DailyRouteInspectionModel {
       inspectionDate: map['INSPECTION_DATE']?.toString(),
       route: map['ROUTE']?.toString() ?? '',
       routeId: map['ROUTE_ID']?.toString() ?? '',
-      staffId: map['STAFF_ID']?.toString() ?? '',
-      staffName: map['STAFF_NAME']?.toString() ?? '',
+      staffId: (map['STAFF_ID'] ?? map['STAFFID'] ?? map['DRIVER_ID'] ?? '')
+          .toString()
+          .trim(),
+      staffName: (map['STAFF_NAME'] ??
+              map['STAFFNAME'] ??
+              map['DRIVER_NAME'] ??
+              '')
+          .toString()
+          .trim(),
       vehicleNumber: map['VEHICLE_NUMBER']?.toString() ?? '',
       region: map['REGION']?.toString() ?? '',
       status: map['STATUS']?.toString().trim().isNotEmpty == true
@@ -158,7 +176,26 @@ class DailyRouteInspectionModel {
       fleetCheckItems: items,
       submittedTime: parsedSubmittedTime,
       driverNote: parsedDriverNote,
+      extraComments: parsedExtraComments,
     );
+    if (model.id.isNotEmpty) {
+      _cacheById[model.id] = model;
+    }
+    return model;
+  }
+
+  /// In-memory lookup map by document ID for Excel exports and detail resolution
+  static final Map<String, DailyRouteInspectionModel> _cacheById = {};
+
+  static DailyRouteInspectionModel? getById(String? id) {
+    if (id == null || id.isEmpty) return null;
+    return _cacheById[id];
+  }
+
+  static void cacheModel(DailyRouteInspectionModel model) {
+    if (model.id.isNotEmpty) {
+      _cacheById[model.id] = model;
+    }
   }
 
   factory DailyRouteInspectionModel.fromSnapshot(DocumentSnapshot doc) {
@@ -168,11 +205,15 @@ class DailyRouteInspectionModel {
 
   /// Converts this Firestore record to the UI view model RouteChecklistItem
   RouteChecklistItem toRouteChecklistItem(int slNo) {
+    if (id.isNotEmpty) {
+      _cacheById[id] = this;
+    }
+
     // Determine formatted date representation
     String formattedDate = inspectionDate ?? '';
-    if (createdAt != null) {
+    if (formattedDate.trim().isEmpty && createdAt != null) {
       try {
-        formattedDate = DateFormat('d MMM, yyyy').format(createdAt!.toDate());
+        formattedDate = DateFormat('dd/MM/yyyy').format(createdAt!.toDate());
       } catch (_) {}
     }
 
@@ -218,12 +259,16 @@ class DailyRouteInspectionModel {
         : mappedInspections.where((i) => i.isFixed).length;
 
     String effectiveSubmittedTime = '-';
-    final rawSubmitted = submittedTime ?? createdAt;
-    if (rawSubmitted != null) {
-      try {
-        effectiveSubmittedTime =
-            DateFormat('hh:mm a').format(rawSubmitted.toDate());
-      } catch (_) {}
+    final bool isCompleted = status.trim().toLowerCase() == 'completed' ||
+        status.trim().toLowerCase() == 'fixed';
+    if (isCompleted) {
+      final rawSubmitted = submittedTime ?? createdAt;
+      if (rawSubmitted != null) {
+        try {
+          effectiveSubmittedTime =
+              DateFormat('hh:mm a').format(rawSubmitted.toDate());
+        } catch (_) {}
+      }
     }
 
     return RouteChecklistItem(
@@ -247,6 +292,7 @@ class DailyRouteInspectionModel {
       inspectionItems: mappedInspections.isNotEmpty ? mappedInspections : null,
       submittedTime: effectiveSubmittedTime,
       driverNote: driverNote.isNotEmpty ? driverNote : "-",
+      extraComments: extraComments.isNotEmpty ? extraComments : null,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
@@ -102,6 +103,7 @@ class CustomerDetailsModel {
   final String oneTimeCustomer;
   final String isNewCustomerEnquiry;
   final dynamic transactionImage;
+  final dynamic confirmedImage;
   final String referralCode;
   final String referralByName;
   final String referralByStaffType;
@@ -117,6 +119,7 @@ class CustomerDetailsModel {
     required this.customerPhone,
     required this.customerPhoneNumbers,
     this.transactionImage,
+    this.confirmedImage,
     this.referralCode = '',
     this.referralByName = '',
     this.referralByStaffType = '',
@@ -794,9 +797,106 @@ class CustomerDetailsModel {
     if (value == null) return null;
     if (value is Timestamp) return value.toDate();
     if (value is DateTime) return value;
-    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-    if (value is String && value.trim().isNotEmpty) {
-      return DateTime.tryParse(value.trim());
+    if (value is Map) {
+      final sec = value['_seconds'] ??
+          value['seconds'] ??
+          value['_seconds_'] ??
+          value['seconds_'];
+      if (sec != null) {
+        final secNum = num.tryParse(sec.toString()) ?? 0;
+        final nano = value['_nanoseconds'] ?? value['nanoseconds'] ?? 0;
+        final nanoNum = num.tryParse(nano.toString()) ?? 0;
+        return DateTime.fromMillisecondsSinceEpoch(
+            (secNum * 1000 + (nanoNum / 1000000)).round());
+      }
+    }
+    if (value is int) {
+      final ms = value < 10000000000 ? value * 1000 : value;
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    if (value is double) {
+      final ms = value < 10000000000 ? (value * 1000).toInt() : value.toInt();
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    if (value is String) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty ||
+          trimmed.toLowerCase() == 'nil' ||
+          trimmed.toLowerCase() == 'null' ||
+          trimmed == '-') {
+        return null;
+      }
+
+      // Check if string is purely numeric (epoch timestamp)
+      final numericVal = int.tryParse(trimmed);
+      if (numericVal != null) {
+        final ms = numericVal < 10000000000 ? numericVal * 1000 : numericVal;
+        return DateTime.fromMillisecondsSinceEpoch(ms);
+      }
+
+      // Try ISO 8601 (e.g. 2025-10-18, 2025-10-18T10:00:00Z)
+      final parsedIso = DateTime.tryParse(trimmed);
+      if (parsedIso != null) return parsedIso;
+
+      // Extract the date part before any space or "T" or comma (e.g. "18/10/2025 05:00:47 PM")
+      final datePart = trimmed.split(RegExp(r'[\s,T]'))[0].trim();
+
+      if (datePart.contains('/')) {
+        final parts = datePart.split('/');
+        if (parts.length == 3) {
+          final p0 = int.tryParse(parts[0].trim());
+          final p1 = int.tryParse(parts[1].trim());
+          final p2 = int.tryParse(parts[2].trim());
+          if (p0 != null && p1 != null && p2 != null) {
+            if (p0 > 1000) {
+              // yyyy/MM/dd
+              return DateTime(p0, p1, p2);
+            } else {
+              // dd/MM/yyyy or dd/MM/yy
+              final year = p2 < 100 ? p2 + 2000 : p2;
+              return DateTime(year, p1, p0);
+            }
+          }
+        }
+      }
+
+      if (datePart.contains('-')) {
+        final parts = datePart.split('-');
+        if (parts.length == 3) {
+          final p0 = int.tryParse(parts[0].trim());
+          final p1 = int.tryParse(parts[1].trim());
+          final p2 = int.tryParse(parts[2].trim());
+          if (p0 != null && p1 != null && p2 != null) {
+            if (p0 > 1000) {
+              // yyyy-MM-dd
+              return DateTime(p0, p1, p2);
+            } else {
+              // dd-MM-yyyy or dd-MM-yy
+              final year = p2 < 100 ? p2 + 2000 : p2;
+              return DateTime(year, p1, p0);
+            }
+          }
+        }
+      }
+
+      final formats = [
+        'dd/MM/yyyy',
+        'd/M/yyyy',
+        'dd-MM-yyyy',
+        'd-M-yyyy',
+        'dd/MM/yy',
+        'dd-MM-yy',
+        'MM/dd/yyyy',
+        'd MMMM yyyy',
+        'MMMM d, yyyy',
+        'd MMM yyyy',
+        'MMM d, yyyy',
+      ];
+      for (final fmt in formats) {
+        try {
+          return DateFormat(fmt).parseLoose(trimmed);
+        } catch (_) {}
+      }
     }
     return null;
   }
@@ -961,6 +1061,7 @@ class CustomerDetailsModel {
       agreementID: map["AGREEMENT_ID"] ??
           "${DateTime.now().millisecondsSinceEpoch.toString()}",
       addedByName: map['ADDED_BY_NAME'] ?? '',
+      addedById: map['ADDED_BY_ID']?.toString() ?? '',
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID'] ?? '',
@@ -1120,13 +1221,11 @@ class CustomerDetailsModel {
                   ? map['LAST_SERVICE_DATE'] as DateTime
                   : null)
           : null,
-      inActiveDate: map['INACTIVE_DATE'] != null
-          ? (map['INACTIVE_DATE'] is Timestamp
-              ? (map['INACTIVE_DATE'] as Timestamp).toDate()
-              : map['INACTIVE_DATE'] is DateTime
-                  ? map['INACTIVE_DATE'] as DateTime
-                  : null)
-          : null,
+      inActiveDate: _parseDateSafe(map['INACTIVE_DATE'] ??
+          map['inactiveDate'] ??
+          map['INACTIVE_DATE_MILLIS'] ??
+          map['inactiveDateMillis'] ??
+          map['inactive_date']),
       activeDate: (map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) != null
           ? ((map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) is Timestamp
               ? ((map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) as Timestamp).toDate()
@@ -1160,6 +1259,7 @@ class CustomerDetailsModel {
       oneTimeCustomer: map['ONE_TIME_CUSTOMER'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
+      confirmedImage: map['CONFIRMED_IMAGE'] ?? map['CONFIRMED_IMAGE_URL'],
       referralCode: (map['REFERRAL_CODE'] ?? '').toString(),
       referralByName: (map['REFERAL_BY_NAME'] ?? '').toString(),
       referralByStaffType: (map['REFERAL_BY_STAFF_TYPE'] ?? '').toString(),

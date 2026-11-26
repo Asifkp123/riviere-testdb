@@ -56,7 +56,7 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
       salesManagerProvider.setTodayFilter();
       String selectedCategory =
           mainProvider.selectedRouteCategoryForAssignedToMe;
-      if (selectedCategory == "Pending") {
+      if (selectedCategory == "Pending" || selectedCategory == "Reassigned") {
         salesManagerProvider.fetchCustomerTask(widget.addedById,
             regionIdParam: widget.regionId);
       } else if (selectedCategory == "Assigned") {
@@ -99,21 +99,21 @@ class _AssignedToMeScreenState extends State<AssignedToMeScreen> {
               return Column(
                 children: [
                   CustomCustomerTabBarSm(
-                    categories: const ["Pending", "Assigned", "Completed"],
+                    categories: const ["Pending", "Reassigned", "Assigned", "Completed"],
                     selectedCategory: selectedCategoryForAssignedToMe,
                     onCategorySelected: (category) {
                       value.setRouteForAssignedToMeCategory(category);
                     },
                     onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
-                      if (index == 0) {
+                      if (index == 0 || index == 1) {
                         salesManagerProvider.fetchCustomerTask(widget.addedById,
                             regionIdParam: widget.regionId);
-                      } else if (index == 1) {
+                      } else if (index == 2) {
                         salesManagerProvider.fetchCustomerTaskAssigned(
                             widget.addedById,
                             regionIdParam: widget.regionId);
-                      } else if (index == 2) {
+                      } else if (index == 3) {
                         salesManagerProvider.fetchCustomerTaskCompleted(
                             widget.addedById,
                             regionIdParam: widget.regionId);
@@ -229,9 +229,19 @@ Widget pending(
       }
 
       final List<CustomerCareTaskClass> rawList;
-      if (tabIndex == 0) {
-        rawList = provider.filteredPendingCustomerCareList;
-      } else if (tabIndex == 1) {
+      if (from == "Pending") {
+        rawList = provider.filteredPendingCustomerCareList
+            .where((t) =>
+                t.acknowledgmentStatus != 'REJECTED' &&
+                t.callTypeStatus != 'REASSIGN')
+            .toList();
+      } else if (from == "Reassigned") {
+        rawList = provider.filteredPendingCustomerCareList
+            .where((t) =>
+                t.acknowledgmentStatus == 'REJECTED' ||
+                t.callTypeStatus == 'REASSIGN')
+            .toList();
+      } else if (from == "Assigned") {
         rawList = provider.filteredAssignedCustomerCareList;
       } else {
         rawList = provider.filteredCompletedCustomerCareList;
@@ -276,7 +286,7 @@ Widget pending(
                       if (((task.callType == "Replacement" ||
                                   task.callType == "Quality") &&
                               task.callTypeStatus != "COMPLETED" &&
-                              mainPro.selectedPageIndex != 1) ||
+                              from != "Assigned") ||
                           from == "Completed") {
                         provider.weeklyAverageConsumption(task.customerId);
                         provider.setInitialCount(task.bottleCount!.toInt());
@@ -338,8 +348,7 @@ Widget pending(
                                   ],
                                 ),
                               ),
-                              if (tabIndex == 2 ||
-                                  from == "Completed" ||
+                              if (from == "Completed" ||
                                   task.callTypeStatus == "COMPLETED" ||
                                   task.calledStatus?.toUpperCase() == "COMPLETED")
                                 Container(
@@ -394,7 +403,7 @@ Widget pending(
                                     ],
                                   ),
                                 )
-                              else if (tabIndex == 1)
+                              else if (from == "Assigned")
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 9, vertical: 4),
@@ -426,7 +435,7 @@ Widget pending(
                                       task.callType == "NEW CUSTOMER" ||
                                       task.callType == "EXISTING CUSTOMER" ||
                                       task.callType == "EXISTING_CUSTOMER") &&
-                                  tabIndex == 0)
+                                  (from == "Pending" || from == "Reassigned"))
                                 InkWell(
                                   onTap: () async {
                                     if (task.callType == "SHIFT_LOCATION") {
@@ -754,6 +763,56 @@ Widget pending(
                               ],
                             ),
                             const SizedBox(height: 15),
+                          ],
+
+                          if (task.rejectionRemark != null &&
+                              task.rejectionRemark!.trim().isNotEmpty &&
+                              task.rejectionRemark != '-' &&
+                              task.rejectionRemark != 'null') ...[
+                            Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red.shade200),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(Icons.error_outline,
+                                      color: Colors.red.shade700, size: 18),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Rejection Reason",
+                                          style: GoogleFonts.inter(
+                                            color: Colors.red.shade900,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          task.rejectionRemark!.trim(),
+                                          style: GoogleFonts.inter(
+                                            color: Colors.red.shade800,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
 
                           // Date and Time (shown for all task types)
@@ -1571,12 +1630,15 @@ Widget _getContentForSelectedCategoryForSalesManagerRouter(
     case "Pending":
       return pending(context, addedById, addedByName, addedByPhone, addedRegion,
           regionId, 'Pending', 0);
+    case "Reassigned":
+      return pending(context, addedById, addedByName, addedByPhone, addedRegion,
+          regionId, 'Reassigned', 1);
     case "Assigned":
       return pending(context, addedById, addedByName, addedByPhone, addedRegion,
-          regionId, 'Assigned', 1);
+          regionId, 'Assigned', 2);
     case "Completed":
       return pending(context, addedById, addedByName, addedByPhone, addedRegion,
-          regionId, 'Completed', 2);
+          regionId, 'Completed', 3);
     default:
       return const Center(child: Text("No Data Available"));
   }

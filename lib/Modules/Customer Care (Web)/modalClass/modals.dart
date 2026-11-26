@@ -396,7 +396,10 @@ region: map['REGION']?.toString() ?? '',
 buildingName: map['BUILDING_NAME']?.toString() ?? '',
 buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
 addedById: map['ADDED_BY_ID']?.toString() ?? '',
-addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+addedByName: map['ADDED_BY_NAME']?.toString() ??
+    map['addedByName']?.toString() ??
+    map['salesManName']?.toString() ??
+    '',
 addedByPhone: map['ADDED_BY_PHONE']?.toString() ?? '',
 totalPrice: _toDouble(map['TOTAL_PRICE']),
 dsrBottle: _toInt(map['DSR_BOTTLES']),
@@ -408,7 +411,11 @@ fiveGallonBottle: bottleData,
 remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ?? '',
 serviceDay: _formatServiceDay(map['DELIVERY_DAY']),
 streetName: map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
-addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
+addedByType: map["ADDED_ADMIN_TYPE"]?.toString() ??
+    map["addedByType"]?.toString() ??
+    map["addedAdminType"]?.toString() ??
+    map["staffType"]?.toString() ??
+    '',
 referralByName: map['REFERAL_BY_NAME']?.toString() ??
     map['referalByName']?.toString() ??
     map['REFERRAL_BY_NAME']?.toString() ??
@@ -552,6 +559,44 @@ static int _parseAddedByDateToMillis(dynamic addedByDateVal, dynamic addedByDate
 
   return 0;
 }
+}
+
+class ServiceAgreementSummaryModel {
+  int serialNumber;
+  final String region;
+  final String? addedByStaffId;
+  final String addedByStaffType;
+  final String addedByStaffName;
+  final int newCount;
+  final int cancelCount;
+  final int newRegisterCancel;
+
+  ServiceAgreementSummaryModel({
+    this.serialNumber = 0,
+    required this.region,
+    this.addedByStaffId,
+    required this.addedByStaffType,
+    required this.addedByStaffName,
+    required this.newCount,
+    required this.cancelCount,
+    required this.newRegisterCancel,
+  });
+
+  factory ServiceAgreementSummaryModel.fromMap(
+    Map<String, dynamic> map, [
+    int index = 0,
+  ]) {
+    return ServiceAgreementSummaryModel(
+      serialNumber: index + 1,
+      region: (map['region'] ?? '-').toString(),
+      addedByStaffId: map['addedByStaffId']?.toString(),
+      addedByStaffType: (map['addedByStaffType'] ?? '-').toString(),
+      addedByStaffName: (map['addedByStaffName'] ?? '-').toString(),
+      newCount: (map['newCount'] is num) ? (map['newCount'] as num).toInt() : int.tryParse(map['newCount']?.toString() ?? '0') ?? 0,
+      cancelCount: (map['cancelCount'] is num) ? (map['cancelCount'] as num).toInt() : int.tryParse(map['cancelCount']?.toString() ?? '0') ?? 0,
+      newRegisterCancel: (map['newRegisterCancel'] is num) ? (map['newRegisterCancel'] as num).toInt() : int.tryParse(map['newRegisterCancel']?.toString() ?? '0') ?? 0,
+    );
+  }
 }
 
 // class ServiceAgreementModel {

@@ -11133,6 +11133,10 @@ pageSize        : $pageSize
     notifyListeners();
   }
 
+  void notifyCustomerDetailsChanged() {
+    notifyListeners();
+  }
+
   Future<void> submitAfterEditCustomerDetails(
       BuildContext context, String cusID) async {
     final session = FirestoreLogger.I.startSession(
@@ -11185,6 +11189,8 @@ pageSize        : $pageSize
           "CUSTOMER_PHONE": phoneNumbers.isNotEmpty
               ? phoneNumbers[0]
               : "", // Sync primary phone
+          if (customerDetailsForExistingCustomer?['COUNTRY_CODE'] != null)
+            "COUNTRY_CODE": customerDetailsForExistingCustomer!['COUNTRY_CODE'],
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
@@ -14131,16 +14137,21 @@ pageSize        : $pageSize
         }
         String rescheduledDate = "-";
         dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
-            map["RESCHEDULED_BY_DATE"] ??
             map["RESCHEDULED_DATE"] ??
+            map["RESCHEDULED_DATE_STR"] ??
             map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+            map["RESCHEDULED_BY_DATE"] ??
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
         if (rawRescheduledVal != null) {
+          final bool isDateOnlyString = rawRescheduledVal is String &&
+              RegExp(r'^\d{2,4}[-/]\d{2}[-/]\d{2,4}$')
+                  .hasMatch(rawRescheduledVal.trim());
           if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
               callType != 'PHONEORDER' &&
               callType != 'PHONE ORDER' &&
-              callType != 'PHONE_ORDER') {
+              callType != 'PHONE_ORDER' &&
+              !isDateOnlyString) {
             rescheduledDate =
                 ActivityModel.formatToUAEFormattedTime(rawRescheduledVal);
             if (rescheduledDate == "-" && rawRescheduledVal is String) {

@@ -13,12 +13,14 @@ class FleetManagerRouteDetailsView extends StatefulWidget {
   final RouteChecklistItem route;
   final VoidCallback onBack;
   final bool onlyFailedItems;
+  final bool onlyFixedItems;
 
   const FleetManagerRouteDetailsView({
     super.key,
     required this.route,
     required this.onBack,
     this.onlyFailedItems = false,
+    this.onlyFixedItems = false,
   });
 
   @override
@@ -29,20 +31,24 @@ class FleetManagerRouteDetailsView extends StatefulWidget {
 class _FleetManagerRouteDetailsViewState
     extends State<FleetManagerRouteDetailsView> {
   late bool _filterFailedOnly;
+  late bool _filterFixedOnly;
   late List<RouteInspectionItem> _currentInspections;
 
   @override
   void initState() {
     super.initState();
-    _filterFailedOnly = widget.onlyFailedItems;
+    _filterFixedOnly = widget.onlyFixedItems;
+    _filterFailedOnly = !widget.onlyFixedItems && widget.onlyFailedItems;
     _currentInspections = List.from(widget.route.inspectionItems ?? []);
   }
 
   @override
   void didUpdateWidget(covariant FleetManagerRouteDetailsView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.onlyFailedItems != widget.onlyFailedItems) {
-      _filterFailedOnly = widget.onlyFailedItems;
+    if (oldWidget.onlyFixedItems != widget.onlyFixedItems ||
+        oldWidget.onlyFailedItems != widget.onlyFailedItems) {
+      _filterFixedOnly = widget.onlyFixedItems;
+      _filterFailedOnly = !widget.onlyFixedItems && widget.onlyFailedItems;
     }
     if (oldWidget.route != widget.route) {
       _currentInspections = List.from(widget.route.inspectionItems ?? []);
@@ -327,8 +333,11 @@ class _FleetManagerRouteDetailsViewState
     final List<RouteInspectionItem> allInspections = _currentInspections;
     final List<RouteInspectionItem> failedInspections =
         allInspections.where((item) => !item.isPass || item.isFixed).toList();
-    final List<RouteInspectionItem> inspections =
-        _filterFailedOnly ? failedInspections : allInspections;
+    final List<RouteInspectionItem> fixedInspections =
+        allInspections.where((item) => item.isFixed).toList();
+    final List<RouteInspectionItem> inspections = _filterFixedOnly
+        ? fixedInspections
+        : (_filterFailedOnly ? failedInspections : allInspections);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -681,9 +690,11 @@ class _FleetManagerRouteDetailsViewState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _filterFailedOnly
-                          ? "Driver checklist (Failed Items)"
-                          : "Driver checklist",
+                      _filterFixedOnly
+                          ? "Driver checklist (Fixed Items)"
+                          : (_filterFailedOnly
+                              ? "Driver checklist (Failed Items)"
+                              : "Driver checklist"),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -712,24 +723,39 @@ class _FleetManagerRouteDetailsViewState
                           children: [
                             _buildFilterTabButton(
                               label: "All (${allInspections.length})",
-                              isSelected: !_filterFailedOnly,
+                              isSelected: !_filterFailedOnly && !_filterFixedOnly,
                               onTap: () {
                                 setState(() {
                                   _filterFailedOnly = false;
+                                  _filterFixedOnly = false;
                                 });
                               },
                             ),
                             const SizedBox(width: 4),
                             _buildFilterTabButton(
                               label: "Failed (${failedInspections.length})",
-                              isSelected: _filterFailedOnly,
+                              isSelected: _filterFailedOnly && !_filterFixedOnly,
                               isFailed: true,
                               onTap: () {
                                 setState(() {
                                   _filterFailedOnly = true;
+                                  _filterFixedOnly = false;
                                 });
                               },
                             ),
+                            if (fixedInspections.isNotEmpty || _filterFixedOnly) ...[
+                              const SizedBox(width: 4),
+                              _buildFilterTabButton(
+                                label: "Fixed (${fixedInspections.length})",
+                                isSelected: _filterFixedOnly,
+                                onTap: () {
+                                  setState(() {
+                                    _filterFixedOnly = true;
+                                    _filterFailedOnly = false;
+                                  });
+                                },
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -745,9 +771,11 @@ class _FleetManagerRouteDetailsViewState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _filterFailedOnly
-                                ? "Driver checklist (Failed Items)"
-                                : "Driver checklist",
+                            _filterFixedOnly
+                                ? "Driver checklist (Fixed Items)"
+                                : (_filterFailedOnly
+                                    ? "Driver checklist (Failed Items)"
+                                    : "Driver checklist"),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -798,20 +826,24 @@ class _FleetManagerRouteDetailsViewState
                         ),
                         alignment: Alignment.center,
                         child: Icon(
-                          _filterFailedOnly
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.checklist_rtl_rounded,
+                          _filterFixedOnly
+                              ? Icons.build_circle_outlined
+                              : (_filterFailedOnly
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.checklist_rtl_rounded),
                           size: 24,
-                          color: _filterFailedOnly
+                          color: (_filterFixedOnly || _filterFailedOnly)
                               ? const Color(0xFF10B981)
                               : const Color(0xFF9CA3AF),
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _filterFailedOnly
-                            ? "No failed inspection items"
-                            : "No inspection items recorded",
+                        _filterFixedOnly
+                            ? "No fixed inspection items"
+                            : (_filterFailedOnly
+                                ? "No failed inspection items"
+                                : "No inspection items recorded"),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -820,11 +852,13 @@ class _FleetManagerRouteDetailsViewState
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _filterFailedOnly
-                            ? "All checklist items for this route passed successfully."
-                            : (widget.route.status.toLowerCase() == "pending"
-                                ? "This route's checklist inspection is currently pending submission by the driver."
-                                : "No checklist items were submitted for this inspection."),
+                        _filterFixedOnly
+                            ? "No fixed inspection items were recorded for this route."
+                            : (_filterFailedOnly
+                                ? "All checklist items for this route passed successfully."
+                                : (widget.route.status.toLowerCase() == "pending"
+                                    ? "This route's checklist inspection is currently pending submission by the driver."
+                                    : "No checklist items were submitted for this inspection.")),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 12,
@@ -883,11 +917,15 @@ class _FleetManagerRouteDetailsViewState
                                   if (item.secondaryStatus != null) ...[
                                     const SizedBox(height: 3),
                                     Text(
-                                      item.secondaryStatus!,
-                                      style: const TextStyle(
+                                      item.isFixed ? "Fixed" : item.secondaryStatus!,
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFF9CA3AF),
+                                        fontWeight: item.isFixed
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        color: item.isFixed
+                                            ? const Color(0xFF03543F)
+                                            : const Color(0xFF9CA3AF),
                                       ),
                                     ),
                                   ],
@@ -933,6 +971,10 @@ class _FleetManagerRouteDetailsViewState
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   _buildPassFailBadge(item.isPass),
+                                  if (item.isFixed) ...[
+                                    const SizedBox(width: 8),
+                                    _buildFixedBadge(),
+                                  ],
                                   if (!item.isPass && !item.isFixed) ...[
                                     const SizedBox(width: 8),
                                     _buildFixedButton(item),
@@ -985,11 +1027,15 @@ class _FleetManagerRouteDetailsViewState
                             if (item.secondaryStatus != null) ...[
                               const SizedBox(height: 3),
                               Text(
-                                item.secondaryStatus!,
-                                style: const TextStyle(
+                                item.isFixed ? "Fixed" : item.secondaryStatus!,
+                                style: TextStyle(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w400,
-                                  color: Color(0xFF9CA3AF),
+                                  fontWeight: item.isFixed
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                  color: item.isFixed
+                                      ? const Color(0xFF03543F)
+                                      : const Color(0xFF9CA3AF),
                                 ),
                               ),
                             ],
@@ -1025,8 +1071,12 @@ class _FleetManagerRouteDetailsViewState
 
                       const SizedBox(width: 16),
 
-                      // Right Badge (Pass / Fail)
+                      // Right Badges (Pass / Fail and FIXED if fixed)
                       _buildPassFailBadge(item.isPass),
+                      if (item.isFixed) ...[
+                        const SizedBox(width: 8),
+                        _buildFixedBadge(),
+                      ],
 
                       // Fixed Button (only show if Fail and not yet fixed)
                       if (!item.isPass && !item.isFixed) ...[
@@ -1043,6 +1093,18 @@ class _FleetManagerRouteDetailsViewState
                   );
                 },
               ),
+
+              // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty)
+              if (widget.route.hasExtraComments) ...[
+                const SizedBox(height: 24),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: Color(0xFFF3F4F6),
+                ),
+                const SizedBox(height: 20),
+                _buildOtherExtraCommentsCard(),
+              ],
             ],
           ),
         ),
@@ -1053,6 +1115,43 @@ class _FleetManagerRouteDetailsViewState
       ],
     );
   }
+
+  
+Widget _buildOtherExtraCommentsCard() {
+  final comment = widget.route.extraComments?.trim() ?? '';
+
+  if (comment.isEmpty || comment == '-') {
+    return const SizedBox.shrink();
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Other',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF111827),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          comment,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF475569),
+            height: 1.4,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 
   Widget _buildInspectionReason(RouteInspectionItem item) {
     final note = item.note.trim();
@@ -1173,15 +1272,19 @@ class _FleetManagerRouteDetailsViewState
   Widget _buildInspectionStatusIcon(RouteInspectionItem item) {
     return Padding(
       padding: const EdgeInsets.only(top: 2),
-      child: item.isPass
+      child: (item.isPass || item.isFixed)
           ? Container(
               width: 26,
               height: 26,
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981),
+                color: item.isFixed
+                    ? const Color(0xFF0E9F6E)
+                    : const Color(0xFF10B981),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFF10B981),
+                  color: item.isFixed
+                      ? const Color(0xFF0E9F6E)
+                      : const Color(0xFF10B981),
                   width: 0.8,
                 ),
               ),
@@ -1232,6 +1335,27 @@ class _FleetManagerRouteDetailsViewState
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: isPass ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFixedBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDEF7EC),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text(
+        "• Fixed",
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF03543F),
         ),
       ),
     );

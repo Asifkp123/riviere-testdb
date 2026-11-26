@@ -692,6 +692,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
             customerlat: customerType.customerLat.toString(),
             customerlong: customerType.customerLong.toString(),
             routenumber: customerType.routeNumber.toString(),
+            customerTaxCategory: customerType.customerTaxCategory,
           ),
           if (customerType.petBottleProducts != null && customerType.petBottleProducts!.isNotEmpty)
             Padding(
