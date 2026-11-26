@@ -1216,6 +1216,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 26,
@@ -1233,12 +1234,28 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                'other',
-                style: GoogleFonts.poppins(
-                  fontSize: font14,
-                  fontWeight: wt600,
-                  color: black1111,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Additional Comments',
+                      style: GoogleFonts.poppins(
+                        fontSize: font14,
+                        fontWeight: wt600,
+                        color: black1111,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Add any observations or information not covered in the checklist.',
+                      style: GoogleFonts.poppins(
+                        fontSize: font11,
+                        fontWeight: wt400,
+                        color: grey8080,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
