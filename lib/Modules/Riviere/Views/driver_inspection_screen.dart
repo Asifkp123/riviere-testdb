@@ -759,43 +759,22 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
       }
 
       // 1. Locate Today's Server Document:
-      // Match by ROUTE (string/int) or ROUTE_ID, and today's date / CREATED_AT.
+      // Match by ROUTE_ID and today's date / CREATED_AT.
       DocumentReference? existingDocRef;
 
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
       final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // Primary Search: Directly search by ROUTE or ROUTE_ID
-      if (effectiveRoute.isNotEmpty || routeId.isNotEmpty) {
+      // Primary Search: Directly search by ROUTE_ID
+      if (routeId.isNotEmpty) {
         try {
-          QuerySnapshot<Map<String, dynamic>>? routeSnap;
+          final routeSnap = await FirebaseFirestore.instance
+              .collection('DAILY_ROUTE_INSPECTION')
+              .where('ROUTE_ID', isEqualTo: routeId)
+              .get();
 
-          if (effectiveRoute.isNotEmpty) {
-            routeSnap = await FirebaseFirestore.instance
-                .collection('DAILY_ROUTE_INSPECTION')
-                .where('ROUTE', isEqualTo: effectiveRoute)
-                .get();
-
-            if (routeSnap.docs.isEmpty) {
-              final rInt = int.tryParse(effectiveRoute);
-              if (rInt != null) {
-                routeSnap = await FirebaseFirestore.instance
-                    .collection('DAILY_ROUTE_INSPECTION')
-                    .where('ROUTE', isEqualTo: rInt)
-                    .get();
-              }
-            }
-          }
-
-          if ((routeSnap == null || routeSnap.docs.isEmpty) && routeId.isNotEmpty) {
-            routeSnap = await FirebaseFirestore.instance
-                .collection('DAILY_ROUTE_INSPECTION')
-                .where('ROUTE_ID', isEqualTo: routeId)
-                .get();
-          }
-
-          if (routeSnap != null && routeSnap.docs.isNotEmpty) {
+          if (routeSnap.docs.isNotEmpty) {
             // Sort documents by CREATED_AT descending (newest first)
             final sortedDocs = routeSnap.docs.toList()
               ..sort((a, b) {
@@ -845,12 +824,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
             existingDocRef ??= sortedDocs.first.reference;
           }
         } catch (e) {
-          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE: $e');
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE_ID: $e');
         }
       }
 
-      // Secondary Search: Query by CREATED_AT today range if not matched by ROUTE query
-      if (existingDocRef == null) {
+      // Secondary Search: Query by CREATED_AT today range if not matched by ROUTE_ID query
+      if (existingDocRef == null && routeId.isNotEmpty) {
         try {
           final querySnap = await FirebaseFirestore.instance
               .collection('DAILY_ROUTE_INSPECTION')
@@ -860,35 +839,11 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
 
           for (final doc in querySnap.docs) {
             final data = doc.data();
-            final rawRoute = data['ROUTE'];
-            final docRoute = (rawRoute ?? '').toString().trim();
             final docRouteId = (data['ROUTE_ID'] ?? '').toString().trim();
 
-            bool isMatch = false;
-
-            // Match by ROUTE (string or int)
-            if (effectiveRoute.isNotEmpty) {
-              if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
-                isMatch = true;
-              }
-              final routeInt = int.tryParse(effectiveRoute);
-              if (!isMatch && routeInt != null) {
-                if (rawRoute is int && rawRoute == routeInt) {
-                  isMatch = true;
-                } else if (int.tryParse(docRoute) == routeInt) {
-                  isMatch = true;
-                }
-              }
-            }
-
-            // Match by ROUTE_ID
-            if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
-              if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
-                isMatch = true;
-              }
-            }
-
-            if (isMatch) {
+            if (docRouteId.isNotEmpty &&
+                (docRouteId == routeId ||
+                    docRouteId.toLowerCase() == routeId.toLowerCase())) {
               existingDocRef = doc.reference;
               break;
             }
