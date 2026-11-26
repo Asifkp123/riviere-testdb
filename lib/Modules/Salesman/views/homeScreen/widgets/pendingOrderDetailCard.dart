@@ -925,6 +925,12 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               salesmanPro.bankTransferStatus = customerData.bankTransferStatus;
               salesmanPro.paymentLinkStatus = customerData.bankTransferStatus;
             }
+            if (customerData.confirmedImage != null && salesmanPro.phoneOrderConfirmedImage == null) {
+              salesmanPro.phoneOrderConfirmedImage = customerData.confirmedImage;
+            }
+            if (customerData.transactionImage != null && salesmanPro.phoneOrderTransactionImage == null) {
+              salesmanPro.phoneOrderTransactionImage = customerData.transactionImage;
+            }
             print("hehehehehasdasdasdsade "+customerDetailsModel.customerId!);
             callNext(
               SalesDetailsScreen(

@@ -232,19 +232,26 @@ class FleetManagerAuthService {
     }
   }
 
-  /// Clears all stored Fleet Manager session tokens on logout.
+  /// Clears all stored Fleet Manager session tokens and wipes local storage on logout.
   Future<void> clearSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('userName');
-    await prefs.remove('userId');
-    await prefs.remove('employeeId');
-    await prefs.remove('phoneNumber');
-    await prefs.remove('region');
-    await prefs.remove('regionId');
-    await prefs.remove('fmRegionNames');
-    await prefs.remove('fmRegionIds');
-    await prefs.remove('job_role');
-    await prefs.remove('loginType');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('userName');
+      await prefs.remove('userId');
+      await prefs.remove('employeeId');
+      await prefs.remove('phoneNumber');
+      await prefs.remove('region');
+      await prefs.remove('regionId');
+      await prefs.remove('fmRegionNames');
+      await prefs.remove('fmRegionIds');
+      await prefs.remove('job_role');
+      await prefs.remove('loginType');
+      await prefs.clear();
+    } catch (e) {
+      debugPrint("Error clearing SharedPreferences on Fleet Manager logout: $e");
+    }
+    FirestoreLogger.I.clearGlobalContext();
+    FirestoreLogger.I.clearLocalContext();
   }
 
   /// Sets global logging context for tracking across the application.

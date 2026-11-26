@@ -582,6 +582,78 @@ function isPhoneOrderStuck(data) {
 }
 
 /**
+ * Helper to check if a Quality or Replacement task has been assigned to route / handled by Sales Manager
+ * but is stuck with CALL_TYPE_STATUS == 'REQUESTED' or 'PENDING'
+ */
+function isQualityTaskNeedingApproval(data) {
+  if (!data) return false;
+
+  const callType = String(data.CALL_TYPE || "").trim().toLowerCase();
+  const mainIssue = String(data.MAIN_ISSUE || "").trim().toLowerCase();
+  const subIssue = String(data.SUB_ISSUE || "").trim().toLowerCase();
+  const complaintTypes = String(data.COMPLAINT_TYPES || "").trim().toLowerCase();
+
+  const isQualityOrReplacement =
+    callType === "quality" ||
+    callType === "replacement" ||
+    mainIssue === "quality" ||
+    mainIssue === "replacement" ||
+    subIssue.includes("quality") ||
+    complaintTypes.includes("quality") ||
+    complaintTypes.includes("replacement");
+
+  if (!isQualityOrReplacement) return false;
+
+  const callTypeStatus = String(data.CALL_TYPE_STATUS || "").trim().toUpperCase();
+  const calledStatus = String(data.CALLED_STATUS || "").trim().toUpperCase();
+  const isCompleted = data.IS__TASK_COMPLETED === true || calledStatus === "COMPLETED";
+
+  if (isCompleted || callTypeStatus === "APPROVED") {
+    return false;
+  }
+
+  // Only auto-approve when Sales Manager has assigned it (which sets status to "REQUESTED").
+  // Do NOT auto-approve when status is "PENDING" (it is still waiting for Sales Manager review).
+  if (callTypeStatus !== "REQUESTED") {
+    return false;
+  }
+
+  const assignedTo = String(data.ASSIGNED_TO || "").trim();
+  const assignedRoute = String(data.ASSIGNED_ROUTE || "").trim();
+  const hasRoute = assignedRoute !== "" && assignedRoute !== "0" && assignedRoute !== "-";
+
+  return hasRoute || assignedTo === "Route";
+}
+
+/**
+ * Normalizes and auto-approves Quality and Replacement tasks assigned to routes
+ */
+async function applyQualityTaskAutoFix(docId, data) {
+  const db = getDb();
+  const activeLogId = String(data.ACTIVE_LOG_ID || "");
+  const targetIds = new Set([docId]);
+  if (activeLogId) targetIds.add(activeLogId);
+
+  const updateData = {
+    CALL_TYPE_STATUS: "APPROVED",
+    APPROVED_STATUS: "APPROVED",
+    APK_AUTO_APPROVED_AT: FieldValue.serverTimestamp(),
+  };
+
+  const batch = db.batch();
+  for (const id of targetIds) {
+    if (id) {
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(id), updateData, { merge: true });
+      batch.set(db.collection("CUSTOMER_LOGS").doc(id), updateData, { merge: true });
+      batch.set(db.collection("SERVICE_REQUEST").doc(id), updateData, { merge: true });
+    }
+  }
+
+  await batch.commit();
+  console.log(`[care_log_auto_fix] ✅ Auto-approved Quality/Replacement task #${docId} (Route: ${data.ASSIGNED_ROUTE || "N/A"})`);
+}
+
+/**
  * Normalizes and fixes stuck phone orders across collections
  */
 async function applyPhoneOrderAutoFix(docId, data) {
@@ -691,14 +763,23 @@ exports.care_log_auto_fix = onDocumentWritten(
     if (!snap || !snap.exists) return null;
     const data = snap.data();
     if (!data) return null;
-    if (String(data.CALL_TYPE || "").toUpperCase() !== "PHONEORDER") {
-      return null;
-    }
-    if (!isPhoneOrderStuck(data)) return null;
 
     const docId = event.params.logId;
-    console.log(`[care_log_auto_fix] Triggered for CUSTOMER_CARE_LOGS/${docId}`);
-    await applyPhoneOrderAutoFix(docId, data);
+
+    // 1. Quality / Replacement task auto-approval for tasks assigned to routes
+    if (isQualityTaskNeedingApproval(data)) {
+      console.log(`[care_log_auto_fix] Quality task auto-approve for CUSTOMER_CARE_LOGS/${docId}`);
+      await applyQualityTaskAutoFix(docId, data);
+      return null;
+    }
+
+    // 2. Phone Order auto-fix
+    if (String(data.CALL_TYPE || "").toUpperCase() === "PHONEORDER" && isPhoneOrderStuck(data)) {
+      console.log(`[care_log_auto_fix] Triggered for CUSTOMER_CARE_LOGS/${docId}`);
+      await applyPhoneOrderAutoFix(docId, data);
+      return null;
+    }
+
     return null;
   }
 );
@@ -707,7 +788,7 @@ const {onSchedule} = require("firebase-functions/v2/scheduler");
 
 /**
  * 5. PERIODIC SWEEP (Every 5 minutes)
- * Automatically sweeps Firestore to fix any orders created in the past or missed
+ * Automatically sweeps Firestore to fix any orders or quality tasks created in the past or missed
  */
 exports.scheduled_phone_order_sweep = onSchedule(
   {
@@ -717,7 +798,7 @@ exports.scheduled_phone_order_sweep = onSchedule(
   },
   async () => {
     const db = getDb();
-    const [careLogsSnap, phoneOrdersReassignSnap, phoneOrdersRejectedSnap] = await Promise.all([
+    const [careLogsSnap, phoneOrdersReassignSnap, phoneOrdersRejectedSnap, qualityPendingSnap] = await Promise.all([
       db.collection("CUSTOMER_CARE_LOGS")
         .where("CALL_TYPE", "==", "PHONEORDER")
         .where("CALL_TYPE_STATUS", "==", "REASSIGN")
@@ -727,6 +808,9 @@ exports.scheduled_phone_order_sweep = onSchedule(
         .get(),
       db.collection("PHONE_ORDERS")
         .where("ACKNOWLEDGMENT_STATUS", "==", "REJECTED")
+        .get(),
+      db.collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE_STATUS", "==", "REQUESTED")
         .get(),
     ]);
 
@@ -744,14 +828,23 @@ exports.scheduled_phone_order_sweep = onSchedule(
       if (isPhoneOrderStuck(data)) stuckMap.set(doc.id, data);
     });
 
-    if (stuckMap.size === 0) return;
-    console.log(`[scheduled_phone_order_sweep] Found ${stuckMap.size} stuck order(s). Fixing...`);
-
     for (const [docId, data] of stuckMap.entries()) {
       try {
         await applyPhoneOrderAutoFix(docId, data);
       } catch (err) {
-        console.error(`[scheduled_phone_order_sweep] Error fixing ${docId}:`, err.message);
+        console.error(`[scheduled_phone_order_sweep] Error fixing phone order ${docId}:`, err.message);
+      }
+    }
+
+    // Sweep Quality / Replacement tasks assigned to routes
+    for (const doc of qualityPendingSnap.docs) {
+      const data = doc.data();
+      if (isQualityTaskNeedingApproval(data)) {
+        try {
+          await applyQualityTaskAutoFix(doc.id, data);
+        } catch (err) {
+          console.error(`[scheduled_phone_order_sweep] Error fixing quality task ${doc.id}:`, err.message);
+        }
       }
     }
   }

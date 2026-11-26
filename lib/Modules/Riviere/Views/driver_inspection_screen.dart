@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +15,6 @@ import '../../Driver/Provider/authProviderForDriver.dart';
 import '../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../fleet_manager/checklist/models/fleet_checklist_model.dart';
-import '../../fleet_manager/checklist/services/fleet_manager_checklist_service.dart';
 import '../Models/driver_inspection_model.dart';
 import 'widgets/checklist_item_card_widget.dart';
 import 'widgets/image_preview_dialog.dart';
@@ -67,6 +67,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final TextEditingController _vehiclePlateController =
       TextEditingController();
   final TextEditingController _driverNameController = TextEditingController();
+  final TextEditingController _extraCommentsController =
+      TextEditingController();
 
   final Map<String, String> _itemStatus = {}; // 'Pass' or 'Fail'
   final Map<String, TextEditingController> _defectNotes = {};
@@ -76,8 +78,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   final Map<String, String> _uploadErrors = {};
 
   final ImagePicker _imagePicker = ImagePicker();
-  final FleetManagerChecklistService _checklistService =
-      FleetManagerChecklistService();
 
   List<FleetChecklistModel> _checklistItems = [];
   bool _isLoadingChecklist = true;
@@ -109,13 +109,14 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
   void initState() {
     super.initState();
     _initPrefilledData();
-    _fetchChecklistItems();
+    _loadScheduledChecklistItems();
   }
 
   @override
   void dispose() {
     _vehiclePlateController.dispose();
     _driverNameController.dispose();
+    _extraCommentsController.dispose();
     for (final controller in _defectNotes.values) {
       controller.dispose();
     }
@@ -147,16 +148,94 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     if (mounted) setState(() {});
   }
-   //list the checklist items from the database
-  Future<void> _fetchChecklistItems() async {
+  /// Fetches `INSPECTION_SCHEDULE` from Firebase Realtime Database, then loads
+  /// `FLEET_CHECKLIST_ITEMS` from Firestore and filters them by `INSPECTION_FREQUENCY`
+  /// for the current UAE date.
+  Future<void> _loadScheduledChecklistItems() async {
     setState(() {
       _isLoadingChecklist = true;
       _checklistError = null;
     });
 
     try {
-      final items = await _checklistService.fetchChecklist();
+      String? weeklyDay;
+      int? monthlyDay;
+      String? monthlyHolidayDay;
+
+      // 1. Fetch schedule configuration from Firebase Realtime Database
+      final rtdb = FirebaseDatabase.instance.ref();
+      final DataSnapshot snap = await rtdb
+          .child('0')
+          .child('INSPECTION_SCHEDULE')
+          .get()
+          .timeout(const Duration(seconds: 5));
+      if (snap.exists && snap.value is Map) {
+        final config = Map<dynamic, dynamic>.from(snap.value as Map);
+        final weekly = config['WEEKLY'];
+        if (weekly is Map && weekly['DAY'] != null) {
+          final rawDay = weekly['DAY'].toString().trim();
+          if (rawDay.isNotEmpty) weeklyDay = rawDay;
+        }
+        final monthly =
+            config['MONTHLY'] ?? (weekly is Map ? weekly['MONTHLY'] : null);
+        if (monthly is Map) {
+          final rawMonthlyDay =
+              int.tryParse((monthly['DAY'] ?? '').toString());
+          if (rawMonthlyDay != null &&
+              rawMonthlyDay >= 1 &&
+              rawMonthlyDay <= 31) {
+            monthlyDay = rawMonthlyDay;
+          }
+          if (monthly['HOLIDAY_DAY'] != null) {
+            final rawHoliday = monthly['HOLIDAY_DAY'].toString().trim();
+            if (rawHoliday.isNotEmpty) monthlyHolidayDay = rawHoliday;
+          }
+        }
+      }
+
+      // 2. Determine which frequencies are due today (UAE timezone)
+      final now = _uaeNow;
+      final todayWeekday = DateFormat('EEEE', 'en_US').format(now).toLowerCase();
+      final bool isWeeklyDue =
+          weeklyDay != null && todayWeekday == weeklyDay.toLowerCase();
+
+      bool isMonthlyDue = false;
+      if (monthlyDay != null) {
+        final DateTime baseMonthlyDate =
+            DateTime(now.year, now.month, monthlyDay);
+        final String baseMonthlyWeekday =
+            DateFormat('EEEE', 'en_US').format(baseMonthlyDate).toLowerCase();
+        final DateTime effectiveMonthlyDate = (monthlyHolidayDay != null &&
+                baseMonthlyWeekday == monthlyHolidayDay.toLowerCase())
+            ? baseMonthlyDate.add(const Duration(days: 1))
+            : baseMonthlyDate;
+
+        isMonthlyDue = now.year == effectiveMonthlyDate.year &&
+            now.month == effectiveMonthlyDate.month &&
+            now.day == effectiveMonthlyDate.day;
+      }
+
+      // 3. Fetch checklist items from Firestore and filter by INSPECTION_FREQUENCY
+      final snapshot = await FirebaseFirestore.instance
+          .collection('FLEET_CHECKLIST_ITEMS')
+          .get();
+
+      final items = snapshot.docs
+          .map((doc) => FleetChecklistModel.fromMap(doc.data(), doc.id))
+          .where((item) {
+        switch (item.inspectionFrequency.toLowerCase()) {
+          case 'weekly':
+            return isWeeklyDue;
+          case 'monthly':
+            return isMonthlyDue;
+          case 'daily':
+          default:
+            return true;
+        }
+      }).toList();
+
       items.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
       if (mounted) {
         setState(() {
           _checklistItems = items;
@@ -164,7 +243,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Error fetching FLEET_CHECKLIST_ITEMS items: $e");
+      debugPrint("Error loading scheduled FLEET_CHECKLIST_ITEMS: $e");
       if (mounted) {
         setState(() {
           _checklistError = e.toString();
@@ -353,6 +432,18 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       _uploadFailureImage(itemId, photo);
     }
   }
+
+
+
+
+
+
+
+
+
+
+
+  
    // submit inspection to firestore in  DAILYand_ROUTE_INSPECTION  and ROUTE
   Future<void> _submitInspection() async {
     // Prevent duplicate submissions
@@ -453,8 +544,6 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final uniqueId =
-          _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       final staffId = widget.driverId ?? prefs.getString('userId') ?? '';
       final driverName = _driverNameController.text.trim();
@@ -529,112 +618,142 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
       }
 
       // 1. Locate Today's Server Document:
-      // Filter by .where('CREATED_AT', today date) and match by ROUTE (string/int) or ROUTE_ID.
+      // Match by ROUTE (string/int) or ROUTE_ID, and today's date / CREATED_AT.
       DocumentReference? existingDocRef;
-      String? existingDocId;
 
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
       final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      try {
-        final querySnap = await FirebaseFirestore.instance
-            .collection('DAILY_ROUTE_INSPECTION')
-            .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfToday))
-            .get();
+      // Primary Search: Directly search by ROUTE or ROUTE_ID
+      if (effectiveRoute.isNotEmpty || routeId.isNotEmpty) {
+        try {
+          QuerySnapshot<Map<String, dynamic>>? routeSnap;
 
-        for (final doc in querySnap.docs) {
-          final data = doc.data();
-          final rawRoute = data['ROUTE'] ?? data['ROUTE_NO'] ?? data['ROUTE_NUMBER'];
-          final docRoute = (rawRoute ?? '').toString().trim();
-          final docRouteId = (data['ROUTE_ID'] ?? data['routeId'] ?? '').toString().trim();
-
-          bool isMatch = false;
-
-          // Match by ROUTE (string or int)
           if (effectiveRoute.isNotEmpty) {
-            if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
-              isMatch = true;
-            }
-            final routeInt = int.tryParse(effectiveRoute);
-            if (!isMatch && routeInt != null) {
-              if (rawRoute is int && rawRoute == routeInt) {
-                isMatch = true;
-              } else if (int.tryParse(docRoute) == routeInt) {
-                isMatch = true;
+            routeSnap = await FirebaseFirestore.instance
+                .collection('DAILY_ROUTE_INSPECTION')
+                .where('ROUTE', isEqualTo: effectiveRoute)
+                .get();
+
+            if (routeSnap.docs.isEmpty) {
+              final rInt = int.tryParse(effectiveRoute);
+              if (rInt != null) {
+                routeSnap = await FirebaseFirestore.instance
+                    .collection('DAILY_ROUTE_INSPECTION')
+                    .where('ROUTE', isEqualTo: rInt)
+                    .get();
               }
             }
           }
 
-          // Match by ROUTE_ID
-          if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
-            if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
-              isMatch = true;
-            }
-          }
-
-          if (isMatch) {
-            existingDocRef = doc.reference;
-            existingDocId = doc.id;
-            break;
-          }
-        }
-      } catch (e) {
-        debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
-      }
-
-      // Fallback: If not found by CREATED_AT range, query by ROUTE or ROUTE_ID directly
-      if (existingDocRef == null && effectiveRoute.isNotEmpty) {
-        try {
-          var routeSnap = await FirebaseFirestore.instance
-              .collection('DAILY_ROUTE_INSPECTION')
-              .where('ROUTE', isEqualTo: effectiveRoute)
-              .get();
-
-          if (routeSnap.docs.isEmpty) {
-            final rInt = int.tryParse(effectiveRoute);
-            if (rInt != null) {
-              routeSnap = await FirebaseFirestore.instance
-                  .collection('DAILY_ROUTE_INSPECTION')
-                  .where('ROUTE', isEqualTo: rInt)
-                  .get();
-            }
-          }
-
-          if (routeSnap.docs.isEmpty && routeId.isNotEmpty) {
+          if ((routeSnap == null || routeSnap.docs.isEmpty) && routeId.isNotEmpty) {
             routeSnap = await FirebaseFirestore.instance
                 .collection('DAILY_ROUTE_INSPECTION')
                 .where('ROUTE_ID', isEqualTo: routeId)
                 .get();
           }
 
-          for (final doc in routeSnap.docs) {
-            final data = doc.data();
-            final createdAt = data['CREATED_AT'];
-            final inspDate = data['INSPECTION_DATE']?.toString().trim();
-            final status = (data['STATUS'] ?? '').toString().trim().toLowerCase();
+          if (routeSnap != null && routeSnap.docs.isNotEmpty) {
+            // Sort documents by CREATED_AT descending (newest first)
+            final sortedDocs = routeSnap.docs.toList()
+              ..sort((a, b) {
+                final aCreated = (a.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
+                    DateTime.fromMillisecondsSinceEpoch(0);
+                final bCreated = (b.data()['CREATED_AT'] as Timestamp?)?.toDate() ??
+                    DateTime.fromMillisecondsSinceEpoch(0);
+                return bCreated.compareTo(aCreated);
+              });
 
-            bool isToday = false;
-            if (createdAt is Timestamp) {
-              final d = createdAt.toDate();
-              if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
-                  d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
-                isToday = true;
+            // Priority 1: Pick the newest document that is 'Pending' (today's active inspection)
+            for (final doc in sortedDocs) {
+              final status = (doc.data()['STATUS'] ?? '').toString().trim().toLowerCase();
+              if (status == 'pending') {
+                existingDocRef = doc.reference;
+                break;
               }
             }
-            if (inspDate == _todayUaeDate) {
-              isToday = true;
+
+            // Priority 2: If none are Pending (e.g., driver re-submitting/editing today), pick the newest document for today
+            if (existingDocRef == null) {
+              for (final doc in sortedDocs) {
+                final data = doc.data();
+                final createdAt = data['CREATED_AT'];
+                final inspDate = data['INSPECTION_DATE']?.toString().trim();
+
+                bool isToday = false;
+                if (inspDate == _todayUaeDate) {
+                  isToday = true;
+                }
+                if (!isToday && createdAt is Timestamp) {
+                  final d = createdAt.toDate();
+                  if (d.isAfter(startOfToday.subtract(const Duration(hours: 6))) &&
+                      d.isBefore(endOfToday.add(const Duration(hours: 6)))) {
+                    isToday = true;
+                  }
+                }
+
+                if (isToday) {
+                  existingDocRef = doc.reference;
+                  break;
+                }
+              }
             }
 
-            if (isToday || status == 'pending') {
+            // Priority 3: Fallback to the latest document in sortedDocs
+            existingDocRef ??= sortedDocs.first.reference;
+          }
+        } catch (e) {
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE: $e');
+        }
+      }
+
+      // Secondary Search: Query by CREATED_AT today range if not matched by ROUTE query
+      if (existingDocRef == null) {
+        try {
+          final querySnap = await FirebaseFirestore.instance
+              .collection('DAILY_ROUTE_INSPECTION')
+              .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(endOfToday))
+              .get();
+
+          for (final doc in querySnap.docs) {
+            final data = doc.data();
+            final rawRoute = data['ROUTE'];
+            final docRoute = (rawRoute ?? '').toString().trim();
+            final docRouteId = (data['ROUTE_ID'] ?? '').toString().trim();
+
+            bool isMatch = false;
+
+            // Match by ROUTE (string or int)
+            if (effectiveRoute.isNotEmpty) {
+              if (docRoute == effectiveRoute || docRoute.toLowerCase() == effectiveRoute.toLowerCase()) {
+                isMatch = true;
+              }
+              final routeInt = int.tryParse(effectiveRoute);
+              if (!isMatch && routeInt != null) {
+                if (rawRoute is int && rawRoute == routeInt) {
+                  isMatch = true;
+                } else if (int.tryParse(docRoute) == routeInt) {
+                  isMatch = true;
+                }
+              }
+            }
+
+            // Match by ROUTE_ID
+            if (!isMatch && routeId.isNotEmpty && docRouteId.isNotEmpty) {
+              if (docRouteId == routeId || docRouteId.toLowerCase() == routeId.toLowerCase()) {
+                isMatch = true;
+              }
+            }
+
+            if (isMatch) {
               existingDocRef = doc.reference;
-              existingDocId = doc.id;
               break;
             }
           }
         } catch (e) {
-          debugPrint('Error searching DAILY_ROUTE_INSPECTION by ROUTE/ROUTE_ID fallback: $e');
+          debugPrint('Error searching DAILY_ROUTE_INSPECTION by CREATED_AT today: $e');
         }
       }
 
@@ -647,8 +766,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         'VEHICLE_NUMBER': vehiclePlate,
         'PASSED_COUNT': _passedCount,
         'FAILED_COUNT': _failedCount,
-        'FLEET_CHECK_ITEMS': checkItemsList,
         'FLEET_CHECKLIST_ITEMS': checkItemsList,
+        'EXTRA_COMMENTS': _extraCommentsController.text.trim(),
         'UPDATED_AT': nowTimestamp,
         'SUBMITTED_TIME': nowTimestamp,
         'INSPECTION_DATE': _todayUaeDate,
@@ -662,13 +781,14 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
         debugPrint("Updating existing server doc in DAILY_ROUTE_INSPECTION: ${existingDocRef.id}");
         await existingDocRef.set(updateData, SetOptions(merge: true));
       } else {
-        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $uniqueId");
+        final newDocId = _inspectionId ?? DateTime.now().millisecondsSinceEpoch.toString();
+        debugPrint("No existing server doc found, creating new doc in DAILY_ROUTE_INSPECTION with id: $newDocId");
         await FirebaseFirestore.instance
             .collection('DAILY_ROUTE_INSPECTION')
-            .doc(uniqueId)
+            .doc(newDocId)
             .set({
           ...updateData,
-          'ID': uniqueId,
+          'ID': newDocId,
           'CREATED_AT': nowTimestamp,
         }, SetOptions(merge: true));
       }
@@ -967,7 +1087,7 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: _fetchChecklistItems,
+                onPressed: _loadScheduledChecklistItems,
                 icon: const Icon(Icons.refresh, color: whiteFFFF, size: 18),
                 label: Text(
                   'Retry',
@@ -1017,8 +1137,12 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: _checklistItems.length,
+      itemCount: _checklistItems.length + 1,
       itemBuilder: (context, index) {
+        if (index == _checklistItems.length) {
+          return _buildExtraCommentsCard();
+        }
+
         final item = _checklistItems[index];
         _defectNotes.putIfAbsent(
           item.itemId,
@@ -1066,6 +1190,97 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildExtraCommentsCard() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xffE2E8F0),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: const BoxDecoration(
+                  color: Color(0xffF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 14,
+                    color: Color(0xff334155),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'other',
+                style: GoogleFonts.poppins(
+                  fontSize: font14,
+                  fontWeight: wt600,
+                  color: black1111,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextField(
+              controller: _extraCommentsController,
+              maxLines: 3,
+              minLines: 2,
+              style: GoogleFonts.poppins(
+                fontSize: font13,
+                fontWeight: wt400,
+                color: black1111,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter extra comments or notes...',
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: font13,
+                  fontWeight: wt400,
+                  color: grey8080,
+                ),
+                contentPadding: const EdgeInsets.all(12),
+                filled: true,
+                fillColor: const Color(0xffF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xffE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xffE2E8F0)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: blue4E9E, width: 1.5),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

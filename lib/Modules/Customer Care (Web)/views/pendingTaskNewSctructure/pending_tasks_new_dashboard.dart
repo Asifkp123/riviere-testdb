@@ -2661,66 +2661,110 @@ class TasksListPanel extends StatelessWidget {
                                       ],
                                     ),
 
+                                    // Effective Date Section
+                                    const SizedBox(height: 3),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SvgPicture.asset(
+                                          'assets/web/icons/calendarIcon.svg',
+                                          width: 13,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'Effective Date: ${getEffectiveDateTime(task)}',
+                                          style: GoogleFonts.poppins(
+                                            color: const Color(0xFF64748B),
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
                                     // 2. Operational Date (Target / Rescheduled Delivery / Cancelled Date)
-                                    if (targetDateStr != null && targetDateStr.isNotEmpty) ...[
-                                      const SizedBox(height: 3),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            isRescheduledDate
-                                                ? Icons.update_outlined
-                                                : (isCancelled
-                                                    ? Icons.cancel_outlined
-                                                    : Icons.event_outlined),
-                                            size: 13.5,
-                                            color: isRescheduledDate
-                                                ? Colors.orange[800]
-                                                : (isCancelled ? Colors.red[700] : const Color(0xFF334155)),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            isRescheduledDate
-                                                ? 'Rescheduled: $targetDateStr'
-                                                : (isCancelled
-                                                    ? 'Cancelled: $targetDateStr'
-                                                    : 'Delivery: $targetDateStr'),
-                                            style: GoogleFonts.poppins(
+                                    if (isRescheduledDate || isCancelled) ...[
+                                      if (targetDateStr != null && targetDateStr.isNotEmpty) ...[
+                                        const SizedBox(height: 3),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              isRescheduledDate
+                                                  ? Icons.update_outlined
+                                                  : Icons.cancel_outlined,
+                                              size: 13.5,
                                               color: isRescheduledDate
-                                                  ? Colors.orange[900]
-                                                  : (isCancelled ? Colors.red[800] : const Color(0xFF1E293B)),
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 12.5,
+                                                  ? Colors.orange[800]
+                                                  : Colors.red[700],
                                             ),
-                                          ),
-                                          if (expDel.isNotEmpty && !isCancelled) ...[
-                                            const SizedBox(width: 6),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFF1F5F9),
-                                                borderRadius: BorderRadius.circular(4),
-                                                border: Border.all(color: const Color(0xFFCBD5E1), width: 0.6),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              isRescheduledDate
+                                                  ? 'Rescheduled: $targetDateStr'
+                                                  : 'Cancelled: $targetDateStr',
+                                              style: GoogleFonts.poppins(
+                                                color: isRescheduledDate
+                                                    ? Colors.orange[900]
+                                                    : Colors.red[800],
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 12.5,
                                               ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(Icons.schedule_outlined, size: 11, color: Colors.blueGrey[700]),
-                                                  const SizedBox(width: 3),
-                                                  Text(
-                                                    expDel,
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.blueGrey[800],
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 11,
+                                            ),
+                                            if (expDel.isNotEmpty && !isCancelled) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFF1F5F9),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                  border: Border.all(color: const Color(0xFFCBD5E1), width: 0.6),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(Icons.schedule_outlined, size: 11, color: Colors.blueGrey[700]),
+                                                    const SizedBox(width: 3),
+                                                    Text(
+                                                      expDel,
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.blueGrey[800],
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 11,
+                                                      ),
                                                     ),
-                                                  ),
-                                                ],
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ],
+                                    ] else if (expDel.isNotEmpty) ...[
+                                      const SizedBox(height: 3),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF1F5F9),
+                                          borderRadius: BorderRadius.circular(4),
+                                          border: Border.all(color: const Color(0xFFCBD5E1), width: 0.6),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.schedule_outlined, size: 11, color: Colors.blueGrey[700]),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              expDel,
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.blueGrey[800],
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 11,
                                               ),
                                             ),
                                           ],
-                                        ],
+                                        ),
                                       ),
                                     ],
 
@@ -2894,6 +2938,17 @@ String formatToCompleteMonthDate(dynamic rawVal) {
 
 String getBookingDateTime(ActivityModel task) {
   try {
+    final ct = task.callType.trim().toUpperCase();
+    if ((ct == 'NEW CUSTOMER' ||
+         ct == 'NEW_CUSTOMER' ||
+         ct == 'EXISTING CUSTOMER' ||
+         ct == 'EXISTING_CUSTOMER' ||
+         ct == 'NEW CONNECTION' ||
+         ct == 'NEW_CONNECTION') &&
+        task.createdDateTime.year > 1970) {
+      return DateFormat('dd MMMM yyyy, hh:mm a').format(task.createdDateTime);
+    }
+
     // 1. Try integer epoch timestamps (seconds or milliseconds)
     final dateTs = int.tryParse(task.date.toString().trim());
     final timeTs = int.tryParse(task.time.toString().trim());
@@ -2971,6 +3026,126 @@ String getBookingDateTime(ActivityModel task) {
   } catch (e) {
     return '${task.date}  ${task.time}'.trim();
   }
+}
+
+String _formatEffectiveDateTime(dynamic rawVal) {
+  if (rawVal == null) return "-";
+  String trimmed = rawVal.toString().trim();
+  if (trimmed.isEmpty ||
+      trimmed == '-' ||
+      trimmed.toLowerCase() == 'null' ||
+      trimmed.toLowerCase() == 'n/a' ||
+      trimmed == '---') {
+    return "-";
+  }
+
+  try {
+    DateTime? dt;
+    if (rawVal is Timestamp) {
+      dt = rawVal.toDate();
+    } else if (rawVal is DateTime) {
+      dt = rawVal;
+    } else {
+      final ts = int.tryParse(trimmed);
+      if (ts != null && ts > 0) {
+        DateTime epochDt = ts.toString().length == 10
+            ? DateTime.fromMillisecondsSinceEpoch(ts * 1000)
+            : DateTime.fromMillisecondsSinceEpoch(ts);
+        dt = epochDt.toUtc().add(const Duration(hours: 4));
+      } else {
+        dt = DateTime.tryParse(trimmed);
+        if (dt == null) {
+          final patterns = [
+            'dd-MM-yyyy HH:mm:ss',
+            'dd-MM-yyyy hh:mm a',
+            'dd/MM/yyyy HH:mm:ss',
+            'dd/MM/yyyy hh:mm a',
+            'yyyy-MM-dd HH:mm:ss',
+            'dd-MM-yyyy',
+            'dd/MM/yyyy',
+            'yyyy-MM-dd',
+            'dd MMM yyyy',
+            'dd MMMM yyyy',
+          ];
+          for (final p in patterns) {
+            try {
+              dt = DateFormat(p).parse(trimmed);
+              break;
+            } catch (_) {}
+          }
+        }
+      }
+    }
+
+    if (dt != null) {
+      return DateFormat('dd MMMM yyyy').format(dt);
+    }
+  } catch (_) {}
+
+  return trimmed;
+}
+
+String getEffectiveDateTime(ActivityModel task) {
+  try {
+    if (task.effectiveDate.year > 1970) {
+      return _formatEffectiveDateTime(task.effectiveDate);
+    }
+    if (task.stringEffective.isNotEmpty &&
+        task.stringEffective != "-" &&
+        task.stringEffective != "null") {
+      return _formatEffectiveDateTime(task.stringEffective);
+    }
+
+    final type = task.callType.trim().toUpperCase();
+    if (type == "SHIFT_LOCATION" ||
+        type == "SHIFT LOCATION" ||
+        type == "LOCATION SHIFTED" ||
+        type == "LOCATION_SHIFTED" ||
+        type == "SHIFT - LOCATION") {
+      if (task.shiftedDate.isNotEmpty &&
+          task.shiftedDate != "-" &&
+          task.shiftedDate != "null") {
+        return _formatEffectiveDateTime(task.shiftedDate);
+      }
+    } else if (type == "MARK VACATION" ||
+        type == "MARK_VACATION" ||
+        type == "VACATION" ||
+        type == "ON VACATION") {
+      if (task.vacationFromDate.isNotEmpty &&
+          task.vacationFromDate != "-" &&
+          task.vacationFromDate != "null") {
+        return _formatEffectiveDateTime(task.vacationFromDate);
+      }
+    } else if (type == "PRODUCT RETURN" ||
+        type == "PRODUCT_RETURN" ||
+        type == "RETURN PRODUCT" ||
+        type == "RETURN_PRODUCT") {
+      if (task.productReturnData != null &&
+          task.productReturnData!['returnDate'] != null &&
+          task.productReturnData!['returnDate'].toString().isNotEmpty &&
+          task.productReturnData!['returnDate'].toString() != "-" &&
+          task.productReturnData!['returnDate'].toString() != "null") {
+        return _formatEffectiveDateTime(task.productReturnData!['returnDate']);
+      }
+      if (task.returnDate != null) {
+        return _formatEffectiveDateTime(task.returnDate);
+      }
+    }
+
+    if (task.deliveryDate.isNotEmpty &&
+        task.deliveryDate != "-" &&
+        task.deliveryDate != "null") {
+      return _formatEffectiveDateTime(task.deliveryDate);
+    }
+    if (task.date.isNotEmpty && task.date != "-" && task.date != "null") {
+      return _formatEffectiveDateTime(task.date);
+    }
+    if (task.createdDateTime.year > 1970) {
+      return _formatEffectiveDateTime(task.createdDateTime);
+    }
+  } catch (_) {}
+
+  return "-";
 }
 
 /// Helper to resolve and format the cancellation date for cancelled orders

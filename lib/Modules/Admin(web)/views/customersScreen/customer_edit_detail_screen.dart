@@ -1439,7 +1439,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
                         width: 350,
                         child: Builder(
                           builder: (context) {
-                            final daysOfWeek = [
+                            const daysOfWeek = [
                               "Monday",
                               "Tuesday",
                               "Wednesday",
@@ -1450,43 +1450,51 @@ class CustomerEditDetailScreen extends StatelessWidget {
                             ];
                             final currentVal =
                                 editData["SERVICE_DAY"]?.toString() ?? "";
+                            final parsedDays = currentVal
+                                .replaceAll("[", "")
+                                .replaceAll("]", "")
+                                .split(",")
+                                .map((d) => d.trim())
+                                .where((d) => d.isNotEmpty)
+                                .map((d) {
+                              final matchIndex = daysOfWeek.indexWhere(
+                                (w) => w.toLowerCase() == d.toLowerCase(),
+                              );
+                              return matchIndex != -1 ? daysOfWeek[matchIndex] : d;
+                            }).toList();
+
                             final serviceDayOptions = [...daysOfWeek];
-                            if (currentVal.isNotEmpty &&
-                                !serviceDayOptions.contains(currentVal)) {
-                              serviceDayOptions.add(currentVal);
+                            for (final day in parsedDays) {
+                              if (!serviceDayOptions.contains(day)) {
+                                serviceDayOptions.add(day);
+                              }
                             }
+
+                            final selectedDays = serviceDayOptions
+                                .where((day) => parsedDays.contains(day))
+                                .toList();
+                            final displayValue = selectedDays.join(", ");
+
                             return _buildField(
                               label: "Service Day",
                               fieldKey: "SERVICE_DAY",
                               provider: provider,
-                              currentValue: currentVal,
+                              currentValue: displayValue,
                               editWidget: SizedBox(
                                 height: 45,
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        value: serviceDayOptions
-                                                .contains(currentVal)
-                                            ? currentVal
-                                            : null,
-                                        items: serviceDayOptions
-                                            .map((e) => DropdownMenuItem(
-                                                value: e, child: Text(e)))
-                                            .toList(),
-                                        onChanged: (val) {
-                                          editData["SERVICE_DAY"] = val;
+                                      child: _ServiceDayMultiSelectField(
+                                        items: serviceDayOptions,
+                                        selectedValues: selectedDays,
+                                        onChanged: (values) {
+                                          editData["SERVICE_DAY"] =
+                                              values.join(", ");
+                                        },
+                                        onDone: () {
                                           provider.stopEditing("SERVICE_DAY");
                                         },
-                                        decoration: InputDecoration(
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  horizontal: 12),
-                                          border: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                        ),
                                       ),
                                     ),
                                     IconButton(
@@ -2242,4 +2250,372 @@ Widget _infoItem({
       ],
     ),
   );
+}
+
+class _ServiceDayMultiSelectField extends StatefulWidget {
+  final List<String> items;
+  final List<String> selectedValues;
+  final ValueChanged<List<String>> onChanged;
+  final VoidCallback onDone;
+
+  const _ServiceDayMultiSelectField({
+    required this.items,
+    required this.selectedValues,
+    required this.onChanged,
+    required this.onDone,
+  });
+
+  @override
+  State<_ServiceDayMultiSelectField> createState() =>
+      _ServiceDayMultiSelectFieldState();
+}
+
+class _ServiceDayMultiSelectFieldState
+    extends State<_ServiceDayMultiSelectField> {
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isOpen = false;
+  late List<String> _currentSelectedValues;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentSelectedValues = List<String>.from(widget.selectedValues);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _openOverlay();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _ServiceDayMultiSelectField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedValues != oldWidget.selectedValues) {
+      _currentSelectedValues = List<String>.from(widget.selectedValues);
+      if (_overlayEntry != null && _isOpen) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _isOpen) {
+            _overlayEntry?.markNeedsBuild();
+          }
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    super.dispose();
+  }
+
+  void _openOverlay() {
+    if (_isOpen || !mounted) return;
+    _overlayEntry = _createOverlayEntry();
+    Overlay.of(context).insert(_overlayEntry!);
+    setState(() {
+      _isOpen = true;
+    });
+  }
+
+  void _closeOverlay() {
+    if (!_isOpen) return;
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    if (mounted) {
+      setState(() {
+        _isOpen = false;
+      });
+    }
+  }
+
+  void _toggleOverlay() {
+    if (_isOpen) {
+      _closeOverlay();
+    } else {
+      _openOverlay();
+    }
+  }
+
+  void _updateSelection(List<String> updated) {
+    final ordered =
+        widget.items.where((item) => updated.contains(item)).toList();
+    _currentSelectedValues = ordered;
+    widget.onChanged(List<String>.from(ordered));
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  OverlayEntry _createOverlayEntry() {
+    final renderBox = context.findRenderObject() as RenderBox?;
+    final size = renderBox?.size ?? const Size(300, 45);
+
+    return OverlayEntry(
+      builder: (overlayContext) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _closeOverlay,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              width: size.width < 220 ? 220 : size.width,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0.0, size.height + 4.0),
+                child: Material(
+                  elevation: 6.0,
+                  shadowColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD5D9DF)),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 8,
+                    ),
+                    child: StatefulBuilder(
+                      builder: (context, setOverlayState) {
+                        final allSelected = widget.items.isNotEmpty &&
+                            widget.items.every(
+                              (item) => _currentSelectedValues.contains(item),
+                            );
+
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      if (allSelected) {
+                                        _updateSelection([]);
+                                      } else {
+                                        _updateSelection(
+                                            List<String>.from(widget.items));
+                                      }
+                                      setOverlayState(() {});
+                                    },
+                                    child: Text(
+                                      allSelected
+                                          ? 'Deselect All'
+                                          : 'Select All',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF304BA5),
+                                      ),
+                                    ),
+                                  ),
+                                  if (_currentSelectedValues.isNotEmpty)
+                                    InkWell(
+                                      onTap: () {
+                                        _updateSelection([]);
+                                        setOverlayState(() {});
+                                      },
+                                      child: const Text(
+                                        'Clear',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.redAccent,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const Divider(height: 10, thickness: 0.8),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxHeight: 240),
+                              child: ListView.separated(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                itemCount: widget.items.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 2),
+                                itemBuilder: (context, index) {
+                                  final item = widget.items[index];
+                                  final isSelected =
+                                      _currentSelectedValues.contains(item);
+
+                                  void toggleItem() {
+                                    final next = List<String>.from(
+                                        _currentSelectedValues);
+                                    if (isSelected) {
+                                      next.remove(item);
+                                    } else {
+                                      next.add(item);
+                                    }
+                                    _updateSelection(next);
+                                    setOverlayState(() {});
+                                  }
+
+                                  return InkWell(
+                                    onTap: toggleItem,
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xFFEBF3FE)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: Checkbox(
+                                              value: isSelected,
+                                              activeColor:
+                                                  const Color(0xFF304BA5),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              onChanged: (_) => toggleItem(),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              item,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color: isSelected
+                                                    ? const Color(0xFF304BA5)
+                                                    : Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const Divider(height: 10, thickness: 0.8),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () {
+                                  _closeOverlay();
+                                  widget.onDone();
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: const Text(
+                                  'Done',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF304BA5),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = _currentSelectedValues.isNotEmpty;
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: InkWell(
+        onTap: _toggleOverlay,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 45,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: _isOpen ? Colors.blue : Colors.grey.shade500,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  hasValue
+                      ? _currentSelectedValues.join(", ")
+                      : "Select Service Days",
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: hasValue ? black1111 : Colors.grey[600],
+                  ),
+                ),
+              ),
+              if (hasValue)
+                InkWell(
+                  onTap: () {
+                    _updateSelection([]);
+                    if (_overlayEntry != null && _isOpen) {
+                      _overlayEntry?.markNeedsBuild();
+                    }
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(Icons.close, size: 16, color: Colors.grey),
+                  ),
+                ),
+              Icon(
+                _isOpen
+                    ? Icons.keyboard_arrow_up
+                    : Icons.keyboard_arrow_down,
+                color: Colors.grey[700],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

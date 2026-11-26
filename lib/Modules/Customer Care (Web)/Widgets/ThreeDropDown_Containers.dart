@@ -126,8 +126,8 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                             viewportFraction: 0.4,
                           ),
                           items: provider.offerslList.map((offer) {
-                            return Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offer.offerImage}",
+                            return Image.network(offer.offerImage,
+                              // "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offer.offerImage}",
                               scale: 5,
                             );
                           }).toList(),

@@ -848,6 +848,12 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                             _loadStaffs(selectedRegion, selectedRoute,
                                 selectedStaffType);
                           }
+                          if (widget.onGetAddedByStaffsByRegionRouteAndType !=
+                                  null ||
+                              widget.onGetAddedByStaffsByRegionAndType != null) {
+                            _loadAddedByStaffs(selectedRegion, selectedRoute,
+                                selectedAddedByStaffType);
+                          }
                         },
                       ),
                       const SizedBox(height: 18),
@@ -885,6 +891,13 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                     widget.onGetStaffsByRegionAndType != null) {
                                   _loadStaffs(selectedRegion, selectedRoute,
                                       selectedStaffType);
+                                }
+                                if (widget.onGetAddedByStaffsByRegionRouteAndType !=
+                                        null ||
+                                    widget.onGetAddedByStaffsByRegionAndType !=
+                                        null) {
+                                  _loadAddedByStaffs(selectedRegion,
+                                      selectedRoute, selectedAddedByStaffType);
                                 }
                               },
                             ),

@@ -1579,22 +1579,89 @@ class SalesManProvider extends ChangeNotifier {
     try {
       WriteBatch batch = db.batch();
 
-      Map<String, dynamic> updateData = {
+      // Read existing doc from CUSTOMER_CARE_LOGS (fallback to CUSTOMER_LOGS)
+      Map<String, dynamic> oldDocData = {};
+      final careSnap =
+          await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
+      if (careSnap.exists && careSnap.data() != null) {
+        oldDocData = Map<String, dynamic>.from(careSnap.data()!);
+      } else {
+        final logSnap = await db.collection('CUSTOMER_LOGS').doc(docId).get();
+        if (logSnap.exists && logSnap.data() != null) {
+          oldDocData = Map<String, dynamic>.from(logSnap.data()!);
+        }
+      }
+
+      final dynamic candidateRoot = oldDocData['PHONE_ORDER_ID'] ??
+          oldDocData['TICKET_ID'] ??
+          oldDocData['SHIFT_LOCATION_ID'];
+      final String rootId = (candidateRoot != null &&
+              candidateRoot.toString().trim().isNotEmpty)
+          ? candidateRoot.toString().trim()
+          : (RegExp(r'_\d{10,}$').hasMatch(docId)
+              ? docId.substring(0, docId.lastIndexOf('_'))
+              : docId);
+      final String newLogId =
+          "${rootId}_${DateTime.now().millisecondsSinceEpoch}";
+      // Use noon (12:00) for date-only Timestamps so UTC / UAE (+04) / IST (+05:30)
+      // conversions never shift the calendar date backward by 1 day.
+      final Timestamp reschedTs = Timestamp.fromDate(DateTime(
+          rescheduledDate.year,
+          rescheduledDate.month,
+          rescheduledDate.day,
+          12,
+          0,
+          0));
+      final String reschedDateIso =
+          DateFormat('yyyy-MM-dd').format(rescheduledDate);
+      final String reschedDateDmy =
+          DateFormat('dd-MM-yyyy').format(rescheduledDate);
+
+      // Old doc update: mark Rescheduled without overwriting EFFECTIVE_DATE / CREATED_AT
+      final Map<String, dynamic> oldLogUpdate = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
         "COMPLAINT_STATUS": "Rescheduled",
         "ORDER_STATUS": "Rescheduled",
         "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
-        "RESCHEDULED_DATE": Timestamp.fromDate(rescheduledDate),
-        "RESCHEDULED_DATE_STR":
-            DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "PHONE_ORDER_RESCHEDULED_DATE":
-            DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(rescheduledDate),
-        "EFFECTIVE_DATE": Timestamp.fromDate(rescheduledDate),
-        "DATE": DateFormat('yyyy-MM-dd')
-            .format(rescheduledDate), // Update main date field
+        "RESCHEDULED_DATE": reschedTs,
+        "RESCHEDULED_DATE_STR": reschedDateDmy,
+        "PHONE_ORDER_RESCHEDULED_DATE": reschedDateDmy,
+        "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
+        "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
+        "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
+        "REMARKS": remark,
+        "RESCHEDULED_REMARK": remark,
+        "RESCHEDULED_MESSAGE": remark,
+        "RESCHEDULED_REASON": remark,
+        "ACTIVE_LOG_ID": newLogId,
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+      };
+
+      // New doc data: fork under rescheduled date with same ORDER_NUMBER
+      // (preserve original DATE/TIME/CREATED_AT so "Booked:" stays as old)
+      final Map<String, dynamic> newLogData = {
+        ...oldDocData,
+        "ID": newLogId,
+        "DOC_ID": newLogId,
+        "ACTIVE_LOG_ID": newLogId,
+        if (oldDocData['ORDER_NUMBER'] != null)
+          "ORDER_NUMBER": oldDocData['ORDER_NUMBER'],
+        "CALLED_STATUS": "Pending",
+        "CALL_TYPE_STATUS": "PENDING",
+        "COMPLAINT_STATUS": "PENDING",
+        "ORDER_STATUS": "PENDING",
+        "PHONE_ORDER_STATUS": "PENDING",
+        "STATUS": "PENDING",
+        "ACKNOWLEDGMENT_STATUS": "PENDING",
+        "RESCHEDULED_DATE": reschedTs,
+        "RESCHEDULED_DATE_STR": reschedDateDmy,
+        "PHONE_ORDER_RESCHEDULED_DATE": reschedDateDmy,
+        "DELIVERY_DATE": reschedDateDmy,
+        "EFFECTIVE_DATE": reschedTs,
+        if (oldDocData['CREATED_AT'] == null)
+          "CREATED_AT": FieldValue.serverTimestamp(),
         "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
         "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
         "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
@@ -1604,34 +1671,62 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_REASON": remark,
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
+      newLogData.remove('REJECTION_REMARK');
 
-      print("Update Data for Reschedule: $updateData");
+      // Master collections update in-place on rootId
+      final Map<String, dynamic> masterUpdate = {
+        ...oldLogUpdate,
+        "DELIVERY_DATE": reschedDateDmy,
+        "EFFECTIVE_DATE": reschedTs,
+        "DATE": reschedDateIso,
+      };
 
-      // Update multiple collections where this task might be stored
-      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), updateData,
+      // Update old log as Rescheduled (keeps original date)
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), oldLogUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
-      batch.set(db.collection('CUSTOMER_LOGS').doc(docId), updateData,
+      batch.set(db.collection('CUSTOMER_LOGS').doc(docId), oldLogUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_LOGS', 'doc');
-      batch.set(db.collection('PHONE_ORDERS').doc(docId), updateData,
+
+      // Create new log for rescheduled date with same ORDER_NUMBER
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(newLogId), newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      batch.set(db.collection('CUSTOMER_LOGS').doc(newLogId), newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+      // Replace pending task entry with newLogId
+      batch.delete(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId));
+      if (rootId != docId) {
+        batch.delete(db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootId));
+      }
+      batch.set(
+          db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(newLogId),
+          newLogData,
+          SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_CARE_PENDING_TASKS', 'doc');
+
+      // Update master collections in-place on rootId
+      batch.set(db.collection('PHONE_ORDERS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('PHONE_ORDERS', 'doc');
-      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(docId), updateData,
+      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
-      batch.set(db.collection('TICKETS').doc(docId), updateData,
+      batch.set(db.collection('TICKETS').doc(rootId), masterUpdate,
           SetOptions(merge: true));
       session.trackWrite('TICKETS', 'doc');
 
       // Also update SERVICE_REQUEST if it exists
       batch.set(
-          db.collection('SERVICE_REQUEST').doc(docId),
+          db.collection('SERVICE_REQUEST').doc(rootId),
           {
             'REQUEST_STATUS': 'RESCHEDULED',
-            'POSTPONED_TIME': Timestamp.fromDate(rescheduledDate),
-            'DATE': DateFormat('yyyy-MM-dd').format(rescheduledDate),
-            ...updateData,
+            'POSTPONED_TIME': reschedTs,
+            'DATE': reschedDateIso,
+            ...masterUpdate,
           },
           SetOptions(merge: true));
       session.trackWrite('SERVICE_REQUEST', 'doc');
@@ -3049,13 +3144,18 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<List<CustomerDetailsModel>> searchPhoneOrCustomerIdForDetails(
-      String fromWhere, String route, String regionId, String query) async {
+      String fromWhere, String route, String regionId, String query,
+      {String? addedById}) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> routes = prefs.getStringList('routeString') ?? [];
+    final String effectiveAddedById = (addedById != null && addedById.isNotEmpty)
+        ? addedById
+        : (prefs.getString('userId') ?? '');
 
     print("jnfjffnfnjfnfjfnfjn : $route");
     print("regionId : $regionId");
     print("queryquery : $query");
+    print("fromWhere : $fromWhere, effectiveAddedById : $effectiveAddedById");
     List<CustomerDetailsModel> customerList = [];
 
     try {
@@ -3073,14 +3173,13 @@ class SalesManProvider extends ChangeNotifier {
       //       .where('CUSTOMER_PHONE', isEqualTo: query.trim())
       //       .get();
       // }
-      var phoneSnapshot;
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> matchedDocs = [];
       if (fromWhere != 'SALES_EXECUTIVE') {
-        phoneSnapshot = await db
+        var phoneSnapshot = await db
             .collection('CUSTOMERS')
             .where("ROUTE_NUMBER", isEqualTo: route)
             .where('CUSTOMER_PHONE', isEqualTo: query.trim())
             .get();
-
 
         if (phoneSnapshot.docs.isEmpty) {
           phoneSnapshot = await db
@@ -3097,31 +3196,55 @@ class SalesManProvider extends ChangeNotifier {
                 .get();
           }
         }
+        matchedDocs = phoneSnapshot.docs;
       } else {
-        phoneSnapshot = await db
-            .collection('CUSTOMERS')
-            .where("ROUTE_NUMBER", whereIn: routes)
-            .where('CUSTOMER_PHONE', isEqualTo: query.trim())
-            .get();
+        // Sales Executive: Search BOTH by assigned routes AND by customers added by this executive
+        final Set<String> executiveRoutes = Set.from(routes);
+        if (route.isNotEmpty) executiveRoutes.add(route);
 
-
-        if (phoneSnapshot.docs.isEmpty) {
-          phoneSnapshot = await db
-              .collection('CUSTOMERS')
-              .where("ROUTE_NUMBER", whereIn: routes)
-              .where('CUSTOMER_CODE', isEqualTo: query.trim())
-              .get();
-
-          if (phoneSnapshot.docs.isEmpty && query.trim() != query.trim().toUpperCase()) {
-            phoneSnapshot = await db
+        Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> executeSeQuery(
+            String field, String val) async {
+          List<Future<QuerySnapshot<Map<String, dynamic>>>> futures = [];
+          if (executiveRoutes.isNotEmpty) {
+            futures.add(db
                 .collection('CUSTOMERS')
-                .where("ROUTE_NUMBER", whereIn: routes)
-                .where('CUSTOMER_CODE', isEqualTo: query.trim().toUpperCase())
-                .get();
+                .where("ROUTE_NUMBER", whereIn: executiveRoutes.take(30).toList())
+                .where(field, isEqualTo: val)
+                .get());
+          }
+          if (effectiveAddedById.isNotEmpty) {
+            futures.add(db
+                .collection('CUSTOMERS')
+                .where('ADDED_BY_ID', isEqualTo: effectiveAddedById)
+                .where(field, isEqualTo: val)
+                .get());
+          }
+          if (futures.isEmpty) return [];
+          final snapshots = await Future.wait(futures);
+          Map<String, QueryDocumentSnapshot<Map<String, dynamic>>> uniqueMap = {};
+          for (var snap in snapshots) {
+            for (var doc in snap.docs) {
+              uniqueMap[doc.id] = doc;
+            }
+          }
+          return uniqueMap.values.toList();
+        }
+
+        matchedDocs = await executeSeQuery('CUSTOMER_PHONE', query.trim());
+
+        if (matchedDocs.isEmpty) {
+          matchedDocs = await executeSeQuery('CUSTOMER_CODE', query.trim());
+
+          if (matchedDocs.isEmpty && query.trim() != query.trim().toUpperCase()) {
+            matchedDocs = await executeSeQuery('CUSTOMER_CODE', query.trim().toUpperCase());
+          }
+
+          if (matchedDocs.isEmpty) {
+            matchedDocs = await executeSeQuery('CUSTOMER_ID', query.trim());
           }
         }
       }
-      for (var doc in phoneSnapshot.docs) {
+      for (var doc in matchedDocs) {
         try {
           final data = doc.data();
           final id = doc.id;
@@ -5040,6 +5163,7 @@ class SalesManProvider extends ChangeNotifier {
   String bankTransferStatus = '';
   String transactionType = '';
   dynamic phoneOrderTransactionImage;
+  dynamic phoneOrderConfirmedImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPhoneOrderProducts',
@@ -5049,6 +5173,7 @@ class SalesManProvider extends ChangeNotifier {
       paymentLinkStatus = '';
       bankTransferStatus = '';
       phoneOrderTransactionImage = null;
+      phoneOrderConfirmedImage = null;
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
@@ -5068,7 +5193,11 @@ class SalesManProvider extends ChangeNotifier {
         final data = docSnapshot.data() ?? {};
 
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
-        transactionType = data["PAYMENT_TYPE"] ?? "";
+        if (data["PAYMENT_TYPE"] is List) {
+          transactionType = (data["PAYMENT_TYPE"] as List).join(", ");
+        } else {
+          transactionType = (data["PAYMENT_TYPE"] ?? data["PAYMENT_MODE"] ?? "").toString();
+        }
         referenceCode = (data["REFERENCE_CODE"] ?? data["REF_CODE"] ?? data["referenceCode"] ?? "").toString();
         confirmedReferenceCode = (data["CONFIRMED_REFERENCE_CODE"] ??
                 data["confirmed_reference_code"] ??
@@ -5081,6 +5210,7 @@ class SalesManProvider extends ChangeNotifier {
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
+        phoneOrderConfirmedImage = data["CONFIRMED_IMAGE"] ?? data["CONFIRMED_IMAGE_URL"];
 
         final productsMap = (data['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 
@@ -5121,6 +5251,9 @@ class SalesManProvider extends ChangeNotifier {
                       .toList();
                 }
               }
+
+              phoneOrderConfirmedImage ??= billData["CONFIRMED_IMAGE"] ?? billData["CONFIRMED_IMAGE_URL"];
+              phoneOrderTransactionImage ??= billData["TRANSACTION_IMAGE"];
             }
           } catch (e) {
             print("Error fetching bill for completed phone order: $e");
@@ -11730,11 +11863,16 @@ class SalesManProvider extends ChangeNotifier {
             refStaffType = (cData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
           }
 
+          String refId = (cData["REFERAL_BY_ID"] ?? cData["ADDED_BY_ID"] ?? "").toString().trim();
+
           if (refName.isNotEmpty) {
             salesMap["REFERAL_BY_NAME"] = refName;
           }
           if (refStaffType.isNotEmpty) {
             salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+          }
+          if (refId.isNotEmpty) {
+            salesMap["REFERAL_BY_ID"] = refId;
           }
 
           String refCode = (cData["REFERRAL_CODE"] ?? "").toString().trim();
@@ -11767,6 +11905,13 @@ class SalesManProvider extends ChangeNotifier {
       }
       if (refStaffType.isNotEmpty) {
         salesMap["REFERAL_BY_STAFF_TYPE"] = refStaffType;
+      }
+    }
+
+    if (!salesMap.containsKey("REFERAL_BY_ID") || (salesMap["REFERAL_BY_ID"] ?? "").toString().trim().isEmpty) {
+      String refId = (customerData.addedById ?? "").trim();
+      if (refId.isNotEmpty) {
+        salesMap["REFERAL_BY_ID"] = refId;
       }
     }
 
@@ -12400,6 +12545,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    cancelAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -12590,6 +12736,7 @@ class SalesManProvider extends ChangeNotifier {
       );
       cancelAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
       cancelAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+      cancelAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
       await db
           .collection("SERVICE_AGREEMENTS")
@@ -13312,11 +13459,13 @@ class SalesManProvider extends ChangeNotifier {
   }) async {
     String refName = "";
     String refStaffType = "";
+    String refId = "";
 
     // 1. Check if salesMap already has them
     if (salesMap != null) {
       refName = (salesMap["REFERAL_BY_NAME"] ?? "").toString().trim();
       refStaffType = (salesMap["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+      refId = (salesMap["REFERAL_BY_ID"] ?? "").toString().trim();
     }
 
     // 2. Check customerData model if available
@@ -13333,10 +13482,13 @@ class SalesManProvider extends ChangeNotifier {
           refStaffType = (customerData.addedByType ?? "").trim();
         }
       }
+      if (refId.isEmpty) {
+        refId = (customerData.addedById ?? "").trim();
+      }
     }
 
     // 3. Fallback: fetch directly from CUSTOMERS collection
-    if ((refName.isEmpty || refStaffType.isEmpty) && customerId.isNotEmpty) {
+    if ((refName.isEmpty || refStaffType.isEmpty || refId.isEmpty) && customerId.isNotEmpty) {
       try {
         final doc = await db.collection("CUSTOMERS").doc(customerId).get();
         if (doc.exists) {
@@ -13353,6 +13505,9 @@ class SalesManProvider extends ChangeNotifier {
               refStaffType = (data["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
             }
           }
+          if (refId.isEmpty) {
+            refId = (data["REFERAL_BY_ID"] ?? data["ADDED_BY_ID"] ?? "").toString().trim();
+          }
         }
       } catch (e) {
         print("Error fetching referral data from CUSTOMERS for $customerId: $e");
@@ -13362,6 +13517,7 @@ class SalesManProvider extends ChangeNotifier {
     return {
       "REFERAL_BY_NAME": refName,
       "REFERAL_BY_STAFF_TYPE": refStaffType,
+      "REFERAL_BY_ID": refId,
     };
   }
 
@@ -13680,6 +13836,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     agreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     agreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    agreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -13830,6 +13987,7 @@ class SalesManProvider extends ChangeNotifier {
     );
     lostAgreementMap["REFERAL_BY_NAME"] = refData["REFERAL_BY_NAME"] ?? "";
     lostAgreementMap["REFERAL_BY_STAFF_TYPE"] = refData["REFERAL_BY_STAFF_TYPE"] ?? "";
+    lostAgreementMap["REFERAL_BY_ID"] = refData["REFERAL_BY_ID"] ?? "";
 
     await db
         .collection("SERVICE_AGREEMENTS")
@@ -19693,11 +19851,31 @@ class SalesManProvider extends ChangeNotifier {
         "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       };
 
-      // --- Update PHONE_ORDERS ---
+      final String newLogId =
+          "${orderId}_${DateTime.now().millisecondsSinceEpoch}";
+      final Timestamp? reschedTs = rescheduleSelectDatetime != null
+          ? Timestamp.fromDate(DateTime(
+              rescheduleSelectDatetime!.year,
+              rescheduleSelectDatetime!.month,
+              rescheduleSelectDatetime!.day,
+              12,
+              0,
+              0))
+          : null;
+      final String? reschedDateIso = rescheduleSelectDatetime != null
+          ? DateFormat('yyyy-MM-dd').format(rescheduleSelectDatetime!)
+          : null;
+
+      // --- Update PHONE_ORDERS in-place on orderId ---
       await db
           .collection("PHONE_ORDERS")
           .doc(orderId)
-          .set(data, SetOptions(merge: true));
+          .set({
+        ...data,
+        "ACTIVE_LOG_ID": newLogId,
+        if (reschedTs != null) "EFFECTIVE_DATE": reschedTs,
+        if (reschedDateIso != null) "DATE": reschedDateIso,
+      }, SetOptions(merge: true));
       session.trackWrite('PHONE_ORDERS', 'doc');
 
       // --- Add entry to ORDER_STATUS_HISTORY ---
@@ -19713,22 +19891,100 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       });
 
-      // --- Safe update for CUSTOMER_LOGS ---
+      // --- Mark old log as Rescheduled (keeps original date) & fork new log ---
       final customerLogDoc = db.collection("CUSTOMER_LOGS").doc(orderId);
       final customerLogSnap = await customerLogDoc.get();
       session.trackRead('CUSTOMER_LOGS', 'query', 1);
-      if (customerLogSnap.exists) {
-        await customerLogDoc.set(data, SetOptions(merge: true));
-        session.trackWrite('CUSTOMER_LOGS', 'doc');
-      }
 
-      // --- Safe update for CUSTOMER_CARE_LOGS ---
       final customerCareDoc = db.collection("CUSTOMER_CARE_LOGS").doc(orderId);
       final customerCareSnap = await customerCareDoc.get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
+
+      Map<String, dynamic>? baseLogData;
+      if (customerCareSnap.exists && customerCareSnap.data() != null) {
+        baseLogData = Map<String, dynamic>.from(customerCareSnap.data()!);
+      } else if (customerLogSnap.exists && customerLogSnap.data() != null) {
+        baseLogData = Map<String, dynamic>.from(customerLogSnap.data()!);
+      }
+
+      // Also check if an ACTIVE_LOG_ID doc exists when orderId itself is root
+      final String oldLogDocId = (baseLogData?['ACTIVE_LOG_ID'] != null &&
+              baseLogData!['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? baseLogData['ACTIVE_LOG_ID'].toString()
+          : orderId;
+
+      final Map<String, dynamic> oldLogUpdate = {
+        ...data,
+        "CALLED_STATUS": "Rescheduled",
+        "CALL_TYPE_STATUS": "RESCHEDULED",
+        "STATUS": "Rescheduled",
+        "ACTIVE_LOG_ID": newLogId,
+      };
+
+      if (customerLogSnap.exists) {
+        await customerLogDoc.set(oldLogUpdate, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_LOGS', 'doc');
+      }
       if (customerCareSnap.exists) {
-        await customerCareDoc.set(data, SetOptions(merge: true));
+        await customerCareDoc.set(oldLogUpdate, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      }
+      if (oldLogDocId != orderId) {
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(oldLogDocId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(oldLogDocId)
+            .set(oldLogUpdate, SetOptions(merge: true));
+      }
+
+      if (baseLogData != null) {
+        final Map<String, dynamic> newLogData = {
+          ...baseLogData,
+          ...data,
+          "ID": newLogId,
+          "DOC_ID": newLogId,
+          "ACTIVE_LOG_ID": newLogId,
+          "PHONE_ORDER_ID": orderId,
+          if (baseLogData['ORDER_NUMBER'] != null)
+            "ORDER_NUMBER": baseLogData['ORDER_NUMBER'],
+          "ORDER_STATUS": "PENDING",
+          "PHONE_ORDER_STATUS": "PENDING",
+          "STATUS": "PENDING",
+          "CALL_TYPE_STATUS": "PENDING",
+          "CALLED_STATUS": "Pending",
+          "ACKNOWLEDGMENT_STATUS": "PENDING",
+          if (reschedTs != null) "EFFECTIVE_DATE": reschedTs,
+          if (baseLogData['CREATED_AT'] == null)
+            "CREATED_AT": FieldValue.serverTimestamp(),
+        };
+        newLogData.remove('REJECTION_REMARK');
+
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(orderId).delete();
+        if (oldLogDocId != orderId) {
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(oldLogDocId)
+              .delete();
+        }
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(newLogId)
+            .set(newLogData, SetOptions(merge: true));
       }
     } catch (e) {
       print("Error updating rescheduled data: $e");

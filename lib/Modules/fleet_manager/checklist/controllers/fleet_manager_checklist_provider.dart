@@ -34,6 +34,23 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   int get selectedItemIndex => _selectedItemIndex;
   FleetChecklistModel? get viewingItem => _viewingItem;
+  bool get isListening => _subscription != null;
+
+  /// Cancels live stream subscriptions and clears all loaded checklist items and viewing state.
+  void clearData() {
+    _subscription?.cancel();
+    _subscription = null;
+    _items = [];
+    _originalItems = [];
+    _isLoading = false;
+    _isSaving = false;
+    _isSavingOrder = false;
+    _hasOrderChanged = false;
+    _errorMessage = null;
+    _selectedItemIndex = 0;
+    _viewingItem = null;
+    notifyListeners();
+  }
 
   /// Starts listening to the real-time stream of checklist definitions.
   void listenToChecklist() {
@@ -99,6 +116,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
   Future<bool> addItem({
     required String title,
     required String description,
+    String inspectionFrequency = 'not found plz edit',
     PlatformFile? photoFile,
   }) async {
     _isSaving = true;
@@ -108,6 +126,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
       await _service.addChecklistItem(
         title: title,
         description: description,
+        inspectionFrequency: inspectionFrequency,
         photoFile: photoFile,
       );
       return true;
@@ -126,6 +145,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
     required String itemId,
     required String title,
     required String description,
+    String? inspectionFrequency,
     PlatformFile? photoFile,
     String? existingPhotoUrl,
   }) async {
@@ -137,6 +157,7 @@ class FleetManagerChecklistProvider with ChangeNotifier {
         itemId: itemId,
         title: title,
         description: description,
+        inspectionFrequency: inspectionFrequency,
         photoFile: photoFile,
         existingPhotoUrl: existingPhotoUrl,
       );

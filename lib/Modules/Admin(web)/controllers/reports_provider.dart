@@ -1761,7 +1761,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
         ) ||
         (fromDate != null && toDate != null);
   }
-  Future<void> fetchInitialCouponCustomersApi({
+  Future<void>     fetchInitialCouponCustomersApi({
     String? queryText,
     String? regionQuery,
     String? routeQuery,

@@ -848,6 +848,7 @@ class _MarketingFOCRequestedPendingDetailCardState
             customerlat: widget.customerType.customerLat.toString(),
             customerlong: widget.customerType.customerLong.toString(),
             routenumber: widget.customerType.routeNumber,
+            customerTaxCategory: widget.customerType.customerTaxCategory,
             // enquiryId:customerType.id ,
           ),
           widget.customerType.status == "REJECTED"

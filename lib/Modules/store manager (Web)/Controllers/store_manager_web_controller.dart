@@ -2994,11 +2994,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       final toStr =
           "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
-      // Localhost IP for testing (change port if backend server runs on a different port like 8080 or 5000)
-      // const String nodeBackendBaseUrl = "http://192.168.29.79:8080";
-      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
+      // Uses backendUrl from lib/utils/api_urls.dart (defaults to local or cloud based on configuration)
+      const String nodeBackendBaseUrl = backendUrl;
 
       String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=$effectiveLimit";
       if (selectedForStock.isNotEmpty) {
@@ -3270,18 +3267,84 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Process STOCK_TRANSFER - Loaded (with filtering)
+      final List<Map<String, dynamic>> loadedDocsList = [];
       for (final doc in loadedSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data =
+            Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        data['_docId'] = doc.id;
+        data['_filledBottles'] =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        data['_emptyBottles'] =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        loadedDocsList.add(data);
+      }
 
+      // Apply deductions based on ROUTE_ID array and Sales Executive transfers
+      for (final docA in loadedDocsList) {
+        if ((docA['TRANSFER_STATUS']?.toString().trim() ?? '') != 'Approved') {
+          continue;
+        }
+        final deductQty =
+            (docA['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        if (deductQty <= 0) continue;
+
+        // 1. Route case: if fetched document has value in the array ROUTE_ID
+        final routeIdRaw = docA['ROUTE_ID'];
+        if (routeIdRaw is List && routeIdRaw.isNotEmpty) {
+          final routeIds = routeIdRaw
+              .map((id) => id?.toString().trim() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toList();
+          if (routeIds.isNotEmpty) {
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToRouteId =
+                  docB['TRANSFER_TO_ROUTE_ID']?.toString().trim() ?? '';
+              if (transferToRouteId.isNotEmpty &&
+                  routeIds.contains(transferToRouteId)) {
+                docB['_filledBottles'] =
+                    (docB['_filledBottles'] as int) - deductQty;
+                break;
+              }
+            }
+          }
+        }
+
+        // 2. Executive case: if ADDED_BY_TYPE equal to "Sales Executive"
+        if ((docA['ADDED_BY_TYPE']?.toString().trim() ?? '') ==
+            'Sales Executive') {
+          final addedBy = docA['ADDED_BY']?.toString().trim() ?? '';
+          if (addedBy.isNotEmpty) {
+            for (final docB in loadedDocsList) {
+              if (docB['_docId'] == docA['_docId']) continue;
+              if ((docB['TRANSFER_STATUS']?.toString().trim() ?? '') !=
+                  'Approved') {
+                continue;
+              }
+              final transferToExecId =
+                  docB['TRANSFER_TO_EXECUTIVE_ID']?.toString().trim() ?? '';
+              if (transferToExecId.isNotEmpty && transferToExecId == addedBy) {
+                docB['_filledBottles'] =
+                    (docB['_filledBottles'] as int) - deductQty;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      for (final data in loadedDocsList) {
         if (selectedSalesExecutiveIds.isNotEmpty) {
           final addedById = data['ADDED_BY_ID']?.toString() ?? '';
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
 
-        final loadCount =
-            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount =
-            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final loadCount = (data['_filledBottles'] as num?)?.toInt() ?? 0;
+        final emptyCount = (data['_emptyBottles'] as num?)?.toInt() ?? 0;
 
         totalLoadSum += loadCount;
         totalEmpty += emptyCount;

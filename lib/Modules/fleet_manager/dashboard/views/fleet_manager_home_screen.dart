@@ -113,8 +113,11 @@ class _FleetManagerHomeScreenState
     final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
     if (_selectedRoute != null) {
+      final statusTab = _selectedStatusTab.trim().toLowerCase();
       return FleetManagerRouteDetailsView(
         route: _selectedRoute!,
+        onlyFailedItems: statusTab == "failed inspections",
+        onlyFixedItems: statusTab == "fixed inspections",
         onBack: () {
           setState(() {
             _selectedRoute = null;
@@ -144,11 +147,18 @@ class _FleetManagerHomeScreenState
         .toSet()
         .toList();
 
-    // Map fetched DAILY_ROUTE_INSPECTION records to RouteChecklistItem
+    // Map fetched DAILY_ROUTE_INSPECTION records to RouteChecklistItem with deduplication
     final inspections = dashboardProvider.allInspections;
-    final allRouteItems = inspections.asMap().entries.map((entry) {
-      return entry.value.toRouteChecklistItem(entry.key + 1);
-    }).toList();
+    final seenIds = <String>{};
+    final allRouteItems = <RouteChecklistItem>[];
+    for (int i = 0; i < inspections.length; i++) {
+      final item = inspections[i].toRouteChecklistItem(i + 1);
+      final idKey = item.id?.trim() ?? '';
+      if (idKey.isNotEmpty) {
+        if (!seenIds.add(idKey)) continue;
+      }
+      allRouteItems.add(item);
+    }
 
     // 1. Search filter
     final query = _searchController.text.trim().toLowerCase();
@@ -172,11 +182,15 @@ class _FleetManagerHomeScreenState
         .length;
     final int failedCount =
         searchFilteredItems.where((e) => e.failedCount > 0).length;
-    final int extraCommentsCount = searchFilteredItems
+    final int fixedCount = searchFilteredItems
         .where((e) =>
-            e.driverNote != null &&
-            e.driverNote!.trim().isNotEmpty &&
-            e.driverNote!.trim() != "-")
+            e.fixedCount > 0 ||
+            (e.inspectionItems != null &&
+                e.inspectionItems!.any((i) => i.isFixed)) ||
+            e.status.trim().toLowerCase() == "fixed")
+        .length;
+    final int extraCommentsCount = searchFilteredItems
+        .where((e) => e.hasExtraComments)
         .length;
 
     // 3. Status tab filtering
@@ -192,12 +206,17 @@ class _FleetManagerHomeScreenState
     } else if (_selectedStatusTab == "Failed Inspections") {
       allFilteredItems =
           searchFilteredItems.where((e) => e.failedCount > 0).toList();
-    } else if (_selectedStatusTab == "Extra Comments") {
+    } else if (_selectedStatusTab == "Fixed Inspections") {
       allFilteredItems = searchFilteredItems
           .where((e) =>
-              e.driverNote != null &&
-              e.driverNote!.trim().isNotEmpty &&
-              e.driverNote!.trim() != "-")
+              e.fixedCount > 0 ||
+              (e.inspectionItems != null &&
+                  e.inspectionItems!.any((i) => i.isFixed)) ||
+              e.status.trim().toLowerCase() == "fixed")
+          .toList();
+    } else if (_selectedStatusTab == "Extra Comments") {
+      allFilteredItems = searchFilteredItems
+          .where((e) => e.hasExtraComments)
           .toList();
     } else {
       allFilteredItems = searchFilteredItems;
@@ -213,12 +232,14 @@ class _FleetManagerHomeScreenState
     }
 
     final int startIndex = (currentPage - 1) * rowsPerPage;
-    final displayedItems = allFilteredItems.isNotEmpty
-        ? allFilteredItems
-            .skip(startIndex)
-            .take(rowsPerPage)
-            .toList()
+    final rawPageItems = allFilteredItems.isNotEmpty
+        ? allFilteredItems.skip(startIndex).take(rowsPerPage).toList()
         : <RouteChecklistItem>[];
+    final displayedItems = rawPageItems
+        .asMap()
+        .entries
+        .map((entry) => entry.value.copyWith(slNo: startIndex + entry.key + 1))
+        .toList();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -242,7 +263,7 @@ class _FleetManagerHomeScreenState
                     svgAsset: "assets/fleet_manager/fleetdr.svg",
                     iconBgColor: const Color(0xFFEDE9FE),
                     title: "Total Drivers",
-                    count: "${dashboardProvider.totalDrivers}",
+                    count: "${dashboardProvider.kpiTotalRoutesCount}",
                   ),
                   const SizedBox(width: 16),
                   FleetManagerMetricCard(
@@ -276,7 +297,7 @@ class _FleetManagerHomeScreenState
                         svgAsset: "assets/fleet_manager/fleetdr.svg",
                         iconBgColor: const Color(0xFFEDE9FE),
                         title: "Total Drivers",
-                        count: "${dashboardProvider.totalDrivers}",
+                        count: "${dashboardProvider.kpiTotalRoutesCount}",
                       ),
                       SizedBox(width: isMobile ? 10 : 14),
                       FleetManagerMetricCard(
@@ -388,11 +409,12 @@ class _FleetManagerHomeScreenState
                     pendingCount: pendingCount,
                     completedCount: completedCount,
                     failedCount: failedCount,
+                    fixedCount: fixedCount,
                     extraCommentsCount: extraCommentsCount,
                     onRefresh: _handleRefresh,
                     isRefreshing: dashboardProvider.isRefreshing,
                     onExportExcel: () async {
-                      if (allFilteredItems.isEmpty) return;
+                      if (allFilteredItems.isEmpty || _isExporting) return;
                       setState(() => _isExporting = true);
                       try {
                         await FleetManagerExcelService
@@ -429,6 +451,14 @@ class _FleetManagerHomeScreenState
                       currentPage: currentPage,
                       totalPages: totalPages,
                       showPagination: false,
+                      showPassColumn: _selectedStatusTab.trim().toLowerCase() !=
+                              "failed inspections" &&
+                          _selectedStatusTab.trim().toLowerCase() !=
+                              "fixed inspections",
+                      showExtraCommentsColumn: _selectedStatusTab
+                              .trim()
+                              .toLowerCase() ==
+                          "extra comments",
                       onPageChanged: (page) {
                         setState(() {
                           currentPage = page;

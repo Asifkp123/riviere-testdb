@@ -184,7 +184,8 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                                       salesManPro
                                           .searchPhoneOrCustomerIdForDetails(
                                           fromWhere, userRouteNumber, regionId!,
-                                          salesManPro.searchPhoneOrderCt.text)
+                                          salesManPro.searchPhoneOrderCt.text,
+                                          addedById: addedById)
                                           .then((customerList) {
                                         salesManPro.setPhoneOrderSearchLoading(false);
                                         if (customerList.isEmpty) {

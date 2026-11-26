@@ -54,6 +54,7 @@ class SalesManPhoneOrderModel {
   String assignedRoute;
   String cancelledByName;
   String customerMessageNew;
+  dynamic confirmedImage;
   SalesManPhoneOrderModel(
       this.phoneOrderId,
       this.customerId,
@@ -105,7 +106,8 @@ class SalesManPhoneOrderModel {
       this.acknowledgedAt,
       this.assignedRoute = "",
       this.cancelledByName = "",
-        this.customerMessageNew = "",
+      this.customerMessageNew = "",
+      this.confirmedImage,
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -160,6 +162,21 @@ class SalesManPhoneOrderModel {
       } catch (e) {
         print("Error handling TRANSACTION_IMAGE in SalesManPhoneOrderModel: $e");
       }
+    }
+
+    dynamic confImg;
+    if (map["CONFIRMED_IMAGE"] != null) {
+      try {
+        if (map["CONFIRMED_IMAGE"] is Blob) {
+          confImg = (map["CONFIRMED_IMAGE"] as Blob).bytes;
+        } else {
+          confImg = map["CONFIRMED_IMAGE"];
+        }
+      } catch (e) {
+        print("Error handling CONFIRMED_IMAGE in SalesManPhoneOrderModel: $e");
+      }
+    } else if (map["CONFIRMED_IMAGE_URL"] != null) {
+      confImg = map["CONFIRMED_IMAGE_URL"];
     }
 
     String reasonStr = "";
@@ -265,6 +282,7 @@ class SalesManPhoneOrderModel {
       (map["ASSIGNED_ROUTE"] ?? "").toString(),
       cancelledByNameStr,
       (map["CUSOTMER_MESSAGE_NEW"] ?? map["CUSTOMER_MESSAGE_NEW"] ?? "").toString(),
+      confImg,
     );
   }
 }

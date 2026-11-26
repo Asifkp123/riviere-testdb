@@ -11133,6 +11133,10 @@ pageSize        : $pageSize
     notifyListeners();
   }
 
+  void notifyCustomerDetailsChanged() {
+    notifyListeners();
+  }
+
   Future<void> submitAfterEditCustomerDetails(
       BuildContext context, String cusID) async {
     final session = FirestoreLogger.I.startSession(
@@ -11185,6 +11189,8 @@ pageSize        : $pageSize
           "CUSTOMER_PHONE": phoneNumbers.isNotEmpty
               ? phoneNumbers[0]
               : "", // Sync primary phone
+          if (customerDetailsForExistingCustomer?['COUNTRY_CODE'] != null)
+            "COUNTRY_CODE": customerDetailsForExistingCustomer!['COUNTRY_CODE'],
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
@@ -11262,10 +11268,25 @@ pageSize        : $pageSize
 
     // if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
     //   var value = customerDetails![key];
+    dynamic value;
     if (customerDetailsForExistingCustomer!.containsKey(key) &&
         customerDetailsForExistingCustomer![key] != null) {
-      var value = customerDetailsForExistingCustomer![key];
+      value = customerDetailsForExistingCustomer![key];
+    } else if (key == "ADDED_BY_DATE_MILLIS") {
+      value = customerDetailsForExistingCustomer!['CUSTOMER_JOINED_DATE'] ??
+          customerDetailsForExistingCustomer!['JOINED_DATE'] ??
+          customerDetailsForExistingCustomer!['customerJoinedDate'] ??
+          customerDetailsForExistingCustomer!['joinedDate'] ??
+          customerDetailsForExistingCustomer!['ADDED_DATE'] ??
+          customerDetailsForExistingCustomer!['ADDED_DATE_MILLIS'] ??
+          customerDetailsForExistingCustomer!['SALE_DATE'] ??
+          customerDetailsForExistingCustomer!['SALE_DATE_MILLI'] ??
+          customerDetailsForExistingCustomer!['ENQUIRY_DATE'] ??
+          customerDetailsForExistingCustomer!['DATE'] ??
+          customerDetailsForExistingCustomer!['ADDED_BY_DATE'];
+    }
 
+    if (value != null) {
       print("${value.runtimeType} kjkjkjj");
       // If value is a Firestore Timestamp
       if (value is Timestamp) {
@@ -11274,9 +11295,15 @@ pageSize        : $pageSize
             .format(dateTime); // Format: "12-02-2022"
       }
 
+      // If value is DateTime
+      if (value is DateTime) {
+        return DateFormat("dd-MM-yyyy").format(value);
+      }
+
       // If value is int/number
       if (value is int) {
-        DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(value);
+        final ms = value < 10000000000 ? value * 1000 : value;
+        DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(ms);
         return DateFormat("dd-MM-yyyy").format(dateTime);
       }
 
@@ -14110,16 +14137,21 @@ pageSize        : $pageSize
         }
         String rescheduledDate = "-";
         dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
-            map["RESCHEDULED_BY_DATE"] ??
             map["RESCHEDULED_DATE"] ??
+            map["RESCHEDULED_DATE_STR"] ??
             map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+            map["RESCHEDULED_BY_DATE"] ??
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
         if (rawRescheduledVal != null) {
+          final bool isDateOnlyString = rawRescheduledVal is String &&
+              RegExp(r'^\d{2,4}[-/]\d{2}[-/]\d{2,4}$')
+                  .hasMatch(rawRescheduledVal.trim());
           if ((callType == 'TICKET' || callType == 'TICKETS RAISED') &&
               callType != 'PHONEORDER' &&
               callType != 'PHONE ORDER' &&
-              callType != 'PHONE_ORDER') {
+              callType != 'PHONE_ORDER' &&
+              !isDateOnlyString) {
             rescheduledDate =
                 ActivityModel.formatToUAEFormattedTime(rawRescheduledVal);
             if (rescheduledDate == "-" && rawRescheduledVal is String) {

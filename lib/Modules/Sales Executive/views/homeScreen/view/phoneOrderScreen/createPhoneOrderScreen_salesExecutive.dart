@@ -21,7 +21,7 @@ class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
             },
             icon: const Icon(Icons.keyboard_arrow_left)),
         title: const Text_Widget(
-          text: 'Create Phone Order',
+          text: 'Create Phone Orders',
           fontSize: 15,
           fontweight: FontWeight.w600,
         ),

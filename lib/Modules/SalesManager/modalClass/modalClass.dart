@@ -577,13 +577,17 @@ class CustomerCareTaskClass {
       customerMessage: json['CUSTOMER_MESSAGE'] ?? '-',
       customerName: json['CUSTOMER_NAME'] ?? '-',
       customerPhone: json['CUSTOMER_PHONE'] ?? '-',
-      customerCode: (json['CUSTOMER_CODE'] != null && json['CUSTOMER_CODE'].toString().trim().isNotEmpty)
-          ? json['CUSTOMER_CODE'].toString()
-          : (json['customerCode'] != null && json['customerCode'].toString().trim().isNotEmpty)
-          ? json['customerCode'].toString()
-          : (json['CUSTOMER_CODE_LEGACY'] != null && json['CUSTOMER_CODE_LEGACY'].toString().trim().isNotEmpty)
-          ? json['CUSTOMER_CODE_LEGACY'].toString()
-          : '-',
+      customerCode: () {
+        final code = (json['CUSTOMER_CODE'] ??
+                json['CUSTOMER_NUMBER'] ??
+                json['CUST_CODE'] ??
+                json['customerCode'] ??
+                json['CUSTOMER_CODE_LEGACY'] ??
+                '')
+            .toString()
+            .trim();
+        return (code.isEmpty || code == 'null' || code == '-') ? null : code;
+      }(),
       customerPhoneNumbers: List<String>.from(json['CUSTOMER_PHONE_NUMBERS'] ?? []),
       customerPrice: (json['CUSTOMER_PRICE'] is String
           ? double.tryParse(json['CUSTOMER_PRICE']) ?? 0.0
@@ -737,10 +741,24 @@ class CustomerCareTaskClass {
       acknowledgedById: json['ACKNOWLEDGED_BY_ID']?.toString() ?? '-',
       acknowledgedAt: json['ACKNOWLEDGED_AT'],
       acknowledgmentStatus: json['ACKNOWLEDGMENT_STATUS']?.toString() ?? '-',
-      rejectionRemark: json['REJECTION_REMARK']?.toString() ??
-          json['REJECTED_REASON']?.toString() ??
-          json['REMARKS']?.toString() ??
-          '-',
+      rejectionRemark: () {
+        for (var key in [
+          'REJECTION_REMARK',
+          'REJECTED_REASON',
+          'REJECTION_REASON',
+          'REASON',
+          'CANCELLED_REASON',
+          'CANCELLATION_REASON',
+          'CANCEL_REMARK',
+          'REMARKS',
+        ]) {
+          final val = json[key]?.toString().trim();
+          if (val != null && val.isNotEmpty && val != '-' && val != 'null') {
+            return val;
+          }
+        }
+        return '-';
+      }(),
       calledStatus: json['CALLED_STATUS']?.toString(),
       attentingBy: json['ATTENDED_BY']?.toString() ?? json['ATTENTING_BY']?.toString(),
     );
@@ -763,6 +781,7 @@ class CustomerCareTaskClass {
       'CREATED_AT': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
       'CUSTOMER_CATEGORY': customerCategory,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_MESSAGE': customerMessage,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
@@ -871,6 +890,7 @@ class CustomerCareTaskClass {
       'AGREEMENTS_ID': agreementsIdArray,
       'AGREEMENT_ID': lostAgreementId,
       'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveStaffName,
+      'REJECTION_REMARK': rejectionRemark,
 
     };
   }

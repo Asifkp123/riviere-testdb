@@ -1,21 +1,327 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'fleet_manager_route_table.dart';
 import 'fleet_manager_responsive_helper.dart';
 
 /// View showing Route Details and the driver's checklist updates.
-class FleetManagerRouteDetailsView extends StatelessWidget {
+class FleetManagerRouteDetailsView extends StatefulWidget {
   final RouteChecklistItem route;
   final VoidCallback onBack;
+  final bool onlyFailedItems;
+  final bool onlyFixedItems;
 
   const FleetManagerRouteDetailsView({
     super.key,
     required this.route,
     required this.onBack,
+    this.onlyFailedItems = false,
+    this.onlyFixedItems = false,
   });
+
+  @override
+  State<FleetManagerRouteDetailsView> createState() =>
+      _FleetManagerRouteDetailsViewState();
+}
+
+class _FleetManagerRouteDetailsViewState
+    extends State<FleetManagerRouteDetailsView> {
+  late bool _filterFailedOnly;
+  late bool _filterFixedOnly;
+  late List<RouteInspectionItem> _currentInspections;
+
+  @override
+  void initState() {
+    super.initState();
+    _filterFixedOnly = widget.onlyFixedItems;
+    _filterFailedOnly = !widget.onlyFixedItems && widget.onlyFailedItems;
+    _currentInspections = List.from(widget.route.inspectionItems ?? []);
+  }
+
+  @override
+  void didUpdateWidget(covariant FleetManagerRouteDetailsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.onlyFixedItems != widget.onlyFixedItems ||
+        oldWidget.onlyFailedItems != widget.onlyFailedItems) {
+      _filterFixedOnly = widget.onlyFixedItems;
+      _filterFailedOnly = !widget.onlyFixedItems && widget.onlyFailedItems;
+    }
+    if (oldWidget.route != widget.route) {
+      _currentInspections = List.from(widget.route.inspectionItems ?? []);
+    }
+  }
+
+  Future<bool> _handleMarkFixed(RouteInspectionItem item, String remark) async {
+    final trimmedRemark = remark.trim();
+
+    final docId = widget.route.id?.trim();
+    if (docId == null || docId.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Error: Document ID not found for this route inspection."),
+            backgroundColor: Color(0xFFDC2626),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+      return false;
+    }
+
+    try {
+      final success = await context
+          .read<FleetManagerDashboardProvider>()
+          .markInspectionItemFixed(
+            docId: docId,
+            itemId: item.itemId,
+            title: item.title,
+            number: item.number,
+            remark: trimmedRemark,
+          );
+
+      if (success) {
+        final currentIdx =
+            _currentInspections.indexWhere((i) => i.number == item.number);
+        if (currentIdx != -1) {
+          setState(() {
+            _currentInspections[currentIdx] = item.copyWith(
+              isFixed: true,
+              fixedRemark: trimmedRemark,
+            );
+          });
+        }
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Checklist item marked as Fixed successfully."),
+              backgroundColor: Color(0xFF10B981),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint("Error updating fixed status: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to update item: $e"),
+            backgroundColor: const Color(0xFFDC2626),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  void _showFixedDialog(RouteInspectionItem item) {
+    final TextEditingController remarkController = TextEditingController();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Container(
+                width: 440,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header with Icon, Title and Close Button
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEBF5FF),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.build_circle_rounded,
+                            color: Color(0xFF0077D7),
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Mark Item as Fixed",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF111827),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(dialogCtx).pop(),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: Color(0xFF9CA3AF),
+                          ),
+                          splashRadius: 20,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const SizedBox(height: 16),
+
+                    // Remark Label
+                    const Text(
+                      "FIXED_REMARK",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF374151),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Remark TextField
+                    TextField(
+                      controller: remarkController,
+                      maxLines: 3,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF111827),
+                      ),
+                      decoration: InputDecoration(
+                        hintText: "Enter fixed remark (optional)...",
+                        hintStyle: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                        contentPadding: const EdgeInsets.all(12),
+                        filled: true,
+                        fillColor: const Color(0xFFF9FAFB),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFF0077D7)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+
+                    // Action buttons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: isSaving ? null : () => Navigator.of(dialogCtx).pop(),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          ),
+                          child: const Text(
+                            "Cancel",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF6B7280),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: isSaving
+                              ? null
+                              : () async {
+                                  setDialogState(() => isSaving = true);
+                                  final success = await _handleMarkFixed(
+                                    item,
+                                    remarkController.text,
+                                  );
+                                  if (dialogCtx.mounted) {
+                                    if (success) {
+                                      Navigator.of(dialogCtx).pop();
+                                    } else {
+                                      setDialogState(() => isSaving = false);
+                                    }
+                                  }
+                                },
+                          icon: isSaving
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : const Icon(Icons.check_rounded, size: 16),
+                          label: Text(
+                            isSaving ? "Saving..." : "Fixed",
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0077D7),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +330,14 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
     final topPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-    final List<RouteInspectionItem> inspections = route.inspectionItems ?? [];
+    final List<RouteInspectionItem> allInspections = _currentInspections;
+    final List<RouteInspectionItem> failedInspections =
+        allInspections.where((item) => !item.isPass || item.isFixed).toList();
+    final List<RouteInspectionItem> fixedInspections =
+        allInspections.where((item) => item.isFixed).toList();
+    final List<RouteInspectionItem> inspections = _filterFixedOnly
+        ? fixedInspections
+        : (_filterFailedOnly ? failedInspections : allInspections);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +358,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               Row(
                 children: [
                   InkWell(
-                    onTap: onBack,
+                    onTap: widget.onBack,
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
                       width: 32,
@@ -176,7 +489,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.routeNo,
+                            widget.route.routeNo,
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
@@ -204,7 +517,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.staff,
+                            widget.route.staff,
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -232,7 +545,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.day,
+                            widget.route.day,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -260,7 +573,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            route.date,
+                            widget.route.date,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
@@ -272,7 +585,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                     ),
 
                     // Status Badge
-                    _buildRouteStatusBadge(route.status),
+                    _buildRouteStatusBadge(widget.route.status),
                   ],
                 );
               }
@@ -312,7 +625,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              route.routeNo,
+                              widget.route.routeNo,
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -322,7 +635,7 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           ],
                         ),
                       ),
-                      _buildRouteStatusBadge(route.status),
+                      _buildRouteStatusBadge(widget.route.status),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -336,10 +649,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                     spacing: 24,
                     runSpacing: 12,
                     children: [
-                      _buildDetailColumn("STAFF", route.staff, isStaff: true),
-                      _buildDetailColumn("DAY", route.day),
-                      _buildDetailColumn("DATE", route.date),
-                      _buildDetailColumn("VEHICLE", route.vehicle),
+                      _buildDetailColumn("STAFF", widget.route.staff, isStaff: true),
+                      _buildDetailColumn("DAY", widget.route.day),
+                      _buildDetailColumn("DATE", widget.route.date),
+                      _buildDetailColumn("VEHICLE", widget.route.vehicle),
                     ],
                   ),
                 ],
@@ -372,36 +685,118 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Card Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Driver checklist",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          "Submitted by ${route.staff} · Vehicle ${route.vehicle}",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: Color(0xFF6B7280),
-                          ),
-                        ),
-                      ],
+              if (isMobile)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _filterFixedOnly
+                          ? "Driver checklist (Fixed Items)"
+                          : (_filterFailedOnly
+                              ? "Driver checklist (Failed Items)"
+                              : "Driver checklist"),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF111827),
+                      ),
                     ),
-                  ),
-                 
-                ],
-              ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Submitted by ${widget.route.staff} · Vehicle ${widget.route.vehicle}",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    if (allInspections.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildFilterTabButton(
+                              label: "All (${allInspections.length})",
+                              isSelected: !_filterFailedOnly && !_filterFixedOnly,
+                              onTap: () {
+                                setState(() {
+                                  _filterFailedOnly = false;
+                                  _filterFixedOnly = false;
+                                });
+                              },
+                            ),
+                            const SizedBox(width: 4),
+                            _buildFilterTabButton(
+                              label: "Failed (${failedInspections.length})",
+                              isSelected: _filterFailedOnly && !_filterFixedOnly,
+                              isFailed: true,
+                              onTap: () {
+                                setState(() {
+                                  _filterFailedOnly = true;
+                                  _filterFixedOnly = false;
+                                });
+                              },
+                            ),
+                            if (fixedInspections.isNotEmpty || _filterFixedOnly) ...[
+                              const SizedBox(width: 4),
+                              _buildFilterTabButton(
+                                label: "Fixed (${fixedInspections.length})",
+                                isSelected: _filterFixedOnly,
+                                onTap: () {
+                                  setState(() {
+                                    _filterFixedOnly = true;
+                                    _filterFailedOnly = false;
+                                  });
+                                },
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _filterFixedOnly
+                                ? "Driver checklist (Fixed Items)"
+                                : (_filterFailedOnly
+                                    ? "Driver checklist (Failed Items)"
+                                    : "Driver checklist"),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            "Submitted by ${widget.route.staff} · Vehicle ${widget.route.vehicle}",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xFF6B7280),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                   
+                  ],
+                ),
 
               const SizedBox(height: 20),
               const Divider(
@@ -430,16 +825,26 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(24),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.checklist_rtl_rounded,
+                        child: Icon(
+                          _filterFixedOnly
+                              ? Icons.build_circle_outlined
+                              : (_filterFailedOnly
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.checklist_rtl_rounded),
                           size: 24,
-                          color: Color(0xFF9CA3AF),
+                          color: (_filterFixedOnly || _filterFailedOnly)
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF9CA3AF),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        "No inspection items recorded",
-                        style: TextStyle(
+                      Text(
+                        _filterFixedOnly
+                            ? "No fixed inspection items"
+                            : (_filterFailedOnly
+                                ? "No failed inspection items"
+                                : "No inspection items recorded"),
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF374151),
@@ -447,9 +852,13 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        route.status.toLowerCase() == "pending"
-                            ? "This route's checklist inspection is currently pending submission by the driver."
-                            : "No checklist items were submitted for this inspection.",
+                        _filterFixedOnly
+                            ? "No fixed inspection items were recorded for this route."
+                            : (_filterFailedOnly
+                                ? "All checklist items for this route passed successfully."
+                                : (widget.route.status.toLowerCase() == "pending"
+                                    ? "This route's checklist inspection is currently pending submission by the driver."
+                                    : "No checklist items were submitted for this inspection.")),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 12,
@@ -508,11 +917,41 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                                   if (item.secondaryStatus != null) ...[
                                     const SizedBox(height: 3),
                                     Text(
-                                      item.secondaryStatus!,
-                                      style: const TextStyle(
+                                      item.isFixed ? "Fixed" : item.secondaryStatus!,
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFF9CA3AF),
+                                        fontWeight: item.isFixed
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        color: item.isFixed
+                                            ? const Color(0xFF03543F)
+                                            : const Color(0xFF9CA3AF),
+                                      ),
+                                    ),
+                                  ],
+                                  if (item.fixedRemark != null &&
+                                      item.fixedRemark!.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          const TextSpan(
+                                            text: "Remark : ",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF166534),
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: item.fixedRemark!,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Color(0xFF15803D),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -525,11 +964,27 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(left: 38),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildPassFailBadge(item.isPass),
-                              if (!item.isPass && item.effectivePhotos.isNotEmpty)
-                                _buildImageList(context, item.effectivePhotos),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildPassFailBadge(item.isPass),
+                                  if (item.isFixed) ...[
+                                    const SizedBox(width: 8),
+                                    _buildFixedBadge(),
+                                  ],
+                                  if (!item.isPass && !item.isFixed) ...[
+                                    const SizedBox(width: 8),
+                                    _buildFixedButton(item),
+                                  ],
+                                ],
+                              ),
+                              if (!item.isPass &&
+                                  item.effectivePhotos.isNotEmpty)
+                                _buildImageList(
+                                    context, item.effectivePhotos),
                             ],
                           ),
                         ),
@@ -572,11 +1027,41 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                             if (item.secondaryStatus != null) ...[
                               const SizedBox(height: 3),
                               Text(
-                                item.secondaryStatus!,
-                                style: const TextStyle(
+                                item.isFixed ? "Fixed" : item.secondaryStatus!,
+                                style: TextStyle(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w400,
-                                  color: Color(0xFF9CA3AF),
+                                  fontWeight: item.isFixed
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                  color: item.isFixed
+                                      ? const Color(0xFF03543F)
+                                      : const Color(0xFF9CA3AF),
+                                ),
+                              ),
+                            ],
+                            if (item.fixedRemark != null &&
+                                item.fixedRemark!.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    const TextSpan(
+                                      text: "Remark : ",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF166534),
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: item.fixedRemark!,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color(0xFF15803D),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -586,8 +1071,18 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
 
                       const SizedBox(width: 16),
 
-                      // Right Badge (Pass / Fail)
+                      // Right Badges (Pass / Fail and FIXED if fixed)
                       _buildPassFailBadge(item.isPass),
+                      if (item.isFixed) ...[
+                        const SizedBox(width: 8),
+                        _buildFixedBadge(),
+                      ],
+
+                      // Fixed Button (only show if Fail and not yet fixed)
+                      if (!item.isPass && !item.isFixed) ...[
+                        const SizedBox(width: 10),
+                        _buildFixedButton(item),
+                      ],
 
                       // Photo Evidence Thumbnail List (only shown for Fail items with photos)
                       if (!item.isPass && item.effectivePhotos.isNotEmpty) ...[
@@ -598,6 +1093,18 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                   );
                 },
               ),
+
+              // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty)
+              if (widget.route.hasExtraComments) ...[
+                const SizedBox(height: 24),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: Color(0xFFF3F4F6),
+                ),
+                const SizedBox(height: 20),
+                _buildOtherExtraCommentsCard(),
+              ],
             ],
           ),
         ),
@@ -608,6 +1115,43 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
       ],
     );
   }
+
+  
+Widget _buildOtherExtraCommentsCard() {
+  final comment = widget.route.extraComments?.trim() ?? '';
+
+  if (comment.isEmpty || comment == '-') {
+    return const SizedBox.shrink();
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Other',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF111827),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          comment,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF475569),
+            height: 1.4,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 
   Widget _buildInspectionReason(RouteInspectionItem item) {
     final note = item.note.trim();
@@ -684,18 +1228,63 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     );
   }
 
+  Widget _buildFilterTabButton({
+    required String label,
+    required bool isSelected,
+    bool isFailed = false,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isFailed ? const Color(0xFFFEE2E2) : Colors.white)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected
+                ? (isFailed ? const Color(0xFFDC2626) : const Color(0xFF111827))
+                : const Color(0xFF6B7280),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildInspectionStatusIcon(RouteInspectionItem item) {
     return Padding(
       padding: const EdgeInsets.only(top: 2),
-      child: item.isPass
+      child: (item.isPass || item.isFixed)
           ? Container(
               width: 26,
               height: 26,
               decoration: BoxDecoration(
-                color: const Color(0xFF10B981),
+                color: item.isFixed
+                    ? const Color(0xFF0E9F6E)
+                    : const Color(0xFF10B981),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFF10B981),
+                  color: item.isFixed
+                      ? const Color(0xFF0E9F6E)
+                      : const Color(0xFF10B981),
                   width: 0.8,
                 ),
               ),
@@ -710,9 +1299,10 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
               width: 26,
               height: 26,
               decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: const Color(0xFFD1D5DB),
+                  color: const Color(0xFFFCA5A5),
                   width: 0.8,
                 ),
               ),
@@ -721,8 +1311,8 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
                 item.number.toString(),
                 style: const TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF9CA3AF),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFDC2626),
                 ),
               ),
             ),
@@ -745,6 +1335,67 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: isPass ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFixedBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDEF7EC),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text(
+        "• Fixed",
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF03543F),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFixedButton(RouteInspectionItem item) {
+    return InkWell(
+      onTap: () => _showFixedDialog(item),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0077D7),
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0077D7).withValues(alpha: 0.2),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.build_rounded,
+              size: 11,
+              color: Colors.white,
+            ),
+            SizedBox(width: 4),
+            Text(
+              "Fixed",
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -937,24 +1588,38 @@ class FleetManagerRouteDetailsView extends StatelessWidget {
     );
   }
 
+  bool get _isRouteFixed {
+    final failedItems = _currentInspections.where((i) => !i.isPass).toList();
+    if (failedItems.isNotEmpty && failedItems.every((i) => i.isFixed)) {
+      return true;
+    }
+    return widget.route.status.toLowerCase() == "fixed";
+  }
+
   Widget _buildRouteStatusBadge(String status) {
+    final isFixed = _isRouteFixed;
     final isCompleted = status.toLowerCase() == "completed";
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: isCompleted
-            ? const Color(0xFFDCFCE7)
-            : const Color(0xFFFEF3C7),
+        color: isFixed
+            ? const Color(0xFFDEF7EC)
+            : (isCompleted
+                ? const Color(0xFFDCFCE7)
+                : const Color(0xFFFEF3C7)),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
-        "• $status",
+        isFixed ? "• Fixed" : "• $status",
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: isCompleted
+          color: isFixed
               ? const Color(0xFF16A34A)
-              : const Color(0xFFD97706),
+              : (isCompleted
+                  ? const Color(0xFF16A34A)
+                  : const Color(0xFFD97706)),
         ),
       ),
     );
