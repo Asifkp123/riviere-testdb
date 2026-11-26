@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -425,17 +427,26 @@ class _FleetManagerHomeScreenState
                           selectedStatusTab: _selectedStatusTab,
                           searchQuery: _searchController.text,
                         );
-                        if (mounted) {
+                        if (!success && mounted) {
+                          final screenWidth = MediaQuery.of(context).size.width;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                success
-                                    ? "Route Checklist Excel downloaded successfully"
-                                    : (dashboardProvider.lastExportError ??
-                                        "Failed to download Route Checklist Excel"),
+                                dashboardProvider.lastExportError ??
+                                    "Failed to download Route Checklist Excel",
                               ),
-                              backgroundColor:
-                                  success ? Colors.green : Colors.red,
+                              backgroundColor: Colors.red,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              margin: kIsWeb && screenWidth > 460
+                                  ? EdgeInsets.only(
+                                      left: math.max(16.0, screenWidth - 420),
+                                      right: 24,
+                                      bottom: 24,
+                                    )
+                                  : const EdgeInsets.all(16),
                             ),
                           );
                         }
