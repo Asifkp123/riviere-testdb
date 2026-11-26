@@ -1050,8 +1050,11 @@ Widget pending(
                             ),
                           ),
 
-                          if (task.complaintBrief != null &&
-                              task.complaintBrief!.trim().isNotEmpty &&
+                          if (((task.customerMessage.trim().isNotEmpty &&
+                              task.customerMessage.trim() != '-') ||
+                              (task.complaintBrief != null &&
+                                  task.complaintBrief!.trim().isNotEmpty &&
+                                  task.complaintBrief!.trim() != '-')) &&
                               !validTypes.contains(task.callType)) ...[
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -1075,16 +1078,10 @@ Widget pending(
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      task.callType == "PHONEORDER"
-                                          ? ((task.complaintBrief == null ||
-                                                  task.complaintBrief!
-                                                      .trim()
-                                                      .isEmpty ||
-                                                  task.complaintBrief!.trim() ==
-                                                      '-')
-                                              ? task.customerMessage
-                                              : task.complaintBrief!)
-                                          : task.complaintBrief!,
+                                      (task.customerMessage.trim().isNotEmpty &&
+                                          task.customerMessage.trim() != '-')
+                                          ? task.customerMessage.trim()
+                                          : (task.complaintBrief ?? '-'),
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
