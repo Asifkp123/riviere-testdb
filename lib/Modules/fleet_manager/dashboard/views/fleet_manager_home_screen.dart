@@ -9,7 +9,7 @@ import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
 import 'widgets/fleet_manager_route_table.dart';
-import 'widgets/fleet_manager_route_details_view.dart';
+import 'fleet_manager_route_details_view.dart';
 import 'widgets/fleet_manager_responsive_helper.dart';
 
 class FleetManagerHomeScreen extends StatefulWidget {
