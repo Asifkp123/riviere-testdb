@@ -1,6 +1,14 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:universal_html/html.dart' as html;
 import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_dashboard_service.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/views/widgets/fleet_manager_route_table.dart';
+import 'package:riviere/utils/api_urls.dart';
 
 /// Provider managing Fleet Manager dashboard state, assigned regions, one-shot inspection fetching, and filters.
 class FleetManagerDashboardProvider with ChangeNotifier {
@@ -205,6 +213,144 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("Error marking inspection item as fixed in provider: $e");
       rethrow;
+    }
+  }
+
+  bool _isExporting = false;
+  String? _lastExportError;
+
+  bool get isExporting => _isExporting;
+  String? get lastExportError => _lastExportError;
+
+  /// Downloads the Route Checklist Excel (.xlsx) report from the backend
+  /// using the active dashboard filters.
+  Future<bool> exportRouteChecklistToExcel({
+    required List<RouteChecklistItem> items,
+    List<String>? assignedRegions,
+    String? selectedRegion,
+    DateTime? selectedDate,
+    String? selectedStatusTab,
+    String? searchQuery,
+  }) async {
+    if (items.isEmpty) {
+      _lastExportError = 'No records available to export.';
+      return false;
+    }
+
+    if (_isExporting) {
+      debugPrint('Export already in progress. Ignoring duplicate request.');
+      return false;
+    }
+
+    _isExporting = true;
+    _lastExportError = null;
+    notifyListeners();
+
+    try {
+      final Map<String, String> queryParams = {};
+
+      final effectiveRegion = selectedRegion ?? _selectedRegion;
+      if (effectiveRegion != null &&
+          effectiveRegion.trim().isNotEmpty &&
+          effectiveRegion.trim().toLowerCase() != 'all') {
+        queryParams['selectedRegion'] = effectiveRegion.trim();
+      }
+
+      final effectiveRegions = assignedRegions ?? _assignedRegions;
+      if (effectiveRegions.isNotEmpty) {
+        final cleanedRegions = effectiveRegions
+            .map((r) => r.trim())
+            .where((r) => r.isNotEmpty)
+            .toList();
+        if (cleanedRegions.isNotEmpty) {
+          queryParams['assignedRegions'] = cleanedRegions.join(',');
+        }
+      }
+
+      final effectiveDate = selectedDate ?? _selectedDate;
+      if (effectiveDate != null) {
+        final y = effectiveDate.year.toString().padLeft(4, '0');
+        final m = effectiveDate.month.toString().padLeft(2, '0');
+        final d = effectiveDate.day.toString().padLeft(2, '0');
+        queryParams['selectedDate'] = '$y-$m-$d';
+      }
+
+      if (selectedStatusTab != null &&
+          selectedStatusTab.trim().isNotEmpty &&
+          selectedStatusTab.trim().toLowerCase() != 'all') {
+        queryParams['selectedStatusTab'] = selectedStatusTab.trim();
+      }
+
+      if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+        queryParams['searchQuery'] = searchQuery.trim();
+      }
+
+      final baseUri = Uri.parse(
+        '$backendUrl/api/fleet-manager/route-checklist/excel',
+      );
+      final url = queryParams.isNotEmpty
+          ? baseUri.replace(queryParameters: queryParams)
+          : baseUri;
+
+      debugPrint('📡 Calling Fleet Manager Excel API: $url');
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        },
+      ).timeout(const Duration(seconds: 60));
+
+      final contentType = (response.headers['content-type'] ?? '').toLowerCase();
+
+      if (response.statusCode == 200 &&
+          response.bodyBytes.isNotEmpty &&
+          !contentType.contains('application/json')) {
+        const fileName = 'Fleet Manager - Route Checklist Report.xlsx';
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [response.bodyBytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: blobUrl)
+            ..setAttribute('download', fileName)
+            ..style.display = 'none';
+          html.document.body?.children.add(anchor);
+          anchor.click();
+          anchor.remove();
+          html.Url.revokeObjectUrl(blobUrl);
+        } else {
+          final directory = await getApplicationDocumentsDirectory();
+          final file = File('${directory.path}/$fileName');
+          await file.writeAsBytes(response.bodyBytes);
+        }
+
+        return true;
+      }
+
+      String errorDetail = 'Server returned status ${response.statusCode}';
+      try {
+        if (response.body.isNotEmpty) {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map && decoded['message'] != null) {
+            errorDetail = decoded['message'].toString();
+          }
+        }
+      } catch (_) {}
+
+      _lastExportError = 'Failed to download Excel: $errorDetail';
+      debugPrint('❌ Fleet Excel API error: $_lastExportError');
+      return false;
+    } catch (e) {
+      _lastExportError = 'Failed to download Excel: $e';
+      debugPrint('❌ Error downloading Route Checklist Excel: $e');
+      return false;
+    } finally {
+      _isExporting = false;
+      notifyListeners();
     }
   }
 }
