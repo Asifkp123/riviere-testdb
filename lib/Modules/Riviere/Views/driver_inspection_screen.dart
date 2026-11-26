@@ -176,7 +176,8 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen> {
           final rawDay = weekly['DAY'].toString().trim();
           if (rawDay.isNotEmpty) weeklyDay = rawDay;
         }
-        final monthly = config['MONTHLY'];
+        final monthly =
+            config['MONTHLY'] ?? (weekly is Map ? weekly['MONTHLY'] : null);
         if (monthly is Map) {
           final rawMonthlyDay =
               int.tryParse((monthly['DAY'] ?? '').toString());
