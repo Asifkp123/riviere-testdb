@@ -821,25 +821,25 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Name',
+              'Staff Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Type',
+              'Staff Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Name',
+              'Added By Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Type',
+              'Added By Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1244,25 +1244,25 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Name',
+              'Staff Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Type',
+              'Staff Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Name',
+              'Added By Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Type',
+              'Added By Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1609,25 +1609,25 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Name',
+              'Staff Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Type',
+              'Staff Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Name',
+              'Added By Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Type',
+              'Added By Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -1987,25 +1987,25 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Name',
+              'Staff Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Type',
+              'Staff Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Name',
+              'Added By Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Type',
+              'Added By Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -2359,25 +2359,25 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Name',
+              'Staff Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Added By Staff Type',
+              'Staff Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Name',
+              'Added By Name',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
             DataColumn(
                 label: Text(
-              'Refferal Staff Type',
+              'Added By Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),

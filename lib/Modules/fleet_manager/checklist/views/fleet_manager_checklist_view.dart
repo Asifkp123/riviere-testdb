@@ -21,6 +21,19 @@ class FleetManagerChecklistView extends StatefulWidget {
 }
 
 class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final provider = context.read<FleetManagerChecklistProvider>();
+        if (!provider.isListening) {
+          provider.listenToChecklist();
+        }
+      }
+    });
+  }
+
   String _resolveChecklistImageUrl(String url) {
     final trimmed = url.trim();
     if (trimmed.isEmpty) return '';

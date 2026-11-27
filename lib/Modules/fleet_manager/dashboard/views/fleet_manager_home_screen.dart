@@ -1,14 +1,15 @@
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
-import 'package:riviere/Modules/fleet_manager/dashboard/services/fleet_manager_excel_service.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
 import 'widgets/fleet_manager_route_table.dart';
-import 'widgets/fleet_manager_route_details_view.dart';
+import 'fleet_manager_route_details_view.dart';
 import 'widgets/fleet_manager_responsive_helper.dart';
 
 class FleetManagerHomeScreen extends StatefulWidget {
@@ -118,6 +119,7 @@ class _FleetManagerHomeScreenState
         route: _selectedRoute!,
         onlyFailedItems: statusTab == "failed inspections",
         onlyFixedItems: statusTab == "fixed inspections",
+        onlyExtraComments: statusTab == "extra comments",
         onBack: () {
           setState(() {
             _selectedRoute = null;
@@ -417,14 +419,38 @@ class _FleetManagerHomeScreenState
                       if (allFilteredItems.isEmpty || _isExporting) return;
                       setState(() => _isExporting = true);
                       try {
-                        await FleetManagerExcelService
+                        final success = await dashboardProvider
                             .exportRouteChecklistToExcel(
                           items: allFilteredItems,
+                          assignedRegions: assignedRegions,
                           selectedRegion: dashboardProvider.selectedRegion,
                           selectedDate: dashboardProvider.selectedDate,
                           selectedStatusTab: _selectedStatusTab,
                           searchQuery: _searchController.text,
                         );
+                        if (!success && mounted) {
+                          final screenWidth = MediaQuery.of(context).size.width;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                dashboardProvider.lastExportError ??
+                                    "Failed to download Route Checklist Excel",
+                              ),
+                              backgroundColor: Colors.red,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              margin: kIsWeb && screenWidth > 460
+                                  ? EdgeInsets.only(
+                                      left: math.max(16.0, screenWidth - 420),
+                                      right: 24,
+                                      bottom: 24,
+                                    )
+                                  : const EdgeInsets.all(16),
+                            ),
+                          );
+                        }
                       } finally {
                         if (mounted) setState(() => _isExporting = false);
                       }

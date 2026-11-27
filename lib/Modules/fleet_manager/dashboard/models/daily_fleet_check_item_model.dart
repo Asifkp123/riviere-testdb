@@ -11,6 +11,7 @@ class DailyFleetCheckItem {
   final String driverNote;
   final bool isFixed;
   final String fixedRemark;
+  final String inspectionFrequency;
 
   DailyFleetCheckItem({
     required this.itemId,
@@ -22,6 +23,7 @@ class DailyFleetCheckItem {
     this.driverNote = '',
     this.isFixed = false,
     this.fixedRemark = '',
+    this.inspectionFrequency = '',
   });
 
   List<String> get effectivePhotos {
@@ -41,6 +43,8 @@ class DailyFleetCheckItem {
       'DRIVER_NOTE': driverNote,
       if (isFixed) 'IS_FIXED': isFixed,
       if (fixedRemark.isNotEmpty) 'FIXED_REMARK': fixedRemark,
+      if (inspectionFrequency.isNotEmpty)
+        'INSPECTION_FREQUENCY': inspectionFrequency,
     };
   }
 
@@ -70,6 +74,7 @@ class DailyFleetCheckItem {
     final bool parsedIsFixed = map['IS_FIXED'] == true || map['is_fixed'] == true;
     final String parsedFixedRemark =
         map['FIXED_REMARK']?.toString() ?? map['fixed_remark']?.toString() ?? '';
+    final String parsedFrequency = map['INSPECTION_FREQUENCY']?.toString() ?? '';
 
     return DailyFleetCheckItem(
       itemId: map['ITEM_ID']?.toString() ?? '',
@@ -81,6 +86,7 @@ class DailyFleetCheckItem {
       driverNote: map['DRIVER_NOTE']?.toString() ?? '',
       isFixed: parsedIsFixed,
       fixedRemark: parsedFixedRemark,
+      inspectionFrequency: parsedFrequency,
     );
   }
 }

@@ -308,22 +308,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         sizedBoxHT10,
                         Consumer<SalesManProvider>(
                             builder: (context34, salesmanPro, child) {
-                          return InkWell(
-                            onTap: () {
-                              salesmanPro.clearRescheduleCt();
-                              salesmanPro.showRescheduledDialog(
-                                  context, widget.phoneOrderId);
-                            },
-                            child: PrimaryButtonWithIcon_Widget(
-                                text: 'Reschedule Phone Order',
-                                backgroundColor: blue8ED0,
-                                fontSize: font13,
-                                fontweight: wt400,
-                                width: width,
-                                height: 40,
-                                iconColor: blue8ED0,
-                                onPressed: () {}),
-                          );
+                          return PrimaryButtonWithIcon_Widget(
+                              text: 'Reschedule Phone Order',
+                              backgroundColor: blue8ED0,
+                              fontSize: font13,
+                              fontweight: wt400,
+                              width: width,
+                              height: 40,
+                              iconColor: blue8ED0,
+                              onPressed: () {
+                                salesmanPro.clearRescheduleCt();
+                                salesmanPro.showRescheduledDialog(
+                                    context, widget.phoneOrderId);
+                              });
                         }),
                         Consumer<SalesManProvider>(
                             builder: (context34, salesmanPro, child) {
