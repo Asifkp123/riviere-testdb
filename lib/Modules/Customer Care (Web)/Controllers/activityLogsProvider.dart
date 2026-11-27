@@ -2493,7 +2493,10 @@ class ActivityLogsProvider with ChangeNotifier {
       oldDocUpdate["RETURN_STATUS"] = "Rescheduled";
       newDocData["RETURN_STATUS"] = "PENDING";
       masterUpdate["RETURN_STATUS"] = "Rescheduled";
-    } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+    } else if (callType == "NEW_CONNECTION" ||
+        callType == "NEW CUSTOMER" ||
+        callType == "EXISTING CUSTOMER" ||
+        callType == "EXISTING_CUSTOMER") {
       oldDocUpdate["CUSTOMER_STATUS"] = "Rescheduled";
       newDocData["CUSTOMER_STATUS"] = "PENDING";
       masterUpdate["CUSTOMER_STATUS"] = "Rescheduled";
@@ -2507,9 +2510,12 @@ class ActivityLogsProvider with ChangeNotifier {
       masterUpdate["COMPLAINT_STATUS"] = "Rescheduled";
     } else if (callType == "SERVICE_REQUEST") {
       oldDocUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+      oldDocUpdate["CUSTOMER_STATUS"] = "Rescheduled";
       newDocData["REQUEST_STATUS"] = "PENDING";
+      newDocData["CUSTOMER_STATUS"] = "PENDING";
       newDocData["POSTPONED_TIME"] = reschedTs;
       masterUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+      masterUpdate["CUSTOMER_STATUS"] = "Rescheduled";
       masterUpdate["POSTPONED_TIME"] = reschedTs;
     }
 

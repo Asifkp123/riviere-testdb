@@ -101,9 +101,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Timestamp getUAETimestamp() {
-    return Timestamp.fromMillisecondsSinceEpoch(
-      getUAEDateTime().millisecondsSinceEpoch,
-    );
+    return Timestamp.now();
+  }
+
+  /// Normalizes a picked calendar date to 08:00 UTC (12:00 PM UAE / 1:30 PM IST)
+  /// so the same calendar day is preserved across both India and UAE timezones.
+  DateTime? _normalizeCalendarDateForUtc(DateTime? dt) {
+    if (dt == null) return null;
+    return DateTime.utc(dt.year, dt.month, dt.day, 8, 0, 0);
   }
 
   /// Checks if a given date (DateTime, Timestamp, or String) is scheduled for today in UAE timezone
@@ -1138,10 +1143,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('PH'))
             : generateShortOrderNumber('PH'),
         'DELIVERY_DATE': formattedDate,
-        'EFFECTIVE_DATE': selectedDate,
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(selectedDate),
         'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
         'PHONE_ORDER_PAYMENT_STATUS': "PENDING",
-        'DELIVERY_DATE_MILLIES': selectedDate,
+        'DELIVERY_DATE_MILLIES': _normalizeCalendarDateForUtc(selectedDate),
         'ORDER_BY_DATE': selectedDate ?? now,
         'ORDER_BY_DATE_MILLI': (selectedDate ?? now).millisecondsSinceEpoch,
         'PRODUCTS': newProducts,
@@ -1175,7 +1180,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
         'CALL_TYPE_STATUS': 'PENDING',
-        'PHONE_ORDER_DELIVERY_DATE': selectedDate,
+        'PHONE_ORDER_DELIVERY_DATE': _normalizeCalendarDateForUtc(selectedDate),
 
         // -- Customer details
         'CUSTOMER_ID': targetCusId,
@@ -5812,7 +5817,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = getUAETimestamp();
-      map["EFFECTIVE_DATE"] = selectedDeliveryDate;
+      map["EFFECTIVE_DATE"] = _normalizeCalendarDateForUtc(selectedDeliveryDate);
       map["NOTIFICATION_SENT"] = isDateScheduledForToday(selectedDeliveryDate);
       map["DATE"] = getUAETimestamp();
       map["ADDED_BY_DATE"] = now;
@@ -5966,7 +5971,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CURRENT_SUPPLIER_ID"] =
           enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
-      map["EFFECTIVE_DATE"] = selectedDeliveryDate ?? DateTime.now();
+      map["EFFECTIVE_DATE"] =
+          _normalizeCalendarDateForUtc(selectedDeliveryDate ?? getUAEDateTime());
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
@@ -17194,8 +17200,9 @@ pageSize        : $pageSize
       final Map<String, dynamic> customerUpdate = {
         // 'VACATION_STATUS': 'YES',
         // 'CUSTOMER_STATUS': 'VACATION',
-        'EFFECTIVE_DATE': vacationFromDate,
-        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(vacationFromDate),
+        'VACATION_FROM': Timestamp.fromDate(
+            _normalizeCalendarDateForUtc(vacationFromDate!)!),
         // 'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         // 'VACATION_NEXT_DELIVERY_DATE':
         //     Timestamp.fromDate(vacationNextDeliveryDate!),
@@ -17269,8 +17276,9 @@ pageSize        : $pageSize
         'CREATED_AT': getUAETimestamp(),
         'CALL_TYPE': "MARK VACATION",
         'VACATION_STATUS': 'ON_VACATION',
-        'EFFECTIVE_DATE': vacationFromDate,
-        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(vacationFromDate),
+        'VACATION_FROM': Timestamp.fromDate(
+            _normalizeCalendarDateForUtc(vacationFromDate!)!),
         // 'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         // 'VACATION_NEXT_DELIVERY_DATE':
         //     Timestamp.fromDate(vacationNextDeliveryDate!),
@@ -17366,8 +17374,9 @@ pageSize        : $pageSize
       await db.collection('CUSTOMERS').doc(customerId).update({
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
-        'EFFECTIVE_DATE': vacationFromDate,
-        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(vacationFromDate),
+        'VACATION_FROM': Timestamp.fromDate(
+            _normalizeCalendarDateForUtc(vacationFromDate!)!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
             Timestamp.fromDate(vacationNextDeliveryDate!),
@@ -17379,8 +17388,9 @@ pageSize        : $pageSize
       final ticketData = {
         'ORDER_NUMBER':
             (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
-        'EFFECTIVE_DATE': vacationFromDate,
-        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(vacationFromDate),
+        'VACATION_FROM': Timestamp.fromDate(
+            _normalizeCalendarDateForUtc(vacationFromDate!)!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
             Timestamp.fromDate(vacationNextDeliveryDate!),
@@ -18045,9 +18055,10 @@ pageSize        : $pageSize
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': getUAETimestamp(),
-        'EFFECTIVE_DATE': selectedDate ?? getUAETimestamp(),
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(selectedDate) ??
+            _normalizeCalendarDateForUtc(getUAEDateTime()),
         'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
-        'DELIVERY_DATE_MILLIES': selectedDate,
+        'DELIVERY_DATE_MILLIES': _normalizeCalendarDateForUtc(selectedDate),
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
@@ -18353,13 +18364,14 @@ pageSize        : $pageSize
         'remark': remark ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         if (!isEditing) 'CREATED_AT': getUAETimestamp(),
-        'EFFECTIVE_DATE': selectedDate ??
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(selectedDate) ??
             (isEditing
-                ? (oldDocData?['EFFECTIVE_DATE'] ?? getUAETimestamp())
-                : getUAETimestamp()),
+                ? (oldDocData?['EFFECTIVE_DATE'] ??
+                    _normalizeCalendarDateForUtc(getUAEDateTime()))
+                : _normalizeCalendarDateForUtc(getUAEDateTime())),
         'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
-        'DELIVERY_DATE_MILLIES':
-            selectedDate ?? oldDocData?['DELIVERY_DATE_MILLIES'],
+        'DELIVERY_DATE_MILLIES': _normalizeCalendarDateForUtc(selectedDate) ??
+            oldDocData?['DELIVERY_DATE_MILLIES'],
         'CALL_TYPE': "OTHERCALL",
         'SEARCHABLE_FIELD': prefixes.toList(),
 
@@ -23315,7 +23327,7 @@ pageSize        : $pageSize
       'ADDED_BY_DATE': getUAETimestamp(),
       'ADDED_DATE': getUAETimestamp(),
       'CREATED_AT': getUAETimestamp(),
-      'EFFECTIVE_DATE': shiftingDate,
+      'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(shiftingDate),
       'NOTIFICATION_SENT': isDateScheduledForToday(shiftingDate),
       'CALL_TYPE': "SHIFT_LOCATION",
       'PAYMENT_TYPE': _radioVal,
@@ -23804,7 +23816,7 @@ pageSize        : $pageSize
 
       // ✅ updatedData with CUSTOMER_MESSAGE fix
       Map<String, dynamic> updatedData = {
-        'EFFECTIVE_DATE': shiftingDate,
+        'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(shiftingDate),
         'SHIFTING_DATE': formattedDate,
         'PAYMENT_TYPE': _radioVal,
         'ASSIGNED_TO': selectedRole,
@@ -32324,8 +32336,8 @@ pageSize        : $pageSize
         'RETURN_STATUS': 'PENDING',
         'ADDED_ADMIN_TYPE': type,
         "CALLED_STATUS": "Pending",
-        "RETURN_DATE": returnProductDateNew,
-        "EFFECTIVE_DATE": returnProductDateNew,
+        "RETURN_DATE": _normalizeCalendarDateForUtc(returnProductDateNew),
+        "EFFECTIVE_DATE": _normalizeCalendarDateForUtc(returnProductDateNew),
         'NOTIFICATION_SENT': isDateScheduledForToday(returnProductDateNew),
         "ASSIGNED_ROUTE": routeNo,
         'SELECTED_CHANNEL': selectedActionLabel,
@@ -34844,7 +34856,8 @@ pageSize        : $pageSize
       // Uses selectedDate's date so salesman query finds this bill for the right day
       'ADDED_BY_DATE': addedDate,
       'ADDED_BY_DATE_MILLIS': DateTime.now().microsecondsSinceEpoch,
-      'EFFECTIVE_DATE': Timestamp.fromDate(selectedDate),
+      'EFFECTIVE_DATE': Timestamp.fromDate(
+          _normalizeCalendarDateForUtc(selectedDate)!),
       'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
       'ORDER_TYPE': 'DSR',
       'SEARCHABLE_FIELD': searchableField,
@@ -34910,7 +34923,8 @@ pageSize        : $pageSize
       'DATE': DateFormat('yyyy-MM-dd').format(selectedDate),
       'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
       'CREATED_AT': FieldValue.serverTimestamp(),
-      'EFFECTIVE_DATE': Timestamp.fromDate(selectedDate),
+      'EFFECTIVE_DATE': Timestamp.fromDate(
+          _normalizeCalendarDateForUtc(selectedDate)!),
       'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
       'CALL_TYPE': 'CANCELLED_ORDER',
       'CUSTOMER_MESSAGE': customerMessage,
