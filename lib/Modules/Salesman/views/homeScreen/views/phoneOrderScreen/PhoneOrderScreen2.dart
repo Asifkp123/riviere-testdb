@@ -178,6 +178,13 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 Consumer<SalesManProvider>(
                   builder: (context, salesManPro, child) {
                     List<String> routeOptions = ['None (Unassigned)'];
+
+                    // Include customer's own route
+                    final String customerRoute = customerData.route.trim();
+                    if (customerRoute.isNotEmpty && !routeOptions.contains(customerRoute)) {
+                      routeOptions.add(customerRoute);
+                    }
+
                     for (var r in salesManPro.availableExecutiveRoutes) {
                       String rStr = r.trim();
                       if (rStr.isNotEmpty && !routeOptions.contains(rStr)) {
@@ -225,7 +232,9 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                     child: Text(
                                       route == 'None (Unassigned)'
                                           ? 'Assign Route: None (Optional)'
-                                          : route,
+                                          : (route == customerRoute && customerRoute.isNotEmpty
+                                              ? '$route (Customer Route)'
+                                              : route),
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: route == 'None (Unassigned)'

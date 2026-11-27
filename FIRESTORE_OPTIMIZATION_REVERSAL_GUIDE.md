@@ -116,6 +116,15 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Remove `{String? addedById}` optional parameter.
   - In `createPhoneOrderScreen.dart`, remove `addedById: addedById` argument.
 
+#### J. `PhoneOrderScreen2` - Include Customer Route in Assign Route Dropdown
+* **File Line**: [Lines ~180-238](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart#L180)
+* **What was changed**:
+  - Included `customerData.route` in `routeOptions` for the "Assign Route" dropdown when a Sales Executive creates a phone order.
+  - Displayed label as `'$route (Customer Route)'` to distinguish it from the executive's own assigned routes.
+* **Impact**: Allows Sales Executives to assign phone orders directly to the customer's actual route (e.g., 3322) so the assigned route's van/salesman receives and delivers the order.
+* **How to Revert**:
+  - In `PhoneOrderScreen2.dart`, remove lines checking and adding `customerRoute` into `routeOptions`.
+
 ---
 
 
