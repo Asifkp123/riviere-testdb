@@ -581,11 +581,15 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                           return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(
-                                text: widget.customerData.bottleType ?? 'N/A',
-                                fontSize: font14,
-                                fontweight: wt600,
-                                color: Colors.black,
+                              Expanded(
+                                child: Text_Widget(
+                                  text: widget.customerData.bottleType == 'Replacement'
+                                      ? (widget.customerData.bottleType ?? 'N/A')
+                                      : 'Five Gallon',
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                  color: Colors.black,
+                                ),
                               ),
                               Row(
                                 children: [
@@ -596,7 +600,9 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                                   //   },
                                   // ),
                                   Text_Widget(
-                                    text: value.bottleCount.toString(),
+                                    text: widget.customerData.bottleType == 'Replacement'
+                                        ? value.bottleCount.toString()
+                                        : widget.customerData.replacementBottleCount.toString(),
                                     fontSize: font16,
                                     fontweight: wt600,
                                     color: Colors.black,
@@ -613,6 +619,36 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                           );
                         },
                       ),
+                      if (widget.customerData.subIssue.isNotEmpty &&
+                          widget.customerData.subIssue != '-') ...[
+                        sizedBoxHT5,
+                        Text_Widget(
+                          text: widget.customerData.subIssue,
+                          fontSize: font13,
+                          fontweight: wt500,
+                          color: Colors.black87,
+                        ),
+                      ],
+                      if (widget.customerData.subDetailsIssue.isNotEmpty &&
+                          widget.customerData.subDetailsIssue != '-') ...[
+                        sizedBoxHT5,
+                        Text_Widget(
+                          text: widget.customerData.subDetailsIssue,
+                          fontSize: font13,
+                          fontweight: wt500,
+                          color: Colors.black87,
+                        ),
+                      ],
+                      if (widget.customerData.complaintBrief.isNotEmpty &&
+                          widget.customerData.complaintBrief != '-') ...[
+                        sizedBoxHT5,
+                        Text_Widget(
+                          text: widget.customerData.complaintBrief,
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
                       sizedBoxHT12,
                       Align(
                         alignment: Alignment.bottomLeft,
