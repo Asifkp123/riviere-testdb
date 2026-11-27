@@ -208,6 +208,7 @@ class CustomerCareTaskClass {
   String viewedBy;
   String? addedByCustomerCategory;
   String? addedByCustomerName;
+  DateTime? addedByDate;
   double? addedByDateMillis;
   String? addedByRegion;
   String? addedByRouteNumber;
@@ -335,6 +336,7 @@ class CustomerCareTaskClass {
     required this.viewedBy,
     this.addedByCustomerCategory,
     this.addedByCustomerName,
+    this.addedByDate,
     this.addedByDateMillis,
     this.addedByRegion,
     this.addedByRouteNumber,
@@ -452,6 +454,26 @@ class CustomerCareTaskClass {
     }
     return date;
   }
+
+  String get formattedDeliveryDate {
+    if (deliveryDate == '-' || deliveryDate.isEmpty) return '-';
+    try {
+      final parsed = DateFormat('dd-MM-yyyy').parseStrict(deliveryDate);
+      return DateFormat('dd/MM/yy').format(parsed);
+    } catch (_) {
+      final parsed = DateTime.tryParse(deliveryDate);
+      if (parsed != null) return DateFormat('dd/MM/yy').format(parsed);
+    }
+    return deliveryDate;
+  }
+
+  String get formattedAddedByDate {
+    if (addedByDate != null) {
+      return DateFormat('dd/MM/yy').format(addedByDate!);
+    }
+    return '-';
+  }
+
   String get formattedTime {
     if ((time == '-' || time.isEmpty) && createdAt != null) {
       return DateFormat('h:mm a').format(createdAt!);
@@ -595,7 +617,7 @@ class CustomerCareTaskClass {
           .toDouble(),
       customerStatus: json['CUSTOMER_STATUS'] ?? '-',
       date: dateVal,
-      deliveryDate: json['DELIVERY_DATE']?.toString() ?? '-',
+      deliveryDate: (json['DELIVARY_DATE'] ?? json['DELIVERY_DATE'])?.toString() ?? '-',
       deliveryDateMillies: json['DELIVERY_DATE_MILLIES']?.toString() ?? '-',
       deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       documentImage: json['DOCUMENT_IMAGE'] ?? '-',
@@ -635,6 +657,11 @@ class CustomerCareTaskClass {
       viewedBy: json['VIEWED_BY']?.toString() ?? '-',
       addedByCustomerCategory: json['ADDED_BY_CUSTOMER_CATEGORY'] ?? '-',
       addedByCustomerName: json['ADDED_BY_CUSTOMER_NAME'] ?? '-',
+      addedByDate: json['ADDED_BY_DATE'] is Timestamp
+          ? (json['ADDED_BY_DATE'] as Timestamp).toDate()
+          : json['ADDED_BY_DATE'] is String
+              ? DateTime.tryParse(json['ADDED_BY_DATE'])
+              : null,
       addedByDateMillis: (json['ADDED_BY_DATE_MILLIS'] is String
           ? double.tryParse(json['ADDED_BY_DATE_MILLIS']) ?? 0.0
           : json['ADDED_BY_DATE_MILLIS'] ?? 0.0)

@@ -816,27 +816,67 @@ Widget pending(
                           ],
 
                           // Date and Time (shown for all task types)
-                          Row(
-                            children: [
-                              Text(
-                                task.formattedDate,
-                                style: GoogleFonts.inter(
-                                  color: Colors.grey[600],
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 12,
-                                ),
+                          if (task.callType == 'NEW_CONNECTION' ||
+                              task.callType == 'NEW CUSTOMER' ||
+                              task.callType == 'EXISTING CUSTOMER' ||
+                              task.callType == 'EXISTING_CUSTOMER') ...[
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Delivery Date : ${task.formattedDeliveryDate}",
+                                    style: GoogleFonts.inter(
+                                      color: Colors.grey[700],
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Request Date : ${task.formattedAddedByDate}",
+                                    style: GoogleFonts.inter(
+                                      color: Colors.grey[600],
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Today Date : ${DateFormat('dd/MM/yy').format(DateTime.now())}",
+                                    style: GoogleFonts.inter(
+                                      color: Colors.grey[600],
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              sizedBoxWT10,
-                              Text(
-                                task.formattedTime,
-                                style: GoogleFonts.inter(
-                                  color: Colors.grey[600],
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 12,
+                            ),
+                          ] else ...[
+                            Row(
+                              children: [
+                                Text(
+                                  task.formattedDate,
+                                  style: GoogleFonts.inter(
+                                    color: Colors.grey[600],
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 12,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                                sizedBoxWT10,
+                                Text(
+                                  task.formattedTime,
+                                  style: GoogleFonts.inter(
+                                    color: Colors.grey[600],
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 15),
 
                           // Customer and Location Details
@@ -1110,10 +1150,14 @@ Widget pending(
                           ),
 
                           if (((task.customerMessage.trim().isNotEmpty &&
-                              task.customerMessage.trim() != '-') ||
-                              (task.complaintBrief != null &&
-                                  task.complaintBrief!.trim().isNotEmpty &&
-                                  task.complaintBrief!.trim() != '-')) &&
+                                      task.customerMessage.trim() != '-') ||
+                                  (task.complaintBrief != null &&
+                                      task.complaintBrief!.trim().isNotEmpty &&
+                                      task.complaintBrief!.trim() != '-') ||
+                                  task.callType == 'NEW_CONNECTION' ||
+                                  task.callType == 'NEW CUSTOMER' ||
+                                  task.callType == 'EXISTING CUSTOMER' ||
+                                  task.callType == 'EXISTING_CUSTOMER') &&
                               !validTypes.contains(task.callType)) ...[
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -1138,9 +1182,14 @@ Widget pending(
                                   Expanded(
                                     child: Text(
                                       (task.customerMessage.trim().isNotEmpty &&
-                                          task.customerMessage.trim() != '-')
+                                              task.customerMessage.trim() != '-')
                                           ? task.customerMessage.trim()
-                                          : (task.complaintBrief ?? '-'),
+                                          : (task.complaintBrief != null &&
+                                                  task.complaintBrief!
+                                                      .trim()
+                                                      .isNotEmpty)
+                                              ? task.complaintBrief!.trim()
+                                              : '-',
                                       style: GoogleFonts.poppins(
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
