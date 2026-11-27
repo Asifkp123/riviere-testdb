@@ -8,6 +8,7 @@ class FleetCheckItem {
   final String photo;
   final Timestamp submittedTime;
   final String driverNote;
+  final String inspectionFrequency;
 
   FleetCheckItem({
     required this.itemId,
@@ -16,6 +17,7 @@ class FleetCheckItem {
     this.photo = '',
     required this.submittedTime,
     this.driverNote = '',
+    this.inspectionFrequency = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +28,7 @@ class FleetCheckItem {
       'PHOTO': photo,
       'SUBMITTED_TIME': submittedTime,
       'DRIVER_NOTE': driverNote,
+      'INSPECTION_FREQUENCY': inspectionFrequency,
     };
   }
 
@@ -39,6 +42,7 @@ class FleetCheckItem {
           ? map['SUBMITTED_TIME'] as Timestamp
           : Timestamp.now(),
       driverNote: map['DRIVER_NOTE']?.toString() ?? '',
+      inspectionFrequency: map['INSPECTION_FREQUENCY']?.toString() ?? '',
     );
   }
 }

@@ -17,6 +17,7 @@ class RouteInspectionItem {
   final List<String> photos;
   final bool isFixed;
   final String? fixedRemark;
+  final String inspectionFrequency;
 
   const RouteInspectionItem({
     required this.number,
@@ -30,6 +31,7 @@ class RouteInspectionItem {
     this.photos = const [],
     this.isFixed = false,
     this.fixedRemark,
+    this.inspectionFrequency = '',
   });
 
   RouteInspectionItem copyWith({
@@ -44,6 +46,7 @@ class RouteInspectionItem {
     List<String>? photos,
     bool? isFixed,
     String? fixedRemark,
+    String? inspectionFrequency,
   }) {
     return RouteInspectionItem(
       number: number ?? this.number,
@@ -57,6 +60,7 @@ class RouteInspectionItem {
       photos: photos ?? this.photos,
       isFixed: isFixed ?? this.isFixed,
       fixedRemark: fixedRemark ?? this.fixedRemark,
+      inspectionFrequency: inspectionFrequency ?? this.inspectionFrequency,
     );
   }
 
@@ -189,10 +193,11 @@ class FleetManagerRouteTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isExtraCommentsTab = showExtraCommentsColumn;
     final double minTableWidth = isExtraCommentsTab
-        ? 960.0
-        : (showPassColumn ? 840.0 : 720.0);
+        ? 1060.0
+        : (showPassColumn ? 940.0 : 820.0);
     const int slNoFlex = 1;
     const int routeFlex = 2;
+    const int regionFlex = 2;
     final int dayFlex = isExtraCommentsTab ? 1 : (showPassColumn ? 2 : 1);
     const int dateFlex = 2;
     const int vehicleFlex = 2;
@@ -228,6 +233,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                   children: [
                     _buildHeaderCell("Sl No", flex: slNoFlex),
                     _buildHeaderCell("Route No.", flex: routeFlex),
+                    _buildHeaderCell("Region", flex: regionFlex),
                     _buildHeaderCell("Day", flex: dayFlex),
                     _buildHeaderCell("Date", flex: dateFlex),
                     _buildHeaderCell("Vehicle", flex: vehicleFlex),
@@ -307,6 +313,17 @@ class FleetManagerRouteTable extends StatelessWidget {
                               fontSize: font12,
                               fontweight: wt600,
                               color: black1111,
+                            ),
+                          ),
+                          Expanded(
+                            flex: regionFlex,
+                            child: Text_Widget(
+                              text: item.region.trim().isNotEmpty
+                                  ? item.region
+                                  : "-",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: grey7070,
                             ),
                           ),
                           Expanded(

@@ -1236,7 +1236,7 @@ class CustomerReportModel {
   final Map<String, dynamic>? oldProducts;
   Map<String, dynamic>? couponData;
   Map<String, dynamic>? fiveGallonBottle;
-  final Map<String, dynamic>? inHandProducts;
+  Map<String, dynamic>? inHandProducts;
   final List<String> customerPhoneNumbers;
    String foc;
    String mFoc;
@@ -1672,6 +1672,47 @@ class CustomerReportModel {
 
   static String formatProductsAndCoupons(CustomerReportModel report) {
     final List<String> productLines = [];
+
+    if (report.inHandProducts != null) {
+      final inHand = report.inHandProducts!;
+      final fiveGallonData = inHand['fiveGallonBottle'];
+      if (fiveGallonData is Map) {
+        final depositData = fiveGallonData['deposit'];
+        final facilityData = fiveGallonData['facility'];
+
+        final double depositNet =
+            (depositData is Map && depositData.containsKey('net'))
+                ? ((depositData['net'] ?? 0.0) as num).toDouble()
+                : 0.0;
+        final double facilityNet =
+            (facilityData is Map && facilityData.containsKey('net'))
+                ? ((facilityData['net'] ?? 0.0) as num).toDouble()
+                : 0.0;
+        final int totalCount = (depositNet + facilityNet).toInt();
+
+        if (totalCount > 0) {
+          productLines.add('Five Gallon ($totalCount)');
+        }
+      }
+
+      final productsMap = inHand['products'];
+      if (productsMap is Map) {
+        productsMap.forEach((_, productData) {
+          if (productData is Map) {
+            final String productName =
+                productData['name']?.toString().trim() ?? '';
+            final int totalCount =
+                ((productData['totalCount'] ?? 0.0) as num).toInt();
+            if (productName.isNotEmpty && totalCount > 0) {
+              productLines.add('$productName ($totalCount)');
+            }
+          }
+        });
+      }
+
+      return productLines.isEmpty ? '-' : productLines.join(', ');
+    }
+
     final Map<String, int> productCounts = {};
 
     int parseIntSafe(dynamic val) {
@@ -1802,6 +1843,51 @@ class CustomerReportModel {
 
     if (productLines.isEmpty) return '-';
     return productLines.join(', ');
+  }
+
+  static String getCustomerStatusDisplay(CustomerReportModel report) {
+    final status = report.customerStatus.trim();
+    final upper = status.toUpperCase();
+    if (upper == 'CANCEL' || upper == 'CANCELLED') return 'Cancelled';
+
+    final vac = report.vacationStatus.trim().toUpperCase();
+    if (upper == 'VACATION' ||
+        vac == 'YES' ||
+        vac == 'ON VACATION' ||
+        vac == 'ON_VACATION' ||
+        vac == 'VACATION') {
+      return 'On Vacation';
+    }
+
+    if (upper == 'INACTIVE') return 'Inactive';
+    if (upper == 'ACTIVE') return 'Active';
+    if (status.isEmpty) return 'Active';
+    return status;
+  }
+
+  static String getCustomerTypeDisplay(CustomerReportModel report) {
+    final List<String> types = [];
+    if (report.oneTimeCustomer.trim().toUpperCase() == 'YES') {
+      types.add('One Time');
+    }
+    if (report.creditCustomer.trim().toUpperCase() == 'YES') {
+      types.add('Credit');
+    }
+    if (report.petBottleCustomer.trim().toUpperCase() == 'YES') {
+      types.add('PET Bottle');
+    }
+    if (types.isNotEmpty) {
+      return types.join(', ');
+    }
+    final cat = report.customerCategory.trim();
+    final catLower = cat.toLowerCase();
+    if (catLower.contains('one time') || catLower.contains('one - time')) {
+      return 'One Time';
+    }
+    if (catLower.contains('credit')) return 'Credit';
+    if (catLower.contains('pet')) return 'PET Bottle';
+
+    return '-';
   }
 
   static int _extractFirstPositiveInt(List<dynamic> values) {

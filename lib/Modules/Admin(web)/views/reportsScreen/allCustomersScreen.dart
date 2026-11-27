@@ -721,46 +721,11 @@ String formatProductsAndCoupons(CustomerReportModel report) {
 
 
 String getCustomerStatusDisplay(CustomerReportModel report) {
-  final status = report.customerStatus.trim();
-  final upper = status.toUpperCase();
-  if (upper == 'CANCEL' || upper == 'CANCELLED') return 'Cancelled';
-
-  final vac = report.vacationStatus.trim().toUpperCase();
-  if (upper == 'VACATION' ||
-      vac == 'YES' ||
-      vac == 'ON VACATION' ||
-      vac == 'ON_VACATION' ||
-      vac == 'VACATION') {
-    return 'On Vacation';
-  }
-
-  if (upper == 'INACTIVE') return 'Inactive';
-  if (upper == 'ACTIVE') return 'Active';
-  if (status.isEmpty) return 'Active';
-  return status;
+  return CustomerReportModel.getCustomerStatusDisplay(report);
 }
 
 String getCustomerTypeDisplay(CustomerReportModel report) {
-  List<String> types = [];
-  if (report.oneTimeCustomer.trim().toUpperCase() == 'YES') {
-    types.add('One Time');
-  }
-  if (report.creditCustomer.trim().toUpperCase() == 'YES') {
-    types.add('Credit');
-  }
-  if (report.petBottleCustomer.trim().toUpperCase() == 'YES') {
-    types.add('PET Bottle');
-  }
-  if (types.isNotEmpty) {
-    return types.join(', ');
-  }
-  final cat = report.customerCategory.trim();
-  final catLower = cat.toLowerCase();
-  if (catLower.contains('one time') || catLower.contains('one - time')) return 'One Time';
-  if (catLower.contains('credit')) return 'Credit';
-  if (catLower.contains('pet')) return 'PET Bottle';
-
-  return '-';
+  return CustomerReportModel.getCustomerTypeDisplay(report);
 }
 
 List<List<String>> convertCustomerReportToRows(

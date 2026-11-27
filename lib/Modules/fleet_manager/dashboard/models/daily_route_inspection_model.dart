@@ -249,6 +249,7 @@ class DailyRouteInspectionModel {
         photos: effectivePhotoList,
         isFixed: check.isFixed,
         fixedRemark: check.fixedRemark,
+        inspectionFrequency: check.inspectionFrequency,
       );
     }).toList();
 

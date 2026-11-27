@@ -32018,6 +32018,448 @@ class AdminProvider with ChangeNotifier {
     await Future.wait(futures);
   }
 
+  double _parseDoubleSafe(dynamic val) {
+    if (val == null) return 0.0;
+    if (val is num) return val.toDouble();
+    return double.tryParse(val.toString()) ?? 0.0;
+  }
+
+  /// Enriches [customers] with computed `inHandProducts` using the same
+  /// `CUSTOMERS` + `SERVICE_AGREEMENTS` calculation used by `ProductStatus_widget`.
+  Future<void> _enrichCustomersInHandProductsFromAgreements(
+      List<CustomerReportModel> customers) async {
+    if (customers.isEmpty) return;
+
+    final List<String> lookupIds = customers
+        .map((c) => c.customerId.isNotEmpty ? c.customerId : c.customerCode)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (lookupIds.isEmpty) return;
+
+    final Map<String, Map<String, dynamic>> customerDocsMap = {};
+    final Map<String, List<Map<String, dynamic>>> agreementsByCustomer = {};
+
+    final chunks = _chunkList(lookupIds, 10);
+    final chunkWaves = _chunkList(chunks, 10);
+
+    for (final wave in chunkWaves) {
+      await Future.wait([
+        ...wave.map((chunk) async {
+          try {
+            final snap = await db
+                .collection('CUSTOMERS')
+                .where(FieldPath.documentId, whereIn: chunk)
+                .get();
+            for (final doc in snap.docs) {
+              customerDocsMap[doc.id] = Map<String, dynamic>.from(doc.data());
+            }
+          } catch (e) {
+            debugPrint(
+                'Error batch fetching CUSTOMERS for in-hand products: $e');
+          }
+        }),
+        ...wave.map((chunk) async {
+          try {
+            final snap = await db
+                .collection('SERVICE_AGREEMENTS')
+                .where('CUSTOMER_ID', whereIn: chunk)
+                .get();
+            for (final doc in snap.docs) {
+              final data = Map<String, dynamic>.from(doc.data());
+              final cid = (data['CUSTOMER_ID'] ?? '').toString();
+              if (cid.isNotEmpty) {
+                agreementsByCustomer.putIfAbsent(cid, () => []).add(data);
+              }
+            }
+          } catch (e) {
+            debugPrint(
+                'Error batch fetching SERVICE_AGREEMENTS for in-hand products: $e');
+          }
+        }),
+      ]);
+    }
+
+    // Fallback to enquiryId for CUSTOMERS doc if primary ID was not found
+    final List<String> fallbackEnquiryIds = customers
+        .where((c) {
+          final id = c.customerId.isNotEmpty ? c.customerId : c.customerCode;
+          return id.isNotEmpty &&
+              !customerDocsMap.containsKey(id) &&
+              c.enquiryId.isNotEmpty;
+        })
+        .map((c) => c.enquiryId)
+        .toSet()
+        .toList();
+
+    if (fallbackEnquiryIds.isNotEmpty) {
+      final enqChunks = _chunkList(fallbackEnquiryIds, 10);
+      await Future.wait(enqChunks.map((chunk) async {
+        try {
+          final snap = await db
+              .collection('CUSTOMERS')
+              .where(FieldPath.documentId, whereIn: chunk)
+              .get();
+          for (final doc in snap.docs) {
+            customerDocsMap[doc.id] = Map<String, dynamic>.from(doc.data());
+          }
+        } catch (e) {
+          debugPrint('Error batch fetching fallback CUSTOMERS docs: $e');
+        }
+      }));
+    }
+
+    for (final customer in customers) {
+      final docId = customer.customerId.isNotEmpty
+          ? customer.customerId
+          : customer.customerCode;
+      if (docId.isEmpty) continue;
+
+      final custData = customerDocsMap[docId] ??
+          (customer.enquiryId.isNotEmpty
+              ? customerDocsMap[customer.enquiryId]
+              : null);
+
+      if (custData != null) {
+        if (customer.foc.isEmpty || customer.foc == '0') {
+          final parsedFoc = CustomerReportModel.parseFocCountFromMap(custData);
+          if (parsedFoc != '0') {
+            customer.foc = parsedFoc;
+          }
+        }
+        if (customer.mFoc.isEmpty || customer.mFoc == '0') {
+          final parsedMFoc =
+              CustomerReportModel.parseMFocCountFromMap(custData);
+          if (parsedMFoc != '0') {
+            customer.mFoc = parsedMFoc;
+          }
+        }
+      }
+
+      final agreements = agreementsByCustomer[docId] ??
+          (customer.customerId.isNotEmpty &&
+                  customer.customerId != docId
+              ? agreementsByCustomer[customer.customerId]
+              : null) ??
+          const <Map<String, dynamic>>[];
+
+      customer.inHandProducts = _computeInHandFromCustomerAndAgreements(
+        custData,
+        agreements,
+      );
+      customer.couponData = null;
+    }
+  }
+
+  /// Mirrors `CustomerDetailsProvider.fetchInHandProducts` so the All Customers
+  /// report's Inhand Products column matches `ProductStatus_widget`.
+  Map<String, dynamic> _computeInHandFromCustomerAndAgreements(
+    Map<String, dynamic>? custData,
+    List<Map<String, dynamic>> agreementDocs,
+  ) {
+    double approvedFoc = 0.0;
+    double approvedMfoc = 0.0;
+    double additionalFocMfoc = 0.0;
+
+    if (custData != null) {
+      if (custData['DSR_STATUS'] == 'DSR_CLEARED' ||
+          custData['DSR_CLEARED'] == 'YES' ||
+          custData['DSR_CLEARED'] == true) {
+        return {
+          'fiveGallonBottle': {
+            'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+            'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+            'foc': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+            'mfoc': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+            'total': 0.0,
+            'image': '',
+            'totalFiveGallon': 0.0,
+          },
+          'products': <String, dynamic>{},
+          'productsTotal': 0.0,
+          'productsCount': 0.0,
+        };
+      }
+      approvedFoc = _parseDoubleSafe(
+          custData['APPROVED_FOC_BOTTLES'] ?? custData['NUMBER_OF_FOC_BOTTLES']);
+      approvedMfoc = _parseDoubleSafe(
+          custData['APPROVED_MARKETING_FOC_BOTTLES'] ??
+              custData['NUMBER_OF_MARKETING_FOC_BOTTLES']);
+      additionalFocMfoc += approvedFoc + approvedMfoc;
+    }
+
+    final Map<String, dynamic> results = {
+      'fiveGallonBottle': {
+        'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'foc': {
+          'issued': approvedFoc,
+          'return': 0.0,
+          'net': approvedFoc,
+          'total': 0.0,
+        },
+        'mfoc': {
+          'issued': approvedMfoc,
+          'return': 0.0,
+          'net': approvedMfoc,
+          'total': 0.0,
+        },
+        'total': 0.0,
+        'image': '',
+        'totalFiveGallon': 0.0,
+      },
+      'products': <String, dynamic>{},
+      'productsTotal': 0.0,
+      'productsCount': 0.0,
+    };
+
+    if (agreementDocs.isEmpty) {
+      results['fiveGallonBottle']['totalFiveGallon'] =
+          approvedFoc + approvedMfoc;
+      return results;
+    }
+
+    double depositIssuedCount = 0.0;
+    double depositReturnCount = 0.0;
+    double facilityIssuedCount = 0.0;
+    double facilityReturnCount = 0.0;
+    double focReturnCount = 0.0;
+    const double mfocReturnCount = 0.0;
+    double depositPricePerUnit = 0.0;
+    String productImage = '';
+
+    for (final map in agreementDocs) {
+      final agreementType = (map['AGREEMENT_TYPE'] ?? '').toString();
+      final existingCustomer = (map['EXISTING_CUSTOMER'] ?? '').toString();
+      final isNewOrExtra = agreementType == 'NEW' || agreementType == 'EXTRA';
+
+      if (map['FIVE_GALLON_BOTTLE'] is Map) {
+        final bottleData =
+            Map<String, dynamic>.from(map['FIVE_GALLON_BOTTLE'] as Map);
+
+        final deposit = _parseDoubleSafe(bottleData['DEPOSIT']);
+        final facility = _parseDoubleSafe(bottleData['FACILITY']);
+        final agreementReturnFoc = _parseDoubleSafe(
+            bottleData['RETURN_FOC'] ?? map['CANCEL_FOC_BOTTLES']);
+        productImage = (bottleData['PRODUCT_IMAGE'] ?? '').toString();
+        depositPricePerUnit = _parseDoubleSafe(bottleData['DEPOSIT_PRICE']);
+
+        if (existingCustomer == 'YES' && agreementType.isEmpty) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else if (isNewOrExtra) {
+          depositIssuedCount += deposit;
+          facilityIssuedCount += facility;
+        } else if (agreementType == 'LOST') {
+          depositIssuedCount -= deposit;
+          facilityIssuedCount -= facility;
+        } else if (agreementType == 'RETURN' || agreementType == 'CANCEL') {
+          depositReturnCount += deposit;
+          facilityReturnCount += facility;
+          focReturnCount += agreementReturnFoc;
+        }
+      }
+
+      if (map['PRODUCTS'] is Map) {
+        try {
+          final productsMap =
+              Map<String, dynamic>.from(map['PRODUCTS'] as Map);
+
+          for (final entry in productsMap.entries) {
+            if (entry.value is! Map) continue;
+            final productData = Map<String, dynamic>.from(entry.value as Map);
+
+            final prodAgreementType =
+                (productData['AGREEMENT_TYPE'] ?? '').toString();
+            final inHandProductId =
+                (productData['INHAND_PRODUCT_ID'] ?? '').toString();
+            final quantity = _parseDoubleSafe(productData['QUANTITY']);
+            final planType = (productData['PLAN'] ?? '').toString();
+
+            if (prodAgreementType == 'RETURN' && inHandProductId.isNotEmpty) {
+              String originalKey = '';
+
+              (results['products'] as Map).forEach((key, prod) {
+                if (prod is Map &&
+                    (prod['product_id'] ?? '') == inHandProductId) {
+                  originalKey = key.toString();
+                }
+              });
+
+              if (originalKey.isEmpty) {
+                for (final prodEntry in (results['products'] as Map).entries) {
+                  final prod = prodEntry.value;
+                  if (prod is Map) {
+                    final name = (prod['name'] ?? '').toString().toLowerCase();
+                    if (name.contains('fresh hot') ||
+                        name.contains('cool dispenser')) {
+                      originalKey = prodEntry.key.toString();
+                      break;
+                    }
+                  }
+                }
+              }
+
+              if (originalKey.isNotEmpty) {
+                final originalProduct = results['products'][originalKey];
+                originalProduct['is_inhand'] = true;
+
+                final hasFacility =
+                    (originalProduct['facility']['issued'] ?? 0.0) > 0;
+                final hasSale = (originalProduct['sale']['issued'] ?? 0.0) > 0;
+
+                if (hasFacility) {
+                  originalProduct['facility']['issued'] =
+                      (originalProduct['facility']['issued'] ?? 0.0) - quantity;
+                  originalProduct['facility']['return'] =
+                      (originalProduct['facility']['return'] ?? 0.0) + quantity;
+                  originalProduct['facility_inhand'] =
+                      (originalProduct['facility_inhand'] ?? 0.0) + quantity;
+                } else if (hasSale) {
+                  originalProduct['sale']['issued'] =
+                      (originalProduct['sale']['issued'] ?? 0.0) - quantity;
+                  originalProduct['sale']['return'] =
+                      (originalProduct['sale']['return'] ?? 0.0) + quantity;
+                  originalProduct['sale_inhand'] =
+                      (originalProduct['sale_inhand'] ?? 0.0) + quantity;
+                }
+              }
+              continue;
+            }
+
+            final category = (productData['CATEGORY'] ?? '').toString();
+            final productName = (productData['NAME'] ?? '').toString();
+            final imageUrl = (productData['IMAGE_URL'] ?? '').toString();
+            final price = _parseDoubleSafe(productData['PRICE']);
+
+            if ((category == 'Accessories' ||
+                    category == 'Pet Bottles' ||
+                    category == 'PET BOTTLES') &&
+                productName != 'Tissue (5pcs)') {
+              final uniqueKey = productName;
+
+              (results['products'] as Map).putIfAbsent(
+                uniqueKey,
+                () => {
+                  'name': productName,
+                  'image': imageUrl,
+                  'price': price,
+                  'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                  'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                  'total': 0.0,
+                  'totalCount': 0.0,
+                },
+              );
+
+              final product = results['products'][uniqueKey];
+
+              if (existingCustomer == 'YES' && prodAgreementType.isEmpty) {
+                if (planType == 'Facility') {
+                  product['facility']['issued'] += quantity;
+                } else if (planType == 'Sale') {
+                  product['sale']['issued'] += quantity;
+                }
+              } else {
+                if (planType == 'Facility') {
+                  if (isNewOrExtra) {
+                    product['facility']['issued'] += quantity;
+                  } else if (prodAgreementType == 'LOST') {
+                    product['facility']['issued'] -= quantity;
+                  } else if (prodAgreementType == 'RETURN' ||
+                      prodAgreementType == 'CANCEL') {
+                    product['facility']['return'] += quantity;
+                  }
+                } else if (planType == 'Sale') {
+                  if (isNewOrExtra) {
+                    product['sale']['issued'] += quantity;
+                  } else if (prodAgreementType == 'LOST') {
+                    product['sale']['issued'] -= quantity;
+                  } else if (prodAgreementType == 'RETURN' ||
+                      prodAgreementType == 'CANCEL') {
+                    product['sale']['return'] += quantity;
+                  }
+                }
+              }
+            }
+          }
+        } catch (e, stackTrace) {
+          debugPrint('Error parsing PRODUCTS: $e');
+          debugPrintStack(stackTrace: stackTrace);
+        }
+      }
+    }
+
+    final depositNet = depositIssuedCount - depositReturnCount;
+    final facilityNet = facilityIssuedCount - facilityReturnCount;
+    final focNet = approvedFoc;
+    final mfocNet = approvedMfoc;
+    final focIssuedCount = approvedFoc + focReturnCount;
+    final mfocIssuedCount = approvedMfoc + mfocReturnCount;
+    final totalFiveGallon = depositNet + facilityNet + focNet + mfocNet;
+
+    results['fiveGallonBottle']['deposit'] = {
+      'issued': depositIssuedCount,
+      'return': depositReturnCount,
+      'net': depositNet,
+      'total': depositNet * depositPricePerUnit,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['facility'] = {
+      'issued': facilityIssuedCount + additionalFocMfoc,
+      'return': facilityReturnCount,
+      'net': facilityNet + additionalFocMfoc,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['foc'] = {
+      'issued': focIssuedCount,
+      'return': focReturnCount,
+      'net': focNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['mfoc'] = {
+      'issued': mfocIssuedCount,
+      'return': mfocReturnCount,
+      'net': mfocNet,
+      'total': 0.0,
+      'image': productImage,
+    };
+
+    results['fiveGallonBottle']['total'] =
+        results['fiveGallonBottle']['deposit']['total'];
+    results['fiveGallonBottle']['totalFiveGallon'] = totalFiveGallon;
+
+    double totalProductsAmount = 0.0;
+    double totalProductsCount = 0.0;
+
+    (results['products'] as Map).forEach((_, product) {
+      final inhandF = _parseDoubleSafe(product['facility_inhand']);
+      product['facility']['net'] = (product['facility']['issued'] ?? 0.0) -
+          ((product['facility']['return'] ?? 0.0) - inhandF);
+
+      final inhandS = _parseDoubleSafe(product['sale_inhand']);
+      product['sale']['net'] = (product['sale']['issued'] ?? 0.0) -
+          ((product['sale']['return'] ?? 0.0) - inhandS);
+
+      product['total'] = product['sale']['net'] * (product['price'] ?? 0.0);
+      product['totalCount'] =
+          product['sale']['net'] + product['facility']['net'];
+
+      totalProductsAmount += product['total'];
+      totalProductsCount += product['totalCount'];
+    });
+
+    results['productsTotal'] = totalProductsAmount;
+    results['productsCount'] = totalProductsCount;
+
+    return results;
+  }
+
   void assignSerialNumbers(List<CustomerReportModel> list, {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
@@ -32782,6 +33224,52 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  ({
+    String? mappedStatus,
+    String? mappedCustomerType,
+    String? mappedFoc,
+    String? mappedMFoc,
+  }) _normalizeAllCustomersReportFilters({
+    String? statusQuery,
+    String? customerTypeQuery,
+    String? foc,
+    String? mFoc,
+  }) {
+    String? mappedStatus = statusQuery?.trim();
+    if (mappedStatus != null && mappedStatus.isNotEmpty) {
+      final lower = mappedStatus.toLowerCase();
+      if (lower == 'cancelled' || lower == 'cancel') {
+        mappedStatus = 'Cancel';
+      } else if (lower == 'on vacation' ||
+          lower == 'onvacation' ||
+          lower == 'vacation') {
+        mappedStatus = 'onVacation';
+      } else if (lower == 'inactive') {
+        mappedStatus = 'InActive';
+      } else if (lower == 'active') {
+        mappedStatus = 'Active';
+      }
+    }
+
+    String? mappedCustomerType = customerTypeQuery?.trim();
+    if (mappedCustomerType != null &&
+        mappedCustomerType.toLowerCase() == 'one time') {
+      mappedCustomerType = 'One Time Customer';
+    }
+
+    final String? mappedFoc =
+        (foc != null && foc.trim() == 'All') ? 'FOC' : foc;
+    final String? mappedMFoc =
+        (mFoc != null && mFoc.trim() == 'All') ? 'MFOC' : mFoc;
+
+    return (
+      mappedStatus: mappedStatus,
+      mappedCustomerType: mappedCustomerType,
+      mappedFoc: mappedFoc,
+      mappedMFoc: mappedMFoc,
+    );
+  }
+
   Future<void> fetchCustomersReportViaSearchAtPage({
     int page = 0,
     int? pageSize,
@@ -32815,32 +33303,12 @@ class AdminProvider with ChangeNotifier {
     filterCustomersByJoinedDate = true;
 
     try {
-      String? mappedStatus = statusQuery?.trim();
-      if (mappedStatus != null && mappedStatus.isNotEmpty) {
-        final lower = mappedStatus.toLowerCase();
-        if (lower == 'cancelled' || lower == 'cancel') {
-          mappedStatus = 'Cancel';
-        } else if (lower == 'on vacation' ||
-            lower == 'onvacation' ||
-            lower == 'vacation') {
-          mappedStatus = 'onVacation';
-        } else if (lower == 'inactive') {
-          mappedStatus = 'InActive';
-        } else if (lower == 'active') {
-          mappedStatus = 'Active';
-        }
-      }
-
-      String? mappedCustomerType = customerTypeQuery?.trim();
-      if (mappedCustomerType != null &&
-          mappedCustomerType.toLowerCase() == 'one time') {
-        mappedCustomerType = 'One Time Customer';
-      }
-
-      final String? mappedFoc =
-          (foc != null && foc.trim() == 'All') ? 'FOC' : foc;
-      final String? mappedMFoc =
-          (mFoc != null && mFoc.trim() == 'All') ? 'MFOC' : mFoc;
+      final normalized = _normalizeAllCustomersReportFilters(
+        statusQuery: statusQuery,
+        customerTypeQuery: customerTypeQuery,
+        foc: foc,
+        mFoc: mFoc,
+      );
 
       final results = await searchAllCustomers(
         page: page,
@@ -32851,22 +33319,24 @@ class AdminProvider with ChangeNotifier {
         regionQuery: regionQuery,
         routeNumber: routeNumber,
         customerCategory: customerCategoryQuery,
-        customerType: mappedCustomerType,
+        customerType: normalized.mappedCustomerType,
         serviceDayQuery: serviceDayQuery,
         staffTypeQuery: staffTypeQuery,
         salesExecutiveQuery: salesExecutiveQuery,
-        statusQuery: mappedStatus,
+        statusQuery: normalized.mappedStatus,
         fromDate: fromDate,
         toDate: toDate,
         dsrBottlesQuery: dsrBottlesQuery,
-        foc: mappedFoc,
-        mFoc: mappedMFoc,
+        foc: normalized.mappedFoc,
+        mFoc: normalized.mappedMFoc,
         customIndexName: 'customers search in admin',
       );
 
       assignSerialNumbers(results, start: (page * limit) + 1);
       customersCurrentPageIndex = page;
-      await _processFetchedDataForCustomers(results);
+      customersReportList = results;
+      filterCustomersReportList = List<CustomerReportModel>.from(results);
+      await _enrichCustomersInHandProductsFromAgreements(results);
     } catch (e, st) {
       print("Error in fetchCustomersReportViaSearchAtPage: $e\n$st");
       customersReportList.clear();
@@ -32906,123 +33376,188 @@ class AdminProvider with ChangeNotifier {
     _isDownloadingExcel = true;
     notifyListeners();
 
+    final bool prevJoinedDateFlag = filterCustomersByJoinedDate;
+    final int prevDocCount = customersDocCount;
+    final int prevTotalPages = customersTotalPages;
+    final int prevCurrentPage = customersCurrentPageIndex;
+    filterCustomersByJoinedDate = true;
+
     try {
-      final queryParams = <String, String>{
-        'isExport': 'true',
-        'excludeCoupons': 'true',
-        'excludePetBottleProducts': 'true',
-      };
+      final effectiveFoc =
+          (foc != null && foc.trim().isNotEmpty) ? foc : focQty;
+      final effectiveMFoc =
+          (mFoc != null && mFoc.trim().isNotEmpty) ? mFoc : mFocQty;
+      final effectivePetFoc =
+          (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty)
+              ? fromPetBottleFoc
+              : petBottleFocQty;
 
-      if (fromDate != null && toDate != null) {
-        queryParams['fromDate'] =
-            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
-        queryParams['toDate'] =
-            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
-        queryParams['dateField'] = 'JOINED_DATE';
+      final normalized = _normalizeAllCustomersReportFilters(
+        statusQuery: statusQuery,
+        customerTypeQuery: customerTypeQuery,
+        foc: effectiveFoc,
+        mFoc: effectiveMFoc,
+      );
+
+      const int pageSize = 1000;
+      int currentPage = 0;
+      int totalPages = 1;
+      final List<CustomerReportModel> excelDataList = [];
+
+      do {
+        final pageResults = await searchAllCustomers(
+          page: currentPage,
+          hitsPerPageLimit: pageSize,
+          fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: effectivePetFoc,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerCategory: customerCategoryQuery,
+          customerType: normalized.mappedCustomerType,
+          serviceDayQuery: serviceDayQuery,
+          staffTypeQuery: staffTypeQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          statusQuery: normalized.mappedStatus,
+          fromDate: fromDate,
+          toDate: toDate,
+          dsrBottlesQuery: dsrBottlesQuery,
+          foc: normalized.mappedFoc,
+          mFoc: normalized.mappedMFoc,
+          customIndexName: 'customers search in admin',
+          isForExcel: true,
+        );
+
+        excelDataList.addAll(pageResults);
+        totalPages = customersTotalPages;
+        currentPage++;
+        if (pageResults.isEmpty) break;
+      } while (currentPage < totalPages);
+
+      assignSerialNumbers(excelDataList, start: 1);
+      await _enrichCustomersInHandProductsFromAgreements(excelDataList);
+
+      final xls.Workbook workbook = xls.Workbook();
+      final xls.Worksheet sheet = workbook.worksheets[0];
+      sheet.name = 'All Customers Report';
+
+      const List<String> headers = [
+        'SL NO',
+        'Joining Date',
+        'Region',
+        'Route',
+        'Customer Category',
+        'Customer Type',
+        'Customer Code',
+        'Customer Name',
+        'Phone Number',
+        'Location',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room',
+        'Customer Price',
+        'Service Day',
+        'DSR Bottle',
+        'MFOC',
+        'FOC',
+        'Added By Staff Type',
+        'Added By Staff',
+        'Customer Status',
+        'Customer Inhand Products',
+      ];
+
+      final lastColumn = _getExcelColumnName(headers.length);
+      final dateRange = fromDate != null && toDate != null
+          ? '${DateFormat('dd-MM-yyyy').format(fromDate)} - ${DateFormat('dd-MM-yyyy').format(toDate)}'
+          : 'All Dates';
+
+      sheet.getRangeByName('A1:${lastColumn}1').merge();
+      sheet.getRangeByName('A1').setText('All Customers Report');
+      sheet.getRangeByName('A1').cellStyle.bold = true;
+      sheet.getRangeByName('A1').cellStyle.fontSize = 14;
+
+      sheet.getRangeByName('A2:${lastColumn}2').merge();
+      sheet.getRangeByName('A2').setText('Date Range: $dateRange');
+      sheet.getRangeByName('A2').cellStyle.bold = true;
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheet.getRangeByIndex(4, i + 1);
+        cell.setText(headers[i]);
+        cell.cellStyle.bold = true;
+        cell.cellStyle.backColor = '#F3F8FF';
       }
 
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        queryParams['queryText'] = queryText.trim();
-      }
-      if (regionQuery != null &&
-          regionQuery != "Region" &&
-          regionQuery.trim().isNotEmpty) {
-        queryParams['regionQuery'] = regionQuery.trim();
-      }
-      if (routeNumber != null &&
-          routeNumber != "Route" &&
-          routeNumber.trim().isNotEmpty) {
-        queryParams['routeNumber'] = routeNumber.trim();
-      }
-      if (customerCategoryQuery != null &&
-          customerCategoryQuery != "Customer Category" &&
-          customerCategoryQuery != "All" &&
-          customerCategoryQuery.trim().isNotEmpty) {
-        queryParams['customerCategoryQuery'] = customerCategoryQuery.trim();
-      }
-      if (customerTypeQuery != null &&
-          customerTypeQuery != "Customer Type" &&
-          customerTypeQuery != "All" &&
-          customerTypeQuery.trim().isNotEmpty) {
-        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
-      }
-      if (serviceDayQuery != null &&
-          serviceDayQuery != "Service Day" &&
-          serviceDayQuery.trim().isNotEmpty) {
-        queryParams['serviceDayQuery'] = serviceDayQuery.trim();
-      }
-      if (staffTypeQuery != null &&
-          staffTypeQuery != "Staff Type" &&
-          staffTypeQuery.trim().isNotEmpty) {
-        queryParams['staffTypeQuery'] = staffTypeQuery.trim();
-      }
-      if (salesExecutiveQuery != null &&
-          salesExecutiveQuery != "Sales Executive" &&
-          salesExecutiveQuery.trim().isNotEmpty) {
-        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
-      }
-      if (statusQuery != null &&
-          statusQuery != "All" &&
-          statusQuery.trim().isNotEmpty) {
-        queryParams['statusQuery'] = statusQuery.trim();
-      }
-      if (dsrBottlesQuery != null &&
-          dsrBottlesQuery != "All" &&
-          dsrBottlesQuery.trim().isNotEmpty) {
-        queryParams['dsrBottlesQuery'] = dsrBottlesQuery.trim();
-      }
-      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
-        queryParams['foc'] = foc.trim();
-      }
-      if (focQty != null && focQty.trim().isNotEmpty) {
-        queryParams['focQty'] = focQty.trim();
-      }
-      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
-        queryParams['mFoc'] = mFoc.trim();
-      }
-      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
-        queryParams['mFocQty'] = mFocQty.trim();
-      }
-      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
-        queryParams['fromPetBottle'] = fromPetBottle.trim();
-      }
-      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
-        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
-      }
-      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
-        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
-      }
+      int rowIndex = 5;
+      for (final report in excelDataList) {
+        final rowData = <String>[
+          report.serialNo?.toString() ?? '-',
+          report.joinedDate != null
+              ? DateFormat('dd-MM-yyyy').format(report.joinedDate!.toLocal())
+              : '-',
+          report.region,
+          report.route,
+          report.customerCategory.isNotEmpty ? report.customerCategory : '-',
+          CustomerReportModel.getCustomerTypeDisplay(report),
+          report.customerCode.trim().isNotEmpty
+              ? report.customerCode.trim()
+              : report.customerId,
+          report.customerName,
+          report.customerPhone,
+          report.location,
+          report.buildingName,
+          report.buildingNumber,
+          report.floor,
+          report.roomNumber,
+          report.customerPrice > 0
+              ? report.customerPrice.toStringAsFixed(2)
+              : '0',
+          report.serviceDay.join(', '),
+          report.dsrBottles.toString(),
+          report.mFoc.toString(),
+          report.foc.toString(),
+          report.addedType.trim().isNotEmpty ? report.addedType.trim() : '-',
+          report.addedByName.isNotEmpty ? report.addedByName : '-',
+          CustomerReportModel.getCustomerStatusDisplay(report),
+          CustomerReportModel.formatProductsAndCoupons(report),
+        ];
 
-      final uri =
-          Uri.parse("$backendUrl/api/admin/all-customers-report-bigquery/excel")
-              .replace(queryParameters: queryParams);
-
-      final response = await http.get(uri);
-
-      if (response.statusCode == 200) {
-        final bytes = response.bodyBytes;
-        final fileName =
-            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
-
-        if (kIsWeb) {
-          final blob = html.Blob(
-            [bytes],
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          );
-          final url = html.Url.createObjectUrlFromBlob(blob);
-
-          html.AnchorElement(href: url)
-            ..setAttribute("download", fileName)
-            ..click();
-
-          html.Url.revokeObjectUrl(url);
+        for (int col = 0; col < rowData.length; col++) {
+          sheet.getRangeByIndex(rowIndex, col + 1).setText(rowData[col]);
         }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
+        rowIndex++;
+      }
+
+      for (int i = 1; i <= headers.length; i++) {
+        sheet.autoFitColumn(i);
+      }
+
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      final fileName =
+          "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [Uint8List.fromList(bytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+
+        html.Url.revokeObjectUrl(url);
       }
     } catch (e, st) {
-      print("Error downloading All Customers Excel from BigQuery: $e\n$st");
+      print("Error downloading All Customers Excel: $e\n$st");
     } finally {
+      filterCustomersByJoinedDate = prevJoinedDateFlag;
+      customersDocCount = prevDocCount;
+      customersTotalPages = prevTotalPages;
+      customersCurrentPageIndex = prevCurrentPage;
       _isDownloadingExcel = false;
       notifyListeners();
     }
