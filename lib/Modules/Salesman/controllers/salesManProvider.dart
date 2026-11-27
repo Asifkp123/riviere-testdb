@@ -1617,13 +1617,13 @@ class SalesManProvider extends ChangeNotifier {
       final String reschedDateDmy =
           DateFormat('dd-MM-yyyy').format(rescheduledDate);
 
+      final String callType =
+          (oldDocData['CALL_TYPE'] ?? '').toString().trim().toUpperCase();
+
       // Old doc update: mark Rescheduled without overwriting EFFECTIVE_DATE / CREATED_AT
       final Map<String, dynamic> oldLogUpdate = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
-        "COMPLAINT_STATUS": "Rescheduled",
-        "ORDER_STATUS": "Rescheduled",
-        "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
         "RESCHEDULED_DATE": reschedTs,
         "RESCHEDULED_DATE_STR": reschedDateDmy,
@@ -1650,9 +1650,6 @@ class SalesManProvider extends ChangeNotifier {
           "ORDER_NUMBER": oldDocData['ORDER_NUMBER'],
         "CALLED_STATUS": "Pending",
         "CALL_TYPE_STATUS": "PENDING",
-        "COMPLAINT_STATUS": "PENDING",
-        "ORDER_STATUS": "PENDING",
-        "PHONE_ORDER_STATUS": "PENDING",
         "STATUS": "PENDING",
         "ACKNOWLEDGMENT_STATUS": "PENDING",
         "RESCHEDULED_DATE": reschedTs,
@@ -1681,6 +1678,47 @@ class SalesManProvider extends ChangeNotifier {
         "DATE": reschedDateIso,
       };
 
+      if (callType == "PHONEORDER") {
+        oldLogUpdate["PHONE_ORDER_STATUS"] = "Rescheduled";
+        oldLogUpdate["ORDER_STATUS"] = "Rescheduled";
+        newLogData["PHONE_ORDER_ID"] = rootId;
+        newLogData["PHONE_ORDER_STATUS"] = "PENDING";
+        newLogData["ORDER_STATUS"] = "PENDING";
+        masterUpdate["PHONE_ORDER_STATUS"] = "Rescheduled";
+        masterUpdate["ORDER_STATUS"] = "Rescheduled";
+      } else if (callType == "SHIFT_LOCATION") {
+        oldLogUpdate["SHIFTED_STATUS"] = "Rescheduled";
+        newLogData["SHIFT_LOCATION_ID"] = rootId;
+        newLogData["SHIFTED_STATUS"] = "PENDING";
+        masterUpdate["SHIFTED_STATUS"] = "Rescheduled";
+      } else if (callType == "PRODUCT RETURN") {
+        oldLogUpdate["RETURN_STATUS"] = "Rescheduled";
+        newLogData["RETURN_STATUS"] = "PENDING";
+        masterUpdate["RETURN_STATUS"] = "Rescheduled";
+      } else if (callType == "NEW_CONNECTION" ||
+          callType == "NEW CUSTOMER" ||
+          callType == "EXISTING CUSTOMER" ||
+          callType == "EXISTING_CUSTOMER") {
+        oldLogUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+        newLogData["CUSTOMER_STATUS"] = "PENDING";
+        masterUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+      } else if (callType == "SERVICE_REQUEST") {
+        oldLogUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+        oldLogUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+        newLogData["REQUEST_STATUS"] = "PENDING";
+        newLogData["CUSTOMER_STATUS"] = "PENDING";
+        newLogData["POSTPONED_TIME"] = reschedTs;
+        masterUpdate["REQUEST_STATUS"] = "RESCHEDULED";
+        masterUpdate["CUSTOMER_STATUS"] = "Rescheduled";
+        masterUpdate["POSTPONED_TIME"] = reschedTs;
+      } else {
+        // TICKET, OTHERCALL, Other, Quality, etc.
+        oldLogUpdate["COMPLAINT_STATUS"] = "Rescheduled";
+        newLogData["TICKET_ID"] = rootId;
+        newLogData["COMPLAINT_STATUS"] = "PENDING";
+        masterUpdate["COMPLAINT_STATUS"] = "Rescheduled";
+      }
+
       // Update old log as Rescheduled (keeps original date)
       batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), oldLogUpdate,
           SetOptions(merge: true));
@@ -1708,28 +1746,35 @@ class SalesManProvider extends ChangeNotifier {
           SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_PENDING_TASKS', 'doc');
 
-      // Update master collections in-place on rootId
-      batch.set(db.collection('PHONE_ORDERS').doc(rootId), masterUpdate,
-          SetOptions(merge: true));
-      session.trackWrite('PHONE_ORDERS', 'doc');
-      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(rootId), masterUpdate,
-          SetOptions(merge: true));
-      session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
-      batch.set(db.collection('TICKETS').doc(rootId), masterUpdate,
-          SetOptions(merge: true));
-      session.trackWrite('TICKETS', 'doc');
-
-      // Also update SERVICE_REQUEST if it exists
-      batch.set(
-          db.collection('SERVICE_REQUEST').doc(rootId),
-          {
-            'REQUEST_STATUS': 'RESCHEDULED',
-            'POSTPONED_TIME': reschedTs,
-            'DATE': reschedDateIso,
-            ...masterUpdate,
-          },
-          SetOptions(merge: true));
-      session.trackWrite('SERVICE_REQUEST', 'doc');
+      // Update the matching master collection in-place on rootId
+      if (callType == "PHONEORDER") {
+        batch.set(db.collection('PHONE_ORDERS').doc(rootId), masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('PHONE_ORDERS', 'doc');
+      } else if (callType == "SHIFT_LOCATION") {
+        batch.set(
+            db.collection('SHIFT_LOCATION_REQUEST').doc(rootId),
+            masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('SHIFT_LOCATION_REQUEST', 'doc');
+      } else if (callType == "PRODUCT RETURN") {
+        batch.set(db.collection('PRODUCT RETURN').doc(rootId), masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('PRODUCT RETURN', 'doc');
+      } else if (callType == "SERVICE_REQUEST") {
+        batch.set(db.collection('SERVICE_REQUEST').doc(rootId), masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('SERVICE_REQUEST', 'doc');
+      } else {
+        batch.set(
+            db.collection('CUSTOMER_COMPLAINTS').doc(rootId),
+            masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
+        batch.set(db.collection('TICKETS').doc(rootId), masterUpdate,
+            SetOptions(merge: true));
+        session.trackWrite('TICKETS', 'doc');
+      }
 
       await batch.commit();
       print("Reschedule successful for docId: $docId");
