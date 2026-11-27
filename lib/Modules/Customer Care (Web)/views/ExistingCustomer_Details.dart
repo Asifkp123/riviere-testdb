@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -96,6 +97,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   sizedBoxHT20,
+                                  // customer list section
                                   Consumer3<
                                       CustomerCareWebMainProvider,
                                       ActivityLogsProvider,
@@ -141,6 +143,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   int index = entry.key;
                                                   Map<String, dynamic>
                                                       customer = entry.value;
+                                                  final bool isSelected =
+                                                      carePro.selectedIndexForUserTabs ==
+                                                          index;
+                                                  final String customerStatus =
+                                                      _resolveCustomerListStatus(
+                                                          customer);
+                                                  final Color statusColor =
+                                                      _customerListStatusColor(
+                                                          customerStatus);
                                                   // Handle CUSTOMER_PHONE as a List
 
                                                   print("displayPhone");
@@ -221,19 +232,19 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                 .size
                                                                 .width /
                                                             5,
-                                                        height: MediaQuery.of(
-                                                                    context)
-                                                                .size
-                                                                .height /
-                                                            17,
+                                                        constraints:
+                                                            BoxConstraints(
+                                                          minHeight: MediaQuery
+                                                                  .of(context)
+                                                              .size
+                                                              .height /
+                                                              17,
+                                                        ),
                                                         decoration:
                                                             BoxDecoration(
-                                                          color:
-                                                              carePro.selectedIndexForUserTabs ==
-                                                                      index
-                                                                  ? blue8ED0
-                                                                  : Colors
-                                                                      .white,
+                                                          color: isSelected
+                                                              ? blue8ED0
+                                                              : Colors.white,
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(5),
@@ -241,8 +252,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         child: Padding(
                                                           padding:
                                                               const EdgeInsets
-                                                                  .only(
-                                                                  left: 10),
+                                                                  .symmetric(
+                                                            horizontal: 10,
+                                                            vertical: 5,
+                                                          ),
                                                           child: Row(
                                                             children: [
                                                               CircleAvatar(
@@ -254,8 +267,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                   child: Icon(
                                                                     Icons
                                                                         .person_outline_outlined,
-                                                                    color: carePro.selectedIndexForUserTabs ==
-                                                                            index
+                                                                    color: isSelected
                                                                         ? Colors
                                                                             .white
                                                                         : Colors
@@ -266,49 +278,91 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                               ),
                                                               const SizedBox(
                                                                   width: 10),
-                                                              Column(
-                                                                crossAxisAlignment:
-                                                                    CrossAxisAlignment
-                                                                        .start,
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .center,
-                                                                children: [
-                                                                  Text_Widget(
-                                                                    text: customer[
-                                                                            'CUSTOMER_NAME'] ??
-                                                                        '',
-                                                                    fontSize:
-                                                                        10,
-                                                                    fontweight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    color: carePro.selectedIndexForUserTabs ==
-                                                                            index
-                                                                        ? Colors
-                                                                            .white
-                                                                        : Colors
-                                                                            .black,
-                                                                  ),
-                                                                  Text_Widget(
-                                                                    text:
-                                                                        "${(customer['CUSTOMER_PHONE'] ?? '').toString()}, ${customer['REGION'] ?? ''}, ${customer['LOCATION'] ?? ''}",
-                                                                    fontSize: 8,
-                                                                    fontweight:
-                                                                        FontWeight
-                                                                            .w500,
-                                                                    color: carePro.selectedIndexForUserTabs ==
-                                                                            index
-                                                                        ? Colors
-                                                                            .white
-                                                                        : Colors
-                                                                            .black,
-                                                                    maxLine: 1,
-                                                                    textOverflow:
-                                                                        TextOverflow
-                                                                            .ellipsis,
-                                                                  ),
-                                                                ],
+                                                              Expanded(
+                                                                child: Column(
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  children: [
+                                                                    Text_Widget(
+                                                                      text: customer[
+                                                                              'CUSTOMER_NAME'] ??
+                                                                          '',
+                                                                      fontSize:
+                                                                          10,
+                                                                      fontweight:
+                                                                          FontWeight
+                                                                              .w400,
+                                                                      color: isSelected
+                                                                          ? Colors
+                                                                              .white
+                                                                          : Colors
+                                                                              .black,
+                                                                      maxLine:
+                                                                          1,
+                                                                      textOverflow:
+                                                                          TextOverflow
+                                                                              .ellipsis,
+                                                                    ),
+                                                                    Text_Widget(
+                                                                      text:
+                                                                          "${(customer['CUSTOMER_PHONE'] ?? '').toString()}, ${customer['REGION'] ?? ''}, ${customer['LOCATION'] ?? ''}",
+                                                                      fontSize:
+                                                                          8,
+                                                                      fontweight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                      color: isSelected
+                                                                          ? Colors
+                                                                              .white
+                                                                          : Colors
+                                                                              .black,
+                                                                      maxLine:
+                                                                          1,
+                                                                      textOverflow:
+                                                                          TextOverflow
+                                                                              .ellipsis,
+                                                                    ),
+                                                                    const SizedBox(
+                                                                        height:
+                                                                            2),
+                                                                    Container(
+                                                                      padding: const EdgeInsets
+                                                                          .symmetric(
+                                                                        horizontal:
+                                                                            6,
+                                                                        vertical:
+                                                                            1,
+                                                                      ),
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        color: isSelected
+                                                                            ? Colors.white
+                                                                            : statusColor.withOpacity(0.12),
+                                                                        borderRadius:
+                                                                            BorderRadius.circular(4),
+                                                                      ),
+                                                                      child:
+                                                                          Text_Widget(
+                                                                        text:
+                                                                            customerStatus,
+                                                                        fontSize:
+                                                                            font11,
+                                                                        fontweight:
+                                                                            wt700,
+                                                                        color:
+                                                                            statusColor,
+                                                                        maxLine:
+                                                                            1,
+                                                                        textOverflow:
+                                                                            TextOverflow.ellipsis,
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
                                                               ),
                                                             ],
                                                           ),
@@ -2741,5 +2795,57 @@ class SelectableActionRow extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// Resolves the display customer status from a customer/enquiry map,
+/// accounting for cancellation and active vacation windows.
+String _resolveCustomerListStatus(Map<String, dynamic> customer) {
+  final String rawStatus =
+      (customer['CUSTOMER_STATUS'] ?? customer['ENQUIRY_STATUS'] ?? '')
+          .toString()
+          .trim();
+  final String dbStatus = (customer['STATUS'] ?? '').toString().trim();
+
+  if (dbStatus.toUpperCase() == 'CANCEL' &&
+      rawStatus.toUpperCase() == 'INACTIVE') {
+    return 'CANCEL';
+  }
+  if (rawStatus.toUpperCase() == 'INACTIVE') {
+    return 'INACTIVE';
+  }
+  if (rawStatus.isEmpty) {
+    return 'PENDING';
+  }
+
+  final dynamic vacationFrom = customer['VACATION_FROM'];
+  final dynamic vacationTo = customer['VACATION_TO'];
+  if (vacationFrom is Timestamp && vacationTo is Timestamp) {
+    final now = DateTime.now();
+    if (now.isAfter(vacationFrom.toDate()) &&
+        now.isBefore(vacationTo.toDate())) {
+      return 'VACATION';
+    }
+    return 'ACTIVE';
+  }
+
+  return rawStatus.toUpperCase();
+}
+
+/// Returns the semantic color matching Customer Care's status conventions.
+Color _customerListStatusColor(String status) {
+  switch (status.toUpperCase()) {
+    case 'PENDING':
+      return const Color(0xFFFFA726);
+    case 'ACTIVE':
+      return const Color(0xFF4CAF50);
+    case 'CANCELLED':
+    case 'CANCEL':
+    case 'INACTIVE':
+      return const Color(0xFFC62828);
+    case 'VACATION':
+      return const Color(0xFF00796B);
+    default:
+      return Colors.black;
   }
 }

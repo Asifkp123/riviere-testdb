@@ -2902,6 +2902,22 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 
 ---
 
+### 44. All Customers Report Allowed Statuses Filter (`allCustomersScreen.dart`, `admin_controllers.dart`)
+
+* **Files**:
+  - `lib/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+* **What was changed**:
+  - Restricted `AdminProvider.fetchCustomersReportViaSearchAtPage` and `AdminProvider.downloadAllCustomersReportBigQueryAsExcel` (used by `AllCustomersScreen`) to only fetch customers whose status is Active, Inactive, Cancel, or Vacation (`['Active', 'InActive', 'onVacation', 'Cancel']`).
+  - When no specific status filter is selected, `_fetchMergedAllowedCustomersAtPage` and `_fetchAllAllowedCustomersForExcel` query only those 4 statuses and merge/deduplicate results in descending date order instead of querying BigQuery with an empty status filter (which previously returned other statuses such as `PENDING`, etc.).
+  - Added `_isAllowedAllCustomerReportStatus` as a guard and rejected disallowed status filter inputs in `_normalizeAllCustomersReportFilters`.
+  - Extracted `_searchAllCustomersWithBigQueryPage` from `_searchAllCustomersWithBigQuery` so parallel status calls do not race on shared pagination counters.
+* **How to Revert**:
+  - In `admin_controllers.dart`, restore `_normalizeAllCustomersReportFilters`, `fetchCustomersReportViaSearchAtPage`, `downloadAllCustomersReportBigQueryAsExcel`, `_searchAllCustomersWithBigQuery`, `resetCustomersPaginationCursors`, and `refreshCustomerReport` to call `searchAllCustomers` directly without `_fetchMergedAllowedCustomersAtPage` / `_fetchAllAllowedCustomersForExcel` / `_isAllowedAllCustomerReportStatus`, and remove `_MergedStatusStreamState`.
+  - In `allCustomersScreen.dart`, remove the `adminPro.resetAllCustomersMergedPagination()` calls in `initState`, `_openFilterDialog`, and `_onSearch`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
