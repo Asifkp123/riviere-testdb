@@ -33224,8 +33224,77 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  static const List<String> _allCustomersAllowedStatusQueries = [
+    'Active',
+    'InActive',
+    'onVacation',
+    'Cancel',
+  ];
+
+  static const Set<String> _allCustomersAllowedNormalizedStatuses = {
+    'ACTIVE',
+    'INACTIVE',
+    'VACATION',
+    'ONVACATION',
+    'ON VACATION',
+    'ON_VACATION',
+    'CANCEL',
+    'CANCELLED',
+  };
+
+  static bool _isAllowedAllCustomerReportStatus(CustomerReportModel report) {
+    final upper = report.customerStatus.trim().toUpperCase();
+    if (_allCustomersAllowedNormalizedStatuses.contains(upper)) {
+      return true;
+    }
+    final vacUpper = report.vacationStatus.trim().toUpperCase();
+    return vacUpper == 'YES' ||
+        vacUpper == 'VACATION' ||
+        vacUpper == 'ON VACATION' ||
+        vacUpper == 'ON_VACATION' ||
+        vacUpper == 'ONVACATION';
+  }
+
+  String _customerDedupKey(CustomerReportModel item) {
+    if (item.customerId.trim().isNotEmpty) {
+      return 'id:${item.customerId.trim()}';
+    }
+    return 'fallback:${item.customerCode.trim()}|${item.customerPhone.trim()}|${item.customerName.trim()}';
+  }
+
+  int _compareCustomerReportByDateDesc(
+    CustomerReportModel a,
+    CustomerReportModel b,
+  ) {
+    final DateTime fallback = DateTime.fromMillisecondsSinceEpoch(0);
+    final DateTime dateA = (filterCustomersByJoinedDate
+            ? (a.joinedDate ?? a.addedDate)
+            : a.addedDate) ??
+        fallback;
+    final DateTime dateB = (filterCustomersByJoinedDate
+            ? (b.joinedDate ?? b.addedDate)
+            : b.addedDate) ??
+        fallback;
+    return dateB.compareTo(dateA);
+  }
+
+  String _lastMergedAllCustomersSignature = '';
+  final Map<String, _MergedStatusStreamState> _mergedStatusStreams = {};
+  final List<CustomerReportModel> _mergedAllCustomersItems = [];
+  final Set<String> _mergedAllCustomersSeenKeys = {};
+  int _mergedAllCustomersDuplicates = 0;
+
+  void resetAllCustomersMergedPagination() {
+    _lastMergedAllCustomersSignature = '';
+    _mergedStatusStreams.clear();
+    _mergedAllCustomersItems.clear();
+    _mergedAllCustomersSeenKeys.clear();
+    _mergedAllCustomersDuplicates = 0;
+  }
+
   ({
     String? mappedStatus,
+    bool isDisallowedStatus,
     String? mappedCustomerType,
     String? mappedFoc,
     String? mappedMFoc,
@@ -33236,9 +33305,12 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
   }) {
     String? mappedStatus = statusQuery?.trim();
+    bool isDisallowedStatus = false;
     if (mappedStatus != null && mappedStatus.isNotEmpty) {
       final lower = mappedStatus.toLowerCase();
-      if (lower == 'cancelled' || lower == 'cancel') {
+      if (lower == 'all' || lower == 'status' || lower == 'selected status') {
+        mappedStatus = null;
+      } else if (lower == 'cancelled' || lower == 'cancel') {
         mappedStatus = 'Cancel';
       } else if (lower == 'on vacation' ||
           lower == 'onvacation' ||
@@ -33248,7 +33320,12 @@ class AdminProvider with ChangeNotifier {
         mappedStatus = 'InActive';
       } else if (lower == 'active') {
         mappedStatus = 'Active';
+      } else {
+        mappedStatus = null;
+        isDisallowedStatus = true;
       }
+    } else {
+      mappedStatus = null;
     }
 
     String? mappedCustomerType = customerTypeQuery?.trim();
@@ -33264,10 +33341,323 @@ class AdminProvider with ChangeNotifier {
 
     return (
       mappedStatus: mappedStatus,
+      isDisallowedStatus: isDisallowedStatus,
       mappedCustomerType: mappedCustomerType,
       mappedFoc: mappedFoc,
       mappedMFoc: mappedMFoc,
     );
+  }
+
+  Future<({List<CustomerReportModel> items, int totalCount, int totalPages})>
+      _fetchSingleStatusCustomersPage({
+    required String statusQuery,
+    required int page,
+    required int pageSize,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerCategoryQuery,
+    String? mappedCustomerType,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? mappedFoc,
+    String? mappedMFoc,
+    bool isForExcel = false,
+  }) async {
+    if (useBigQueryForCustomerSearch) {
+      final bqPage = await _searchAllCustomersWithBigQueryPage(
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText ?? '',
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: mappedFoc,
+        mFoc: mappedMFoc,
+        customerCategory: customerCategoryQuery,
+        customerType: mappedCustomerType,
+        staffTypeQuery: staffTypeQuery,
+        page: page,
+        hitsPerPageLimit: pageSize,
+        isForExcel: isForExcel,
+        updatePaginationState: false,
+      );
+      return (
+        items: bqPage.items,
+        totalCount: bqPage.totalCount,
+        totalPages: bqPage.totalPages,
+      );
+    }
+
+    final int prevDocCount = customersDocCount;
+    final int prevTotalPages = customersTotalPages;
+    final int prevCurrentPage = customersCurrentPageIndex;
+    try {
+      final items = await searchAllCustomers(
+        page: page,
+        hitsPerPageLimit: pageSize,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerCategory: customerCategoryQuery,
+        customerType: mappedCustomerType,
+        serviceDayQuery: serviceDayQuery,
+        staffTypeQuery: staffTypeQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        statusQuery: statusQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        dsrBottlesQuery: dsrBottlesQuery,
+        foc: mappedFoc,
+        mFoc: mappedMFoc,
+        customIndexName: 'customers search in admin',
+        isForExcel: false,
+      );
+      return (
+        items: items,
+        totalCount: customersDocCount,
+        totalPages: customersTotalPages,
+      );
+    } finally {
+      customersDocCount = prevDocCount;
+      customersTotalPages = prevTotalPages;
+      customersCurrentPageIndex = prevCurrentPage;
+    }
+  }
+
+  Future<List<CustomerReportModel>> _fetchMergedAllowedCustomersAtPage({
+    required int page,
+    required int limit,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerCategoryQuery,
+    String? mappedCustomerType,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? mappedFoc,
+    String? mappedMFoc,
+  }) async {
+    final String baseSig = _buildCustomersFilterSignature(
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      regionQuery: regionQuery,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerCategory: customerCategoryQuery,
+      customerType: mappedCustomerType,
+      serviceDayQuery: serviceDayQuery,
+      routeNumber: routeNumber,
+      dsrBottlesQuery: dsrBottlesQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      foc: mappedFoc,
+      mFoc: mappedMFoc,
+      staffTypeQuery: staffTypeQuery,
+    );
+    final String signature =
+        '$baseSig|q=${queryText?.trim() ?? ''}|bq=$useBigQueryForCustomerSearch';
+
+    if (signature != _lastMergedAllCustomersSignature) {
+      resetAllCustomersMergedPagination();
+      _lastMergedAllCustomersSignature = signature;
+      for (final status in _allCustomersAllowedStatusQueries) {
+        _mergedStatusStreams[status] = _MergedStatusStreamState(status);
+      }
+    }
+
+    final int startIndex = page * limit;
+    final int endNeeded = startIndex + limit;
+
+    while (_mergedAllCustomersItems.length < endNeeded) {
+      final streamsToFetch = _mergedStatusStreams.values
+          .where((s) => !s.exhausted && s.buffer.isEmpty)
+          .toList();
+
+      if (streamsToFetch.isNotEmpty) {
+        final fetchedList = await Future.wait(
+          streamsToFetch.map(
+            (stream) => _fetchSingleStatusCustomersPage(
+              statusQuery: stream.statusQuery,
+              page: stream.nextPage,
+              pageSize: limit,
+              fromPetBottle: fromPetBottle,
+              fromPetBottleFoc: fromPetBottleFoc,
+              queryText: queryText,
+              regionQuery: regionQuery,
+              routeNumber: routeNumber,
+              customerCategoryQuery: customerCategoryQuery,
+              mappedCustomerType: mappedCustomerType,
+              serviceDayQuery: serviceDayQuery,
+              staffTypeQuery: staffTypeQuery,
+              salesExecutiveQuery: salesExecutiveQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+              dsrBottlesQuery: dsrBottlesQuery,
+              mappedFoc: mappedFoc,
+              mappedMFoc: mappedMFoc,
+            ),
+          ),
+        );
+
+        for (int i = 0; i < streamsToFetch.length; i++) {
+          final stream = streamsToFetch[i];
+          final result = fetchedList[i];
+          if (!stream.hasFetchedOnce) {
+            stream.totalCount = result.totalCount;
+            stream.totalPages = result.totalPages;
+            stream.hasFetchedOnce = true;
+          }
+          stream.nextPage++;
+          final filtered = result.items
+              .where(_isAllowedAllCustomerReportStatus)
+              .toList();
+          stream.buffer.addAll(filtered);
+          if (result.items.isEmpty || stream.nextPage >= result.totalPages) {
+            stream.exhausted = true;
+          }
+        }
+      }
+
+      final activeBuffers = _mergedStatusStreams.values
+          .where((s) => s.buffer.isNotEmpty)
+          .toList();
+      if (activeBuffers.isEmpty) {
+        break;
+      }
+
+      _MergedStatusStreamState bestStream = activeBuffers.first;
+      for (int i = 1; i < activeBuffers.length; i++) {
+        final candidate = activeBuffers[i];
+        if (_compareCustomerReportByDateDesc(
+              candidate.buffer.first,
+              bestStream.buffer.first,
+            ) <
+            0) {
+          bestStream = candidate;
+        }
+      }
+
+      final CustomerReportModel nextItem = bestStream.buffer.removeAt(0);
+      final String dedupKey = _customerDedupKey(nextItem);
+      if (_mergedAllCustomersSeenKeys.add(dedupKey)) {
+        _mergedAllCustomersItems.add(nextItem);
+      } else {
+        _mergedAllCustomersDuplicates++;
+      }
+    }
+
+    final bool allExhausted = _mergedStatusStreams.values
+        .every((s) => s.exhausted && s.buffer.isEmpty);
+    if (allExhausted) {
+      customersDocCount = _mergedAllCustomersItems.length;
+    } else {
+      final int sumTotals = _mergedStatusStreams.values
+          .fold<int>(0, (acc, s) => acc + s.totalCount);
+      customersDocCount = (sumTotals - _mergedAllCustomersDuplicates)
+          .clamp(_mergedAllCustomersItems.length, 1 << 31);
+    }
+
+    customersTotalPages = customersDocCount > 0
+        ? (customersDocCount / limit).ceil().clamp(1, 1 << 31)
+        : 0;
+    customersCurrentPageIndex = page;
+
+    if (startIndex >= _mergedAllCustomersItems.length) {
+      return [];
+    }
+    final int endIndex = endNeeded.clamp(0, _mergedAllCustomersItems.length);
+    return List<CustomerReportModel>.from(
+      _mergedAllCustomersItems.sublist(startIndex, endIndex),
+    );
+  }
+
+  Future<List<CustomerReportModel>> _fetchAllAllowedCustomersForExcel({
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerCategoryQuery,
+    String? mappedCustomerType,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? mappedFoc,
+    String? mappedMFoc,
+  }) async {
+    const int pageSize = 1000;
+
+    final List<List<CustomerReportModel>> perStatusLists = await Future.wait(
+      _allCustomersAllowedStatusQueries.map((status) async {
+        final List<CustomerReportModel> list = [];
+        int currentPage = 0;
+        int totalPages = 1;
+        do {
+          final pageRes = await _fetchSingleStatusCustomersPage(
+            statusQuery: status,
+            page: currentPage,
+            pageSize: pageSize,
+            fromPetBottle: fromPetBottle,
+            fromPetBottleFoc: fromPetBottleFoc,
+            queryText: queryText,
+            regionQuery: regionQuery,
+            routeNumber: routeNumber,
+            customerCategoryQuery: customerCategoryQuery,
+            mappedCustomerType: mappedCustomerType,
+            serviceDayQuery: serviceDayQuery,
+            staffTypeQuery: staffTypeQuery,
+            salesExecutiveQuery: salesExecutiveQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+            dsrBottlesQuery: dsrBottlesQuery,
+            mappedFoc: mappedFoc,
+            mappedMFoc: mappedMFoc,
+            isForExcel: true,
+          );
+          list.addAll(
+            pageRes.items.where(_isAllowedAllCustomerReportStatus),
+          );
+          totalPages = pageRes.totalPages;
+          currentPage++;
+          if (pageRes.items.isEmpty) break;
+        } while (currentPage < totalPages);
+        return list;
+      }),
+    );
+
+    final Set<String> seenKeys = {};
+    final List<CustomerReportModel> merged = [];
+    for (final list in perStatusLists) {
+      for (final item in list) {
+        if (seenKeys.add(_customerDedupKey(item))) {
+          merged.add(item);
+        }
+      }
+    }
+    merged.sort(_compareCustomerReportByDateDesc);
+    return merged;
   }
 
   Future<void> fetchCustomersReportViaSearchAtPage({
@@ -33310,27 +33700,60 @@ class AdminProvider with ChangeNotifier {
         mFoc: mFoc,
       );
 
-      final results = await searchAllCustomers(
-        page: page,
-        hitsPerPageLimit: limit,
-        fromPetBottle: fromPetBottle,
-        fromPetBottleFoc: fromPetBottleFoc,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeNumber: routeNumber,
-        customerCategory: customerCategoryQuery,
-        customerType: normalized.mappedCustomerType,
-        serviceDayQuery: serviceDayQuery,
-        staffTypeQuery: staffTypeQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
-        statusQuery: normalized.mappedStatus,
-        fromDate: fromDate,
-        toDate: toDate,
-        dsrBottlesQuery: dsrBottlesQuery,
-        foc: normalized.mappedFoc,
-        mFoc: normalized.mappedMFoc,
-        customIndexName: 'customers search in admin',
-      );
+      if (normalized.isDisallowedStatus) {
+        customersReportList.clear();
+        filterCustomersReportList.clear();
+        customersDocCount = 0;
+        customersTotalPages = 0;
+        customersCurrentPageIndex = 0;
+        return;
+      }
+
+      final List<CustomerReportModel> results;
+      if (normalized.mappedStatus != null) {
+        final rawResults = await searchAllCustomers(
+          page: page,
+          hitsPerPageLimit: limit,
+          fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerCategory: customerCategoryQuery,
+          customerType: normalized.mappedCustomerType,
+          serviceDayQuery: serviceDayQuery,
+          staffTypeQuery: staffTypeQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          statusQuery: normalized.mappedStatus,
+          fromDate: fromDate,
+          toDate: toDate,
+          dsrBottlesQuery: dsrBottlesQuery,
+          foc: normalized.mappedFoc,
+          mFoc: normalized.mappedMFoc,
+          customIndexName: 'customers search in admin',
+        );
+        results = rawResults.where(_isAllowedAllCustomerReportStatus).toList();
+      } else {
+        results = await _fetchMergedAllowedCustomersAtPage(
+          page: page,
+          limit: limit,
+          fromPetBottle: fromPetBottle,
+          fromPetBottleFoc: fromPetBottleFoc,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          routeNumber: routeNumber,
+          customerCategoryQuery: customerCategoryQuery,
+          mappedCustomerType: normalized.mappedCustomerType,
+          serviceDayQuery: serviceDayQuery,
+          staffTypeQuery: staffTypeQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          dsrBottlesQuery: dsrBottlesQuery,
+          mappedFoc: normalized.mappedFoc,
+          mappedMFoc: normalized.mappedMFoc,
+        );
+      }
 
       assignSerialNumbers(results, start: (page * limit) + 1);
       customersCurrentPageIndex = page;
@@ -33399,40 +33822,65 @@ class AdminProvider with ChangeNotifier {
         mFoc: effectiveMFoc,
       );
 
-      const int pageSize = 1000;
-      int currentPage = 0;
-      int totalPages = 1;
       final List<CustomerReportModel> excelDataList = [];
+      if (!normalized.isDisallowedStatus) {
+        if (normalized.mappedStatus != null) {
+          const int pageSize = 1000;
+          int currentPage = 0;
+          int totalPages = 1;
+          do {
+            final pageResults = await searchAllCustomers(
+              page: currentPage,
+              hitsPerPageLimit: pageSize,
+              fromPetBottle: fromPetBottle,
+              fromPetBottleFoc: effectivePetFoc,
+              queryText: queryText,
+              regionQuery: regionQuery,
+              routeNumber: routeNumber,
+              customerCategory: customerCategoryQuery,
+              customerType: normalized.mappedCustomerType,
+              serviceDayQuery: serviceDayQuery,
+              staffTypeQuery: staffTypeQuery,
+              salesExecutiveQuery: salesExecutiveQuery,
+              statusQuery: normalized.mappedStatus,
+              fromDate: fromDate,
+              toDate: toDate,
+              dsrBottlesQuery: dsrBottlesQuery,
+              foc: normalized.mappedFoc,
+              mFoc: normalized.mappedMFoc,
+              customIndexName: 'customers search in admin',
+              isForExcel: true,
+            );
 
-      do {
-        final pageResults = await searchAllCustomers(
-          page: currentPage,
-          hitsPerPageLimit: pageSize,
-          fromPetBottle: fromPetBottle,
-          fromPetBottleFoc: effectivePetFoc,
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeNumber: routeNumber,
-          customerCategory: customerCategoryQuery,
-          customerType: normalized.mappedCustomerType,
-          serviceDayQuery: serviceDayQuery,
-          staffTypeQuery: staffTypeQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          statusQuery: normalized.mappedStatus,
-          fromDate: fromDate,
-          toDate: toDate,
-          dsrBottlesQuery: dsrBottlesQuery,
-          foc: normalized.mappedFoc,
-          mFoc: normalized.mappedMFoc,
-          customIndexName: 'customers search in admin',
-          isForExcel: true,
-        );
-
-        excelDataList.addAll(pageResults);
-        totalPages = customersTotalPages;
-        currentPage++;
-        if (pageResults.isEmpty) break;
-      } while (currentPage < totalPages);
+            excelDataList.addAll(
+              pageResults.where(_isAllowedAllCustomerReportStatus),
+            );
+            totalPages = customersTotalPages;
+            currentPage++;
+            if (pageResults.isEmpty) break;
+          } while (currentPage < totalPages);
+        } else {
+          excelDataList.addAll(
+            await _fetchAllAllowedCustomersForExcel(
+              fromPetBottle: fromPetBottle,
+              fromPetBottleFoc: effectivePetFoc,
+              queryText: queryText,
+              regionQuery: regionQuery,
+              routeNumber: routeNumber,
+              customerCategoryQuery: customerCategoryQuery,
+              mappedCustomerType: normalized.mappedCustomerType,
+              serviceDayQuery: serviceDayQuery,
+              staffTypeQuery: staffTypeQuery,
+              salesExecutiveQuery: salesExecutiveQuery,
+              fromDate: fromDate,
+              toDate: toDate,
+              dsrBottlesQuery: dsrBottlesQuery,
+              mappedFoc: normalized.mappedFoc,
+              mappedMFoc: normalized.mappedMFoc,
+            ),
+          );
+        }
+      }
 
       assignSerialNumbers(excelDataList, start: 1);
       await _enrichCustomersInHandProductsFromAgreements(excelDataList);
@@ -39899,6 +40347,84 @@ class AdminProvider with ChangeNotifier {
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
+  }) async {
+    final result = await _searchAllCustomersWithBigQueryPage(
+      fromWhere: fromWhere,
+      fromPetBottle: fromPetBottle,
+      fromPetBottleFoc: fromPetBottleFoc,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      salesExecutiveQuery: salesExecutiveQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDayQuery: serviceDayQuery,
+      statusQuery: statusQuery,
+      routeNumber: routeNumber,
+      dsrBottlesQuery: dsrBottlesQuery,
+      building: building,
+      buildingNumber: buildingNumber,
+      location: location,
+      salesManQuery: salesManQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      foc: foc,
+      mFoc: mFoc,
+      staffId: staffId,
+      productQuery: productQuery,
+      customerPrice: customerPrice,
+      customerStatus: customerStatus,
+      customerVatCategory: customerVatCategory,
+      customerCategory: customerCategory,
+      customerType: customerType,
+      customerLocation: customerLocation,
+      customerBuildingName: customerBuildingName,
+      customerBuildingNumber: customerBuildingNumber,
+      staffTypeQuery: staffTypeQuery,
+      section: section,
+      page: page,
+      hitsPerPageLimit: hitsPerPageLimit,
+      isForExcel: isForExcel,
+      updatePaginationState: true,
+    );
+    return result.items;
+  }
+
+  Future<({List<CustomerReportModel> items, int totalCount, int totalPages})>
+      _searchAllCustomersWithBigQueryPage({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+    required int page,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+    bool updatePaginationState = true,
   })
   async {
     try {
@@ -40056,16 +40582,22 @@ class AdminProvider with ChangeNotifier {
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
-          customersDocCount = decoded['totalCount'] ?? 0;
-          customersTotalPages = decoded['totalPages'] ?? 1;
-          customersCurrentPageIndex = decoded['currentPage'] ?? page;
+          final int totalCount = decoded['totalCount'] ?? 0;
+          final int totalPages = decoded['totalPages'] ?? 1;
+          final int currentPage = decoded['currentPage'] ?? page;
+          if (updatePaginationState) {
+            customersDocCount = totalCount;
+            customersTotalPages = totalPages;
+            customersCurrentPageIndex = currentPage;
+          }
 
           final rawList = (decoded['data'] as List<dynamic>?) ?? [];
-          debugPrint("⚡ [BigQuery Customers] Page $page loaded ${rawList.length} customers in ${stopwatch.elapsedMilliseconds}ms (Total count: $customersDocCount, Total pages: $customersTotalPages)");
-          return rawList.map((item) {
+          debugPrint("⚡ [BigQuery Customers] Page $page loaded ${rawList.length} customers in ${stopwatch.elapsedMilliseconds}ms (Total count: $totalCount, Total pages: $totalPages)");
+          final items = rawList.map((item) {
             final mapData = Map<String, dynamic>.from(item as Map);
             return CustomerReportModel.fromMap(mapData);
           }).toList();
+          return (items: items, totalCount: totalCount, totalPages: totalPages);
         }
       } else {
         debugPrint(
@@ -40074,7 +40606,7 @@ class AdminProvider with ChangeNotifier {
     } catch (e, st) {
       debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
     }
-    return [];
+    return (items: <CustomerReportModel>[], totalCount: 0, totalPages: 0);
   }
 
   String _buildCustomersFilterSignature({
@@ -41446,6 +41978,7 @@ $st
     _customersPageCursors.clear();
     _lastCustomersFilterSignature = '';
     customersCurrentPageIndex = 0;
+    resetAllCustomersMergedPagination();
   }
 
   Future<void> fetchCustomersDetailsAtPage(
@@ -43480,6 +44013,7 @@ $st
     isEnableMFoc = false;
     isEnableFoc = false;
     filterCustomersByJoinedDate = false;
+    resetAllCustomersMergedPagination();
     notifyListeners();
 
     fetchAndAddSalesExecutiveNames();
@@ -64735,4 +65269,16 @@ class _AlgoliaExcelResult {
   final List<CustomerReportModel> customers;
   final int totalPages;
   _AlgoliaExcelResult({required this.customers, required this.totalPages});
+}
+
+class _MergedStatusStreamState {
+  final String statusQuery;
+  int nextPage = 0;
+  int totalCount = 0;
+  int totalPages = 1;
+  bool hasFetchedOnce = false;
+  bool exhausted = false;
+  final List<CustomerReportModel> buffer = [];
+
+  _MergedStatusStreamState(this.statusQuery);
 }

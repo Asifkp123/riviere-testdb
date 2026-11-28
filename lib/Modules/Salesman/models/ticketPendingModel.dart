@@ -22,6 +22,7 @@ class TicketModelSm {
   final String subIssue;
   final String subDetailsIssue;
   final int dsrBottles;
+  final int replacementBottleCount;
   final double customerPrice;
   final String buildingNumber;
   final String complaintBrief;
@@ -104,6 +105,7 @@ class TicketModelSm {
     required this.subIssue,
     required this.subDetailsIssue,
     required this.dsrBottles,
+    this.replacementBottleCount = 0,
     required this.customerPrice,
     required this.buildingNumber,
     required this.complaintBrief,
@@ -202,6 +204,9 @@ class TicketModelSm {
       subIssue: map['SUB_ISSUE']?.toString() ?? '',
       subDetailsIssue: map['SUB_DETAILS_ISSUE']?.toString() ?? '',
       dsrBottles: map['DSR_BOTTLES'] is int ? map['DSR_BOTTLES'] : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
+      replacementBottleCount: map['REPLACEMENT_BOTTLE_COUNT'] is int
+          ? map['REPLACEMENT_BOTTLE_COUNT']
+          : int.tryParse(map['REPLACEMENT_BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
       customerPrice: map['CUSTOMER_PRICE'] is num
           ? (map['CUSTOMER_PRICE'] as num).toDouble()
           : double.tryParse(map['CUSTOMER_PRICE']?.toString() ?? '0') ?? 0.0,

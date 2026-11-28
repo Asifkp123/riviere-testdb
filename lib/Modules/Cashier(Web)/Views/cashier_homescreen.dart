@@ -64,10 +64,28 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        Provider.of<CashierProvider>(context, listen: false)
-            .resetCashierDateFilter();
+        final cashierPro = Provider.of<CashierProvider>(context, listen: false);
+        cashierPro.resetCashierDateFilter();
+        _setInitialRoundOff(cashierPro);
       }
     });
+  }
+
+  /// Auto-fills [roundOffCt] with the current receivable amount on initial load
+  /// when the field is still empty.
+  void _setInitialRoundOff(CashierProvider cashierPro) {
+    if (cashierPro.roundOffCt.text.trim().isNotEmpty) return;
+    final double receivableAmount = (cashierPro.totalSalesByCashAmount +
+            cashierPro.couponReceivedCash +
+            cashierPro.shortageAmount) -
+        cashierPro.depositReturnedAmount.abs() -
+        cashierPro.cashExcessTransferAmount +
+        cashierPro.cardExcessTransferAmount;
+    if (receivableAmount > 0) {
+      cashierPro.roundOffCt.text = receivableAmount.toStringAsFixed(2);
+      cashierPro.calculateDailySettlementPendingAmount(
+          cashierPro.receiveAmountCt.text);
+    }
   }
 
   void _updateActiveTab(SearchTabsModel item, CashierProvider cashierPro,
@@ -1078,6 +1096,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           await cashierPro
                                               .fetchSettlementDetails(
                                                   item.staffId, day);
+                                          _setInitialRoundOff(cashierPro);
                                         },
                                         child: Container(
                                           alignment: Alignment.center,

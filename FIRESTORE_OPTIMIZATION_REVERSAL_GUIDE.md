@@ -116,6 +116,15 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Remove `{String? addedById}` optional parameter.
   - In `createPhoneOrderScreen.dart`, remove `addedById: addedById` argument.
 
+#### J. `PhoneOrderScreen2` - Include Customer Route in Assign Route Dropdown
+* **File Line**: [Lines ~180-238](file:///Users/asifkp/StudioProjects/riviere/lib/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart#L180)
+* **What was changed**:
+  - Included `customerData.route` in `routeOptions` for the "Assign Route" dropdown when a Sales Executive creates a phone order.
+  - Displayed label as `'$route (Customer Route)'` to distinguish it from the executive's own assigned routes.
+* **Impact**: Allows Sales Executives to assign phone orders directly to the customer's actual route (e.g., 3322) so the assigned route's van/salesman receives and delivers the order.
+* **How to Revert**:
+  - In `PhoneOrderScreen2.dart`, remove lines checking and adding `customerRoute` into `routeOptions`.
+
 ---
 
 
@@ -2890,6 +2899,22 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
   - Prevents stale rejected documents from remaining in `REASSIGN` status with the Sales Manager's ID. When the Sales Manager assigns a rejected task, it completely leaves the "Reassigned" tab and does not re-appear on tab refresh.
 * **How to Revert**:
   - Remove `oldLogUpdate` and the corresponding `set` calls on `taskId`, `rootTaskId`, and `origActiveLogId` in `assignRouteToTask`.
+
+---
+
+### 44. All Customers Report Allowed Statuses Filter (`allCustomersScreen.dart`, `admin_controllers.dart`)
+
+* **Files**:
+  - `lib/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+* **What was changed**:
+  - Restricted `AdminProvider.fetchCustomersReportViaSearchAtPage` and `AdminProvider.downloadAllCustomersReportBigQueryAsExcel` (used by `AllCustomersScreen`) to only fetch customers whose status is Active, Inactive, Cancel, or Vacation (`['Active', 'InActive', 'onVacation', 'Cancel']`).
+  - When no specific status filter is selected, `_fetchMergedAllowedCustomersAtPage` and `_fetchAllAllowedCustomersForExcel` query only those 4 statuses and merge/deduplicate results in descending date order instead of querying BigQuery with an empty status filter (which previously returned other statuses such as `PENDING`, etc.).
+  - Added `_isAllowedAllCustomerReportStatus` as a guard and rejected disallowed status filter inputs in `_normalizeAllCustomersReportFilters`.
+  - Extracted `_searchAllCustomersWithBigQueryPage` from `_searchAllCustomersWithBigQuery` so parallel status calls do not race on shared pagination counters.
+* **How to Revert**:
+  - In `admin_controllers.dart`, restore `_normalizeAllCustomersReportFilters`, `fetchCustomersReportViaSearchAtPage`, `downloadAllCustomersReportBigQueryAsExcel`, `_searchAllCustomersWithBigQuery`, `resetCustomersPaginationCursors`, and `refreshCustomerReport` to call `searchAllCustomers` directly without `_fetchMergedAllowedCustomersAtPage` / `_fetchAllAllowedCustomersForExcel` / `_isAllowedAllCustomerReportStatus`, and remove `_MergedStatusStreamState`.
+  - In `allCustomersScreen.dart`, remove the `adminPro.resetAllCustomersMergedPagination()` calls in `initState`, `_openFilterDialog`, and `_onSearch`.
 
 ---
 

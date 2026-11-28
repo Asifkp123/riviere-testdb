@@ -2945,11 +2945,12 @@ class TicketCard extends StatelessWidget {
               SizedBox(width: width * .085),
               Expanded(
                 child: Text_Widget(
-                  text: (ticket.bottleType != null &&
-                          ticket.bottleType!.isNotEmpty)
-                      ? ticket.bottleType!
-                      : (ticket.subIssue.isNotEmpty
-                          ? ticket.subIssue
+                  text: ticket.subIssue.isNotEmpty
+                      ? ticket.subIssue
+                      : (ticket.bottleType != null &&
+                              ticket.bottleType!.isNotEmpty &&
+                              ticket.bottleType != '-'
+                          ? ticket.bottleType!
                           : 'Water Quality'),
                   fontSize: font12,
                   color: Colors.black87,
@@ -3230,7 +3231,11 @@ class TicketCard extends StatelessWidget {
                 SizedBox(width: width * .085),
                 Expanded(
                   child: Text_Widget(
-                    text: ticket.bottleType ?? 'Water Quality',
+                    text: ticket.subIssue.isNotEmpty
+                        ? ticket.subIssue
+                        : (ticket.bottleType != null && ticket.bottleType != '-'
+                            ? ticket.bottleType!
+                            : 'Water Quality'),
                     fontSize: font12,
                     color: Colors.black87,
                     fontweight: wt400,
