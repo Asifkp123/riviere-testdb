@@ -2382,6 +2382,8 @@ class ActivityLogsProvider with ChangeNotifier {
   /// Marks the old log as Rescheduled on its original date, forks a new log
   /// with the same ORDER_NUMBER under [EFFECTIVE_DATE]/[CREATED_AT] = [parsedDate],
   /// and updates the master collection in-place on `rootId`.
+  final Set<String> _reschedulingLogIds = {};
+
   Future<void> _executeRescheduleWithNewDoc({
     required String logId,
     required String callType,
@@ -2389,6 +2391,12 @@ class ActivityLogsProvider with ChangeNotifier {
     required String message,
     required DateTime parsedDate,
   }) async {
+    if (_reschedulingLogIds.contains(logId)) {
+      debugPrint("Ignoring duplicate reschedule call for $logId");
+      return;
+    }
+    _reschedulingLogIds.add(logId);
+    try {
     final prefs = await SharedPreferences.getInstance();
     final String agentID = prefs.getString('id') ?? 'Unknown';
     final String agentName = prefs.getString('user_name') ?? 'Unknown';
@@ -2588,6 +2596,9 @@ class ActivityLogsProvider with ChangeNotifier {
     }
 
     await Future.wait(futures);
+    } finally {
+      _reschedulingLogIds.remove(logId);
+    }
   }
 
   Future<void> rescheduleOrder(String logId, String newDate, String message,

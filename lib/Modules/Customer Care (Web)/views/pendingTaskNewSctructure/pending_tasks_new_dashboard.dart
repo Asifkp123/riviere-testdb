@@ -2924,6 +2924,10 @@ String formatToCompleteMonthDate(dynamic rawVal) {
     'dd-MM-yyyy hh:mm a',
     'dd/MM/yyyy HH:mm:ss',
     'dd/MM/yyyy hh:mm a',
+    'dd MMMM yyyy, hh:mm a',
+    'd MMMM yyyy, hh:mm a',
+    'dd MMM yyyy, hh:mm a',
+    'd MMM yyyy, hh:mm a',
   ];
 
   for (final fmt in formats) {
