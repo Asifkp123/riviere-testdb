@@ -54893,6 +54893,7 @@ $st
 
           customersReportList = results;
           filterCustomersReportList = List<CustomerReportModel>.from(results);
+          await _enrichCustomersInHandProductsFromAgreements(results);
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load existing customers');

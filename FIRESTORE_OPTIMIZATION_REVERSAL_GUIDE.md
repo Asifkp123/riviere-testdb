@@ -2918,6 +2918,24 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 
 ---
 
+### 45. Existing Customers Report Compulsory `EXISTING_CUSTOMER = 'YES'` Filter & Column Format Update (`fetchExistingCustomersBigQuery.js`, `index.js`, `existing_customers_screen.dart`, `admin_controllers.dart`)
+
+* **Files**:
+  - `C:\Users\hp\StudioProjects\riviereNode\rivierabackend\src\admin\fetchExistingCustomersBigQuery.js`
+  - `C:\Users\hp\StudioProjects\riviereNode\rivierabackend\src\index.js`
+  - `lib/Modules/Admin(web)/views/reportsScreen/existing_customers_screen.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+* **What was changed**:
+  - In `fetchExistingCustomersBigQuery.js` (line 136-137): Updated the compulsory base SQL `WHERE` condition shared by `/api/admin/existing-customers-bigquery` (table) and `/api/admin/existing-customers-bigquery/excel` (Excel export) from `(UPPER(COALESCE(EXISTING_CUSTOMER, '')) = 'YES' OR UPPER(COALESCE(CALL_TYPE, '')) = 'EXISTING CUSTOMER')` to `UPPER(TRIM(COALESCE(EXISTING_CUSTOMER, ''))) = 'YES'`.
+  - In `existing_customers_screen.dart`: Updated `headingsForCustomerConsumption`, `colWidths`, and `convertCustomerReportToRows` to the 16-column format (`SL`, `Date`, `Region`, `Route`, `Customer Code`, `Customer Name`, `Phone Number`, `Location`, `Building Name`, `Building Number`, `Floor`, `Room`, `Service Day`, `Added By Staff Name`, `Added By Staff Type`, `Inhand Products`), and disabled `showCreatedDate: false` (removing the `createdDateRange` fallback) so only the main `Date` filter is shown.
+  - In `admin_controllers.dart`: Restored from `git HEAD` and added `await _enrichCustomersInHandProductsFromAgreements(results);` in `fetchExistingCustomersFromBigQuery` to populate `Inhand Products` for the table.
+  - In `rivierabackend/src/index.js`: Updated `/api/admin/existing-customers-bigquery/excel` to enrich in-hand products from Firestore `CUSTOMERS`, `SERVICE_AGREEMENTS`, and `PRODUCTS` (`PRODUCT_CATEGORY_NAME == 'Accessories'`) using the All Customers Report calculation, and output per-product columns (`Five Gallon`, `MFOC`, `FOC`, and each Accessory product as its own column, excluding Pet Bottles and `Tissue (5pcs)`) after the 15 base columns (`SL`, `Date`, `Region`, `Route`, `Customer Code`, `Customer Name`, `Phone Number`, `Location`, `Building Name`, `Building Number`, `Floor`, `Room`, `Service Day`, `Added By Staff Name`, `Added By Staff Type`).
+* **How to Revert**:
+  - In `rivierabackend/src/admin/fetchExistingCustomersBigQuery.js`, change `conditions.push("UPPER(TRIM(COALESCE(EXISTING_CUSTOMER, ''))) = 'YES'");` back to `conditions.push("(UPPER(COALESCE(EXISTING_CUSTOMER, '')) = 'YES' OR UPPER(COALESCE(CALL_TYPE, '')) = 'EXISTING CUSTOMER')");`.
+  - Revert `existing_customers_screen.dart`, `admin_controllers.dart` (remove `await _enrichCustomersInHandProductsFromAgreements(results);` in `fetchExistingCustomersFromBigQuery`), and `/api/admin/existing-customers-bigquery/excel` in `rivierabackend/src/index.js` to their previous 21-column headers and rows.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
