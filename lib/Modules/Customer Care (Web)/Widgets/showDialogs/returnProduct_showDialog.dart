@@ -754,8 +754,14 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                   provider.notifyListeners();
                 }
                 hideLoader(context);
-                // Show route selection alert
-                showRouteSelectionAlert(context, provider, customerRegion: region, jobRolesList: provider.fetchReturnJobRolesList);
+                // Show route selection alert (all routes regardless of region)
+                showRouteSelectionAlert(
+                  context,
+                  provider,
+                  customerRegion: region,
+                  jobRolesList: provider.fetchReturnJobRolesList,
+                  filterByRegion: false,
+                );
               }
 
               else if (provider.fetchReturnJobRolesList[index].jobRollName == 'Sales Executive') {
