@@ -2518,25 +2518,12 @@ class TaskListItem extends StatelessWidget {
             final hasRescheduled = task.rescheduledDate != "-" && task.rescheduledDate.trim().isNotEmpty;
             final hasEffective = task.effectiveDate.year != 1970;
 
-            DateTime? reschedDt;
-            if (hasRescheduled) {
-              reschedDt = DateTime.tryParse(task.rescheduledDate);
-              if (reschedDt == null) {
-                try {
-                  reschedDt = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate);
-                } catch (_) {}
-              }
-            }
-
             String? targetDateStr;
             bool isRescheduledDate = false;
             if (hasRescheduled) {
               isRescheduledDate = true;
-              if (reschedDt != null) {
-                targetDateStr = DateFormat('dd MMMM yyyy').format(reschedDt);
-              } else {
-                targetDateStr = task.rescheduledDate;
-              }
+              final formatted = formatDateStringToWords(task.rescheduledDate);
+              targetDateStr = formatted != "-" ? formatted : task.rescheduledDate;
             } else if (hasEffective) {
               targetDateStr = DateFormat('dd MMMM yyyy').format(task.effectiveDate);
             }
@@ -3110,6 +3097,22 @@ String formatDateStringToWords(dynamic rawVal) {
     try {
       dt = DateFormat('dd-MM-yyyy HH:mm:ss').parse(str);
     } catch (_) {}
+  }
+  if (dt == null) {
+    const extraFormats = [
+      'dd MMMM yyyy, hh:mm a',
+      'd MMMM yyyy, hh:mm a',
+      'dd MMM yyyy, hh:mm a',
+      'd MMM yyyy, hh:mm a',
+      'dd-MM-yyyy hh:mm a',
+      'dd/MM/yyyy hh:mm a',
+    ];
+    for (final fmt in extraFormats) {
+      try {
+        dt = DateFormat(fmt).parse(str);
+        break;
+      } catch (_) {}
+    }
   }
 
   if (dt != null) {

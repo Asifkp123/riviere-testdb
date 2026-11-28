@@ -29,7 +29,7 @@ class FleetManagerMetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: whiteFFFF,
           borderRadius: BorderRadius.circular(16),
@@ -49,34 +49,42 @@ class FleetManagerMetricCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              height: 38,
-              width: 38,
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              alignment: Alignment.center,
-              child: svgAsset != null
-                  ? SvgPicture.asset(
-                      svgAsset!,
-                      width: 20,
-                      height: 20,
-                    )
-                  : Icon(
-                      icon,
-                      color: iconColor,
-                      size: 20,
-                    ),
+            Row(
+              children: [
+                Container(
+                  height: 34,
+                  width: 34,
+                  decoration: BoxDecoration(
+                    color: iconBgColor,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: svgAsset != null
+                      ? SvgPicture.asset(
+                          svgAsset!,
+                          width: 18,
+                          height: 18,
+                        )
+                      : Icon(
+                          icon,
+                          color: iconColor,
+                          size: 18,
+                        ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text_Widget(
+                    text: title,
+                    fontSize: font11,
+                    fontweight: wt400,
+                    color: grey7070,
+                    maxLine: 2,
+                    textOverflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text_Widget(
-              text: title,
-              fontSize: font11,
-              fontweight: wt400,
-              color: grey7070,
-            ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Text_Widget(
               text: count,
               fontSize: font27,

@@ -1778,7 +1778,10 @@ void showRouteSelectionNewAlert(
 }
 
 void showRouteSelectionAlert(
-    BuildContext context, CustomerCareWebMainProvider provider, {String? customerRegion, List<JobRolls>? jobRolesList}) {
+    BuildContext context, CustomerCareWebMainProvider provider,
+    {String? customerRegion,
+    List<JobRolls>? jobRolesList,
+    bool filterByRegion = true}) {
   showDialog(
     context: context,
     builder: (context) {
@@ -1805,7 +1808,7 @@ void showRouteSelectionAlert(
                 final routeRegionName = route['regionName']?.toString().trim().toLowerCase() ?? '';
 
                 bool matchesRegion = true;
-                if (targetRegion.isNotEmpty) {
+                if (filterByRegion && targetRegion.isNotEmpty) {
                   final cleanTarget = targetRegion.replaceAll(' ', '');
                   final cleanRouteRegion = routeRegionName.replaceAll(' ', '');
                   final cleanRouteRegionId = routeRegionId.replaceAll(' ', '');
@@ -1818,8 +1821,10 @@ void showRouteSelectionAlert(
                       targetRegion.contains(routeRegionName));
                 }
 
+                final q = searchQuery.toLowerCase();
                 return matchesRegion &&
-                    routeNumber.contains(searchQuery.toLowerCase());
+                    (routeNumber.contains(q) ||
+                        (!filterByRegion && routeRegionName.contains(q)));
               }).toList();
 
               // Sort routes so selected route appears first
@@ -1909,6 +1914,20 @@ void showRouteSelectionAlert(
                                                   : Colors.black,
                                             ),
                                           ),
+                                          subtitle: (!filterByRegion &&
+                                                  (route['regionName']
+                                                          ?.toString()
+                                                          .trim()
+                                                          .isNotEmpty ??
+                                                      false))
+                                              ? Text(
+                                                  route['regionName'].toString(),
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                )
+                                              : null,
                                           trailing: isSelected
                                               ? const Icon(Icons.check_circle,
                                                   color: Colors.blue)

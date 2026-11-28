@@ -1169,8 +1169,10 @@ class _FleetManagerRouteDetailsViewState
                           ),
                       ],
 
-                      // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty)
-                      if (widget.route.hasExtraComments) ...[
+                      // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty, hidden on Failed and Fixed Inspection views)
+                      if (!_filterFailedOnly &&
+                          !_filterFixedOnly &&
+                          widget.route.hasExtraComments) ...[
                         if (!widget.onlyExtraComments) ...[
                           const SizedBox(height: 24),
                           const Divider(

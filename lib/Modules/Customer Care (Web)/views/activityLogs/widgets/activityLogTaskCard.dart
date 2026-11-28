@@ -5,13 +5,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../modalClass/activityModel.dart';
+import 'activityLogTaskDetailsScreen.dart';
 
 class ActivityLogTaskCard extends StatelessWidget {
   final ActivityModel task;
 
   const ActivityLogTaskCard({super.key, required this.task});
 
-  String getActivityType(String type) {
+  static String getActivityType(String type) {
     switch (type.trim().toUpperCase()) {
       case 'TICKET':
       case 'TICKETS RAISED':
@@ -57,7 +58,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     }
   }
 
-  Color getColorForCallType(String callType) {
+  static Color getColorForCallType(String callType) {
     switch (callType.toUpperCase().trim()) {
       case 'ALL':
         return Colors.blue[700]!;
@@ -104,7 +105,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     }
   }
 
-  String getIconForCallType(String callType) {
+  static String getIconForCallType(String callType) {
     switch (callType.toUpperCase().trim()) {
       case 'PHONEORDER':
       case 'PHONE ORDER':
@@ -198,7 +199,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     );
   }
 
-  String _formatEffectiveDateTime(dynamic rawVal) {
+  static String _formatEffectiveDateTime(dynamic rawVal) {
     if (rawVal == null) return "-";
     String trimmed = rawVal.toString().trim();
     if (trimmed.isEmpty ||
@@ -255,7 +256,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     return trimmed;
   }
 
-  String getEffectiveDateTime(ActivityModel task) {
+  static String getEffectiveDateTime(ActivityModel task) {
     try {
       if (task.effectiveDate.year > 1970) {
         return _formatEffectiveDateTime(task.effectiveDate);
@@ -318,7 +319,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     return "-";
   }
 
-  String getBookingDateTime(ActivityModel task) {
+  static String getBookingDateTime(ActivityModel task) {
     try {
       final ct = task.callType.trim().toUpperCase();
       if ((ct == 'NEW CUSTOMER' ||
@@ -425,7 +426,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     }
   }
 
-  String formatFullDateTime(dynamic rawVal, [dynamic dateFallback, dynamic timeFallback]) {
+  static String formatFullDateTime(dynamic rawVal, [dynamic dateFallback, dynamic timeFallback]) {
     if (rawVal == null) return '';
     String trimmed = rawVal.toString().trim();
     if (trimmed.isEmpty ||
@@ -584,7 +585,10 @@ class ActivityLogTaskCard extends StatelessWidget {
     return trimmed;
   }
 
-  String _getStatusText(ActivityModel activity) {
+  static String getStatusText(ActivityModel activity) =>
+      _getStatusText(activity);
+
+  static String _getStatusText(ActivityModel activity) {
     switch (activity.callType.toUpperCase().trim()) {
       case 'CALL_BACK':
       case 'CALL BACK':
@@ -679,7 +683,10 @@ class ActivityLogTaskCard extends StatelessWidget {
     }
   }
 
-  Widget _buildSingleStatusContainer(ActivityModel task) {
+  static Widget buildStatusBadge(ActivityModel task) =>
+      _buildSingleStatusContainer(task);
+
+  static Widget _buildSingleStatusContainer(ActivityModel task) {
     String status = _getStatusText(task).trim();
     if (status.isEmpty || status == "-") {
       status = "Pending";
@@ -782,7 +789,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     );
   }
 
-  String _getDateTimeText(ActivityModel activity) {
+  static String _getDateTimeText(ActivityModel activity) {
     final callType = activity.callType.toUpperCase().trim();
     if (callType == 'PHONEORDER' ||
         callType == 'PHONE ORDER' ||
@@ -831,7 +838,7 @@ class ActivityLogTaskCard extends StatelessWidget {
         : activity.statusActionDateTime;
   }
 
-  String getActionTimeText(ActivityModel task, String statusUpper) {
+  static String getActionTimeText(ActivityModel task, String statusUpper) {
     dynamic dateFallback = task.date.isNotEmpty && task.date != '-'
         ? task.date
         : (task.deliveryDate.isNotEmpty && task.deliveryDate != '-'
@@ -1307,6 +1314,42 @@ class ActivityLogTaskCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Clickable card container used across all Activity Log tab screens.
+class ActivityLogTaskListCard extends StatelessWidget {
+  final ActivityModel task;
+
+  const ActivityLogTaskListCard({super.key, required this.task});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, left: 16, right: 16, top: 8),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: Colors.grey.shade200),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ActivityLogTaskDetailsScreen(task: task),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: ActivityLogTaskCard(task: task),
+          ),
+        ),
+      ),
     );
   }
 }
