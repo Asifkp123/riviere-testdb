@@ -2501,11 +2501,27 @@ class TaskListItemManager extends StatelessWidget {
 
             DateTime? reschedDt;
             if (hasRescheduled) {
-              reschedDt = DateTime.tryParse(task.rescheduledDate!);
+              final rawResched = task.rescheduledDate!.trim();
+              reschedDt = DateTime.tryParse(rawResched);
               if (reschedDt == null) {
-                try {
-                  reschedDt = DateFormat('dd-MM-yyyy').parse(task.rescheduledDate!);
-                } catch (_) {}
+                const formats = [
+                  'dd-MM-yyyy',
+                  'dd/MM/yyyy',
+                  'dd MMMM yyyy, hh:mm a',
+                  'd MMMM yyyy, hh:mm a',
+                  'dd MMM yyyy, hh:mm a',
+                  'd MMM yyyy, hh:mm a',
+                  'dd MMMM yyyy',
+                  'dd MMM yyyy',
+                  'dd-MM-yyyy HH:mm:ss',
+                  'dd-MM-yyyy hh:mm a',
+                ];
+                for (final fmt in formats) {
+                  try {
+                    reschedDt = DateFormat(fmt).parse(rawResched);
+                    break;
+                  } catch (_) {}
+                }
               }
             }
 

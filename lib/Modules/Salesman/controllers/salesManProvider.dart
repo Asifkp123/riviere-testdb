@@ -1563,13 +1563,21 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  final Set<String> _reschedulingDocIds = {};
+
   Future<void> rescheduleTicketTask(
       String docId, DateTime rescheduledDate, String remark) async {
+    if (_reschedulingDocIds.contains(docId)) {
+      print("Ignoring duplicate rescheduleTicketTask call for $docId");
+      return;
+    }
+    _reschedulingDocIds.add(docId);
     print("Rescheduling task $docId to $rescheduledDate");
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final targetDateOnly = DateTime(rescheduledDate.year, rescheduledDate.month, rescheduledDate.day);
     if (!targetDateOnly.isAfter(today)) {
+      _reschedulingDocIds.remove(docId);
       throw Exception("Same day or past date reschedule is not allowed. Please select a future date.");
     }
 
@@ -1789,6 +1797,7 @@ class SalesManProvider extends ChangeNotifier {
       print("Error in rescheduleTicketTask: $e");
       rethrow;
     } finally {
+      _reschedulingDocIds.remove(docId);
       session.end();
     }
   }
@@ -20975,14 +20984,22 @@ class SalesManProvider extends ChangeNotifier {
         } else if (status == "Pending") {
           // In "Pending" tab:
           if (isRescheduledTask) {
-            // A rescheduled task ONLY appears in Pending on its TARGET rescheduled date
-            DateTime? targetDate = parsedTarget ??
-                (data['EFFECTIVE_DATE'] != null ? parsedEffectiveDate : null) ??
-                parsedCreation;
-            if (targetDate != null && parsedToday != null) {
-              shouldAdd = targetDate.year == parsedToday.year &&
-                  targetDate.month == parsedToday.month &&
-                  targetDate.day == parsedToday.day;
+            // Skip historical Rescheduled docs that already forked a new active doc
+            // (ACTIVE_LOG_ID != doc.id) so Pending doesn't show duplicates on the target date.
+            final String activeLogId =
+                (data['ACTIVE_LOG_ID'] ?? '').toString().trim();
+            if (activeLogId.isNotEmpty && activeLogId != doc.id) {
+              shouldAdd = false;
+            } else {
+              // Legacy in-place rescheduled task: show in Pending on its TARGET rescheduled date
+              DateTime? targetDate = parsedTarget ??
+                  (data['EFFECTIVE_DATE'] != null ? parsedEffectiveDate : null) ??
+                  parsedCreation;
+              if (targetDate != null && parsedToday != null) {
+                shouldAdd = targetDate.year == parsedToday.year &&
+                    targetDate.month == parsedToday.month &&
+                    targetDate.day == parsedToday.day;
+              }
             }
           } else {
             DateTime? compareDate = parsedEffectiveDate;
@@ -23597,49 +23614,91 @@ class SalesManProvider extends ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
-      String complaintId = "Complaint$docId";
-      final complaintsDoc =
-          await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).get();
-      session.trackRead('CUSTOMER_COMPLAINTS', 'query', 1);
-      if (complaintsDoc.exists) {
-        await db.collection('CUSTOMER_COMPLAINTS').doc(complaintId).set({
-          'REPLACED_BY_ID': userId,
-          'CALLED_STATUS': "Completed",
-          'CALL_TYPE_STATUS': "COMPLETED",
-          'COMPLETED_DATE': DateTime.now(),
-        }, SetOptions(merge: true));
-        session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
-      }
+      final now = DateTime.now();
+
+      final Map<String, dynamic> completedData = {
+        'REPLACED_BY_ID': userId,
+        'CALLED_STATUS': "Completed",
+        'CALL_TYPE_STATUS': "COMPLETED",
+        'COMPLAINT_STATUS': "COMPLETED",
+        'STATUS': "COMPLETED",
+        'COMPLETED_DATE': now,
+        'TASK_COMPLETED_BY_DATE': now,
+      };
 
       final careLogsDoc =
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
-      if (careLogsDoc.exists) {
-        final Map<String, dynamic> careData =
-            (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
-        final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
-                careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
-            ? careData['ACTIVE_LOG_ID'].toString()
-            : docId;
 
-        await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
-          'REPLACED_BY_ID': userId,
-          'CALLED_STATUS': "Completed",
-          'CALL_TYPE_STATUS': "COMPLETED",
-          'COMPLETED_DATE': DateTime.now(),
-        }, SetOptions(merge: true));
-        session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      final Map<String, dynamic> careData =
+          (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+              careData['ACTIVE_LOG_ID'].toString().trim().isNotEmpty)
+          ? careData['ACTIVE_LOG_ID'].toString().trim()
+          : docId;
+      final String rootId = (careData['TICKET_ID'] != null &&
+              careData['TICKET_ID'].toString().trim().isNotEmpty)
+          ? careData['TICKET_ID'].toString().trim()
+          : (RegExp(r'_\d{10,}$').hasMatch(docId)
+              ? docId.substring(0, docId.lastIndexOf('_'))
+              : docId);
 
-        await db.collection('CUSTOMER_LOGS').doc(activeLogId).set({
-          'REPLACED_BY_ID': userId,
-          'CALLED_STATUS': "Completed",
-          'CALL_TYPE_STATUS': "COMPLETED",
-          'COMPLETED_DATE': DateTime.now(),
-        }, SetOptions(merge: true));
-        session.trackWrite('CUSTOMER_LOGS', 'doc');
-
-        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId).delete();
+      // Update CUSTOMER_COMPLAINTS (supports both "Complaint<id>" and "<id>")
+      for (final cId in {"Complaint$docId", "Complaint$rootId", rootId}) {
+        final complaintsDoc =
+            await db.collection('CUSTOMER_COMPLAINTS').doc(cId).get();
+        session.trackRead('CUSTOMER_COMPLAINTS', 'query', 1);
+        if (complaintsDoc.exists) {
+          await db
+              .collection('CUSTOMER_COMPLAINTS')
+              .doc(cId)
+              .set(completedData, SetOptions(merge: true));
+          session.trackWrite('CUSTOMER_COMPLAINTS', 'doc');
+        }
       }
+
+      // Update TICKETS if exists
+      final ticketDoc = await db.collection('TICKETS').doc(rootId).get();
+      session.trackRead('TICKETS', 'query', 1);
+      if (ticketDoc.exists) {
+        await db
+            .collection('TICKETS')
+            .doc(rootId)
+            .set(completedData, SetOptions(merge: true));
+        session.trackWrite('TICKETS', 'doc');
+      }
+
+      // Update CUSTOMER_CARE_LOGS
+      if (careLogsDoc.exists) {
+        await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(docId)
+            .set(completedData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
+      }
+
+      // Update CUSTOMER_LOGS (always update activeLogId and docId if different)
+      await db
+          .collection('CUSTOMER_LOGS')
+          .doc(activeLogId)
+          .set(completedData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+      if (activeLogId != docId) {
+        await db
+            .collection('CUSTOMER_LOGS')
+            .doc(docId)
+            .set(completedData, SetOptions(merge: true));
+        session.trackWrite('CUSTOMER_LOGS', 'doc');
+      }
+
+      // Remove from CUSTOMER_CARE_PENDING_TASKS
+      await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId).delete();
+      if (rootId != docId) {
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(rootId).delete();
+      }
+
+      ticketPendingTasks.removeWhere((e) => e.docId == docId);
+      notifyListeners();
     } catch (e) {
       print('Error updating bottle count: $e');
     } finally {

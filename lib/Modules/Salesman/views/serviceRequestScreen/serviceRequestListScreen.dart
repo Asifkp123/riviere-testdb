@@ -3480,6 +3480,7 @@ void showRescheduleDialog(
   DateTime selectedDate = tomorrow;
   final TextEditingController remarkController = TextEditingController();
   String? selectedReason;
+  bool isSubmitting = false;
 
   sPro.fetchRescheduleRemarks();
 
@@ -3715,13 +3716,17 @@ void showRescheduleDialog(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         TextButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: isSubmitting
+                              ? null
+                              : () => Navigator.pop(context),
                           child: Text(
                             "Cancel",
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF475467),
+                              color: isSubmitting
+                                  ? const Color(0xFF98A2B3)
+                                  : const Color(0xFF475467),
                             ),
                           ),
                         ),
@@ -3729,7 +3734,10 @@ void showRescheduleDialog(
                         SizedBox(
                           width: 160,
                           child: ElevatedButton(
-                            onPressed: () async {
+                            onPressed: isSubmitting
+                                ? null
+                                : () async {
+                              if (isSubmitting) return;
                               String finalRemark = "";
                               if (selectedReason == null ||
                                   selectedReason!.isEmpty) {
@@ -3771,6 +3779,10 @@ void showRescheduleDialog(
                                 return;
                               }
 
+                              setState(() {
+                                isSubmitting = true;
+                              });
+
                               try {
                                 await sPro.rescheduleTicketTask(
                                     taskId, selectedDate, finalRemark);
@@ -3797,6 +3809,11 @@ void showRescheduleDialog(
                                   ),
                                 );
                               } catch (e) {
+                                if (context.mounted) {
+                                  setState(() {
+                                    isSubmitting = false;
+                                  });
+                                }
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text("Failed to reschedule: $e"),
@@ -3812,14 +3829,24 @@ void showRescheduleDialog(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               elevation: 0,
                             ),
-                            child: Text(
-                              "Reschedule",
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
+                            child: isSubmitting
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          Colors.white),
+                                    ),
+                                  )
+                                : Text(
+                                    "Reschedule",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                           ),
                         ),
                       ],
