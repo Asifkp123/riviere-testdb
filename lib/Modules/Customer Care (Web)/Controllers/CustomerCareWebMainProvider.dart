@@ -19254,6 +19254,22 @@ pageSize        : $pageSize
         r.isJobRollSelected = r.jobRollName == role;
       }
 
+      final assignedRoute =
+          (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
+              .toString()
+              .trim();
+      if (assignedRoute.isNotEmpty && assignedRoute != '-') {
+        selectedPhoneOrderRouteId = assignedRoute;
+      }
+      final reqRegion = (data['REGION'] ?? '').toString().trim();
+      if (reqRegion.isNotEmpty && reqRegion != '-') {
+        selectedPhoneOrderRegionName = reqRegion;
+      }
+      final reqRegionId = (data['REGION_ID'] ?? '').toString().trim();
+      if (reqRegionId.isNotEmpty && reqRegionId != '-') {
+        selectedPhoneOrderRegionId = reqRegionId;
+      }
+
       // Set assigned agents if needed
       final List assignedIds = data['ASSIGNED_STAFF_ID'] ?? [];
       // selectedAgents = allAgentsList.where((a) => assignedIds.contains(a.agentID)).toList();
