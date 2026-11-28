@@ -825,13 +825,13 @@ class _DriverInspectionScreenState extends State<DriverInspectionScreen>
 
       if (matchingDocs.isEmpty) {
         throw Exception(
-          'No matching inspection found. Please contact Fleet Manager.',
+          'Route not found. Please contact the admin (No matching inspection )',
         );
       }
 
       if (matchingDocs.length > 1) {
         throw Exception(
-          'Multiple inspections found for this route. Please contact Fleet Manager.',
+          'Multiple inspections found for this route. Please contact admin',
         );
       }
 
