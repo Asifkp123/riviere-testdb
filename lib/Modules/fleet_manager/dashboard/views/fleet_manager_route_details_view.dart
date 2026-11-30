@@ -35,6 +35,7 @@ class _FleetManagerRouteDetailsViewState
   late bool _filterFailedOnly;
   late bool _filterFixedOnly;
   late List<RouteInspectionItem> _currentInspections;
+  final Set<int> _selectedFailedNumbers = {};
 
   @override
   void initState() {
@@ -54,10 +55,15 @@ class _FleetManagerRouteDetailsViewState
     }
     if (oldWidget.route != widget.route) {
       _currentInspections = List.from(widget.route.inspectionItems ?? []);
+      _selectedFailedNumbers.clear();
     }
   }
 
-  Future<bool> _handleMarkFixed(RouteInspectionItem item, String remark) async {
+  Future<bool> _handleMarkItemsFixed(
+    List<RouteInspectionItem> items,
+    String remark,
+  ) async {
+    if (items.isEmpty) return false;
     final trimmedRemark = remark.trim();
 
     final docId = widget.route.id?.trim();
@@ -76,34 +82,44 @@ class _FleetManagerRouteDetailsViewState
     }
 
     try {
-      final success = await context
-          .read<FleetManagerDashboardProvider>()
-          .markInspectionItemFixed(
-            docId: docId,
-            itemId: item.itemId,
-            title: item.title,
-            number: item.number,
-            remark: trimmedRemark,
-          );
+      final provider = context.read<FleetManagerDashboardProvider>();
+      final bool success = items.length == 1
+          ? await provider.markInspectionItemFixed(
+              docId: docId,
+              itemId: items.first.itemId,
+              title: items.first.title,
+              number: items.first.number,
+              remark: trimmedRemark,
+            )
+          : await provider.markMultipleInspectionItemsFixed(
+              docId: docId,
+              items: items,
+              remark: trimmedRemark,
+            );
 
       if (success) {
-        final currentIdx =
-            _currentInspections.indexWhere((i) => i.number == item.number);
-        if (currentIdx != -1) {
-          setState(() {
-            _currentInspections[currentIdx] = item.copyWith(
-              isFixed: true,
-              fixedRemark: trimmedRemark,
-            );
-          });
-        }
+        final fixedNumbers = items.map((e) => e.number).toSet();
+        setState(() {
+          for (int i = 0; i < _currentInspections.length; i++) {
+            if (fixedNumbers.contains(_currentInspections[i].number)) {
+              _currentInspections[i] = _currentInspections[i].copyWith(
+                isFixed: true,
+                fixedRemark: trimmedRemark,
+              );
+            }
+          }
+          _selectedFailedNumbers.removeAll(fixedNumbers);
+        });
 
         if (mounted) {
+          final msg = items.length == 1
+              ? "Checklist item marked as Fixed successfully."
+              : "${items.length} checklist items marked as Fixed successfully.";
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Checklist item marked as Fixed successfully."),
-              backgroundColor: Color(0xFF10B981),
-              duration: Duration(seconds: 2),
+            SnackBar(
+              content: Text(msg),
+              backgroundColor: const Color(0xFF10B981),
+              duration: const Duration(seconds: 2),
             ),
           );
         }
@@ -126,8 +142,26 @@ class _FleetManagerRouteDetailsViewState
   }
 
   void _showFixedDialog(RouteInspectionItem item) {
+    _showFixedItemsDialog(items: [item]);
+  }
+
+  void _showFixedItemsDialog({
+    required List<RouteInspectionItem> items,
+    String? customTitle,
+    String? customSubtitle,
+    String confirmLabel = "Fixed",
+  }) {
+    if (items.isEmpty) return;
     final TextEditingController remarkController = TextEditingController();
     bool isSaving = false;
+    final String dialogTitle = customTitle ??
+        (items.length == 1
+            ? "Mark Item as Fixed"
+            : "Mark ${items.length} Items as Fixed");
+    final String dialogSubtitle = customSubtitle ??
+        (items.length == 1
+            ? items.first.title
+            : "${items.length} failed checklist items selected");
 
     showDialog(
       context: context,
@@ -169,9 +203,9 @@ class _FleetManagerRouteDetailsViewState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                "Mark Item as Fixed",
-                                style: TextStyle(
+                              Text(
+                                dialogTitle,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF111827),
@@ -179,7 +213,7 @@ class _FleetManagerRouteDetailsViewState
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                item.title,
+                                dialogSubtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -281,8 +315,8 @@ class _FleetManagerRouteDetailsViewState
                               ? null
                               : () async {
                                   setDialogState(() => isSaving = true);
-                                  final success = await _handleMarkFixed(
-                                    item,
+                                  final success = await _handleMarkItemsFixed(
+                                    items,
                                     remarkController.text,
                                   );
                                   if (dialogCtx.mounted) {
@@ -305,7 +339,7 @@ class _FleetManagerRouteDetailsViewState
                                 )
                               : const Icon(Icons.check_rounded, size: 16),
                           label: Text(
-                            isSaving ? "Saving..." : "Fixed",
+                            isSaving ? "Saving..." : confirmLabel,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -895,7 +929,8 @@ class _FleetManagerRouteDetailsViewState
                               ],
                             ),
                           )
-                        else
+                        else ...[
+                          _buildBulkFixActionBar(inspections),
                           ListView.separated(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -907,6 +942,11 @@ class _FleetManagerRouteDetailsViewState
                             ),
                             itemBuilder: (context, index) {
                               final item = inspections[index];
+                              final bool canSelect =
+                                  !item.isPass && !item.isFixed;
+                              final bool isChecked = canSelect &&
+                                  _selectedFailedNumbers.contains(item.number);
+
                               if (isMobile) {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -915,6 +955,13 @@ class _FleetManagerRouteDetailsViewState
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
+                                        if (canSelect) ...[
+                                          _buildFailedItemCheckbox(
+                                            item: item,
+                                            isChecked: isChecked,
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
                                         _buildInspectionStatusIcon(item),
                                         const SizedBox(width: 12),
                                         Expanded(
@@ -1050,6 +1097,13 @@ class _FleetManagerRouteDetailsViewState
                               return Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  if (canSelect) ...[
+                                    _buildFailedItemCheckbox(
+                                      item: item,
+                                      isChecked: isChecked,
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
                                   _buildInspectionStatusIcon(item),
                                   const SizedBox(width: 14),
 
@@ -1156,7 +1210,7 @@ class _FleetManagerRouteDetailsViewState
                                     _buildFixedButton(item),
                                   ],
 
-                                  // Photo Evidence Thumbnail List (only shown for Fail items with photos)
+                                    // Photo Evidence Thumbnail List (only shown for Fail items with photos)
                                   if (!item.isPass &&
                                       item.effectivePhotos.isNotEmpty) ...[
                                     const SizedBox(width: 14),
@@ -1167,6 +1221,7 @@ class _FleetManagerRouteDetailsViewState
                               );
                             },
                           ),
+                        ],
                       ],
 
                       // other / EXTRA_COMMENTS Section (Only shown if EXTRA_COMMENTS is not null and not empty, hidden on Failed and Fixed Inspection views)
@@ -1217,27 +1272,55 @@ class _FleetManagerRouteDetailsViewState
       return const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Inspection Comments',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF111827),
-            ),
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEBF5FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.comment_outlined,
+                  size: 17,
+                  color: Color(0xFF0077D7),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Text(
+                'Inspection Comments',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF111827),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
           Text(
             comment,
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Color(0xFF475569),
-              height: 1.4,
+              color: Color(0xFF334155),
+              height: 1.5,
             ),
           ),
         ],
@@ -1487,6 +1570,194 @@ class _FleetManagerRouteDetailsViewState
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: Color(0xFF03543F),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBulkFixActionBar(List<RouteInspectionItem> inspections) {
+    final unfixedFailedItems =
+        inspections.where((i) => !i.isPass && !i.isFixed).toList();
+    if (unfixedFailedItems.isEmpty) return const SizedBox.shrink();
+
+    final selectedItems = unfixedFailedItems
+        .where((i) => _selectedFailedNumbers.contains(i.number))
+        .toList();
+    final bool allSelected = selectedItems.length == unfixedFailedItems.length;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                if (allSelected) {
+                  _selectedFailedNumbers.removeAll(
+                    unfixedFailedItems.map((e) => e.number),
+                  );
+                } else {
+                  _selectedFailedNumbers.addAll(
+                    unfixedFailedItems.map((e) => e.number),
+                  );
+                }
+              });
+            },
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: Checkbox(
+                      value: allSelected,
+                      activeColor: const Color(0xFF0077D7),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      onChanged: (_) {
+                        setState(() {
+                          if (allSelected) {
+                            _selectedFailedNumbers.removeAll(
+                              unfixedFailedItems.map((e) => e.number),
+                            );
+                          } else {
+                            _selectedFailedNumbers.addAll(
+                              unfixedFailedItems.map((e) => e.number),
+                            );
+                          }
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Select All (${selectedItems.length}/${unfixedFailedItems.length})",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selectedItems.isNotEmpty) ...[
+                Tooltip(
+                  message: "Clear selection",
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _selectedFailedNumbers.clear();
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              ElevatedButton.icon(
+                onPressed: () => selectedItems.isNotEmpty
+                    ? _showFixedItemsDialog(
+                        items: selectedItems,
+                        customTitle: "Mark Selected Items as Fixed",
+                        customSubtitle:
+                            "${selectedItems.length} failed item(s) selected",
+                        confirmLabel: "Fixed",
+                      )
+                    : _showFixedItemsDialog(
+                        items: unfixedFailedItems,
+                        customTitle: "Fix All Failed Items",
+                        customSubtitle:
+                            "All ${unfixedFailedItems.length} failed item(s) will be marked as fixed",
+                        confirmLabel: "Fix All",
+                      ),
+                icon: const Icon(Icons.build_rounded, size: 14),
+                label: Text(
+                  selectedItems.isNotEmpty
+                      ? "Fixed (${selectedItems.length})"
+                      : "Fix All (${unfixedFailedItems.length})",
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0077D7),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFailedItemCheckbox({
+    required RouteInspectionItem item,
+    required bool isChecked,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: SizedBox(
+        width: 22,
+        height: 22,
+        child: Checkbox(
+          value: isChecked,
+          activeColor: const Color(0xFF0077D7),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(4),
+          ),
+          onChanged: (checked) {
+            setState(() {
+              if (checked == true) {
+                _selectedFailedNumbers.add(item.number);
+              } else {
+                _selectedFailedNumbers.remove(item.number);
+              }
+            });
+          },
         ),
       ),
     );

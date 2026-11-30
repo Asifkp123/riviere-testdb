@@ -216,6 +216,34 @@ class FleetManagerDashboardProvider with ChangeNotifier {
     }
   }
 
+  /// Marks multiple failed inspection checklist items as fixed in Firestore via the service,
+  /// and automatically synchronizes the daily route inspections in the dashboard.
+  Future<bool> markMultipleInspectionItemsFixed({
+    required String docId,
+    required List<RouteInspectionItem> items,
+    required String remark,
+  }) async {
+    try {
+      final payload = items
+          .map((e) => (itemId: e.itemId, title: e.title, number: e.number))
+          .toList();
+      final success = await _service.updateMultipleInspectionItemsFixedStatus(
+        docId: docId,
+        items: payload,
+        remark: remark,
+      );
+
+      if (success) {
+        fetchDailyInspections();
+      }
+      return success;
+    } catch (e) {
+      debugPrint(
+          "Error marking multiple inspection items as fixed in provider: $e");
+      rethrow;
+    }
+  }
+
   bool _isExporting = false;
   String? _lastExportError;
 
