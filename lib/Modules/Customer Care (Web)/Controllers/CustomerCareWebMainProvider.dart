@@ -1166,11 +1166,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
             : selectedExecutive.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.isNotEmpty
-            ? selectedAgents.map((a) => a.agentName).toList()
-            : (selectedExecutive.isNotEmpty
-                ? selectedExecutive.map((a) => a.agentName).toList()
-                : (salesmanVal.isNotEmpty ? [salesmanVal] : [])),
+        "ASSIGNED_STAFF_NAME": selectedJobRoll.jobRollName == 'Route'
+            ? []
+            : (selectedAgents.isNotEmpty
+                ? selectedAgents.map((a) => a.agentName).toList()
+                : (selectedExecutive.isNotEmpty
+                    ? selectedExecutive.map((a) => a.agentName).toList()
+                    : (salesmanVal.isNotEmpty ? [salesmanVal] : []))),
         'ASSIGNED_REGION': effectiveAssignedRegion,
         'ASSIGNED_REGION_ID': effectiveAssignedRegionId,
         'STAFF_NAME': salesmanVal,
@@ -1255,10 +1257,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       if (selectedAgents.isEmpty && selectedExecutive.isEmpty) {
-        if (selectedPhoneOrderRouteId != null) {
+        if (selectedPhoneOrderRouteId != null &&
+            selectedPhoneOrderRouteId!.isNotEmpty) {
           phoneOrderData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
         } else {
-          phoneOrderData['ASSIGNED_ROUTE'] = routeId;
+          phoneOrderData['ASSIGNED_ROUTE'] =
+              routeNo.isNotEmpty ? routeNo : routeId;
         }
       } else {
         phoneOrderData['ASSIGNED_ROUTE'] = FieldValue.delete();
@@ -27410,11 +27414,12 @@ pageSize        : $pageSize
   }
 
   String _validationError = "";
+  String get validationError => _validationError;
 
 // Validation logic
   bool validateForm() {
     // Check if a complaint is selected
-    if (_chosenComplaint == null) {
+    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
       _validationError = 'Please select a complaint type.';
       notifyListeners();
       return false;

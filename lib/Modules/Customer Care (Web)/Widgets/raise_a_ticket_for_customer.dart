@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -24,11 +26,97 @@ class RaiseATicketForCustomer extends StatefulWidget {
 }
 
 class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
+  OverlayEntry? _snackBarOverlay;
+  Timer? _snackBarTimer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CustomerCareWebMainProvider>().clearRaisaTicketFormData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _removeDialogSnackBar();
+    super.dispose();
+  }
+
+  void _removeDialogSnackBar() {
+    _snackBarTimer?.cancel();
+    _snackBarTimer = null;
+    _snackBarOverlay?.remove();
+    _snackBarOverlay = null;
+  }
+
+  void _showDialogSnackBar(String message, {bool isError = true}) {
+    if (!mounted) return;
+    _removeDialogSnackBar();
+
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final entry = OverlayEntry(
+      builder: (_) => Positioned(
+        top: 20,
+        left: 24,
+        right: 24,
+        child: SafeArea(
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isError ? Colors.red : Colors.green,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isError
+                            ? Icons.error_outline
+                            : Icons.check_circle_outline,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          message,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    _snackBarOverlay = entry;
+    overlay.insert(entry);
+    _snackBarTimer = Timer(const Duration(seconds: 2), () {
+      _removeDialogSnackBar();
     });
   }
 
@@ -397,15 +485,34 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                       .map((e) => e.agentName));
                                   print("value10.selectedAgents");
 
+                                  if (value10.messageController.text
+                                      .trim()
+                                      .isEmpty) {
+                                    _showDialogSnackBar(
+                                        "Please enter customer message");
+                                    return;
+                                  }
+
                                   if (value10.selectedDate == null ||
                                       value10.selectedDate.toString().isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Please select a date"),
-                                        backgroundColor: Colors.red,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    _showDialogSnackBar("Please select a date");
+                                    return;
+                                  }
+
+                                  if (!value10.validateForm()) {
+                                    _showDialogSnackBar(
+                                      value10.validationError.isNotEmpty
+                                          ? value10.validationError
+                                          : "Please select complaint details",
                                     );
+                                    return;
+                                  }
+
+                                  if (value10.briefForTicketsController.text
+                                      .trim()
+                                      .isEmpty) {
+                                    _showDialogSnackBar(
+                                        "Please brief the complaint");
                                     return;
                                   }
 
@@ -421,91 +528,73 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                               .selectedPhoneOrderRouteId);
 
                                   if (jobRoleError != null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(jobRoleError),
-                                        backgroundColor: Colors.red,
-                                        duration: const Duration(seconds: 2),
-                                      ),
-                                    );
+                                    _showDialogSnackBar(jobRoleError);
                                     return;
                                   }
 
-                                  if (value10.validateForm()) {
-                                    Stopwatch sw = Stopwatch()..start();
-                                    debugPrint("⏱️ [raiseTicketSubmit] START");
-                                    value10.setLoading(true);
+                                  Stopwatch sw = Stopwatch()..start();
+                                  debugPrint("⏱️ [raiseTicketSubmit] START");
+                                  value10.setLoading(true);
 
-                                    try {
-                                      final customerDoc =
-                                          await FirebaseFirestore.instance
-                                              .collection('CUSTOMERS')
-                                              .doc(widget.cusId)
-                                              .get();
-                                      debugPrint("⏱️ [raiseTicketSubmit] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
+                                  try {
+                                    final customerDoc =
+                                        await FirebaseFirestore.instance
+                                            .collection('CUSTOMERS')
+                                            .doc(widget.cusId)
+                                            .get();
+                                    debugPrint("⏱️ [raiseTicketSubmit] Customer doc fetched: ${sw.elapsedMilliseconds} ms");
 
-                                      if (!context.mounted) return;
+                                    if (!context.mounted) return;
 
-                                      if (!customerDoc.exists) {
-                                        messenger.showSnackBar(
-                                          const SnackBar(
-                                              content:
-                                                  Text("Customer not found."),
-                                              backgroundColor: Colors.red),
-                                        );
-                                        value10.setLoading(false);
-                                        return;
-                                      }
-
-                                      final customerData = customerDoc.data()!;
-
-                                      final result = await value10.addTicketToFirestore(
-                                        customerId: widget.cusId,
-                                        complaintBrief: value10
-                                            .briefForTicketsController.text,
-                                        customerMessage:
-                                            value10.messageController.text,
-                                        context: context,
-                                      );
-                                      debugPrint("⏱️ [raiseTicketSubmit] Provider method finished: ${sw.elapsedMilliseconds} ms");
-
-                                      if (!context.mounted) return;
-
-                                      if (result.success) {
-                                        Provider.of<PendingTasksProvider>(
-                                                context,
-                                                listen: false)
-                                            .fetchAllPendingTaskTicketRaisedCount();
-                                      }
-
-                                      debugPrint("⏱️ [raiseTicketSubmit] 💥 UI Pop and SnackBar shown: ${sw.elapsedMilliseconds} ms");
-                                      navigator.pop();
-                                      messenger.showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            result.success
-                                                ? "Submitted successfully"
-                                                : result.message,
-                                          ),
-                                          backgroundColor: result.success
-                                              ? Colors.green
-                                              : Colors.red,
-                                        ),
-                                      );
-                                    } catch (e) {
-                                      debugPrint("Error during submission: $e");
-                                      if (context.mounted) {
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                                "Something went wrong: $e"),
-                                            backgroundColor: Colors.red,
-                                          ),
-                                        );
-                                      }
-                                    } finally {
+                                    if (!customerDoc.exists) {
+                                      _showDialogSnackBar(
+                                          "Customer not found.");
                                       value10.setLoading(false);
+                                      return;
                                     }
+
+                                    final result =
+                                        await value10.addTicketToFirestore(
+                                      customerId: widget.cusId,
+                                      complaintBrief: value10
+                                          .briefForTicketsController.text,
+                                      customerMessage:
+                                          value10.messageController.text,
+                                      context: context,
+                                    );
+                                    debugPrint("⏱️ [raiseTicketSubmit] Provider method finished: ${sw.elapsedMilliseconds} ms");
+
+                                    if (!context.mounted) return;
+
+                                    if (result.success) {
+                                      Provider.of<PendingTasksProvider>(
+                                              context,
+                                              listen: false)
+                                          .fetchAllPendingTaskTicketRaisedCount();
+                                    }
+
+                                    debugPrint("⏱️ [raiseTicketSubmit] 💥 UI Pop and SnackBar shown: ${sw.elapsedMilliseconds} ms");
+                                    navigator.pop();
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          result.success
+                                              ? "Submitted successfully"
+                                              : result.message,
+                                        ),
+                                        backgroundColor: result.success
+                                            ? Colors.green
+                                            : Colors.red,
+                                      ),
+                                    );
+                                  } catch (e) {
+                                    debugPrint("Error during submission: $e");
+                                    if (context.mounted) {
+                                      _showDialogSnackBar(
+                                          "Something went wrong: $e");
+                                    }
+                                  } finally {
+                                    value10.setLoading(false);
                                   }
                                 },
                                 child: Container(
