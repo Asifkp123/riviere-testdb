@@ -779,11 +779,20 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                       isRouteAllowed) {
                     provider.routeController.clear();
                     await provider.fetchRoutesData(context);
+                    _preselectCustomerRoute(provider, value);
+                    final routeCustomerRegion =
+                        value.selectedCustomerRegion.isNotEmpty
+                            ? value.selectedCustomerRegion
+                            : (provider.selectedPhoneOrderRegionName != null &&
+                                    provider
+                                        .selectedPhoneOrderRegionName!.isNotEmpty
+                                ? provider.selectedPhoneOrderRegionName!
+                                : provider.regionName);
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (context.mounted) {
                         showRouteSelectionAlert(context, provider,
-                            customerRegion: value.selectedCustomerRegion,
+                            customerRegion: routeCustomerRegion,
                             jobRolesList:
                                 provider.fetchRaiseTicketJobRolesList);
                       }

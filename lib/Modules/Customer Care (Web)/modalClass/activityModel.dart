@@ -1956,6 +1956,12 @@ class ActivityModel {
     if (assignedTo.trim() == 'Customer Care') {
       return 'Customer Care';
     }
+    if (assignedTo.trim().toLowerCase() == 'route' &&
+        assignedRoute.isNotEmpty &&
+        assignedRoute != '-' &&
+        assignedRoute != 'null') {
+      return assignedRoute;
+    }
     if (assignedExecutiveStaffName.isNotEmpty) {
       final names = assignedExecutiveStaffName
           .where((e) => e.trim().isNotEmpty && e.trim() != '-')
