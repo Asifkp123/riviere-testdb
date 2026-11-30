@@ -789,6 +789,105 @@ class ActivityLogTaskCard extends StatelessWidget {
     );
   }
 
+  static Widget _buildAcknowledgmentBadge(ActivityModel task) {
+    final ackStatus = task.acknowledgmentStatus.trim().toUpperCase();
+    final rawBy = task.acknowledgedBy.trim();
+    final ackBy = (rawBy.isNotEmpty &&
+            rawBy != '-' &&
+            rawBy.toLowerCase() != 'null')
+        ? rawBy
+        : '';
+    final ackTime = formatFullDateTime(task.acknowledgedAt);
+
+    if ((ackStatus.isEmpty || ackStatus == '-' || ackStatus == 'NULL') &&
+        ackBy.isEmpty &&
+        ackTime.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    Color bgColor;
+    Color borderColor;
+    Color fgColor;
+    IconData icon;
+    String statusLabel;
+
+    switch (ackStatus) {
+      case 'ACCEPTED':
+        bgColor = const Color(0xFFF0FDF4);
+        borderColor = const Color(0xFFBBF7D0);
+        fgColor = const Color(0xFF15803D);
+        icon = Icons.check_circle_outline;
+        statusLabel = 'Accepted';
+        break;
+      case 'REJECTED':
+        bgColor = const Color(0xFFFEF2F2);
+        borderColor = const Color(0xFFFECACA);
+        fgColor = const Color(0xFFB91C1C);
+        icon = Icons.cancel_outlined;
+        statusLabel = 'Rejected';
+        break;
+      case 'CANCELLED':
+      case 'CANCELED':
+        bgColor = const Color(0xFFFEF2F2);
+        borderColor = const Color(0xFFFECACA);
+        fgColor = const Color(0xFFB91C1C);
+        icon = Icons.cancel_outlined;
+        statusLabel = 'Cancelled';
+        break;
+      case 'PENDING':
+        bgColor = const Color(0xFFFFF7ED);
+        borderColor = const Color(0xFFFED7AA);
+        fgColor = const Color(0xFFC2410C);
+        icon = Icons.hourglass_empty;
+        statusLabel = 'Ack: Pending';
+        break;
+      default:
+        bgColor = const Color(0xFFF1F5F9);
+        borderColor = const Color(0xFFCBD5E1);
+        fgColor = const Color(0xFF334155);
+        icon = Icons.verified_user_outlined;
+        statusLabel = ackStatus.isNotEmpty && ackStatus != '-' && ackStatus != 'NULL'
+            ? ackStatus[0] + ackStatus.substring(1).toLowerCase()
+            : 'Acknowledged';
+    }
+
+    final parts = <String>[
+      statusLabel,
+      if (ackBy.isNotEmpty) 'by $ackBy',
+      if (ackTime.isNotEmpty) '• $ackTime',
+    ];
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: borderColor, width: 0.8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: fgColor),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                parts.join(' '),
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  color: fgColor,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   static String _getDateTimeText(ActivityModel activity) {
     final callType = activity.callType.toUpperCase().trim();
     if (callType == 'PHONEORDER' ||
@@ -1308,9 +1407,18 @@ class ActivityLogTaskCard extends StatelessWidget {
               ),
             ],
 
-            // 3. Status Badge (Single Status Container)
+            // 3. Acknowledgement & Status Badges
             const SizedBox(height: 6),
-            _buildSingleStatusContainer(task),
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _buildAcknowledgmentBadge(task),
+                _buildSingleStatusContainer(task),
+              ],
+            ),
           ],
         ),
       ],
