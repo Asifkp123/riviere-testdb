@@ -28,7 +28,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
+      context.read<CustomerCareWebMainProvider>().clearRaisaTicketFormData();
     });
   }
 
