@@ -23983,6 +23983,7 @@ pageSize        : $pageSize
 
       final customerUpdates = {
         ...updatedData,
+        'PAYMENT_TYPE': _radioVal.trim().isNotEmpty ? [_radioVal.trim()] : [],
         if (effectivelyReassign) 'ACTIVE_LOG_ID': newLogId,
       };
 
