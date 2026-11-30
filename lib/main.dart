@@ -1,6 +1,7 @@
 // ignore_for_file: override_on_non_overriding_member
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -289,6 +290,26 @@ void main() async {
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
         const Settings(persistenceEnabled: true);
+  }
+
+  // Firebase App Check (Unenforced/Monitoring mode until all clients update).
+  // For Web, pass --dart-define=RECAPTCHA_V3_SITE_KEY=<your-site-key> or set it below.
+  try {
+    const recaptchaSiteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
+    if (!kIsWeb) {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider:
+            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        appleProvider:
+            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+      );
+    } else if (recaptchaSiteKey.isNotEmpty) {
+      await FirebaseAppCheck.instance.activate(
+        webProvider: ReCaptchaV3Provider(recaptchaSiteKey),
+      );
+    }
+  } catch (e) {
+    debugPrint('Firebase App Check activation failed: $e');
   }
 
   await FirebasePerformanceMonitor.stopTrace('app_initialization');
