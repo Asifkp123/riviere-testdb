@@ -233,6 +233,8 @@ class ServiceAgreementModel {
 
   final double totalPrice;
 
+  final double returnAmount;
+
   final int dsrBottle;
 
   final int filledFiveGallonBottle;
@@ -321,6 +323,8 @@ class ServiceAgreementModel {
 
     required this.totalPrice,
 
+    this.returnAmount = 0.0,
+
     required this.dsrBottle,
 
     required this.filledFiveGallonBottle,
@@ -402,6 +406,7 @@ addedByName: map['ADDED_BY_NAME']?.toString() ??
     '',
 addedByPhone: map['ADDED_BY_PHONE']?.toString() ?? '',
 totalPrice: _toDouble(map['TOTAL_PRICE']),
+returnAmount: _toDouble(map['RETURN_AMOUNT'] ?? map['returnAmount']),
 dsrBottle: _toInt(map['DSR_BOTTLES']),
 filledFiveGallonBottle: _toInt(map['FILLED_FIVE_GALLON_BOTTLE']),
 requiredBottle: _toInt(map['REQUIRED_BOTTLES']),

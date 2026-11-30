@@ -257,7 +257,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
           showRegion: true,
           showLocation: true,
           dateHeading: 'Added Date',
-          showProduct: false,
+          showProduct: true,
           showCreatedDate: false,
           showPurchaseDate: false,
           routes: adminPro.getRoutesByRegion(
