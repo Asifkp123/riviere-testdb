@@ -164,8 +164,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
           : null,
       mFocQty: appliedFilters?.mfocQty,
       productQuery: appliedFilters?.product,
-      fromDate: appliedFilters?.dateRange?.start,
-      toDate: appliedFilters?.dateRange?.end,
+      fromDate: appliedFilters?.dateRange?.start ?? appliedFilters?.createdDateRange?.start,
+      toDate: appliedFilters?.dateRange?.end ?? appliedFilters?.createdDateRange?.end,
     );
   }
 
@@ -256,6 +256,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
               : appliedFilters,
           showRegion: true,
           showLocation: true,
+          dateHeading: 'Added Date',
+          showProduct: false,
           showCreatedDate: false,
           showPurchaseDate: false,
           routes: adminPro.getRoutesByRegion(
@@ -276,6 +278,12 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             return adminPro.getStaffsByRegionAndType(
               region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
+            );
+          },
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
             );
           },
           showCustomerCategory: true,
@@ -478,8 +486,8 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                           : null,
                                       mFocQty: appliedFilters?.mfocQty,
                                       productQuery: appliedFilters?.product,
-                                      fromDate: appliedFilters?.dateRange?.start,
-                                      toDate: appliedFilters?.dateRange?.end,
+                                      fromDate: appliedFilters?.dateRange?.start ?? appliedFilters?.createdDateRange?.start,
+                                      toDate: appliedFilters?.dateRange?.end ?? appliedFilters?.createdDateRange?.end,
                                     ),
                                   ),
                                 ],
@@ -489,6 +497,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                               ReportAppliedFiltersWidget(
                                 appliedFilters: appliedFilters,
                                 staffLabel: 'Added By',
+                                dateLabel: 'Added Date',
                               ),
 
                               const SizedBox(height: 12),
