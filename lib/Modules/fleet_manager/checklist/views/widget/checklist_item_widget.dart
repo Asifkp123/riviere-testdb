@@ -110,6 +110,11 @@ class ChecklistItemWidget extends StatelessWidget {
                 ],
               ),
             ),
+            if (_hasValidFrequency) ...[
+              const SizedBox(width: 10),
+              _buildFrequencyBadge(),
+            ],
+            const SizedBox(width: 6),
             Icon(
               Icons.chevron_right,
               size: 20,
@@ -118,6 +123,47 @@ class ChecklistItemWidget extends StatelessWidget {
                   : const Color(0xFFD1D5DB),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  bool get _hasValidFrequency {
+    final trimmed = inspectionFrequency.trim();
+    return trimmed.isNotEmpty &&
+        trimmed.toLowerCase() != 'not found plz edit';
+  }
+
+  Widget _buildFrequencyBadge() {
+    final normalized = inspectionFrequency.trim();
+    Color textColor;
+    switch (normalized.toLowerCase()) {
+      case 'daily':
+        textColor = const Color(0xFF000000);
+        break;
+      case 'weekly':
+        textColor = const Color(0xFF795548);
+        break;
+      case 'monthly':
+        textColor = const Color(0xFF1E3A8A);
+        break;
+      default:
+        textColor = const Color(0xFF334155);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Text(
+        normalized,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: textColor,
         ),
       ),
     );

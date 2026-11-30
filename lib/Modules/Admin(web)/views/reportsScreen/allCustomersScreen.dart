@@ -112,6 +112,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       adminPro.customersTotalPages = 0;
       adminPro.customersCurrentPageIndex = 0;
       adminPro.isLoadingCustomers = false;
+      adminPro.resetAllCustomersMergedPagination();
     });
   }
 
@@ -261,6 +262,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
         appliedFilters = result;
         currentPage = 1;
       });
+      adminPro.resetAllCustomersMergedPagination();
       _fetchData(adminPro, page: 0);
     }
   }
@@ -270,6 +272,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       currentPage = 1;
     });
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    adminPro.resetAllCustomersMergedPagination();
     _fetchData(adminPro, page: 0);
   }
 

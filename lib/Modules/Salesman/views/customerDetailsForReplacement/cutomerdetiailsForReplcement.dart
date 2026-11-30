@@ -810,7 +810,7 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                                                   'bottleType check (Five Gallon Bottle?): ${widget.customerData.bottleType == "Five Gallon Bottle"}');
                                               final hasDamageItems = widget.customerData.damageItems != null &&
                                                   widget.customerData.damageItems!.isNotEmpty;
-                                              sale.updateReplacementStatus(
+                                              await sale.updateReplacementStatus(
                                                   widget.customerData.docId);
                                               print(
                                                   '✅ updateReplacementStatus called');
@@ -856,7 +856,7 @@ class _SalesDetailsContainer_Widget_forReplacementState extends State<SalesDetai
                                               print(
                                                   '✅ Branch: Sales Executive');
 
-                                              sale.updateReplacementStatus(
+                                              await sale.updateReplacementStatus(
                                                   widget.customerData.docId);
                                               print(
                                                   '✅ updateReplacementStatus called');

@@ -243,6 +243,7 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
   final bool showRegion;
   final String? staffLabel;
   final String? staffTypeLabel;
+  final String? dateLabel;
 
   const ReportAppliedFiltersWidget({
     super.key,
@@ -250,6 +251,7 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     this.showRegion = true,
     this.staffLabel,
     this.staffTypeLabel,
+    this.dateLabel,
   });
 
   @override
@@ -449,7 +451,7 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
       final endMonth = end.month.toString().padLeft(2, '0');
       final endYear = end.year.toString();
       activeFilters.add(
-        'Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear',
+        '${dateLabel ?? 'Date'}: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear',
       );
     }
 

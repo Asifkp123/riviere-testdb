@@ -63,26 +63,21 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
 
   final List<String> headingsForCustomerConsumption = const [
     'SL',
+    'Date',
     'Region',
     'Route',
-    'Customer Type',
+    'Customer Code',
     'Customer Name',
-    'Customer Code/ID',
     'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Foc',
-    'M-Foc',
-    'Address',
+    'Location',
     'Building Name',
     'Building Number',
     'Floor',
-    'Room Number',
-    'Active Date',
-    'Added By',
-    'Deposit Gallon Bottle',
-    'Facility Gallon Bottle',
-    'Facility Hot & Cool Dispenser',
+    'Room',
+    'Service Day',
+    'Added By Staff Name',
+    'Added By Staff Type',
+    'Inhand Products',
   ];
 
   @override
@@ -261,7 +256,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
               : appliedFilters,
           showRegion: true,
           showLocation: true,
-          showCreatedDate: true,
+          dateHeading: 'Added Date',
+          showProduct: false,
+          showCreatedDate: false,
           showPurchaseDate: false,
           routes: adminPro.getRoutesByRegion(
               context,
@@ -281,6 +278,12 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             return adminPro.getStaffsByRegionAndType(
               region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
               staffType,
+            );
+          },
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
             );
           },
           showCustomerCategory: true,
@@ -494,6 +497,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                               ReportAppliedFiltersWidget(
                                 appliedFilters: appliedFilters,
                                 staffLabel: 'Added By',
+                                dateLabel: 'Added Date',
                               ),
 
                               const SizedBox(height: 12),
@@ -587,26 +591,21 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
 
     final List<double> colWidths = [
       50, // SL
+      120, // Date
       120, // Region
       100, // Route
-      150, // Customer Type
+      150, // Customer Code
       200, // Customer Name
-      150, // Customer Code/ID
       130, // Phone Number
-      120, // Service Day
-      100, // DSR Bottles
-      80, // Foc
-      80, // M-Foc
-      250, // Address
+      220, // Location
       150, // Building Name
-      120, // Building Number
+      130, // Building Number
       80, // Floor
-      100, // Room Number
-      120, // Active Date
-      160, // Added By
-      180, // Deposit Gallon Bottle
-      180, // Facility Gallon Bottle
-      230, // Facility Hot & Cool Dispenser
+      100, // Room
+      120, // Service Day
+      160, // Added By Staff Name
+      150, // Added By Staff Type
+      250, // Inhand Products
     ];
 
     double totalWidth =
@@ -751,32 +750,34 @@ List<List<String>> convertCustomerReportToRows(
   }
 
   return reports.map((report) {
+    final DateTime? displayDate = report.addedDate ?? report.joinedDate;
     return [
       report.serialNo?.toString() ?? '-',
-      report.region,
-      report.route,
-      report.customerCategory,
-      report.customerName,
+      displayDate != null
+          ? DateFormat('dd-MM-yyyy').format(displayDate.toLocal())
+          : '-',
+      report.region.trim().isNotEmpty ? report.region.trim() : '-',
+      report.route.trim().isNotEmpty ? report.route.trim() : '-',
       report.customerCode.trim().isNotEmpty
           ? report.customerCode.trim()
-          : report.customerId,
-      report.customerPhone,
-      formatServiceDays(report.serviceDay),
-      report.dsrBottles.toString(),
-      report.foc.toString(),
-      report.mFoc.toString(),
-      report.location,
-      report.buildingName,
-      report.buildingNumber,
-      report.floor,
-      report.roomNumber,
-      report.followUpDate != null
-          ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
+          : (report.customerId.trim().isNotEmpty
+              ? report.customerId.trim()
+              : '-'),
+      report.customerName.trim().isNotEmpty ? report.customerName.trim() : '-',
+      report.customerPhone.trim().isNotEmpty
+          ? report.customerPhone.trim()
           : '-',
+      report.location.trim().isNotEmpty ? report.location.trim() : '-',
+      report.buildingName.trim().isNotEmpty ? report.buildingName.trim() : '-',
+      report.buildingNumber.trim().isNotEmpty
+          ? report.buildingNumber.trim()
+          : '-',
+      report.floor.trim().isNotEmpty ? report.floor.trim() : '-',
+      report.roomNumber.trim().isNotEmpty ? report.roomNumber.trim() : '-',
+      formatServiceDays(report.serviceDay),
       report.addedByName.trim().isNotEmpty ? report.addedByName.trim() : '-',
-      report.depositCount.toString(),
-      report.facilityCount.toString(),
-      report.hotAndCoolDispenserCount.toString(),
+      report.addedType.trim().isNotEmpty ? report.addedType.trim() : '-',
+      CustomerReportModel.formatProductsAndCoupons(report),
     ];
   }).toList();
 }
