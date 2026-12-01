@@ -179,6 +179,44 @@ class FleetManagerDashboardService {
     }
   }
 
+  int _findFailedItemIndex(
+    List<dynamic> list, {
+    String? itemId,
+    required String title,
+    int number = 0,
+  }) {
+    int targetIndex = -1;
+
+    // 1. Match by ITEM_ID where STATUS == 'Fail'
+    if (itemId != null && itemId.trim().isNotEmpty) {
+      targetIndex = list.indexWhere((e) =>
+          e is Map &&
+          (e['ITEM_ID']?.toString() == itemId ||
+              e['itemId']?.toString() == itemId) &&
+          e['STATUS']?.toString().trim().toLowerCase() == 'fail');
+    }
+
+    // 2. Match by TITLE where STATUS == 'Fail'
+    if (targetIndex == -1) {
+      targetIndex = list.indexWhere((e) =>
+          e is Map &&
+          e['TITLE']?.toString().trim().toLowerCase() ==
+              title.trim().toLowerCase() &&
+          e['STATUS']?.toString().trim().toLowerCase() == 'fail');
+    }
+
+    // 3. Fallback to 1-based number index if valid and STATUS == 'Fail'
+    if (targetIndex == -1 && number > 0 && number <= list.length) {
+      final candidate = list[number - 1];
+      if (candidate is Map &&
+          candidate['STATUS']?.toString().trim().toLowerCase() == 'fail') {
+        targetIndex = number - 1;
+      }
+    }
+
+    return targetIndex;
+  }
+
   /// Updates a failed inspection checklist item inside DAILY_ROUTE_INSPECTION
   /// to mark it as fixed with IS_FIXED = true and FIXED_REMARK = remark.
   /// Updates existing document using docId without creating a new document.
@@ -189,10 +227,28 @@ class FleetManagerDashboardService {
     int number = 0,
     required String remark,
   }) async {
+    return updateMultipleInspectionItemsFixedStatus(
+      docId: docId,
+      items: [(itemId: itemId, title: title, number: number)],
+      remark: remark,
+    );
+  }
+
+  /// Updates multiple failed inspection checklist items inside DAILY_ROUTE_INSPECTION
+  /// to mark them as fixed with IS_FIXED = true and FIXED_REMARK = remark.
+  /// Updates existing document using docId without creating a new document.
+  Future<bool> updateMultipleInspectionItemsFixedStatus({
+    required String docId,
+    required List<({String? itemId, String title, int number})> items,
+    required String remark,
+  }) async {
     final trimmedRemark = remark.trim();
     final cleanDocId = docId.trim();
     if (cleanDocId.isEmpty) {
       throw Exception("Document ID cannot be empty.");
+    }
+    if (items.isEmpty) {
+      return false;
     }
 
     final docRef = _db.collection(dailyInspectionCollection).doc(cleanDocId);
@@ -203,70 +259,41 @@ class FleetManagerDashboardService {
     }
 
     final docData = docSnap.data() as Map<String, dynamic>;
-    bool updatedInChecklist = false;
+    final rawChecklist = docData['FLEET_CHECKLIST_ITEMS'];
+    if (rawChecklist is! List) {
+      throw Exception(
+          "Could not find FLEET_CHECKLIST_ITEMS list to update.");
+    }
 
-    List<dynamic> updateItemsArray(dynamic rawList) {
-      if (rawList is! List) return [];
-      final list = List<dynamic>.from(rawList);
+    final updatedChecklist = List<dynamic>.from(rawChecklist);
+    int updatedCount = 0;
 
-      int targetIndex = -1;
-
-      // 1. Match by ITEM_ID where STATUS == 'Fail'
-      if (itemId != null && itemId.trim().isNotEmpty) {
-        targetIndex = list.indexWhere((e) =>
-            e is Map &&
-            (e['ITEM_ID']?.toString() == itemId ||
-                e['itemId']?.toString() == itemId) &&
-            e['STATUS']?.toString().trim().toLowerCase() == 'fail');
-      }
-
-      // 2. Match by TITLE where STATUS == 'Fail'
-      if (targetIndex == -1) {
-        targetIndex = list.indexWhere((e) =>
-            e is Map &&
-            e['TITLE']?.toString().trim().toLowerCase() ==
-                title.trim().toLowerCase() &&
-            e['STATUS']?.toString().trim().toLowerCase() == 'fail');
-      }
-
-      // 3. Fallback to 1-based number index if valid and STATUS == 'Fail'
-      if (targetIndex == -1 && number > 0 && number <= list.length) {
-        final candidate = list[number - 1];
-        if (candidate is Map &&
-            candidate['STATUS']?.toString().trim().toLowerCase() == 'fail') {
-          targetIndex = number - 1;
-        }
-      }
-
+    for (final item in items) {
+      final targetIndex = _findFailedItemIndex(
+        updatedChecklist,
+        itemId: item.itemId,
+        title: item.title,
+        number: item.number,
+      );
       if (targetIndex != -1) {
-        final targetMap = Map<String, dynamic>.from(list[targetIndex] as Map);
+        final targetMap =
+            Map<String, dynamic>.from(updatedChecklist[targetIndex] as Map);
         targetMap['IS_FIXED'] = true;
         targetMap['FIXED_REMARK'] = trimmedRemark;
-        list[targetIndex] = targetMap;
-        updatedInChecklist = true;
+        updatedChecklist[targetIndex] = targetMap;
+        updatedCount++;
       }
-
-      return list;
     }
 
-    final rawChecklist =
-        docData['FLEET_CHECKLIST_ITEMS'] ?? docData['FLEET_CHECKLIST_ITEMS'];
-    final updatedChecklist = updateItemsArray(rawChecklist);
-
-    if (!updatedInChecklist) {
+    if (updatedCount == 0) {
       throw Exception(
-          "Could not find the corresponding item with STATUS == 'Fail' to update.");
+          "Could not find any corresponding items with STATUS == 'Fail' to update.");
     }
 
-    final Map<String, dynamic> updatePayload = {
+    await docRef.update({
       'FLEET_CHECKLIST_ITEMS': updatedChecklist,
-      if (docData.containsKey('FLEET_CHECKLIST_ITEMS'))
-        'FLEET_CHECKLIST_ITEMS': updateItemsArray(docData['FLEET_CHECKLIST_ITEMS']),
       'UPDATED_AT': FieldValue.serverTimestamp(),
-    };
-
-    // Update existing document using its docId (never create a new doc)
-    await docRef.update(updatePayload);
+    });
     return true;
   }
 }

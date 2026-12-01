@@ -1681,6 +1681,12 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Return Amount',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Location',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1840,6 +1846,13 @@ class ReturnAgreementTable extends StatelessWidget {
                 )),
                 DataCell(Text(
                   model.dsrBottle.toString(),
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.returnAmount.toStringAsFixed(2),
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,

@@ -8,6 +8,7 @@ class ReportFilterDialog extends StatefulWidget {
   // ------------------------------------------------------------
 
   final bool showDate;
+  final String? dateHeading;
   final bool showRoute;
   final bool showServiceDay;
   final bool showLocation;
@@ -109,6 +110,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.initialFilter,
     this.shiftedRegions,
     this.showDate = true,
+    this.dateHeading,
     this.showRoute = true,
     this.showShiftedRoute = false,
     this.showServiceDay = true,
@@ -761,7 +763,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                     if (widget.showDate) ...[
                       DateFilterWidget(
                         width: 175,
-                        heading: 'Date',
+                        heading: widget.dateHeading ?? 'Date',
                         hintText: 'Select Date Range',
                         selectedDateRange: selectedDateRange,
                         onChanged: (value) {

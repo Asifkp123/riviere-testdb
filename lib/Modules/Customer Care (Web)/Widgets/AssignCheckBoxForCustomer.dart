@@ -13,10 +13,66 @@ import '../Controllers/activityLogsProvider.dart';
 import '../modalClass/jobRoles.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
+/// Preselects the customer's route in [provider] when no route is selected yet.
+void _preselectCustomerRoute(
+  CustomerCareWebMainProvider provider,
+  ActivityLogsProvider activityProvider, {
+  String? preferredRoute,
+  String? preferredRouteId,
+}) {
+  if (provider.selectedPhoneOrderRouteId != null &&
+      provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+    return;
+  }
+
+  final candidates = [
+    preferredRoute ?? '',
+    activityProvider.selectedCustomerRouteName,
+    provider.customerDetailsForExistingCustomer?['ROUTE_NUMBER']?.toString() ?? '',
+    provider.customerDetailsForExistingCustomer?['ROUTE']?.toString() ?? '',
+    activityProvider.selectedCustomerRouteNO,
+    preferredRouteId ?? '',
+    activityProvider.selectedCustomerRouteId,
+  ];
+
+  String routeNo = '';
+  for (final candidate in candidates) {
+    final trimmed = candidate.trim();
+    if (trimmed.isNotEmpty && trimmed != '-') {
+      routeNo = trimmed;
+      break;
+    }
+  }
+  if (routeNo.isEmpty) return;
+
+  final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+    (r) =>
+        r['routeNumber']?.toString() == routeNo ||
+        r['routeId']?.toString() == routeNo,
+    orElse: () => <String, dynamic>{},
+  );
+  if (matchedRoute.isNotEmpty) {
+    provider.selectedPhoneOrderRouteId =
+        matchedRoute['routeNumber']?.toString() ?? routeNo;
+    final rId = matchedRoute['regionId']?.toString() ?? '';
+    final rName = matchedRoute['regionName']?.toString() ?? '';
+    if (rId.isNotEmpty) {
+      provider.selectedPhoneOrderRegionId = rId;
+    }
+    if (rName.isNotEmpty) {
+      provider.selectedPhoneOrderRegionName = rName;
+    }
+  } else {
+    provider.selectedPhoneOrderRouteId = routeNo;
+  }
+  provider.notifyListeners();
+}
+
 class Assigncheckboxforcustomer extends StatelessWidget {
   String from;
+  String? customerRoute;
 
-  Assigncheckboxforcustomer({required this.from, super.key});
+  Assigncheckboxforcustomer({required this.from, this.customerRoute, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +202,13 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                         provider.routeController.clear();
                       }
                       await provider.fetchRoutesData(context);
+                      if (from == 'service_request') {
+                        _preselectCustomerRoute(
+                          provider,
+                          value,
+                          preferredRoute: customerRoute,
+                        );
+                      }
                       hideLoader(context);
                       loaderShown = false;
                       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -369,6 +432,12 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                     print("efffffffffff");
                     provider.routeController.clear();
                     await provider.fetchRoutesData(context);
+                    _preselectCustomerRoute(
+                      provider,
+                      value,
+                      preferredRoute: routeNo,
+                      preferredRouteId: routeId,
+                    );
 
                     print("efffffffffff");
 
@@ -383,7 +452,9 @@ class AssignCheckBoxForOtherCall extends StatelessWidget {
                     print("ssssssssssss");
 
                     showRouteSelectionAlert(context23, provider,
-                        customerRegion: value.selectedCustomerRegion,
+                        customerRegion: value.selectedCustomerRegion.isNotEmpty
+                            ? value.selectedCustomerRegion
+                            : provider.selectedPhoneOrderRegionName,
                         jobRolesList: provider.fetchOtherCallJobRolesList);
                     // }
                     // });
@@ -708,11 +779,20 @@ class AssignCheckBoxForRaiseTicket extends StatelessWidget {
                       isRouteAllowed) {
                     provider.routeController.clear();
                     await provider.fetchRoutesData(context);
+                    _preselectCustomerRoute(provider, value);
+                    final routeCustomerRegion =
+                        value.selectedCustomerRegion.isNotEmpty
+                            ? value.selectedCustomerRegion
+                            : (provider.selectedPhoneOrderRegionName != null &&
+                                    provider
+                                        .selectedPhoneOrderRegionName!.isNotEmpty
+                                ? provider.selectedPhoneOrderRegionName!
+                                : provider.regionName);
                     // Show route selection alert only once when checkbox is checked
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (context.mounted) {
                         showRouteSelectionAlert(context, provider,
-                            customerRegion: value.selectedCustomerRegion,
+                            customerRegion: routeCustomerRegion,
                             jobRolesList:
                                 provider.fetchRaiseTicketJobRolesList);
                       }

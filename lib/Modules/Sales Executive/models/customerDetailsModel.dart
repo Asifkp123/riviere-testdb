@@ -1171,7 +1171,7 @@ class CustomerDetailsModel {
       paymentMode: map['PAYMENT_MODE'] ?? '',
       paymentTerm: map['PAYMENT_TERM'] ?? '',
       creditLimit: map['CREDIT_LIMIT'] ?? '',
-      paymentType: map['PAYMENT_TYPE'] ?? [],
+      paymentType: _parseList(map['PAYMENT_TYPE']),
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       dbStatus: map['STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null

@@ -52089,6 +52089,7 @@ $st
         'Email',
         'Service Day',
         'DSR Bottles',
+        'Return Amount',
         'Address',
         'Building Name',
         'Building Number',
@@ -52236,6 +52237,7 @@ $st
         model.customerEmail,
         model.serviceDay.toShortDays(),
         model.dsrBottle.toString(),
+        if (upper == 'RETURN') model.returnAmount.toStringAsFixed(2),
         model.streetName ?? '',
         model.buildingName,
         model.buildingNumber,
@@ -55252,6 +55254,63 @@ $st
     }
   }
 
+  bool _customerMatchesInHandProductFilter(
+    CustomerReportModel customer,
+    String productQuery,
+  ) {
+    final target = productQuery.trim().toLowerCase();
+    if (target.isEmpty) return true;
+
+    final isFiveGallonTarget = target == 'filled five gallon bottle' ||
+        target == 'five gallon' ||
+        target == '5 gallon' ||
+        fiveGallonList.any((p) => p.productName.trim().toLowerCase() == target);
+
+    final inHand = customer.inHandProducts;
+    if (inHand == null) {
+      final formatted =
+          CustomerReportModel.formatProductsAndCoupons(customer).toLowerCase();
+      if (isFiveGallonTarget) {
+        return formatted.contains('five gallon');
+      }
+      return formatted.contains(target);
+    }
+
+    if (isFiveGallonTarget) {
+      final fiveGallonData = inHand['fiveGallonBottle'];
+      if (fiveGallonData is Map) {
+        final depositData = fiveGallonData['deposit'];
+        final facilityData = fiveGallonData['facility'];
+        final double depositNet =
+            (depositData is Map && depositData.containsKey('net'))
+                ? ((depositData['net'] ?? 0.0) as num).toDouble()
+                : 0.0;
+        final double facilityNet =
+            (facilityData is Map && facilityData.containsKey('net'))
+                ? ((facilityData['net'] ?? 0.0) as num).toDouble()
+                : 0.0;
+        return (depositNet + facilityNet).toInt() > 0;
+      }
+      return false;
+    }
+
+    final productsMap = inHand['products'];
+    if (productsMap is Map) {
+      for (final productData in productsMap.values) {
+        if (productData is Map) {
+          final productName =
+              productData['name']?.toString().trim().toLowerCase() ?? '';
+          final totalCount =
+              ((productData['totalCount'] ?? 0.0) as num).toInt();
+          if (productName == target && totalCount > 0) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   Future<void> fetchExistingCustomersFromBigQuery({
     int page = 0,
     int? pageSize,
@@ -55452,8 +55511,28 @@ $st
             results[i].serialNo = startSerial + i;
           }
 
-          customersReportList = results;
-          filterCustomersReportList = List<CustomerReportModel>.from(results);
+          await _enrichCustomersInHandProductsFromAgreements(results);
+
+          final trimmedProductQuery = productQuery?.trim();
+          final List<CustomerReportModel> finalResults;
+          if (trimmedProductQuery != null &&
+              trimmedProductQuery != "Product" &&
+              trimmedProductQuery != "All" &&
+              trimmedProductQuery.isNotEmpty) {
+            finalResults = results
+                .where((c) => _customerMatchesInHandProductFilter(
+                    c, trimmedProductQuery))
+                .toList();
+            for (int i = 0; i < finalResults.length; i++) {
+              finalResults[i].serialNo = startSerial + i;
+            }
+          } else {
+            finalResults = results;
+          }
+
+          customersReportList = finalResults;
+          filterCustomersReportList =
+              List<CustomerReportModel>.from(finalResults);
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load existing customers');

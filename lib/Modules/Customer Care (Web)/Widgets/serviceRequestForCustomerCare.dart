@@ -42,6 +42,7 @@ class _ServiceRequestForCustomerCareState
   bool get isReassign => widget.isReassign;
 
   String serialNumber = '';
+  String _initialCustomerRoute = '';
 
   @override
   void initState() {
@@ -50,10 +51,16 @@ class _ServiceRequestForCustomerCareState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      carePro.jobrollSelectionFalse();
-      carePro.selectedAgents.clear();
-      carePro.selectedExecutive.clear();
-      carePro.selectedPhoneOrderRouteId = null;
+      if (widget.requestId.isEmpty) {
+        carePro.jobrollSelectionFalse();
+        carePro.selectedAgents.clear();
+        carePro.selectedExecutive.clear();
+        carePro.selectedPhoneOrderRouteId = null;
+      } else if ((carePro.selectedPhoneOrderRouteId ?? '').isNotEmpty) {
+        setState(() {
+          _initialCustomerRoute = carePro.selectedPhoneOrderRouteId!;
+        });
+      }
       carePro.fetchJobRoles();
     });
   }
@@ -552,7 +559,10 @@ class _ServiceRequestForCustomerCareState
                     ),
                   ],
                 ),
-                Assigncheckboxforcustomer(from: '',),
+                Assigncheckboxforcustomer(
+                  from: 'service_request',
+                  customerRoute: _initialCustomerRoute,
+                ),
                 sizedBoxHT5,
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
