@@ -310,6 +310,7 @@ class _AddEnquiryShop_ScreenState extends State<AddEnquiryShop_Screen> {
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
+                              const NoLeadingZeroInputFormatter(),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -429,6 +430,7 @@ class _AddEnquiryShop_ScreenState extends State<AddEnquiryShop_Screen> {
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
+                                  const NoLeadingZeroInputFormatter(),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -540,6 +542,7 @@ class _AddEnquiryShop_ScreenState extends State<AddEnquiryShop_Screen> {
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
+                            const NoLeadingZeroInputFormatter(),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,

@@ -301,6 +301,7 @@ class _AddEnquiryCorporate_ScreenState
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
+                              const NoLeadingZeroInputFormatter(),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -419,6 +420,7 @@ class _AddEnquiryCorporate_ScreenState
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
+                                  const NoLeadingZeroInputFormatter(),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -528,6 +530,7 @@ class _AddEnquiryCorporate_ScreenState
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
+                            const NoLeadingZeroInputFormatter(),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -655,6 +658,7 @@ class _AddEnquiryCorporate_ScreenState
               keyboardType: TextInputType.phone,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
+                const NoLeadingZeroInputFormatter(),
                 // LengthLimitingTextInputFormatter(10),
               ],
               // onChanged: (value) async {
