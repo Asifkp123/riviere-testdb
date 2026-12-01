@@ -293,6 +293,7 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
+                              const NoLeadingZeroInputFormatter(),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -411,6 +412,7 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
+                                  const NoLeadingZeroInputFormatter(),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -520,6 +522,7 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
+                            const NoLeadingZeroInputFormatter(),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
