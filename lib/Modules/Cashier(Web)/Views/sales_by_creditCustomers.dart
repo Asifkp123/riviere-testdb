@@ -504,37 +504,10 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
     // Calculate total price for this row (quantity * price for each product)
 
 
-    // final String taxCategory =
-    // (row['taxCategory'] ?? 'INCLUDING').toString().toUpperCase();
-    // final bool isExcluding = taxCategory == 'EXCLUDING';
     final String billTaxCategory =
-    (row['taxCategory'] ?? 'INCLUDING').toString().toUpperCase();
-    final bool isExcluding = billTaxCategory == 'EXCLUDING';
-    // debugPrint removed for UI performance
-    double totalPrice = 0.0;
-    double subtotal = 0.0;
-    for (var prod in productList) {
-      double qty = (prod['qty'] ?? 0).toDouble();
-      double price = (prod['price'] ?? 0).toDouble();
-      final String itemTaxCategory =
-      (prod['taxCategory'] ?? billTaxCategory).toString().toUpperCase();
-      final bool itemIsExcluding = itemTaxCategory == 'EXCLUDING';
-      double itemSubtotal = qty * price;
-      subtotal += itemIsExcluding ? itemSubtotal * 1.05 : itemSubtotal;
-    }
-    totalPrice = subtotal;
-    // double totalPrice = 0.0;
-    // double subtotal = 0.0;
-    // for (var prod in productList) {
-    //   double qty = (prod['qty'] ?? 0).toDouble();
-    //   double price = (prod['price'] ?? 0).toDouble();
-    //   subtotal += qty * price;
-    // }
-    // if (isExcluding && subtotal > 0) {
-    //   totalPrice = subtotal + (subtotal * 0.05);
-    // } else {
-    //   totalPrice = subtotal;
-    // }
+        SalesByCreditExcelService.resolveTaxCategory(row['taxCategory']);
+    final double totalPrice =
+        SalesByCreditExcelService.calculateRowTotalPrice(row, productList);
 
     return Container(
       decoration: const BoxDecoration(
@@ -621,14 +594,9 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: productList.map<Widget>((prod) {
-                    // final double basePrice = (prod['price'] ?? 0).toDouble();
-                    // final double displayPrice =
-                    // isExcluding ? basePrice + (basePrice * 0.05) : basePrice;
-                    final double basePrice = (prod['price'] ?? 0).toDouble();
-                    final String itemTaxCategory =
-                    (prod['taxCategory'] ?? billTaxCategory).toString().toUpperCase();
                     final double displayPrice =
-                    itemTaxCategory == 'EXCLUDING' ? basePrice + (basePrice * 0.05) : basePrice;
+                        SalesByCreditExcelService.calculateDisplayPrice(
+                            prod, billTaxCategory);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 2.0),
                       child: Text(

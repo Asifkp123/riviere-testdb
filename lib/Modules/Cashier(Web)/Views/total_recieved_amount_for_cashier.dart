@@ -1024,11 +1024,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 9).setNumber(i == 0 ? ((row['by online'] ?? 0) as num).toDouble() : 0.0);   // ★ NEW — Online
-        sheet.getRangeByIndex(rowIndex, 9).setNumber(cashShare);
-        sheet.getRangeByIndex(rowIndex, 10).setNumber(cardShare);
-        sheet.getRangeByIndex(rowIndex, 11).setNumber(couponColValue);
-        sheet.getRangeByIndex(rowIndex, 12).setText(i == 0 ? (row['totalAmount'] ?? 0).toStringAsFixed(2) : '');
-        sheet.getRangeByIndex(rowIndex, 13).setText(timeStr);
+        sheet.getRangeByIndex(rowIndex, 10).setNumber(cashShare);
+        sheet.getRangeByIndex(rowIndex, 11).setNumber(cardShare);
+        sheet.getRangeByIndex(rowIndex, 12).setNumber(couponColValue);
+        sheet.getRangeByIndex(rowIndex, 13).setText(i == 0 ? (row['totalAmount'] ?? 0).toStringAsFixed(2) : '');
+        sheet.getRangeByIndex(rowIndex, 14).setText(timeStr);
 
         for (int col = 1; col <= headers.length; col++) {
           final cell = sheet.getRangeByIndex(rowIndex, col);
