@@ -5816,7 +5816,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("selectedExecutive.map((e) => e.agentID)");
 
       map["CUSTOMER_ID"] = id;
-      map["ORDER_NUMBER"] = generateShortOrderNumber('NC');
+      final String orderPrefix =
+          (fromWhere == "New Connection" || selectedIndex == -1)
+              ? 'NN'
+              : (selectedIndex == 1 ? 'EC' : 'NC');
+      map["ORDER_NUMBER"] = generateShortOrderNumber(orderPrefix);
       map["SELECTED_CHANNEL"] = selectedActionLabel;
       map["TIME"] = formattedTime;
       map["SECTION"] = sectionNo ?? "";
@@ -31024,13 +31028,16 @@ pageSize        : $pageSize
               existingData['CUSTOMER_STATUS'] == 'REASSIGN' ||
               existingData['ACKNOWLEDGMENT_STATUS'] == 'REJECTED');
 
+      final String fallbackPrefix = from == "New"
+          ? 'NC'
+          : (from == "Existing" ? 'EC' : 'NN');
       final String orderNumber = (oldDocData['ORDER_NUMBER'] != null &&
               oldDocData['ORDER_NUMBER'].toString().isNotEmpty)
           ? oldDocData['ORDER_NUMBER'].toString()
           : (existingData['ORDER_NUMBER'] != null &&
                   existingData['ORDER_NUMBER'].toString().isNotEmpty)
               ? existingData['ORDER_NUMBER'].toString()
-              : generateShortOrderNumber('NC');
+              : generateShortOrderNumber(fallbackPrefix);
 
       if (orderNumber.isNotEmpty) {
         combinedMap['ORDER_NUMBER'] = orderNumber;
