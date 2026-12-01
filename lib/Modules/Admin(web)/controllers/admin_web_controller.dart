@@ -418,38 +418,51 @@ class AdminWebProvider with ChangeNotifier {
 
   Future<void> fetchExecutivesByRegionRoute(
       String region, String role, String routeNo) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchExecutivesByRegionRoute',
+    );
     try {
-      debugPrint('Fetching executives for $region | $role | $routeNo');
+      debugPrint('Fetching executives (BigQuery) for $region | $role | $routeNo');
 
-      final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchExecutivesByRegionRoute',
+      final uri = Uri.parse('$backendUrl/api/admin/search-staff-bigquery');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'queryText': '',
+          'staffRegion': (region.isNotEmpty && region != 'All') ? region : '',
+          'staffJobRole': (role.isNotEmpty && role != 'All') ? role : '',
+          'status': '',
+          'routeNumber': (routeNo.isNotEmpty && routeNo != 'All') ? routeNo : '',
+          'page': 0,
+          'pageSize': 5000,
+        }),
       );
 
-      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
-
-      if (role.isNotEmpty && role != 'All') {
-        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          executiveList = rawList
+              .map((item) =>
+                  (item['STAFF_NAME'] ?? item['staffName'] ?? '').toString().trim())
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList();
+          debugPrint(
+              '✅ fetchExecutivesByRegionRoute (BigQuery) loaded ${executiveList.length} executives');
+        }
+      } else {
+        debugPrint(
+            '❌ fetchExecutivesByRegionRoute BigQuery HTTP ${response.statusCode}: ${response.body}');
+        executiveList = [];
       }
-
-      if (region.isNotEmpty && region != 'All') {
-        query = query.where('STAFF_REGION', isEqualTo: region);
-      }
-
-      if (routeNo.isNotEmpty && routeNo != 'All') {
-        query = query.where('STAFF_ROUTE', arrayContains: routeNo);
-      }
-
-      final snapshot = await query.get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      executiveList = snapshot.docs
-          .map((doc) => (doc.data() as Map<String, dynamic>)['STAFF_NAME'] as String? ?? '')
-          .where((name) => name.isNotEmpty)
-          .toList();
-      print(executiveList);
       notifyListeners();
-      session.end();
     } catch (e) {
       debugPrint('failed to fetch : $e');
+      executiveList = [];
+    } finally {
+      session.end();
     }
   }
 
@@ -4667,48 +4680,50 @@ class AdminProviderTwo with ChangeNotifier {
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
 
-      print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
+      final regionFilter = (selectedRegionId != null &&
+              selectedRegionId != "All" &&
+              selectedRegionId != "Region" &&
+              selectedRegionId!.trim().isNotEmpty)
+          ? selectedRegionId!.trim()
+          : '';
 
-      // Make sure currentStaffDetails is not null before proceeding
-      // if (currentStaffDetails?.staffRegionId == null) {
-      //   print("Error: staffRegionId is null");
-      //   return;
-      // }
-      Query query = FirebaseFirestore.instance.collection("STAFF_DETAILS");
+      final uri = Uri.parse('$backendUrl/api/admin/search-staff-bigquery');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'queryText': '',
+          'staffRegion': regionFilter,
+          'staffJobRole': 'Sales Executive',
+          'status': '',
+          'routeNumber': '',
+          'page': 0,
+          'pageSize': 5000,
+        }),
+      );
 
-      // var snapshot = await FirebaseFirestore.instance.collection(
-      //     "STAFF_DETAILS")
-      //     // .where(
-      //     // "STAFF_REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
-      //     .get();
-      if (selectedRegionId != null && selectedRegionId != "All") {
-        query = query.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
-        print("Filtering executives by region: $selectedRegionId");
-      } else {
-        print("Showing all executives (no region filter)");
-      }
-      var snapshot = await query.get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-
-      print("Query returned ${snapshot.docs.length} documents");
-
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-          if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
-            String staffName = data["STAFF_NAME"]?.toString() ?? '';
-            String staffId = doc.id;
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          for (var item in rawList) {
+            final data = Map<String, dynamic>.from(item as Map);
+            final staffName =
+                (data['STAFF_NAME'] ?? data['staffName'] ?? '').toString().trim();
+            final staffId =
+                (data['STAFF_ID'] ?? data['staffId'] ?? data['id'] ?? '').toString();
             if (staffName.isNotEmpty) {
               salesExecutiveNames.add(staffName);
               salesExecutiveIds.add(staffId);
-              // print("Added executive: $staffName");
             }
           }
+          debugPrint(
+              "✅ fetchSalesExecutives (BigQuery) loaded ${salesExecutiveNames.length} executives (region: ${regionFilter.isEmpty ? 'ALL' : regionFilter})");
         }
+      } else {
+        debugPrint(
+            "❌ fetchSalesExecutives BigQuery HTTP ${response.statusCode}: ${response.body}");
       }
-
-      // print("Final sales executives list: $salesExecutiveNames");
     } catch (e) {
       print("Error fetching sales executives: $e");
     } finally {

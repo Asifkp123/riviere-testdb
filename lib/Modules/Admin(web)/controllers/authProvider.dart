@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'admin_controllers.dart';
@@ -107,11 +108,14 @@ class AuthProviderForAdmin with ChangeNotifier {
     }
 
     print("Checking if admin exists in database...");
+    final session = FirestoreLogger.I.startSession(functionName: 'sendOTP');
     final QuerySnapshot adminSnapshot = await db
         .collection("ADMINS")
         .where("ADMIN_PHONE", isEqualTo: _mobileNumber)
-        // .where("DESIGNATION", isEqualTo: "Admin")
+        .limit(1)
         .get();
+    session.trackRead('ADMINS', 'query', adminSnapshot.docs.length);
+    session.end();
 
     if (adminSnapshot.docs.isEmpty) {
       print("❌ Admin not found in database");
@@ -253,45 +257,49 @@ class AuthProviderForAdmin with ChangeNotifier {
 
   Future<void> userAuthorizedForAdmin(String? phoneNumber, BuildContext context) async {
     if (phoneNumber == null) return;
-print(phoneNumber);
-print("phoneNumberphoneNumber");
-    // final adWebPro = Provider.of<AdminWebProvider>(context);
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'userAuthorizedForAdmin',
+    );
+    try {
+      final QuerySnapshot staffSnapshot = await db
+          .collection("ADMINS")
+          .where("ADMIN_PHONE", isEqualTo: phoneNumber)
+          .limit(1)
+          .get();
+      session.trackRead('ADMINS', 'query', staffSnapshot.docs.length);
 
-    final QuerySnapshot staffSnapshot = await db
-        .collection("ADMINS")
-        .where("ADMIN_PHONE", isEqualTo: phoneNumber)
-        .get();
+      if (staffSnapshot.docs.isNotEmpty) {
+        final doc = staffSnapshot.docs.first;
+        final Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-    if (staffSnapshot.docs.isNotEmpty) {
-      print("here1111111111111");
-      final doc = staffSnapshot.docs.first;
-      final Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString("ADMIN_PHONE", phoneNumber);
+        String staffName = map["ADMIN_NAME"] ?? "";
+        String staffPhone = map["ADMIN_PHONE"] ?? "";
+        String adminDocId = doc.id;
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setString("ADMIN_PHONE", phoneNumber);
-      String staffName = map["ADMIN_NAME"] ?? "";
-      String staffPhone = map["ADMIN_PHONE"] ?? "";
-      String adminDocId = doc.id;
+        await prefs.setString('adminName', staffName);
+        await prefs.setString('mobileNumber', staffPhone);
+        await prefs.setString('adminDocId', adminDocId);
 
-      await prefs.setString('adminName', staffName);
-      await prefs.setString('mobileNumber', staffPhone);
-      await prefs.setString('adminDocId', adminDocId);
+        try {
+          await Provider.of<AdminProvider>(context, listen: false)
+              .fetchAuthenticatedAdminPermissions(staffPhone);
+        } catch (e) {
+          print("Error pre-fetching admin permissions: $e");
+        }
 
-      try {
-        await Provider.of<AdminProvider>(context, listen: false)
-            .fetchAuthenticatedAdminPermissions(staffPhone);
-      } catch (e) {
-        print("Error pre-fetching admin permissions: $e");
+        callNextReplacement(
+          HomeScreenForAdmin(
+            addedByName: staffName,
+            addedById: adminDocId,
+            addedByPhone: staffPhone,
+          ),
+          context,
+        );
       }
-
-      callNextReplacement(
-        HomeScreenForAdmin(
-          addedByName: staffName,
-          addedById: adminDocId,
-          addedByPhone: staffPhone,
-        ),
-        context,
-      );
+    } finally {
+      session.end();
     }
   }
 
@@ -318,11 +326,14 @@ print("phoneNumberphoneNumber");
     }
 
     if (enteredOTP == _otp) {
+      final session = FirestoreLogger.I.startSession(functionName: 'login');
       try {
         final QuerySnapshot adminSnapshot = await db
             .collection("ADMINS")
             .where("ADMIN_PHONE", isEqualTo: _mobileNumber)
+            .limit(1)
             .get();
+        session.trackRead('ADMINS', 'query', adminSnapshot.docs.length);
 
         if (adminSnapshot.docs.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -349,6 +360,7 @@ print("phoneNumberphoneNumber");
           },
           SetOptions(merge: true),
         );
+        session.trackWrite('LOGIN_LOGS', adminId, 1);
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
         // final adWebPro = Provider.of<AdminWebProvider>(context);
@@ -396,12 +408,15 @@ print("phoneNumberphoneNumber");
           );
         }
       } catch (e) {
+        session.trackError(e.toString());
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error updating login data: $e"),
             backgroundColor: Colors.red,
           ),
         );
+      } finally {
+        session.end();
       }
     } else {
 
@@ -409,15 +424,19 @@ print("phoneNumberphoneNumber");
   }
 
   Future<bool> checkadminExist(String phone) async {
-    print(phone + ' hhhh');
-    var D = await db
-        .collection("ADMINS")
-        .where("ADMIN_PHONE", isEqualTo: phone)
-        .get();
-    if (D.docs.isNotEmpty) {
-      return true;
-    } else {
-      return false;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkadminExist',
+    );
+    try {
+      var D = await db
+          .collection("ADMINS")
+          .where("ADMIN_PHONE", isEqualTo: phone)
+          .limit(1)
+          .get();
+      session.trackRead('ADMINS', 'query', D.docs.length);
+      return D.docs.isNotEmpty;
+    } finally {
+      session.end();
     }
   }
 

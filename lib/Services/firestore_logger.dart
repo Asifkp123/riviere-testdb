@@ -238,9 +238,12 @@ class LogSession {
     // print('function called 11111111111');
     _entry.endTime = DateTime.now();
     _entry.status = _entry.hasError ? 'error' : 'completed';
+    final String readLevel = _entry.reads >= 500
+        ? 'HIGH'
+        : (_entry.reads >= 50 ? 'MEDIUM' : 'LOW');
     print(
       '📊 ${_entry.functionName} - '
-          'READ: ${_entry.reads} - '
+          'READ: ${_entry.reads} ($readLevel) - '
           'WRITE: ${_entry.writes}',
     );
 

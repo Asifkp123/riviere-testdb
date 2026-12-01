@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/profile/model/admin_profile_model.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminProfileProvider with ChangeNotifier {
@@ -34,6 +35,9 @@ class AdminProfileProvider with ChangeNotifier {
 
   Future<void> fetchProfile() async {
     if (_disposed) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'AdminProfileProvider.fetchProfile',
+    );
     _isLoading = true;
     _errorMessage = null;
     if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.idle) {
@@ -63,6 +67,7 @@ class AdminProfileProvider with ChangeNotifier {
           .where('STAFF_ID', isEqualTo: userId)
           .limit(1)
           .get();
+      session.trackRead('STAFF_DETAILS', 'query', query.docs.length);
 
       if (!_disposed) {
         if (query.docs.isNotEmpty) {
@@ -74,11 +79,13 @@ class AdminProfileProvider with ChangeNotifier {
         }
       }
     } catch (e) {
+      session.trackError(e.toString());
       print('Error in AdminProfileProvider.fetchProfile: $e');
       if (!_disposed) {
         _errorMessage = 'Failed to load profile details.';
       }
     } finally {
+      session.end();
       if (!_disposed) {
         _isLoading = false;
         notifyListeners();

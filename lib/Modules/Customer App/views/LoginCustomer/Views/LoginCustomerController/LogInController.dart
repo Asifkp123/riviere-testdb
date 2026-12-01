@@ -14,6 +14,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'package:flutter/material.dart' as MaterialColors;
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
@@ -2044,6 +2045,9 @@ print("########################################${querySnapshot.docs.length}#####
     String? phoneNumber,
     BuildContext context,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'adminAuthorized',
+    );
     var adWebPro = Provider.of<AdminWebProvider>(
       context,
       listen: false,
@@ -2061,78 +2065,67 @@ print("########################################${querySnapshot.docs.length}#####
       var adminDoc = await db
           .collection("ADMINS")
           .where("ADMIN_PHONE", isEqualTo: phone)
+          .limit(1)
           .get();
+      session.trackRead('ADMINS', 'query', adminDoc.docs.length);
       if (adminDoc.docs.isNotEmpty && kIsWeb) {
-        debugPrint("dfghj");
-        // Handle admin login for web
-        var adminDoc = await db
-            .collection("ADMINS")
-            .where("ADMIN_PHONE", isEqualTo: phone)
-            .get();
-        if (adminDoc.docs.isNotEmpty) {
-          print("Admin found for phone: $phone");
-          var userDatas = adminDoc.docs.first.data();
-          adminPhone = phone;
-          adminName = userDatas['ADMIN_NAME']?.toString() ?? "";
-          adminRegion = userDatas['STAFF_REGION']?.toString() ?? "";
-          adminId = adminDoc.docs.first.id.toString();
-          debugPrint(
-            "Admin Username: $adminName, Phone: $adminPhone, ID: $adminId",
-          );
-          notifyListeners();
+        print("Admin found for phone: $phone");
+        var userDatas = adminDoc.docs.first.data();
+        adminPhone = phone;
+        adminName = userDatas['ADMIN_NAME']?.toString() ?? "";
+        adminRegion = userDatas['STAFF_REGION']?.toString() ?? "";
+        adminId = adminDoc.docs.first.id.toString();
+        debugPrint(
+          "Admin Username: $adminName, Phone: $adminPhone, ID: $adminId",
+        );
+        notifyListeners();
 
-          final SharedPreferences pref = await SharedPreferences.getInstance();
-          await pref.setString("adminPhone", phone);
-          await pref.setString('adminName', adminName);
-          await pref.setString('adminId', adminId);
-          await pref.setString('adminRegion', adminRegion);
+        final SharedPreferences pref = await SharedPreferences.getInstance();
+        await pref.setString("adminPhone", phone);
+        await pref.setString('adminName', adminName);
+        await pref.setString('adminId', adminId);
+        await pref.setString('adminRegion', adminRegion);
 
-          final now = DateTime.now();
-          adWebPro.fromEnquiryDate = DateTime(now.year, now.month, now.day);
-          adWebPro.toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-          adWebPro.selectedEnquiryPeriod = 'Today';
+        final now = DateTime.now();
+        adWebPro.fromEnquiryDate = DateTime(now.year, now.month, now.day);
+        adWebPro.toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        adWebPro.selectedEnquiryPeriod = 'Today';
 
-          adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: adWebPro.fromEnquiryDate,
-              toDate: adWebPro.toEnquiryDate,
-              statusQuery: 'SAVED');
-          if (kIsWeb && context.mounted) {
-            try {
-              await Provider.of<AdminProvider>(context, listen: false)
-                  .fetchAuthenticatedAdminPermissions(adminPhone);
-            } catch (e) {
-              debugPrint("Error pre-fetching admin permissions in adminAuthorized: $e");
-            }
-            try {
-              // callNextReplacement(
-              callNextReplacement(
-                HomeScreenForAdmin(
-                  addedByName: adminName,
-                  addedById: adminId,
-                  addedByPhone: adminPhone,
-                ),
-                context,
-              );
-            } catch (e) {
-              debugPrint("Error in admin web flow: $e");
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  // backgroundColor,
-                  duration: const Duration(milliseconds: 3000),
-                  content: Text(
-                    "Failed to load admin dashboard: $e",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontFamily: 'Amikosemi',
-                      color: Colors.white,
-                    ),
+        if (kIsWeb && context.mounted) {
+          try {
+            await Provider.of<AdminProvider>(context, listen: false)
+                .fetchAuthenticatedAdminPermissions(adminPhone);
+          } catch (e) {
+            debugPrint("Error pre-fetching admin permissions in adminAuthorized: $e");
+          }
+          try {
+            callNextReplacement(
+              HomeScreenForAdmin(
+                addedByName: adminName,
+                addedById: adminId,
+                addedByPhone: adminPhone,
+              ),
+              context,
+            );
+          } catch (e) {
+            debugPrint("Error in admin web flow: $e");
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                duration: const Duration(milliseconds: 3000),
+                content: Text(
+                  "Failed to load admin dashboard: $e",
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontFamily: 'Amikosemi',
+                    color: Colors.white,
                   ),
                 ),
-              );
-            }
-          } else if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
+              ),
+            );
+          }
+        } else if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 backgroundColor: Colors.transparent,
                 duration: Duration(milliseconds: 3000),
@@ -2149,13 +2142,13 @@ print("########################################${querySnapshot.docs.length}#####
               ),
             );
           }
-        } else {
-          throw Exception(
-            "No user or admin found for the provided phone number",
-          );
-        }
-      }
+          } else {
+            throw Exception(
+              "No user or admin found for the provided phone number",
+            );
+          }
     } catch (e) {
+      session.trackError(e.toString());
       if (context.mounted) {
         debugPrint("Error in userAuthorizedddddd: $e");
 
@@ -2183,6 +2176,8 @@ print("########################################${querySnapshot.docs.length}#####
           ),
         );
       }
+    } finally {
+      session.end();
     }
   }
 }

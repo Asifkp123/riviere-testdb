@@ -118,7 +118,6 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
         }
       }
 
-      adminPro.fetchStaffForPhoneOrderFilter();
       adminPro.fetchAndAddSalesExecutiveNames();
       adminPro.fetchAndAddSalesManNames();
       adminPro.getRouteDetails();
@@ -142,7 +141,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       customerCategoryQuery: appliedFilters?.customerCategory,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
-      statusQuery: adminPro.selectedCustomerStatus,
+      statusQuery: appliedFilters?.status ?? adminPro.selectedCustomerStatus,
       staffTypeQuery: appliedFilters?.staff != null &&
               appliedFilters!.staff!.trim().isNotEmpty
           ? null
@@ -220,12 +219,16 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       }
     });
   }
-
-  Future<void> _openFilterDialog() async {
+ Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter(
+        regionId: isBranchManager ? effectiveRegion : null,
+      );
     }
     if (!mounted) return;
     
@@ -456,7 +459,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                       customerCategoryQuery: appliedFilters?.customerCategory,
                                       customerTypeQuery: appliedFilters?.customerType,
                                       serviceDayQuery: appliedFilters?.serviceDay,
-                                      statusQuery: adminPro.selectedCustomerStatus,
+                                          statusQuery: appliedFilters?.status ?? adminPro.selectedCustomerStatus,
                                       staffTypeQuery: appliedFilters?.staff != null &&
                                               appliedFilters!.staff!.trim().isNotEmpty
                                           ? null

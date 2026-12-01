@@ -49,6 +49,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       if (provider.regionsList.isEmpty) {
         provider.getRegion();
       }
+      provider.getProductCategories();
     });
   }
 

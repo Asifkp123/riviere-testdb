@@ -51,16 +51,12 @@ class _AdminTaskState extends State<AdminTask> {
       adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
       adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
+      // Regions are lightweight and cached; routes (254 reads) & staff (1555 rows)
+      // are lazy-loaded when the user opens a tab's Filter dialog.
       if (adminCtrl.allRegionsList.isEmpty &&
           adminCtrl.regionModelList.isEmpty &&
           adminCtrl.regionsList.isEmpty) {
-        adminCtrl.fetchAllRegions();
-      }
-      if (adminCtrl.routeDetailsList.isEmpty) {
-        adminCtrl.getRouteDetails();
-      }
-      if (adminCtrl.phoneOrderStaffList.isEmpty) {
-        adminCtrl.fetchStaffForPhoneOrderFilter(regionId: null);
+        adminCtrl.fetchRegions();
       }
 
       adminCtrl.fetchInitialPhoneOrders(
