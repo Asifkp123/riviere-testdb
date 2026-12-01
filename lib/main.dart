@@ -200,18 +200,32 @@ void main() async {
 //
 //   }
 
+  const bool useTestDb = bool.fromEnvironment('USE_TEST_DB', defaultValue: false);
+
+  const FirebaseOptions prodWebOptions = FirebaseOptions(
+    apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+    authDomain: "riviere-a1ff4.firebaseapp.com",
+    projectId: "riviere-a1ff4",
+    storageBucket: "riviere-a1ff4.firebasestorage.app",
+    messagingSenderId: "286707382981",
+    appId: "1:286707382981:web:7298337c5f310494ffceac",
+    measurementId: "G-1QNGDN12YY",
+    databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
+  );
+
+  const FirebaseOptions testFirebaseOptions = FirebaseOptions(
+    apiKey: "AIzaSyCY9d4rVbVUYjDsSM0nc3p7ol_GWs8T7oU",
+    authDomain: "riviere-test-59dd9.firebaseapp.com",
+    projectId: "riviere-test-59dd9",
+    storageBucket: "riviere-test-59dd9.firebasestorage.app",
+    messagingSenderId: "341214619034",
+    appId: "1:341214619034:web:2ba1d66f4f3e1c149e0623",
+    measurementId: "G-X4G3VPX8FJ",
+  );
+
   if (kIsWeb) {
     await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
-        authDomain: "riviere-a1ff4.firebaseapp.com",
-        projectId: "riviere-a1ff4",
-        storageBucket: "riviere-a1ff4.firebasestorage.app",
-        messagingSenderId: "286707382981",
-        appId: "1:286707382981:web:7298337c5f310494ffceac",
-        measurementId: "G-1QNGDN12YY",
-        databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
-      ),
+      options: useTestDb ? testFirebaseOptions : prodWebOptions,
     );
 
     // // ✅ Block browser back button
@@ -220,9 +234,13 @@ void main() async {
     //   html.window.history.pushState(null, '', html.window.location.href);
     // });
   } else {
-    await Firebase.initializeApp();
-    FirebaseDatabase.instance.databaseURL =
-        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    if (useTestDb) {
+      await Firebase.initializeApp(options: testFirebaseOptions);
+    } else {
+      await Firebase.initializeApp();
+      FirebaseDatabase.instance.databaseURL =
+          "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    }
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -764,13 +782,13 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForRiviere(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: const SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home: const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
