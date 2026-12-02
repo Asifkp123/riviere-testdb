@@ -403,9 +403,32 @@ class StatsGridForHeadCashier extends StatelessWidget {
 
         InkWell(
           onTap: () async {
+            final dateProvider =
+                Provider.of<HeadCashierDashboardScreenProvider>(context,
+                    listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year,
+                dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(
+                (dateProvider.selectedEndDate ?? dateProvider.selectedDate).year,
+                (dateProvider.selectedEndDate ?? dateProvider.selectedDate)
+                    .month,
+                (dateProvider.selectedEndDate ?? dateProvider.selectedDate).day,
+                23,
+                59,
+                59,
+                999);
+            final effectiveRegionId = mainprovider.selectedRegionFilterId ??
+                (mainprovider.accessibleRegionIds.isNotEmpty
+                    ? mainprovider.accessibleRegionIds.first
+                    : adminRegionId);
+
             await _showLoadingAndExecute(context, () async {
-              await cash.fetchDepositReturnsHeadCash(adminRegionId,
-                  routeNumber: mainprovider.selectedSalesReportRoute);
+              await cash.fetchDepositReturnsHeadCash(
+                effectiveRegionId,
+                routeNumber: mainprovider.selectedSalesReportRoute,
+                startDate: firstDate,
+                endDate: endDate,
+              );
             });
             callNext(DepositReturn(fromWhere: 'HC'), context);
           },

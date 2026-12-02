@@ -239,7 +239,7 @@ void main() async {
     } else {
       await Firebase.initializeApp();
       FirebaseDatabase.instance.databaseURL =
-          "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+      "https://riviere-a1ff4-default-rtdb.firebaseio.com";
     }
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
@@ -307,7 +307,7 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-        const Settings(persistenceEnabled: true);
+    const Settings(persistenceEnabled: true);
   }
 
   // Firebase App Check (Unenforced/Monitoring mode until all clients update).
@@ -317,9 +317,9 @@ void main() async {
     if (!kIsWeb) {
       await FirebaseAppCheck.instance.activate(
         androidProvider:
-            kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
         appleProvider:
-            kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+        kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
       );
     } else if (recaptchaSiteKey.isNotEmpty) {
       await FirebaseAppCheck.instance.activate(
@@ -625,7 +625,7 @@ void main() async {
       create: (context) =>
           SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-          previous!..update(salesExecutiveProvider),
+      previous!..update(salesExecutiveProvider),
     ),
     ChangeNotifierProvider(
       create: (_) => MobileNumberProvider(),
@@ -690,7 +690,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
     ChangeNotifierProvider(create: (context) => Damagecontroller()),
 
-     ChangeNotifierProvider(
+    ChangeNotifierProvider(
       create: (context) => AuthProviderFleetManager(),
     ),
     ChangeNotifierProvider(
@@ -769,10 +769,10 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForSalesMan(),
-            home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
-            // home: SplashScreenForFinanceManager(),
-            home: SplashScreenForGM(),
+            home: SplashScreenForFinanceManager(),
+            // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
             // home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
@@ -839,12 +839,12 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.unknown,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.unknown,
+  };
 
   @override
   Widget buildOverscrollIndicator(

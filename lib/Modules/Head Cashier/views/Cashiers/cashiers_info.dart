@@ -602,7 +602,12 @@ class CashiersDetailsScreen extends StatelessWidget {
                             await cashierPro.fetchCustomersCredit(value.selectedStaffId!, startDate, endDate);
                             callNext(SalesByCreditCutomersForCashier(fromWhere: 'HC'), context);
                           } else if (originalIndex == 8) {
-                            await cashierPro.fetchDepositReturns(value.selectedStaffId!,'HC');
+                            await cashierPro.fetchDepositReturns(
+                              value.selectedStaffId!,
+                              'HC',
+                              startDate: startDate,
+                              endDate: endDate,
+                            );
                             callNext(DepositReturn(fromWhere: 'HC'), context);
                           }else if (originalIndex == 9) {
                             cashierPro.resetDateFiltertext();
