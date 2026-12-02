@@ -6093,8 +6093,9 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["ADDED_BY_NAME"] = addedByName;
     phoneMap["DATE"] = DateTime.now().toLocal().toString().split(' ')[0];
     phoneMap["TIME"] = DateTime.now().toLocal().toString().split(' ')[1];
-    phoneMap["ADDED_DATE"] = DateTime.now();
-    phoneMap["ADDED_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+    phoneMap["ADDED_DATE"] = phoneOrderSelectDatetime ?? DateTime.now();
+    phoneMap["ADDED_DATE_MILLI"] =
+        (phoneOrderSelectDatetime ?? DateTime.now()).millisecondsSinceEpoch;
 
     // 🔹 Customer Details
     phoneMap["CUSTOMER_NAME"] = customerData.customerName;
@@ -6130,6 +6131,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["DELIVERY_TIME"] = selectedDeliveryTime;
     phoneMap["DELIVERY_DATE"] = phoneOrderSelectDate;
     phoneMap["DELIVERY_DATE_MILLIES"] = phoneOrderSelectDatetime!;
+    phoneMap["EFFECTIVE_DATE"] = phoneOrderSelectDatetime ?? DateTime.now();
     phoneMap["DELIVERY_DAY"] = customerData.serviceDay;
     phoneMap["ORDER_BY_DATE"] = phoneOrderSelectDatetime!;
     phoneMap["ORDER_BY_DATE_MILLI"] =
@@ -16006,7 +16008,8 @@ class SalesManProvider extends ChangeNotifier {
       String route,
       String taskId,
       bool isFromTask,
-      CustomerDetailsModel? customerData) async {
+      CustomerDetailsModel? customerData,
+      {bool isExistingOneTimeCustomer = false}) async {
     otpLoader(true);
     if (canResendOtp) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -16063,6 +16066,7 @@ class SalesManProvider extends ChangeNotifier {
                 enquiryId: '',
                 isFromTask: isFromTask,
                 callType: '',
+                isExistingOneTimeCustomer: isExistingOneTimeCustomer,
               ),
               context);
         } else {
@@ -16083,6 +16087,7 @@ class SalesManProvider extends ChangeNotifier {
                 enquiryId: '',
                 isFromTask: isFromTask,
                 callType: '',
+                isExistingOneTimeCustomer: isExistingOneTimeCustomer,
               ),
               context);
         }

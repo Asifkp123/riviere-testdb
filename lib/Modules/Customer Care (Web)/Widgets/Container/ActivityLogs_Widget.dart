@@ -448,7 +448,22 @@ class ActivityLogs_Widget extends StatelessWidget {
       return const Color(0xFF78909C);
     }
   }
+  String _formatAgentWithRole(ActivityModel log) {
+    final String name = log.agentName.trim();
+    String role = "-";
 
+    if (log.addedAdminType.trim().isNotEmpty &&
+        log.addedAdminType.trim() != "-" &&
+        log.addedAdminType.trim().toLowerCase() != "null") {
+      role = log.addedAdminType.trim();
+    } else if (log.role.trim().isNotEmpty &&
+        log.role.trim() != "-" &&
+        log.role.trim().toLowerCase() != "null") {
+      role = log.role.trim();
+    }
+
+    return "$name ($role)";
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -953,7 +968,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               color: grey5454,
                             ),
                             Text_Widget(
-                              text: log.agentName,
+                              text: _formatAgentWithRole(log),
                               fontSize: font10,
                               fontweight: wt500,
                               color: black1111,
@@ -1564,7 +1579,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               color: grey5454,
                             ),
                             Text_Widget(
-                              text: log.agentName,
+                                text: _formatAgentWithRole(log),
                               fontSize: font10,
                               fontweight: wt500,
                               color: black1111,
@@ -1934,7 +1949,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               color: grey5454,
                             ),
                             Text_Widget(
-                              text: log.agentName,
+                                text: _formatAgentWithRole(log),
                               fontSize: font10,
                               fontweight: wt500,
                               color: black1111,
@@ -2332,7 +2347,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                               color: grey5454,
                             ),
                             Text_Widget(
-                              text: log.agentName,
+                                text: _formatAgentWithRole(log),
                               fontSize: font10,
                               fontweight: wt500,
                               color: black1111,

@@ -2693,6 +2693,8 @@ class _AddEnquiryCamp_ScreenState extends State<AddEnquiryCamp_Screen> {
                                                                       existingCustomer,
                                                                   taskId:
                                                                       taskId,
+                                                                  isExistingOneTimeCustomer:
+                                                                      true,
                                                                 ),
                                                                 context,
                                                               );

@@ -2415,6 +2415,8 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                                                                       existingCustomer,
                                                                   taskId:
                                                                       taskId,
+                                                                  isExistingOneTimeCustomer:
+                                                                      true,
                                                                 ),
                                                                 context,
                                                               );
