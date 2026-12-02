@@ -633,6 +633,7 @@ class _PrimaryPhoneField extends StatelessWidget {
                       dropdownIconPosition: IconPosition.trailing,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
+                        const NoLeadingZeroInputFormatter(),
                       ],
                       style: GoogleFonts.poppins(
                         fontSize: font12,
@@ -759,6 +760,7 @@ class _AlternateMobileList extends StatelessWidget {
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
+                            const NoLeadingZeroInputFormatter(),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -894,6 +896,7 @@ class _WhatsAppField extends StatelessWidget {
                     showDropdownIcon: true,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
+                      const NoLeadingZeroInputFormatter(),
                     ],
                     dropdownIconPosition: IconPosition.trailing,
                     style: GoogleFonts.poppins(

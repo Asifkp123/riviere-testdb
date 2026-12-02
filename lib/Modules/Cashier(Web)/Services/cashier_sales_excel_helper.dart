@@ -1,5 +1,7 @@
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 
 class CashierSalesExcelHelper {
   /// 1. Export Total Sales Amount
@@ -20,7 +22,13 @@ class CashierSalesExcelHelper {
         ..value = 'Date: ${DateFormat('dd-MM-yyyy').format(DateTime.now())}';
 
       // Header Row (Row index 3)
-      final headers = ['Sl No', 'Product', 'Count', 'Total Amount'];
+      final headers = [
+        'Sl No',
+        'Product',
+        'Count',
+        'Unit Price',
+        'Total Amount'
+      ];
       for (int c = 0; c < headers.length; c++) {
         sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3))
           ..value = headers[c]
@@ -65,6 +73,9 @@ class CashierSalesExcelHelper {
           ..value = count
           ..cellStyle = rowStyle;
         sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex))
+          ..value = ''
+          ..cellStyle = rowStyle;
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex))
           ..value = amountText
           ..cellStyle = rowStyle;
 
@@ -91,17 +102,23 @@ class CashierSalesExcelHelper {
 
           for (int dIdx = 0; dIdx < details.length; dIdx++) {
             var d = details[dIdx];
-            String qtyStr = d['couponName'] != null &&
-                    d['couponName'].toString().isNotEmpty
-                ? '${d['quantity'] ?? d['deposit'] ?? "-"} (${d['couponName']})'
-                : '${d['quantity'] ?? d['deposit'] ?? "-"}';
-            double uPrice = (d['unitPrice'] ?? 0).toDouble();
-            double dAmt = (d['amount'] ?? 0).toDouble();
+            final String couponName = (d['couponName'] ?? '').toString().trim();
+            final String detailLabel = couponName.isNotEmpty
+                ? '   Detail #${dIdx + 1} ($couponName)'
+                : '   Detail #${dIdx + 1}';
+            final dynamic qtyValue = d['quantity'] ?? d['deposit'] ?? '-';
+            final double uPrice = (d['unitPrice'] ?? 0) is num
+                ? (d['unitPrice'] as num).toDouble()
+                : 0.0;
+            final double dAmt = (d['amount'] ?? 0) is num
+                ? (d['amount'] as num).toDouble()
+                : 0.0;
 
             sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex)).value = '';
-            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex)).value = '   Detail #${dIdx + 1}: Qty $qtyStr';
-            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex)).value = '${uPrice.toStringAsFixed(2)} AED / unit';
-            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex)).value = '${dAmt.toStringAsFixed(2)} AED';
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex)).value = detailLabel;
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex)).value = qtyValue;
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex)).value = '${uPrice.toStringAsFixed(2)} AED';
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex)).value = '${dAmt.toStringAsFixed(2)} AED';
 
             rowIndex++;
           }
@@ -656,5 +673,239 @@ class CashierSalesExcelHelper {
       print('Error exporting Sales By Online excel: $e');
     }
   }
+
+  /// 6. Export Coupon Book Sale (matches coupon_book_sale_details_for_cashier.dart table)
+  static Future<void> exportCouponBookSaleExcel({
+    required List<SalesReportModelForSe> reports,
+    required String dateText,
+    required String routeNumber,
+  }) async {
+    try {
+      final summaries = _buildCouponSummaries(reports);
+
+      final excel = Excel.createExcel();
+      final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+      final Sheet sheet = excel[sheetName];
+
+      final boldStyle = CellStyle(bold: true);
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        ..value = 'Coupon Book Sale Report'
+        ..cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Date & Route
+      final String subtitle = routeNumber.trim().isNotEmpty && routeNumber.trim() != '-'
+          ? 'Date: $dateText   Route: $routeNumber'
+          : 'Date: $dateText';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        ..value = subtitle;
+
+      // Summary Table Header (Row index 3)
+      final summaryHeaders = [
+        'SL No.',
+        'Coupon Name',
+        'Count',
+        'Total Amount',
+      ];
+      for (int c = 0; c < summaryHeaders.length; c++) {
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3))
+          ..value = summaryHeaders[c]
+          ..cellStyle = boldStyle;
+      }
+
+      int rowIndex = 4;
+      final DateFormat timeFormat = DateFormat('hh:mm a');
+
+      for (int i = 0; i < summaries.length; i++) {
+        final summary = summaries[i];
+
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+          ..value = '${i + 1}'
+          ..cellStyle = boldStyle;
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
+          ..value = summary.couponName
+          ..cellStyle = boldStyle;
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
+          ..value = summary.customerCount
+          ..cellStyle = boldStyle;
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex))
+          ..value = _formatNumber(summary.totalAmount)
+          ..cellStyle = boldStyle;
+
+        rowIndex++;
+
+        if (summary.details.isNotEmpty) {
+          final detailHeaders = [
+            'Customer Name',
+            'Customer Code',
+            'Mobile number',
+            'Quantity',
+            'Amount',
+            'Time',
+          ];
+
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+            ..value = '';
+          for (int c = 0; c < detailHeaders.length; c++) {
+            sheet.cell(CellIndex.indexByColumnRow(
+                    columnIndex: c + 1, rowIndex: rowIndex))
+              ..value = detailHeaders[c]
+              ..cellStyle = boldStyle;
+          }
+          rowIndex++;
+
+          for (final detail in summary.details) {
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+              ..value = '';
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
+              ..value = detail.customerName;
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
+              ..value = detail.customerCode.isEmpty ? '-' : detail.customerCode;
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex))
+              ..value = detail.phone.isEmpty ? '-' : detail.phone;
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex))
+              ..value = _formatNumber(detail.quantity);
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIndex))
+              ..value = '${amountFormat(detail.amount)} AED';
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIndex))
+              ..value = timeFormat.format(detail.saleDate);
+
+            rowIndex++;
+          }
+        }
+
+        rowIndex++;
+      }
+
+      sheet.setColWidth(0, 10);
+      sheet.setColWidth(1, 28);
+      sheet.setColWidth(2, 18);
+      sheet.setColWidth(3, 18);
+      sheet.setColWidth(4, 12);
+      sheet.setColWidth(5, 18);
+      sheet.setColWidth(6, 14);
+
+      excel.save(
+        fileName:
+            'Coupon_Book_Sale_${dateText.replaceAll('/', '-')}.xlsx',
+      );
+    } catch (e) {
+      print('Error exporting Coupon Book Sale excel: $e');
+    }
+  }
+
+  static List<_CouponBookSummary> _buildCouponSummaries(
+      List<SalesReportModelForSe> reports) {
+    final Map<String, _CouponBookSummary> summaryMap = {};
+
+    for (final report in reports) {
+      if (report.couponData.isEmpty) continue;
+      final couponMap = Map<String, dynamic>.from(report.couponData);
+
+      double couponSubtotal = 0;
+      for (final entry in couponMap.entries) {
+        if (entry.value is! Map) continue;
+        final couponData = Map<String, dynamic>.from(entry.value);
+        couponSubtotal +=
+            _toDouble(couponData['QUANTITY']) * _toDouble(couponData['PRICE']);
+      }
+
+      final String taxCategory =
+          (report.taxCategory.isEmpty ? 'INCLUDING' : report.taxCategory)
+              .toUpperCase();
+      final bool isExcluding = taxCategory == 'EXCLUDING';
+      final double vatAmount = report.vatAmount;
+
+      for (final entry in couponMap.entries) {
+        if (entry.value is! Map) continue;
+        final couponData = Map<String, dynamic>.from(entry.value);
+        final name = (couponData['NAME'] ?? '').toString();
+        if (name.isEmpty) continue;
+
+        final quantity = _toDouble(couponData['QUANTITY']);
+        final price = _toDouble(couponData['PRICE']);
+        final double couponAmount = quantity * price;
+
+        double lineTotal;
+        if (isExcluding && couponSubtotal > 0 && vatAmount > 0) {
+          final double lineVat = vatAmount * (couponAmount / couponSubtotal);
+          lineTotal = couponAmount + lineVat;
+        } else {
+          lineTotal = couponAmount;
+        }
+
+        final addedBy =
+            report.addedByName.isNotEmpty ? report.addedByName : '-';
+        final key = '${name}_$addedBy';
+
+        final summary = summaryMap.putIfAbsent(
+            key, () => _CouponBookSummary(couponName: name, addedBy: addedBy));
+        summary.customerCount += 1;
+        summary.totalAmount += lineTotal;
+        summary.details.add(
+          _CouponBookSaleDetail(
+            customerName: report.customerName,
+            customerCode: report.customerCode,
+            saleDate: report.saleDate,
+            quantity: quantity,
+            amount: lineTotal,
+            phone: report.phone,
+          ),
+        );
+      }
+    }
+
+    final list = summaryMap.values.toList()
+      ..sort((a, b) {
+        final int cmp = a.couponName.compareTo(b.couponName);
+        if (cmp != 0) return cmp;
+        return a.addedBy.compareTo(b.addedBy);
+      });
+    return list;
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value is int) return value.toDouble();
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static String _formatNumber(double value) {
+    if (value == value.roundToDouble()) {
+      return value.toInt().toString();
+    }
+    return value.toStringAsFixed(2);
+  }
+}
+
+class _CouponBookSummary {
+  _CouponBookSummary({required this.couponName, required this.addedBy});
+
+  final String couponName;
+  final String addedBy;
+  int customerCount = 0;
+  double totalAmount = 0;
+  final List<_CouponBookSaleDetail> details = [];
+}
+
+class _CouponBookSaleDetail {
+  _CouponBookSaleDetail({
+    required this.customerName,
+    this.customerCode = '',
+    required this.saleDate,
+    required this.quantity,
+    required this.amount,
+    required this.phone,
+  });
+
+  final String customerName;
+  final String customerCode;
+  final DateTime saleDate;
+  final double quantity;
+  final double amount;
+  final String phone;
 }
 

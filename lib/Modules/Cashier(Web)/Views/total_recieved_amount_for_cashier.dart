@@ -779,13 +779,35 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
               _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
               _buildCell(i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '', flexMap['Total']!),
-              _buildCell(i == 0 && row['time'] is DateTime ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
+              _buildCell(i == 0 ? _formatTime(row['time'] ?? row['ADDED_BY_DATE']) : '', flexMap['Time']!),
             ],
           ),
         );
       }),
     );
   }
+  String _formatTime(dynamic timeVal) {
+    if (timeVal == null) return '';
+    final unwrapped = timeVal is Map ? timeVal['value'] : timeVal;
+    if (unwrapped == null) return '';
+    if (unwrapped is DateTime) {
+      return outputTimeFormat.format(unwrapped.toLocal());
+    }
+    if (unwrapped.runtimeType.toString() == 'Timestamp') {
+      try {
+        final dt = (unwrapped as dynamic).toDate() as DateTime;
+        return outputTimeFormat.format(dt.toLocal());
+      } catch (_) {}
+    }
+    final str = unwrapped.toString().trim();
+    if (str.isEmpty) return '';
+    final parsed = DateTime.tryParse(str);
+    if (parsed != null) {
+      return outputTimeFormat.format(parsed.toLocal());
+    }
+    return str;
+  }
+
   Widget _buildCell(String text, double flex,
       {bool alignLeft = false, double fontSize = 13}) {
     return Expanded(
@@ -1012,7 +1034,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           couponColValue = 0.0;
         }
 
-        final timeStr = (i == 0 && row['time'] is DateTime) ? outputTimeFormat.format(row['time']) : '';
+        final timeStr = i == 0 ? _formatTime(row['time'] ?? row['ADDED_BY_DATE']) : '';
 
         // Write row data to excel sheet
         sheet.getRangeByIndex(rowIndex, 1).setText(i == 0 ? '$slNo' : '');
@@ -1024,11 +1046,11 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 9).setNumber(i == 0 ? ((row['by online'] ?? 0) as num).toDouble() : 0.0);   // ★ NEW — Online
-        sheet.getRangeByIndex(rowIndex, 9).setNumber(cashShare);
-        sheet.getRangeByIndex(rowIndex, 10).setNumber(cardShare);
-        sheet.getRangeByIndex(rowIndex, 11).setNumber(couponColValue);
-        sheet.getRangeByIndex(rowIndex, 12).setText(i == 0 ? (row['totalAmount'] ?? 0).toStringAsFixed(2) : '');
-        sheet.getRangeByIndex(rowIndex, 13).setText(timeStr);
+        sheet.getRangeByIndex(rowIndex, 10).setNumber(cashShare);
+        sheet.getRangeByIndex(rowIndex, 11).setNumber(cardShare);
+        sheet.getRangeByIndex(rowIndex, 12).setNumber(couponColValue);
+        sheet.getRangeByIndex(rowIndex, 13).setText(i == 0 ? (row['totalAmount'] ?? 0).toStringAsFixed(2) : '');
+        sheet.getRangeByIndex(rowIndex, 14).setText(timeStr);
 
         for (int col = 1; col <= headers.length; col++) {
           final cell = sheet.getRangeByIndex(rowIndex, col);

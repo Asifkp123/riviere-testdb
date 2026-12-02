@@ -5,6 +5,58 @@ import 'package:universal_html/html.dart' as html;
 import '../../../Constants/my_functions.dart';
 
 class SalesByCreditExcelService {
+  static String resolveTaxCategory(dynamic value,
+      [String fallback = 'INCLUDING']) {
+    final str = (value ?? '').toString().trim();
+    return (str.isNotEmpty ? str : fallback).toUpperCase();
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString()) ?? 0.0;
+  }
+
+  /// Calculates unit price for display, applying 5% VAT when item tax category is EXCLUDING.
+  static double calculateDisplayPrice(
+    Map<String, dynamic> product,
+    String billTaxCategory,
+  ) {
+    final double basePrice = _toDouble(product['price']);
+    final String itemTaxCategory =
+        resolveTaxCategory(product['taxCategory'], billTaxCategory);
+    return itemTaxCategory == 'EXCLUDING'
+        ? basePrice + (basePrice * 0.05)
+        : basePrice;
+  }
+
+  /// Calculates total row price using per-item tax category with fallback to bill tax category and row totalAmount.
+  static double calculateRowTotalPrice(
+    Map<String, dynamic> row,
+    List<Map<String, dynamic>> productList,
+  ) {
+    final String billTaxCategory = resolveTaxCategory(row['taxCategory']);
+    double totalPrice = 0.0;
+    for (final prod in productList) {
+      final double qty = _toDouble(prod['qty']);
+      final double price = _toDouble(prod['price']);
+      final String itemTaxCategory =
+          resolveTaxCategory(prod['taxCategory'], billTaxCategory);
+      final double itemSubtotal = qty * price;
+      totalPrice += itemTaxCategory == 'EXCLUDING'
+          ? itemSubtotal * 1.05
+          : itemSubtotal;
+    }
+
+    if (totalPrice == 0.0 && row['totalAmount'] != null) {
+      final double totalAmt = _toDouble(row['totalAmount']);
+      if (totalAmt > 0) {
+        totalPrice = totalAmt;
+      }
+    }
+    return totalPrice;
+  }
+
   static Future<void> exportSalesByCreditExcel({
     required List<Map<String, dynamic>> customersCreditList,
     String routeName = '',
@@ -121,29 +173,8 @@ class SalesByCreditExcelService {
           });
         }
 
-        final String taxCategory =
-            (row['taxCategory'] ?? 'INCLUDING').toString().toUpperCase();
-        final bool isExcluding = taxCategory == 'EXCLUDING';
-
-        double totalPrice = 0.0;
-        double subtotal = 0.0;
-        for (var prod in productList) {
-          double qty = (prod['qty'] ?? 0).toDouble();
-          double price = (prod['price'] ?? 0).toDouble();
-          subtotal += qty * price;
-        }
-        if (isExcluding && subtotal > 0) {
-          totalPrice = subtotal + (subtotal * 0.05);
-        } else {
-          totalPrice = subtotal;
-        }
-
-        if (totalPrice == 0.0 && row['totalAmount'] != null) {
-          final totalAmt = (row['totalAmount'] as num).toDouble();
-          if (totalAmt > 0) {
-            totalPrice = totalAmt;
-          }
-        }
+        final String billTaxCategory = resolveTaxCategory(row['taxCategory']);
+        final double totalPrice = calculateRowTotalPrice(row, productList);
 
         grandTotalPriceSum += totalPrice;
 
@@ -155,9 +186,8 @@ class SalesByCreditExcelService {
         final qtysStr =
             productList.map((p) => (p['qty'] ?? 0).toString()).join('\n');
         final pricesStr = productList.map((p) {
-          final double basePrice = (p['price'] ?? 0).toDouble();
           final double displayPrice =
-              isExcluding ? basePrice + (basePrice * 0.05) : basePrice;
+              calculateDisplayPrice(p, billTaxCategory);
           return displayPrice.toStringAsFixed(2);
         }).join('\n');
 

@@ -33,7 +33,9 @@ class _ActivityLogTaskDetailsScreenState
   bool _isLoadingSupplemental = false;
   bool _isLoadingImage = false;
   String? _resolvedCancelledDate;
+  String? _resolvedCancelledBy;
   String? _resolvedDeliveredDate;
+  String? _resolvedDeliveredBy;
   String? _resolvedExpectedDelivery;
 
   @override
@@ -64,12 +66,33 @@ class _ActivityLogTaskDetailsScreenState
       });
     }
 
+    final statusUpper =
+        ActivityLogTaskCard.getStatusText(task).trim().toUpperCase();
     final needsPhoneOrderDeliveryLookup = normalizedType == 'PHONEORDER' &&
-        (_isMissing(task.deliveredDate) || _isMissing(task.expectedDelivery));
-    final needsCancelledDateLookup =
-        _isCancelledTask(task) && _isMissing(task.cancelledDate);
+        (_isMissing(task.deliveredDate) ||
+            _isMissing(task.expectedDelivery) ||
+            _isMissing(task.completedBy));
+    final isQualityTicket = normalizedType == 'TICKET' &&
+        (task.mainIssue.trim().toLowerCase().contains('quality') ||
+            task.issue.trim().toLowerCase().contains('quality'));
+    final needsTicketCompletionLookup = normalizedType == 'TICKET' &&
+        ((!_isCancelledTask(task) &&
+                (statusUpper == 'COMPLETED' ||
+                    statusUpper == 'RESOLVED' ||
+                    statusUpper == 'DELIVERED' ||
+                    task.complaintStatus.trim().toUpperCase() == 'COMPLETED' ||
+                    task.complaintStatus.trim().toUpperCase() == 'RESOLVED') &&
+                (_isMissing(task.completedBy) ||
+                    _isMissing(task.completedDate))) ||
+            (isQualityTicket &&
+                task.replacementBottleCount <= 0 &&
+                task.requiredBottles <= 0));
+    final needsCancelledLookup = _isCancelledTask(task) &&
+        (_isMissing(task.cancelledDate) || _isMissing(task.cancelledByName));
 
-    if (!needsPhoneOrderDeliveryLookup && !needsCancelledDateLookup) {
+    if (!needsPhoneOrderDeliveryLookup &&
+        !needsTicketCompletionLookup &&
+        !needsCancelledLookup) {
       return;
     }
 
@@ -81,7 +104,10 @@ class _ActivityLogTaskDetailsScreenState
       if (needsPhoneOrderDeliveryLookup) {
         await _resolvePhoneOrderDeliveryFields(task);
       }
-      if (needsCancelledDateLookup) {
+      if (needsTicketCompletionLookup) {
+        await _resolveTicketCompletionFields(task);
+      }
+      if (needsCancelledLookup) {
         await _resolveCancelledDate(task);
       }
     } finally {
@@ -91,14 +117,89 @@ class _ActivityLogTaskDetailsScreenState
           if (!_isMissing(task.cancelledDate)) {
             _resolvedCancelledDate = _formatDateTime(task.cancelledDate);
           }
+          if (!_isMissing(task.cancelledByName)) {
+            _resolvedCancelledBy = task.cancelledByName.trim();
+          }
           if (!_isMissing(task.deliveredDate)) {
-            _resolvedDeliveredDate = _formatDateOnly(task.deliveredDate);
+            _resolvedDeliveredDate = _formatDateTime(task.deliveredDate);
+          }
+          if (!_isMissing(task.completedBy)) {
+            _resolvedDeliveredBy = task.completedBy.trim();
           }
           if (!_isMissing(task.expectedDelivery)) {
             _resolvedExpectedDelivery = task.expectedDelivery.trim();
           }
         });
       }
+    }
+  }
+
+  Future<void> _resolveTicketCompletionFields(ActivityModel activity) async {
+    void extractFields(Map<String, dynamic>? data) {
+      if (data == null) return;
+      if (_isMissing(activity.completedDate)) {
+        final comp = data['COMPLETED_DATE'] ??
+            data['COMPLETED_DATE_MILLIS'] ??
+            data['COMPLETED_BY_DATE'] ??
+            data['TASK_COMPLETED_BY_DATE'] ??
+            data['completedDate'];
+        if (!_isMissing(comp)) {
+          activity.completedDate = comp;
+        }
+      }
+      if (_isMissing(activity.completedBy)) {
+        final compBy = data['COMPLETED_BY_NAME'] ??
+            data['COMPLETED_BY'] ??
+            data['COMPLETED_STAFF_NAME'] ??
+            data['COMPLETED_STAFF'];
+        if (!_isMissing(compBy)) {
+          activity.completedBy = compBy.toString().trim();
+        }
+      }
+      if (activity.replacementBottleCount <= 0) {
+        final bottleCnt = int.tryParse(
+                (data['REPLACEMENT_BOTTLE_COUNT'] ??
+                        data['BOTTLE_COUNT'] ??
+                        '0')
+                    .toString()) ??
+            0;
+        if (bottleCnt > 0) {
+          activity.replacementBottleCount = bottleCnt;
+        }
+      }
+    }
+
+    final id = activity.id.trim();
+    final tId = activity.ticketId.trim();
+    final docLookups =
+        <Future<DocumentSnapshot<Map<String, dynamic>>> Function()>[
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(id)
+            .get(),
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(id)
+            .get(),
+      if (tId.isNotEmpty && tId != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(tId).get(),
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(id).get(),
+    ];
+
+    for (final lookup in docLookups) {
+      try {
+        final doc = await lookup();
+        if (doc.exists) {
+          extractFields(doc.data());
+          if (!_isMissing(activity.completedDate) &&
+              !_isMissing(activity.completedBy)) {
+            return;
+          }
+        }
+      } catch (_) {}
     }
   }
 
@@ -114,11 +215,19 @@ class _ActivityLogTaskDetailsScreenState
           activity.deliveredDate = del;
         }
       }
+      if (_isMissing(activity.completedBy)) {
+        final compBy = data['COMPLETED_BY_NAME'] ??
+            data['COMPLETED_BY'] ??
+            data['COMPLETED_STAFF_NAME'] ??
+            data['COMPLETED_STAFF'] ??
+            data['DELIVERED_BY_NAME'] ??
+            data['DELIVERED_BY'];
+        if (!_isMissing(compBy)) {
+          activity.completedBy = compBy.toString().trim();
+        }
+      }
       if (_isMissing(activity.expectedDelivery)) {
-        final exp = data['EXPECTED_DELIVERY'] ??
-            data['EXPECTED_DELIVERY_DATE'] ??
-            data['DELIVERY_DATE'] ??
-            data['expectedDelivery'];
+        final exp = data['EXPECTED_DELIVERY'];
         if (!_isMissing(exp)) {
           activity.expectedDelivery = exp.toString().trim();
         }
@@ -169,36 +278,58 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Future<void> _resolveCancelledDate(ActivityModel activity) async {
-    dynamic extractDate(Map<String, dynamic>? data) {
-      if (data == null) return null;
-      final val = data['CANCELLED_DATE'] ??
-          data['CANCELLED_DATE_MILLIS'] ??
-          data['VACATION_CANCELLED_DATE'] ??
-          data['CANCEL_DATE'] ??
-          data['CANCELLATION_DATE'] ??
-          data['CANCELLED_AT'] ??
-          data['STATUS_ACTION_DATE_TIME'] ??
-          data['cancelledDate'] ??
-          data['cancelled_date'];
-      return _isMissing(val) ? null : val;
+    void extractFields(Map<String, dynamic>? data) {
+      if (data == null) return;
+      if (_isMissing(activity.cancelledDate)) {
+        final val = data['CANCELLED_DATE'] ??
+            data['CANCELLED_DATE_MILLIS'] ??
+            data['VACATION_CANCELLED_DATE'] ??
+            data['CANCEL_DATE'] ??
+            data['CANCELLATION_DATE'] ??
+            data['CANCELLED_AT'] ??
+            data['STATUS_ACTION_DATE_TIME'] ??
+            data['cancelledDate'] ??
+            data['cancelled_date'];
+        if (!_isMissing(val)) {
+          activity.cancelledDate = val;
+        }
+      }
+      if (_isMissing(activity.cancelledByName)) {
+        final byVal = data['CANCELLED_BY_NAME'] ?? data['CANCELLED_BY'];
+        if (!_isMissing(byVal)) {
+          activity.cancelledByName = byVal.toString().trim();
+        }
+      }
     }
 
     final id = activity.id.trim();
     final pId = activity.phoneOrderId.trim();
+    final tId = activity.ticketId.trim();
     final orderNum = activity.orderNumber.trim();
 
-    final docLookups = <Future<DocumentSnapshot<Map<String, dynamic>>> Function()>[
+    final docLookups =
+        <Future<DocumentSnapshot<Map<String, dynamic>>> Function()>[
       if (id.isNotEmpty && id != '-')
         () => FirebaseFirestore.instance
             .collection('CUSTOMER_CARE_LOGS')
             .doc(id)
             .get(),
       if (id.isNotEmpty && id != '-')
-        () =>
-            FirebaseFirestore.instance.collection('CUSTOMER_LOGS').doc(id).get(),
+        () => FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(id)
+            .get(),
+      if (tId.isNotEmpty && tId != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(tId).get(),
+      if (_normalizeCallType(activity.callType) == 'TICKET' &&
+          id.isNotEmpty &&
+          id != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(id).get(),
       if (pId.isNotEmpty && pId != '-')
-        () =>
-            FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(pId).get(),
+        () => FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .doc(pId)
+            .get(),
       if (id.isNotEmpty && id != '-')
         () =>
             FirebaseFirestore.instance.collection('PHONE_ORDERS').doc(id).get(),
@@ -213,9 +344,9 @@ class _ActivityLogTaskDetailsScreenState
       try {
         final doc = await lookup();
         if (doc.exists) {
-          final d = extractDate(doc.data());
-          if (d != null) {
-            activity.cancelledDate = d;
+          extractFields(doc.data());
+          if (!_isMissing(activity.cancelledDate) &&
+              !_isMissing(activity.cancelledByName)) {
             return;
           }
         }
@@ -230,10 +361,7 @@ class _ActivityLogTaskDetailsScreenState
             .limit(1)
             .get();
         if (qs.docs.isNotEmpty) {
-          final d = extractDate(qs.docs.first.data());
-          if (d != null) {
-            activity.cancelledDate = d;
-          }
+          extractFields(qs.docs.first.data());
         }
       } catch (_) {}
     }
@@ -242,7 +370,7 @@ class _ActivityLogTaskDetailsScreenState
   Future<void> _openTaskImage(ActivityModel activity) async {
     final existing = activity.photo ?? activity.transactionImage;
     if (existing != null && existing.isNotEmpty) {
-      _showImageViewer(existing, activity.id);
+      _showImageViewer(imageBytes: existing, recordId: activity.id);
       return;
     }
 
@@ -250,8 +378,29 @@ class _ActivityLogTaskDetailsScreenState
     try {
       DocumentSnapshot<Map<String, dynamic>>? doc;
       final targetId = activity.id.trim();
+      final ticketId = activity.ticketId.trim();
 
-      if (targetId.isNotEmpty && targetId != '-') {
+      if (_normalizeCallType(activity.callType) == 'TICKET') {
+        if (ticketId.isNotEmpty && ticketId != '-') {
+          final ticketDoc = await FirebaseFirestore.instance
+              .collection('TICKETS')
+              .doc(ticketId)
+              .get();
+          if (ticketDoc.exists) doc = ticketDoc;
+        }
+        if ((doc == null || !doc.exists) &&
+            targetId.isNotEmpty &&
+            targetId != '-') {
+          final ticketDoc = await FirebaseFirestore.instance
+              .collection('TICKETS')
+              .doc(targetId)
+              .get();
+          if (ticketDoc.exists) doc = ticketDoc;
+        }
+      }
+      if ((doc == null || !doc.exists) &&
+          targetId.isNotEmpty &&
+          targetId != '-') {
         final phoneDoc = await FirebaseFirestore.instance
             .collection('PHONE_ORDERS')
             .doc(targetId)
@@ -277,22 +426,41 @@ class _ActivityLogTaskDetailsScreenState
             .get();
         if (logDoc.exists) doc = logDoc;
       }
+      if ((doc == null || !doc.exists) &&
+          targetId.isNotEmpty &&
+          targetId != '-') {
+        final custLogDoc = await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(targetId)
+            .get();
+        if (custLogDoc.exists) doc = custLogDoc;
+      }
 
       Uint8List? fetchedBytes;
+      String? fetchedUrl;
       final data = doc?.data();
       if (data != null) {
         final rawImg = data['TRANSACTION_IMAGE'] ??
             data['DOCUMENT_IMAGE'] ??
+            data['COMPLAINT_IMAGE'] ??
             data['image'] ??
             data['photo'];
-        fetchedBytes = _decodeImageBytes(rawImg);
+        if (rawImg is String &&
+            (rawImg.trim().startsWith('http://') ||
+                rawImg.trim().startsWith('https://'))) {
+          fetchedUrl = rawImg.trim();
+        } else {
+          fetchedBytes = _decodeImageBytes(rawImg);
+        }
       }
 
       if (!mounted) return;
       if (fetchedBytes != null && fetchedBytes.isNotEmpty) {
         activity.photo = fetchedBytes;
         activity.transactionImage = fetchedBytes;
-        _showImageViewer(fetchedBytes, activity.id);
+        _showImageViewer(imageBytes: fetchedBytes, recordId: activity.id);
+      } else if (fetchedUrl != null && fetchedUrl.isNotEmpty) {
+        _showImageViewer(imageUrl: fetchedUrl, recordId: activity.id);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No image available')),
@@ -327,7 +495,10 @@ class _ActivityLogTaskDetailsScreenState
         bytes = base64Decode(str);
       } catch (_) {}
     }
-    if (bytes != null && bytes.isNotEmpty && bytes[0] != 0xFF && bytes[0] != 0x89) {
+    if (bytes != null &&
+        bytes.isNotEmpty &&
+        bytes[0] != 0xFF &&
+        bytes[0] != 0x89) {
       try {
         var decodedStr = utf8.decode(bytes).trim();
         if (decodedStr.contains(',')) decodedStr = decodedStr.split(',').last;
@@ -337,11 +508,32 @@ class _ActivityLogTaskDetailsScreenState
     return bytes;
   }
 
-  void _showImageViewer(Uint8List imageBytes, String recordId) {
+  void _showImageViewer({
+    Uint8List? imageBytes,
+    String? imageUrl,
+    required String recordId,
+  }) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final dialogWidth = (screenWidth * 0.75).clamp(320.0, screenWidth * 0.9);
     final dialogHeight = (screenHeight * 0.8).clamp(320.0, screenHeight * 0.9);
+
+    Widget imageErrorPlaceholder() => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
+              const SizedBox(height: 12),
+              Text(
+                'Failed to load image',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[300],
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        );
 
     showDialog(
       context: context,
@@ -363,27 +555,17 @@ class _ActivityLogTaskDetailsScreenState
                   panEnabled: true,
                   minScale: 0.5,
                   maxScale: 4.0,
-                  child: Image.memory(
-                    imageBytes,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.error_outline,
-                              size: 64, color: Colors.grey[400]),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Failed to load image',
-                            style: GoogleFonts.poppins(
-                              color: Colors.grey[300],
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: (imageUrl != null && imageUrl.isNotEmpty)
+                      ? Image.network(
+                          imageUrl,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => imageErrorPlaceholder(),
+                        )
+                      : Image.memory(
+                          imageBytes ?? Uint8List(0),
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => imageErrorPlaceholder(),
+                        ),
                 ),
               ),
               Positioned(
@@ -398,27 +580,27 @@ class _ActivityLogTaskDetailsScreenState
                   ),
                 ),
               ),
-              if (recordId.isNotEmpty && recordId != '-')
-                Positioned(
-                  bottom: 12,
-                  left: 12,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      'Task ID: $recordId',
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
+              // if (recordId.isNotEmpty && recordId != '-')
+              //   Positioned(
+              //     bottom: 12,
+              //     left: 12,
+              //     child: Container(
+              //       padding:
+              //           const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              //       decoration: BoxDecoration(
+              //         color: Colors.black.withValues(alpha: 0.7),
+              //         borderRadius: BorderRadius.circular(16),
+              //       ),
+              //       child: Text(
+              //         'Task ID: $recordId',
+              //         style: GoogleFonts.poppins(
+              //           color: Colors.white,
+              //           fontSize: 13,
+              //           fontWeight: FontWeight.w500,
+              //         ),
+              //       ),
+              //     ),
+              //   ),
             ],
           ),
         ),
@@ -487,8 +669,10 @@ class _ActivityLogTaskDetailsScreenState
                   child: Image.asset(
                     typeIconPath,
                     color: typeColor,
-                    errorBuilder: (_, __, ___) =>
-                        Icon(Icons.assignment_outlined, color: typeColor, size: 20),
+                    errorBuilder: (_, __, ___) => Icon(
+                        Icons.assignment_outlined,
+                        color: typeColor,
+                        size: 20),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -505,7 +689,7 @@ class _ActivityLogTaskDetailsScreenState
                         ),
                       ),
                       Text(
-                        'Task #${task.sl}${!_isMissing(task.id) ? '  •  ID: ${task.id}' : ''}',
+                        task.orderNumber,
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: Colors.grey[600],
@@ -524,6 +708,49 @@ class _ActivityLogTaskDetailsScreenState
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   ),
+                Tooltip(
+                  message: !_isMissing(task.selectedChannel)
+                      ? 'Channel: ${task.selectedChannel.trim()}'
+                      : 'Channel',
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          ActivityLogTaskCard.getChannelIcon(
+                              task.selectedChannel),
+                          width: 16,
+                          height: 16,
+                          color: grey4F4F,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.call_outlined,
+                            size: 16,
+                            color: grey4F4F,
+                          ),
+                        ),
+                        if (!_isMissing(task.selectedChannel)) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            task.selectedChannel.trim(),
+                            style: GoogleFonts.poppins(
+                              color: grey4F4F,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 statusBadge,
               ],
             ),
@@ -550,15 +777,27 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildOverviewCard(ActivityModel task) {
+    final normalizedType = _normalizeCallType(task.callType);
+    if (normalizedType == 'PHONEORDER') {
+      return _buildPhoneOrderOverviewCard(task);
+    }
+    if (normalizedType == 'TICKET') {
+      return _buildTicketOverviewCard(task);
+    }
+
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
     final isPending = statusUpper == 'PENDING' || statusUpper.isEmpty;
-    final actionTime = !isPending
+    final rawActionTime = !isPending
         ? ActivityLogTaskCard.getActionTimeText(task, statusUpper)
         : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
 
-    final bookingDateTime = ActivityLogTaskCard.getBookingDateTime(task);
-    final effectiveDate = ActivityLogTaskCard.getEffectiveDateTime(task);
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
     final agentDisplay = !_isMissing(task.addedAdminType) &&
             task.addedAdminType.toLowerCase() != 'customer care'
         ? '${_safe(task.agentName)} (${task.addedAdminType})'
@@ -568,16 +807,314 @@ class _ActivityLogTaskDetailsScreenState
         ? task.phoneOrderRescheduledDate
         : task.rescheduledDate;
 
+    return _buildOverviewSectionLayout(
+      task,
+      items: [
+        _DetailField('Task Type',
+            ActivityLogTaskCard.getActivityType(task.callType)),
+        _DetailField(
+            'Task Status', statusStr.isEmpty ? 'Pending' : statusStr),
+        _DetailField('Channel', _safe(task.selectedChannel)),
+        _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Date & Time', bookingDateTime),
+        _DetailField('Effective Date', effectiveDate),
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        if (task.assignedStaffName.isNotEmpty)
+          _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
+        if (task.assignedExecutiveStaffName.isNotEmpty)
+          _DetailField(
+            'Assigned Executive Staff',
+            task.assignedExecutiveStaffName.join(', '),
+          ),
+        if (!_isMissing(task.assignedRoute))
+          _DetailField('Assigned Route', task.assignedRoute),
+        if (actionTime.isNotEmpty)
+          _DetailField('Action Date & Time', actionTime),
+        if (!_isMissing(task.completedBy))
+          _DetailField('Completed / Delivered By', task.completedBy),
+        if (!_isMissing(task.completedDate))
+          _DetailField(
+              'Completed Date & Time', _formatDateTime(task.completedDate))
+        else if (!_isMissing(task.completedByDate))
+          _DetailField('Completed Date & Time',
+              _formatDateTime(task.completedByDate)),
+        if (!_isMissing(task.acknowledgmentStatus))
+          _DetailField('Acceptance Status', task.acknowledgmentStatus),
+        if (!_isMissing(task.acknowledgedBy))
+          _DetailField(
+            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                ? 'Rejected By'
+                : 'Accepted By',
+            task.acknowledgedBy,
+          ),
+        if (!_isMissing(task.acknowledgedAt))
+          _DetailField(
+            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                ? 'Rejected Date & Time'
+                : 'Accepted Date & Time',
+            _formatDateTime(task.acknowledgedAt),
+          ),
+        if (!_isMissing(rescheduledDateRaw))
+          _DetailField(
+              'Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+        if (!_isMissing(task.rescheduledByName))
+          _DetailField('Rescheduled By', task.rescheduledByName),
+        if (!_isMissing(task.rescheduledReason))
+          _DetailField('Rescheduled Reason', task.rescheduledReason),
+        if (_isCancelledTask(task)) ...[
+          _DetailField('Cancelled By', _safe(task.cancelledByName)),
+          _DetailField(
+            'Cancelled Date & Time',
+            _resolvedCancelledDate ??
+                (_isMissing(task.cancelledDate)
+                    ? '-'
+                    : _formatDateTime(task.cancelledDate)),
+          ),
+          _DetailField(
+            'Cancellation Reason',
+            _safe(task.cancellationReason),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPhoneOrderOverviewCard(ActivityModel task) {
+    final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
+    final statusUpper = statusStr.toUpperCase();
+    final isCancelled = _isCancelledTask(task);
+    final isDelivered = !isCancelled &&
+        (statusUpper == 'DELIVERED' ||
+            statusUpper == 'COMPLETED' ||
+            task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'DELIVERED');
+    final rawActionTime = isDelivered
+        ? ActivityLogTaskCard.getActionTimeText(task, 'DELIVERED')
+        : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
+
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
+    final agentDisplay = !_isMissing(task.addedAdminType) &&
+            task.addedAdminType.toLowerCase() != 'customer care'
+        ? '${_safe(task.agentName)} (${task.addedAdminType})'
+        : _safe(task.agentName);
+
+    final rescheduledDateRaw = !_isMissing(task.phoneOrderRescheduledDate)
+        ? task.phoneOrderRescheduledDate
+        : task.rescheduledDate;
+    final expectedDeliveryText =
+        _resolvedExpectedDelivery ?? _safe(task.expectedDelivery);
+    final deliveredDateTimeText = !_isMissing(_resolvedDeliveredDate)
+        ? _resolvedDeliveredDate!
+        : (!_isMissing(task.deliveredDate)
+            ? _formatDateTime(task.deliveredDate)
+            : (!_isMissing(task.completedDate)
+                ? _formatDateTime(task.completedDate)
+                : (actionTime.isNotEmpty ? actionTime : '-')));
+    final billAddedBy = context.select<CustomerCareWebMainProvider, String?>(
+      (p) => p.phoneOrderedBill?.addedByName,
+    );
+    final deliveredByText = _firstValid([
+      _resolvedDeliveredBy,
+      task.completedBy,
+      billAddedBy,
+    ]);
+    final cancelledByText = _firstValid([
+      _resolvedCancelledBy,
+      task.cancelledByName,
+    ]);
+
+    return _buildOverviewSectionLayout(
+      task,
+      items: [
+        _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Date & Time', bookingDateTime),
+        _DetailField('Effective Date', effectiveDate),
+        _DetailField(
+          'Assigned To Type',
+          _firstValid([task.assignedTo, task.role]),
+        ),
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+        _DetailField('Rescheduled By', _safe(task.rescheduledByName)),
+        _DetailField('Rescheduled Reason', _safe(task.rescheduledReason)),
+        _DetailField('Expected Delivery Time', expectedDeliveryText),
+        _DetailField(
+          'Acknowledgement Status',
+          _safe(task.acknowledgmentStatus),
+        ),
+        _DetailField('Acknowledged By', _safe(task.acknowledgedBy)),
+        _DetailField(
+          'Acknowledgement Date & Time',
+          _isMissing(task.acknowledgedAt)
+              ? '-'
+              : _formatDateTime(task.acknowledgedAt),
+        ),
+        if (isDelivered) ...[
+          _DetailField('Delivered By', deliveredByText),
+          _DetailField('Delivered Date & Time', deliveredDateTimeText),
+        ],
+        if (isCancelled) ...[
+          _DetailField('Cancelled By', cancelledByText),
+          _DetailField(
+            'Cancelled Date & Time',
+            _resolvedCancelledDate ??
+                (_isMissing(task.cancelledDate)
+                    ? '-'
+                    : _formatDateTime(task.cancelledDate)),
+          ),
+          _DetailField(
+            'Cancelled Reason',
+            _safe(task.cancellationReason),
+          ),
+        ],
+      ],
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          _buildImageActionRow(task, label: 'Transaction / Attached Image'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTicketOverviewCard(ActivityModel task) {
+    final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
+    final statusUpper = statusStr.toUpperCase();
+    final isCancelled = _isCancelledTask(task);
+    final isCompleted = !isCancelled &&
+        (statusUpper == 'COMPLETED' ||
+            statusUpper == 'RESOLVED' ||
+            statusUpper == 'DELIVERED' ||
+            task.complaintStatus.trim().toUpperCase() == 'COMPLETED' ||
+            task.complaintStatus.trim().toUpperCase() == 'RESOLVED');
+    final rawActionTime = isCompleted
+        ? ActivityLogTaskCard.getActionTimeText(
+            task,
+            statusUpper.isNotEmpty ? statusUpper : 'COMPLETED',
+          )
+        : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
+
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
+    final agentDisplay = !_isMissing(task.addedAdminType) &&
+            task.addedAdminType.toLowerCase() != 'customer care'
+        ? '${_safe(task.agentName)} (${task.addedAdminType})'
+        : _safe(task.agentName);
+
+    final rescheduledDateRaw = !_isMissing(task.phoneOrderRescheduledDate)
+        ? task.phoneOrderRescheduledDate
+        : task.rescheduledDate;
+    final completedDateTimeText = !_isMissing(task.completedDate)
+        ? _formatDateTime(task.completedDate)
+        : (!_isMissing(task.completedByDate)
+            ? _formatDateTime(task.completedByDate)
+            : (actionTime.isNotEmpty ? actionTime : '-'));
+
+    final isQualityIssue =
+        task.mainIssue.trim().toLowerCase().contains('quality') ||
+            task.issue.trim().toLowerCase().contains('quality');
+    final bottleCountValue = task.replacementBottleCount > 0
+        ? task.replacementBottleCount
+        : task.requiredBottles;
+
+    return _buildOverviewSectionLayout(
+      task,
+      extraHeaderBlock: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 12),
+          _DetailBlock(
+            label: 'Complaint Brief',
+            value: _isMissing(task.complaintBrief)
+                ? 'No complaint brief available'
+                : task.complaintBrief,
+          ),
+        ],
+      ),
+      items: [
+        _DetailField('Complaint Category', _safe(task.mainIssue)),
+        _DetailField('Complaint', _safe(task.subIssue)),
+        _DetailField('Sub issue', _safe(task.subDetailIssue)),
+        _DetailField('Complaint Status', _safe(task.complaintStatus)),
+        if (isQualityIssue)
+          _DetailField(
+            'Bottle Count',
+            bottleCountValue > 0 ? bottleCountValue.toString() : '-',
+          ),
+        if (!isQualityIssue && task.requiredBottles > 0)
+          _DetailField('Required Bottles', task.requiredBottles.toString()),
+        if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
+        _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Date & Time', bookingDateTime),
+        _DetailField('Effective Date', effectiveDate),
+        _DetailField(
+          'Assigned To Type',
+          _firstValid([task.assignedTo, task.role]),
+        ),
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+        _DetailField('Rescheduled Reason', _safe(task.rescheduledReason)),
+        _DetailField(
+          'Acknowledgement Status',
+          _safe(task.acknowledgmentStatus),
+        ),
+        _DetailField(
+          'Acknowledgement Date & Time',
+          _isMissing(task.acknowledgedAt)
+              ? '-'
+              : _formatDateTime(task.acknowledgedAt),
+        ),
+        if (isCompleted)
+          _DetailField('Completed Date & Time', completedDateTimeText),
+        if (isCancelled) ...[
+          _DetailField(
+            'Cancelled Date & Time',
+            _resolvedCancelledDate ??
+                (_isMissing(task.cancelledDate)
+                    ? '-'
+                    : _formatDateTime(task.cancelledDate)),
+          ),
+          _DetailField(
+            'Cancelled Reason',
+            _safe(task.cancellationReason),
+          ),
+        ],
+      ],
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          _buildImageActionRow(task, label: 'Ticket / Attached Image'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverviewSectionLayout(
+    ActivityModel task, {
+    required List<_DetailField> items,
+    Widget? extraHeaderBlock,
+    Widget? footer,
+  }) {
     return _SectionCard(
       title: 'Task Overview',
       children: [
-        // Customer Message
         _DetailBlock(
           label: 'Customer Message',
           value: _isMissing(task.customerMessage)
               ? 'No message provided'
               : task.customerMessage,
         ),
+        if (extraHeaderBlock != null) extraHeaderBlock,
         if (!_isMissing(task.remarks) &&
             task.remarks.trim() != task.customerMessage.trim()) ...[
           const SizedBox(height: 12),
@@ -628,70 +1165,8 @@ class _ActivityLogTaskDetailsScreenState
         const SizedBox(height: 16),
         const Divider(height: 1, thickness: 0.4),
         const SizedBox(height: 16),
-        _DetailGrid(
-          items: [
-            _DetailField('Task Type', ActivityLogTaskCard.getActivityType(task.callType)),
-            _DetailField('Task Status', statusStr.isEmpty ? 'Pending' : statusStr),
-            _DetailField('Channel', _safe(task.selectedChannel)),
-            _DetailField('Booking Agent', agentDisplay),
-            _DetailField('Booking Date & Time', bookingDateTime),
-            _DetailField('Effective Date', effectiveDate),
-            _DetailField('Assigned To', _safe(task.assignedToDisplay)),
-            if (task.assignedStaffName.isNotEmpty)
-              _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
-            if (task.assignedExecutiveStaffName.isNotEmpty)
-              _DetailField(
-                'Assigned Executive Staff',
-                task.assignedExecutiveStaffName.join(', '),
-              ),
-            if (!_isMissing(task.assignedRoute))
-              _DetailField('Assigned Route', task.assignedRoute),
-            if (actionTime.isNotEmpty)
-              _DetailField('Action Date & Time', actionTime),
-            if (!_isMissing(task.completedBy))
-              _DetailField('Completed / Delivered By', task.completedBy),
-            if (!_isMissing(task.completedDate))
-              _DetailField('Completed Date & Time', _formatDateTime(task.completedDate))
-            else if (!_isMissing(task.completedByDate))
-              _DetailField('Completed Date & Time', _formatDateTime(task.completedByDate)),
-            if (!_isMissing(task.acknowledgmentStatus))
-              _DetailField('Acceptance Status', task.acknowledgmentStatus),
-            if (!_isMissing(task.acknowledgedBy))
-              _DetailField(
-                task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                    ? 'Rejected By'
-                    : 'Accepted By',
-                task.acknowledgedBy,
-              ),
-            if (!_isMissing(task.acknowledgedAt))
-              _DetailField(
-                task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                    ? 'Rejected Date & Time'
-                    : 'Accepted Date & Time',
-                _formatDateTime(task.acknowledgedAt),
-              ),
-            if (!_isMissing(rescheduledDateRaw))
-              _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
-            if (!_isMissing(task.rescheduledByName))
-              _DetailField('Rescheduled By', task.rescheduledByName),
-            if (!_isMissing(task.rescheduledReason))
-              _DetailField('Rescheduled Reason', task.rescheduledReason),
-            if (_isCancelledTask(task)) ...[
-              _DetailField('Cancelled By', _safe(task.cancelledByName)),
-              _DetailField(
-                'Cancelled Date & Time',
-                _resolvedCancelledDate ??
-                    (_isMissing(task.cancelledDate)
-                        ? '-'
-                        : _formatDateTime(task.cancelledDate)),
-              ),
-              _DetailField(
-                'Cancellation Reason',
-                _safe(task.cancellationReason),
-              ),
-            ],
-          ],
-        ),
+        _DetailGrid(items: items),
+        if (footer != null) footer,
       ],
     );
   }
@@ -700,7 +1175,7 @@ class _ActivityLogTaskDetailsScreenState
     final type = _normalizeCallType(task.callType);
     switch (type) {
       case 'PHONEORDER':
-        return _buildPhoneOrderDetails(task);
+        return _buildPhoneOrderProductsSection(task);
       case 'TICKET':
         return _buildTicketDetails(task);
       case 'SERVICE_REQUEST':
@@ -727,181 +1202,105 @@ class _ActivityLogTaskDetailsScreenState
     }
   }
 
-  Widget _buildPhoneOrderDetails(ActivityModel task) {
+  Widget _buildPhoneOrderProductsSection(ActivityModel task) {
     final orderedProducts = _extractOrderedProducts(task);
-    final isCancelled = _isCancelledTask(task);
-    final deliveredDateText = isCancelled
-        ? '-'
-        : (_resolvedDeliveredDate ?? _formatDateOnly(task.deliveredDate));
-    final deliveredTimeText = isCancelled
-        ? '-'
-        : _formatTimeOnly(task.deliveredDate);
-    final expectedDeliveryText =
-        _resolvedExpectedDelivery ?? _safe(task.expectedDelivery);
-    final showPaymentRef = task.paymentType.trim().toUpperCase() ==
-            'BANK TRANSFER' ||
-        task.paymentType.trim().toUpperCase() == 'BANKTRANSFER' ||
-        task.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
-        task.paymentType.trim().toUpperCase() == 'PAYMENTLINK';
 
-    return _SectionCard(
-      title: 'Phone Order Details',
-      children: [
-        _DetailGrid(
-          items: [
-            _DetailField('Order Number', _safe(task.orderNumber)),
-            if (!_isMissing(task.phoneOrderId) &&
-                task.phoneOrderId.trim() != task.orderNumber.trim())
-              _DetailField('Phone Order ID', task.phoneOrderId),
-            _DetailField(
-              'Delivery Status',
-              _safe(task.phoneOrderDeliveryStatus),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildProductsTable('Ordered Products', orderedProducts),
+              ],
             ),
-            if (!_isMissing(task.phoneOrderTransactionStatus))
-              _DetailField(
-                'Transaction Status',
-                task.phoneOrderTransactionStatus,
-              ),
-            _DetailField('Urgent Order', task.urgentOrder ? 'Yes' : 'No'),
-            _DetailField(
-              'Scheduled Delivery Date',
-              _formatDateOnly(
-                !_isMissing(task.phoneOrderDeliveryDate)
-                    ? task.phoneOrderDeliveryDate
-                    : task.deliveryDate,
-              ),
-            ),
-            _DetailField(
-              'Scheduled Delivery Time',
-              _safe(
-                !_isMissing(task.phoneOrderDeliveryTime)
-                    ? task.phoneOrderDeliveryTime
-                    : task.deliveryTime,
-              ),
-            ),
-            _DetailField('Expected Delivery', expectedDeliveryText),
-            if (!_isMissing(task.deliveredDate) || deliveredDateText != '-') ...[
-              _DetailField('Delivered Date', deliveredDateText),
-              _DetailField('Delivered Time', deliveredTimeText),
-            ],
-            _DetailField(
-              'Payment Type',
-              _safe(!_isMissing(task.paymentType)
-                  ? task.paymentType
-                  : task.paymentMode),
-            ),
-            if (!_isMissing(task.paymentTerm))
-              _DetailField('Payment Term', task.paymentTerm),
-            if (showPaymentRef && !_isMissing(task.referenceCode))
-              _DetailField('Reference Code', task.referenceCode),
-            if (!_isMissing(task.bankTransferStatus))
-              _DetailField('Bank Transfer Status', task.bankTransferStatus),
-            if (task.bankTransferAmount > 0)
-              _DetailField(
-                'Bank Transfer Amount',
-                '${task.bankTransferAmount} AED',
-              ),
-            if (!_isMissing(task.paymentLinkStatus))
-              _DetailField('Payment Link Status', task.paymentLinkStatus),
-            if (task.paymentLinkAmount > 0)
-              _DetailField(
-                'Payment Link Amount',
-                '${task.paymentLinkAmount} AED',
-              ),
-            if (!_isMissing(task.creditCustomer) &&
-                task.creditCustomer != 'x-')
-              _DetailField('Credit Customer', task.creditCustomer),
-            if (!_isMissing(task.creditLimit))
-              _DetailField('Credit Limit', task.creditLimit),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _buildImageActionRow(task, label: 'Transaction / Attached Image'),
-        const SizedBox(height: 16),
-        const Divider(height: 1, thickness: 0.4),
-        const SizedBox(height: 16),
-        _buildProductsTable('Ordered Products', orderedProducts),
-        const SizedBox(height: 16),
-        Consumer<CustomerCareWebMainProvider>(
-          builder: (context, carePro, _) {
-            if (carePro.isBillsLoading) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    SizedBox(width: 10),
-                    Text('Loading delivered products...'),
-                  ],
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, carePro, _) {
+                    if (carePro.isBillsLoading) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Delivered Products',
+                            style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                                SizedBox(width: 10),
+                                Text('Loading delivered products...'),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    final bill = carePro.phoneOrderedBill;
+                    final deliveredProducts = <Map<String, String>>[];
+                    if (bill != null) {
+                      if (bill.filledFiveGallonBottle != 0) {
+                        deliveredProducts.add({
+                          'name': 'Five Gallon Bottle',
+                          'qty': bill.filledFiveGallonBottle.toString(),
+                        });
+                      }
+                      for (final p in bill.products) {
+                        deliveredProducts.add({
+                          'name': p.name.isNotEmpty ? p.name : '-',
+                          'qty': p.quantity.toString(),
+                        });
+                      }
+                    }
+                    return _buildProductsTable(
+                      'Delivered Products',
+                      deliveredProducts,
+                      emptyText: 'No delivered products',
+                    );
+                  },
                 ),
-              );
-            }
-            final bill = carePro.phoneOrderedBill;
-            final deliveredProducts = <Map<String, String>>[];
-            if (bill != null) {
-              if (bill.filledFiveGallonBottle != 0) {
-                deliveredProducts.add({
-                  'name': 'Five Gallon Bottle',
-                  'qty': bill.filledFiveGallonBottle.toString(),
-                });
-              }
-              for (final p in bill.products) {
-                deliveredProducts.add({
-                  'name': p.name.isNotEmpty ? p.name : '-',
-                  'qty': p.quantity.toString(),
-                });
-              }
-            }
-            return _buildProductsTable(
-              'Delivered Products',
-              deliveredProducts,
-              emptyText: 'No delivered products',
-            );
-          },
-        ),
-      ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildTicketDetails(ActivityModel task) {
     final orderedProducts = _extractOrderedProducts(task);
+    if (orderedProducts.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return _SectionCard(
-      title: 'Ticket Details',
+      title: 'Related Products',
       children: [
-        _DetailGrid(
-          items: [
-            _DetailField(
-              'Ticket ID',
-              !_isMissing(task.ticketId) ? task.ticketId : _safe(task.id),
-            ),
-            _DetailField('Complaint Category', _safe(task.mainIssue)),
-            _DetailField('Sub Issue', _safe(task.subIssue)),
-            _DetailField('Detail Issue', _safe(task.subDetailIssue)),
-            _DetailField('Complaint Status', _safe(task.complaintStatus)),
-            if (task.requiredBottles > 0)
-              _DetailField('Required Bottles', task.requiredBottles.toString()),
-            if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _DetailBlock(
-          label: 'Complaint Brief',
-          value: _isMissing(task.complaintBrief)
-              ? 'No complaint brief available'
-              : task.complaintBrief,
-        ),
-        if (orderedProducts.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildProductsTable('Related Products', orderedProducts),
-        ],
-        if (task.photo != null && task.photo!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Ticket Image', checkRemoteIfNull: false),
-        ],
+        _buildProductsTable('Related Products', orderedProducts),
       ],
     );
   }
@@ -948,7 +1347,8 @@ class _ActivityLogTaskDetailsScreenState
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Service Request Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Service Request Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -959,7 +1359,7 @@ class _ActivityLogTaskDetailsScreenState
     final shiftDateText = !_isMissing(task.shiftedDate)
         ? _formatDateOnly(task.shiftedDate)
         : (task.effectiveDate.year > 1970
-            ? DateFormat('dd MMMM yyyy').format(task.effectiveDate)
+            ? _formatDateOnly(task.effectiveDate)
             : '-');
     final buildingLocationText = !_isMissing(task.shiftingLocation) &&
             task.shiftingLocation != 'No Location selected'
@@ -1006,7 +1406,7 @@ class _ActivityLogTaskDetailsScreenState
   Widget _buildReturnProductDetails(ActivityModel task) {
     final returnedItems = _extractReturnProducts(task);
     final returnDateText = task.returnDate != null
-        ? DateFormat('dd MMMM yyyy').format(task.returnDate!)
+        ? _formatDateOnly(task.returnDate!)
         : (task.productReturnData != null &&
                 !_isMissing(task.productReturnData!['returnDate']))
             ? _formatDateOnly(task.productReturnData!['returnDate'])
@@ -1029,7 +1429,8 @@ class _ActivityLogTaskDetailsScreenState
         ),
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Return Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Return Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -1074,11 +1475,13 @@ class _ActivityLogTaskDetailsScreenState
           items: [
             _DetailField(
               'Region',
-              _firstValid([task.addedByRegion, task.newRegion, task.customerRegion]),
+              _firstValid(
+                  [task.addedByRegion, task.newRegion, task.customerRegion]),
             ),
             _DetailField(
               'Route',
-              _firstValid([task.addedByRoute, task.newRoute, task.customerRoute]),
+              _firstValid(
+                  [task.addedByRoute, task.newRoute, task.customerRoute]),
             ),
             _DetailField(
               'Customer Type',
@@ -1098,7 +1501,8 @@ class _ActivityLogTaskDetailsScreenState
             ),
             _DetailField(
               'Customer ID',
-              _firstValid([task.addedCustomerID, task.customerCode, task.customerId]),
+              _firstValid(
+                  [task.addedCustomerID, task.customerCode, task.customerId]),
             ),
             _DetailField(
               'Mobile Number',
@@ -1139,7 +1543,8 @@ class _ActivityLogTaskDetailsScreenState
             ),
             _DetailField(
               'Floor Number',
-              _firstValid([task.addedCustomerFloorNumber, task.customerFloorNo]),
+              _firstValid(
+                  [task.addedCustomerFloorNumber, task.customerFloorNo]),
             ),
             _DetailField(
               'Room Number',
@@ -1179,7 +1584,8 @@ class _ActivityLogTaskDetailsScreenState
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Attached Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Attached Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -1225,7 +1631,8 @@ class _ActivityLogTaskDetailsScreenState
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Attached Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Attached Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -1275,7 +1682,8 @@ class _ActivityLogTaskDetailsScreenState
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Attached Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Attached Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -1361,7 +1769,8 @@ class _ActivityLogTaskDetailsScreenState
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _buildImageActionRow(task, label: 'Attached Image', checkRemoteIfNull: false),
+          _buildImageActionRow(task,
+              label: 'Attached Image', checkRemoteIfNull: false),
         ],
       ],
     );
@@ -1372,8 +1781,7 @@ class _ActivityLogTaskDetailsScreenState
     required String label,
     bool checkRemoteIfNull = true,
   }) {
-    final hasCachedImage =
-        (task.photo != null && task.photo!.isNotEmpty) ||
+    final hasCachedImage = (task.photo != null && task.photo!.isNotEmpty) ||
         (task.transactionImage != null && task.transactionImage!.isNotEmpty);
 
     return Row(
@@ -1668,7 +2076,8 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   bool _isCancelledTask(ActivityModel task) {
-    final statusUpper = ActivityLogTaskCard.getStatusText(task).trim().toUpperCase();
+    final statusUpper =
+        ActivityLogTaskCard.getStatusText(task).trim().toUpperCase();
     return statusUpper == 'CANCELLED' ||
         statusUpper == 'CANCELED' ||
         task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED' ||
@@ -1726,7 +2135,8 @@ class _ActivityLogTaskDetailsScreenState
     DateTime? dt = DateTime.tryParse(str);
     if (dt != null) {
       return dt.year < 100
-          ? DateTime(dt.year + 2000, dt.month, dt.day, dt.hour, dt.minute, dt.second)
+          ? DateTime(
+              dt.year + 2000, dt.month, dt.day, dt.hour, dt.minute, dt.second)
           : dt;
     }
     const formats = [
@@ -1758,35 +2168,41 @@ class _ActivityLogTaskDetailsScreenState
 
   String _formatDateOnly(dynamic rawVal) {
     if (_isMissing(rawVal)) return '-';
-    final dt = _parseDate(rawVal);
+    DateTime? dt = _parseDate(rawVal);
+    if (dt == null) {
+      final cardFormatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
+      if (cardFormatted.isNotEmpty) {
+        dt = _parseDate(cardFormatted);
+      }
+    }
     if (dt != null) {
-      return DateFormat('dd MMMM yyyy').format(dt);
+      return DateFormat('dd MMM yyyy').format(dt);
     }
     return rawVal.toString().trim();
   }
 
   String _formatDateTime(dynamic rawVal) {
     if (_isMissing(rawVal)) return '-';
-    final formatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
-    if (formatted.isNotEmpty) return formatted;
-    final dt = _parseDate(rawVal);
+    DateTime? dt = _parseDate(rawVal);
+    String sourceStr = rawVal.toString().trim();
+    if (dt == null) {
+      final cardFormatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
+      if (cardFormatted.isNotEmpty) {
+        sourceStr = cardFormatted;
+        dt = _parseDate(cardFormatted);
+      }
+    }
     if (dt != null) {
-      return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
+      final isDateOnlyString = rawVal is String &&
+          !sourceStr.contains(':') &&
+          dt.hour == 0 &&
+          dt.minute == 0 &&
+          dt.second == 0;
+      return isDateOnlyString
+          ? DateFormat('dd MMM yyyy').format(dt)
+          : DateFormat('dd MMM yyyy, hh:mm a').format(dt);
     }
-    return rawVal.toString().trim();
-  }
-
-  String _formatTimeOnly(dynamic rawVal) {
-    if (_isMissing(rawVal)) return '-';
-    final str = rawVal.toString().trim();
-    if (RegExp(r'^\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)$').hasMatch(str)) {
-      return str;
-    }
-    final dt = _parseDate(rawVal);
-    if (dt != null) {
-      return DateFormat('hh:mm a').format(dt);
-    }
-    return '-';
+    return sourceStr;
   }
 }
 

@@ -130,3 +130,22 @@ class TextFormField_Widget extends StatelessWidget {
     );
   }
 }
+
+/// Prevents entering a leading '0' while allowing the field to be cleared.
+class NoLeadingZeroInputFormatter extends TextInputFormatter {
+  const NoLeadingZeroInputFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+    if (newValue.text.startsWith('0')) {
+      return oldValue;
+    }
+    return newValue;
+  }
+}

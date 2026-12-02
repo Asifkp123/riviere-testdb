@@ -1,6 +1,7 @@
 // ignore_for_file: override_on_non_overriding_member
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -199,18 +200,32 @@ void main() async {
 //
 //   }
 
+  const bool useTestDb = bool.fromEnvironment('USE_TEST_DB', defaultValue: false);
+
+  const FirebaseOptions prodWebOptions = FirebaseOptions(
+    apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+    authDomain: "riviere-a1ff4.firebaseapp.com",
+    projectId: "riviere-a1ff4",
+    storageBucket: "riviere-a1ff4.firebasestorage.app",
+    messagingSenderId: "286707382981",
+    appId: "1:286707382981:web:7298337c5f310494ffceac",
+    measurementId: "G-1QNGDN12YY",
+    databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
+  );
+
+  const FirebaseOptions testFirebaseOptions = FirebaseOptions(
+    apiKey: "AIzaSyCY9d4rVbVUYjDsSM0nc3p7ol_GWs8T7oU",
+    authDomain: "riviere-test-59dd9.firebaseapp.com",
+    projectId: "riviere-test-59dd9",
+    storageBucket: "riviere-test-59dd9.firebasestorage.app",
+    messagingSenderId: "341214619034",
+    appId: "1:341214619034:web:2ba1d66f4f3e1c149e0623",
+    measurementId: "G-X4G3VPX8FJ",
+  );
+
   if (kIsWeb) {
     await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
-        authDomain: "riviere-a1ff4.firebaseapp.com",
-        projectId: "riviere-a1ff4",
-        storageBucket: "riviere-a1ff4.firebasestorage.app",
-        messagingSenderId: "286707382981",
-        appId: "1:286707382981:web:7298337c5f310494ffceac",
-        measurementId: "G-1QNGDN12YY",
-        databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
-      ),
+      options: useTestDb ? testFirebaseOptions : prodWebOptions,
     );
 
     // // ✅ Block browser back button
@@ -219,9 +234,13 @@ void main() async {
     //   html.window.history.pushState(null, '', html.window.location.href);
     // });
   } else {
-    await Firebase.initializeApp();
-    FirebaseDatabase.instance.databaseURL =
-        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    if (useTestDb) {
+      await Firebase.initializeApp(options: testFirebaseOptions);
+    } else {
+      await Firebase.initializeApp();
+      FirebaseDatabase.instance.databaseURL =
+      "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    }
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -288,7 +307,27 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-        const Settings(persistenceEnabled: true);
+    const Settings(persistenceEnabled: true);
+  }
+
+  // Firebase App Check (Unenforced/Monitoring mode until all clients update).
+  // For Web, pass --dart-define=RECAPTCHA_V3_SITE_KEY=<your-site-key> or set it below.
+  try {
+    const recaptchaSiteKey = String.fromEnvironment('RECAPTCHA_V3_SITE_KEY');
+    if (!kIsWeb) {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider:
+        kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+        appleProvider:
+        kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
+      );
+    } else if (recaptchaSiteKey.isNotEmpty) {
+      await FirebaseAppCheck.instance.activate(
+        webProvider: ReCaptchaV3Provider(recaptchaSiteKey),
+      );
+    }
+  } catch (e) {
+    debugPrint('Firebase App Check activation failed: $e');
   }
 
   await FirebasePerformanceMonitor.stopTrace('app_initialization');
@@ -586,7 +625,7 @@ void main() async {
       create: (context) =>
           SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-          previous!..update(salesExecutiveProvider),
+      previous!..update(salesExecutiveProvider),
     ),
     ChangeNotifierProvider(
       create: (_) => MobileNumberProvider(),
@@ -651,7 +690,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
     ChangeNotifierProvider(create: (context) => Damagecontroller()),
 
-     ChangeNotifierProvider(
+    ChangeNotifierProvider(
       create: (context) => AuthProviderFleetManager(),
     ),
     ChangeNotifierProvider(
@@ -784,12 +823,12 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.unknown,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.unknown,
+  };
 
   @override
   Widget buildOverscrollIndicator(

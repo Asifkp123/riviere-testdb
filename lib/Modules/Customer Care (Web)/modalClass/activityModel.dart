@@ -172,6 +172,7 @@ class ActivityModel {
   String serviceRequestId = "";
   String expectedDelivery = "-";
   String completedByDate = "-";
+  int replacementBottleCount = 0;
   ActivityModel(
       this.sl,
       this.id,
@@ -1858,6 +1859,10 @@ class ActivityModel {
     activity.deliveryTime = finalDeliveryTime;
     activity.phoneOrderDeliveryTime = finalDeliveryTime;
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
+    activity.replacementBottleCount = int.tryParse(
+            (map["REPLACEMENT_BOTTLE_COUNT"] ?? map["BOTTLE_COUNT"] ?? "0")
+                .toString()) ??
+        0;
     activity.phoneOrderId =
         (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "")
             .toString()

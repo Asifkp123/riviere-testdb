@@ -36,6 +36,7 @@ import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import '../Services/cashier_homescreen_excel_service.dart';
+import '../Services/cashier_sales_excel_helper.dart';
 import '../Services/regionsalesreport/region_sales_report_excel_service.dart';
 import '../Services/regionsalesreport/region_sales_report_pdf_service.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/CouponReportModel.dart';
@@ -5636,9 +5637,9 @@ class CashierProvider with ChangeNotifier {
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
             data["FIVE_GALLON_BOTTLE"] is Map) {
-          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+          bottleCount = depositCount;
         } else {
-          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+          bottleCount = (data["DSR_BOTTLES"] as num?)?.toInt() ?? 0;
         }
 
         depositReturnList.add({
@@ -5661,34 +5662,43 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturns(String staffId, String fromWhere) async {
+  Future<void> fetchDepositReturns(
+    String staffId,
+    String fromWhere, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     depositReturnList.clear();
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-    DateTime startDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-    );
+    DateTime effectiveStartDate = startDate != null
+        ? DateTime(startDate.year, startDate.month, startDate.day)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+          );
 
-    DateTime endDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-      23,
-      59,
-      59,
-    );
+    DateTime effectiveEndDate = endDate != null
+        ? DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+            23,
+            59,
+            59,
+          );
 
 // 🔽 Convert to String
 //     String startDateStr = formatter.format(startDate);
 //     String endDateStr = formatter.format(endDate);
 
     final startDateStr =
-        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+        "${effectiveStartDate.year}-${effectiveStartDate.month.toString().padLeft(2, '0')}-${effectiveStartDate.day.toString().padLeft(2, '0')} 00:00:00";
 
     final endDateStr =
-        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+        "${effectiveEndDate.year}-${effectiveEndDate.month.toString().padLeft(2, '0')}-${effectiveEndDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
@@ -5724,9 +5734,9 @@ class CashierProvider with ChangeNotifier {
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
             data["FIVE_GALLON_BOTTLE"] is Map) {
-          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+          bottleCount = depositCount;
         } else {
-          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+          bottleCount = (data["DSR_BOTTLES"] as num?)?.toInt() ?? 0;
         }
 
         depositReturnList.add({
@@ -5749,8 +5759,12 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturnsHeadCash(String regionId,
-      {String? routeNumber}) async {
+  Future<void> fetchDepositReturnsHeadCash(
+    String regionId, {
+    String? routeNumber,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDepositReturnsHeadCash',
     );
@@ -5758,23 +5772,27 @@ class CashierProvider with ChangeNotifier {
         "🔥 [HC Telemetry] fetchDepositReturnsHeadCash started (regionId=$regionId)");
     depositReturnList.clear();
 
-    DateTime startDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-    );
-    DateTime endDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-      23,
-      59,
-      59,
-      999,
-    );
+    DateTime effectiveStartDate = startDate != null
+        ? DateTime(startDate.year, startDate.month, startDate.day)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+          );
+    DateTime effectiveEndDate = endDate != null
+        ? DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+            23,
+            59,
+            59,
+            999,
+          );
 
-    final startOfDay = startDate.toIso8601String();
-    final endOfDay = endDate.toIso8601String();
+    final startOfDay = effectiveStartDate.toIso8601String();
+    final endOfDay = effectiveEndDate.toIso8601String();
 
     try {
       // Build URI with query parameters
@@ -5813,9 +5831,9 @@ class CashierProvider with ChangeNotifier {
 
           // Parse totals
           totalDepositReturnCount =
-              (data['totalDepositReturnCount'] ?? 0) as int;
+              (data['totalDepositReturnCount'] as num?)?.toInt() ?? 0;
           totalDepositReturnAmount =
-              (data['totalDepositReturnAmount'] ?? 0.0).toDouble();
+              (data['totalDepositReturnAmount'] as num?)?.toDouble() ?? 0.0;
 
           print(
               "✅ [HC Telemetry] fetchDepositReturnsHeadCash completed: ${depositReturnList.length} records");
@@ -16307,7 +16325,9 @@ class CashierProvider with ChangeNotifier {
                     'productId': prodMap['productId'] ?? '',
                     'returnProductId': prodMap['returnProductId'] ?? '',
                     'imageUrl': prodMap['imageUrl'] ?? '',
-                    'taxCategory': prodMap['taxCategory'] ?? 'INCLUDING',
+                    'taxCategory': (prodMap['taxCategory'] ?? '').toString().trim().isNotEmpty
+                        ? prodMap['taxCategory']
+                        : (rawDoc['taxCategory'] ?? 'INCLUDING'),
                   });
                 }
               }
@@ -27101,193 +27121,11 @@ class CashierProvider with ChangeNotifier {
     required String dateText,
     required String routeNumber,
   }) async {
-    // 1️⃣ Extract Unique Coupons and Process Data
-    final Set<String> uniqueCoupons = {};
-    final Map<String, Map<String, int>> staffData = {};
-
-    for (var report in reports) {
-      final staffName =
-          report.addedByName.isNotEmpty ? report.addedByName : "-";
-
-      staffData.putIfAbsent(staffName, () => {});
-
-      if (report.couponData.isNotEmpty) {
-        final couponMap = Map<String, dynamic>.from(report.couponData);
-
-        for (var entry in couponMap.entries) {
-          final data = Map<String, dynamic>.from(entry.value);
-          final name = (data['NAME'] ?? '').toString();
-          final quantity = _toInt(data['QUANTITY']);
-
-          if (name.isNotEmpty) {
-            uniqueCoupons.add(name);
-            staffData[staffName]![name] =
-                (staffData[staffName]![name] ?? 0) + quantity;
-          }
-        }
-      }
-    }
-
-    final sortedCoupons = uniqueCoupons.toList()..sort();
-
-    // 2️⃣ Calculate Column Totals
-    final Map<String, int> columnTotals = {};
-    for (var coupon in sortedCoupons) {
-      columnTotals[coupon] = 0;
-    }
-
-    int grandTotal = 0;
-
-    staffData.forEach((staff, coupons) {
-      coupons.forEach((coupon, count) {
-        columnTotals[coupon] = (columnTotals[coupon] ?? 0) + count;
-        grandTotal += count;
-      });
-    });
-
-    // 3️⃣ Create Excel
-    final excel = Excel.createExcel();
-    final sheet = excel['Coupon Sale'];
-
-    // Define Center Style
-    final centerStyle = CellStyle(
-      horizontalAlign: HorizontalAlign.Center,
-      verticalAlign: VerticalAlign.Center,
+    await CashierSalesExcelHelper.exportCouponBookSaleExcel(
+      reports: reports,
+      dateText: dateText,
+      routeNumber: routeNumber,
     );
-
-    int rowIndex = 0;
-
-    // Header Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-      ..value = "RIVIERE MINERAL WATER"
-      ..cellStyle = centerStyle;
-    rowIndex++;
-
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
-      ..value = "Date: $dateText - Route: $routeNumber"
-      ..cellStyle = centerStyle;
-    rowIndex += 2;
-
-    // Table Header Row
-    int colIndex = 0;
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex++, rowIndex: rowIndex))
-      ..value = "Sl No"
-      ..cellStyle = centerStyle;
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex++, rowIndex: rowIndex))
-      ..value = "Staff Name"
-      ..cellStyle = centerStyle;
-
-    for (var coupon in sortedCoupons) {
-      sheet.cell(CellIndex.indexByColumnRow(
-          columnIndex: colIndex++, rowIndex: rowIndex))
-        ..value = _getInitials(coupon)
-        ..cellStyle = centerStyle;
-    }
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: rowIndex))
-      ..value = "Total"
-      ..cellStyle = centerStyle;
-
-    rowIndex++;
-
-    // 4️⃣ Data Rows
-    int slNo = 1;
-
-    for (var entry in staffData.entries) {
-      colIndex = 0;
-      final staffName = entry.key;
-      final coupons = entry.value;
-      int staffTotal = 0;
-
-      sheet.cell(CellIndex.indexByColumnRow(
-          columnIndex: colIndex++, rowIndex: rowIndex))
-        ..value = slNo++
-        ..cellStyle = centerStyle;
-
-      sheet.cell(CellIndex.indexByColumnRow(
-          columnIndex: colIndex++, rowIndex: rowIndex))
-        ..value = staffName
-        ..cellStyle = centerStyle;
-
-      for (var coupon in sortedCoupons) {
-        final count = coupons[coupon] ?? 0;
-        staffTotal += count;
-
-        sheet.cell(CellIndex.indexByColumnRow(
-            columnIndex: colIndex++, rowIndex: rowIndex))
-          ..value = count == 0 ? "" : count
-          ..cellStyle = centerStyle;
-      }
-
-      sheet.cell(
-          CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: rowIndex))
-        ..value = staffTotal
-        ..cellStyle = centerStyle;
-
-      rowIndex++;
-    }
-
-    // 5️⃣ Footer Row (Totals)
-    colIndex = 0;
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex++, rowIndex: rowIndex))
-      ..value = ""
-      ..cellStyle = centerStyle;
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex++, rowIndex: rowIndex))
-      ..value = "Total Coupon"
-      ..cellStyle = centerStyle;
-
-    for (var coupon in sortedCoupons) {
-      sheet.cell(CellIndex.indexByColumnRow(
-          columnIndex: colIndex++, rowIndex: rowIndex))
-        ..value = columnTotals[coupon]
-        ..cellStyle = centerStyle;
-    }
-
-    sheet.cell(
-        CellIndex.indexByColumnRow(columnIndex: colIndex, rowIndex: rowIndex))
-      ..value = grandTotal
-      ..cellStyle = centerStyle;
-
-    // 6️⃣ Save / Download (Web)
-    final fileBytes = excel.save();
-
-    // final blob = html.Blob(
-    //   [Uint8List.fromList(fileBytes!)],
-    //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    // );
-
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // final anchor = html.AnchorElement()
-    //   ..href = url
-    //   ..style.display = 'none'
-    //   ..download = 'Coupon_Sale_${dateText.replaceAll('/', '-')}.xlsx';
-    //
-    // html.document.body?.children.add(anchor);
-    // anchor.click();
-    // html.document.body?.children.remove(anchor);
-    // html.Url.revokeObjectUrl(url);
-  }
-
-  int _toInt(dynamic value) {
-    if (value is int) return value;
-    if (value is double) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-    return 0;
-  }
-
-  String _getInitials(String name) {
-    if (name.trim().isEmpty) return "";
-    return name.trim()[0].toUpperCase();
   }
 
   /// route tab , sales by coupon pdf & excel
