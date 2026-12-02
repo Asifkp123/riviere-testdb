@@ -66,14 +66,33 @@ class _ActivityLogTaskDetailsScreenState
       });
     }
 
+    final statusUpper =
+        ActivityLogTaskCard.getStatusText(task).trim().toUpperCase();
     final needsPhoneOrderDeliveryLookup = normalizedType == 'PHONEORDER' &&
         (_isMissing(task.deliveredDate) ||
             _isMissing(task.expectedDelivery) ||
             _isMissing(task.completedBy));
+    final isQualityTicket = normalizedType == 'TICKET' &&
+        (task.mainIssue.trim().toLowerCase().contains('quality') ||
+            task.issue.trim().toLowerCase().contains('quality'));
+    final needsTicketCompletionLookup = normalizedType == 'TICKET' &&
+        ((!_isCancelledTask(task) &&
+                (statusUpper == 'COMPLETED' ||
+                    statusUpper == 'RESOLVED' ||
+                    statusUpper == 'DELIVERED' ||
+                    task.complaintStatus.trim().toUpperCase() == 'COMPLETED' ||
+                    task.complaintStatus.trim().toUpperCase() == 'RESOLVED') &&
+                (_isMissing(task.completedBy) ||
+                    _isMissing(task.completedDate))) ||
+            (isQualityTicket &&
+                task.replacementBottleCount <= 0 &&
+                task.requiredBottles <= 0));
     final needsCancelledLookup = _isCancelledTask(task) &&
         (_isMissing(task.cancelledDate) || _isMissing(task.cancelledByName));
 
-    if (!needsPhoneOrderDeliveryLookup && !needsCancelledLookup) {
+    if (!needsPhoneOrderDeliveryLookup &&
+        !needsTicketCompletionLookup &&
+        !needsCancelledLookup) {
       return;
     }
 
@@ -84,6 +103,9 @@ class _ActivityLogTaskDetailsScreenState
     try {
       if (needsPhoneOrderDeliveryLookup) {
         await _resolvePhoneOrderDeliveryFields(task);
+      }
+      if (needsTicketCompletionLookup) {
+        await _resolveTicketCompletionFields(task);
       }
       if (needsCancelledLookup) {
         await _resolveCancelledDate(task);
@@ -109,6 +131,75 @@ class _ActivityLogTaskDetailsScreenState
           }
         });
       }
+    }
+  }
+
+  Future<void> _resolveTicketCompletionFields(ActivityModel activity) async {
+    void extractFields(Map<String, dynamic>? data) {
+      if (data == null) return;
+      if (_isMissing(activity.completedDate)) {
+        final comp = data['COMPLETED_DATE'] ??
+            data['COMPLETED_DATE_MILLIS'] ??
+            data['COMPLETED_BY_DATE'] ??
+            data['TASK_COMPLETED_BY_DATE'] ??
+            data['completedDate'];
+        if (!_isMissing(comp)) {
+          activity.completedDate = comp;
+        }
+      }
+      if (_isMissing(activity.completedBy)) {
+        final compBy = data['COMPLETED_BY_NAME'] ??
+            data['COMPLETED_BY'] ??
+            data['COMPLETED_STAFF_NAME'] ??
+            data['COMPLETED_STAFF'];
+        if (!_isMissing(compBy)) {
+          activity.completedBy = compBy.toString().trim();
+        }
+      }
+      if (activity.replacementBottleCount <= 0) {
+        final bottleCnt = int.tryParse(
+                (data['REPLACEMENT_BOTTLE_COUNT'] ??
+                        data['BOTTLE_COUNT'] ??
+                        '0')
+                    .toString()) ??
+            0;
+        if (bottleCnt > 0) {
+          activity.replacementBottleCount = bottleCnt;
+        }
+      }
+    }
+
+    final id = activity.id.trim();
+    final tId = activity.ticketId.trim();
+    final docLookups =
+        <Future<DocumentSnapshot<Map<String, dynamic>>> Function()>[
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_LOGS')
+            .doc(id)
+            .get(),
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(id)
+            .get(),
+      if (tId.isNotEmpty && tId != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(tId).get(),
+      if (id.isNotEmpty && id != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(id).get(),
+    ];
+
+    for (final lookup in docLookups) {
+      try {
+        final doc = await lookup();
+        if (doc.exists) {
+          extractFields(doc.data());
+          if (!_isMissing(activity.completedDate) &&
+              !_isMissing(activity.completedBy)) {
+            return;
+          }
+        }
+      } catch (_) {}
     }
   }
 
@@ -213,6 +304,7 @@ class _ActivityLogTaskDetailsScreenState
 
     final id = activity.id.trim();
     final pId = activity.phoneOrderId.trim();
+    final tId = activity.ticketId.trim();
     final orderNum = activity.orderNumber.trim();
 
     final docLookups =
@@ -227,6 +319,12 @@ class _ActivityLogTaskDetailsScreenState
             .collection('CUSTOMER_LOGS')
             .doc(id)
             .get(),
+      if (tId.isNotEmpty && tId != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(tId).get(),
+      if (_normalizeCallType(activity.callType) == 'TICKET' &&
+          id.isNotEmpty &&
+          id != '-')
+        () => FirebaseFirestore.instance.collection('TICKETS').doc(id).get(),
       if (pId.isNotEmpty && pId != '-')
         () => FirebaseFirestore.instance
             .collection('PHONE_ORDERS')
@@ -272,7 +370,7 @@ class _ActivityLogTaskDetailsScreenState
   Future<void> _openTaskImage(ActivityModel activity) async {
     final existing = activity.photo ?? activity.transactionImage;
     if (existing != null && existing.isNotEmpty) {
-      _showImageViewer(existing, activity.id);
+      _showImageViewer(imageBytes: existing, recordId: activity.id);
       return;
     }
 
@@ -280,8 +378,29 @@ class _ActivityLogTaskDetailsScreenState
     try {
       DocumentSnapshot<Map<String, dynamic>>? doc;
       final targetId = activity.id.trim();
+      final ticketId = activity.ticketId.trim();
 
-      if (targetId.isNotEmpty && targetId != '-') {
+      if (_normalizeCallType(activity.callType) == 'TICKET') {
+        if (ticketId.isNotEmpty && ticketId != '-') {
+          final ticketDoc = await FirebaseFirestore.instance
+              .collection('TICKETS')
+              .doc(ticketId)
+              .get();
+          if (ticketDoc.exists) doc = ticketDoc;
+        }
+        if ((doc == null || !doc.exists) &&
+            targetId.isNotEmpty &&
+            targetId != '-') {
+          final ticketDoc = await FirebaseFirestore.instance
+              .collection('TICKETS')
+              .doc(targetId)
+              .get();
+          if (ticketDoc.exists) doc = ticketDoc;
+        }
+      }
+      if ((doc == null || !doc.exists) &&
+          targetId.isNotEmpty &&
+          targetId != '-') {
         final phoneDoc = await FirebaseFirestore.instance
             .collection('PHONE_ORDERS')
             .doc(targetId)
@@ -307,22 +426,41 @@ class _ActivityLogTaskDetailsScreenState
             .get();
         if (logDoc.exists) doc = logDoc;
       }
+      if ((doc == null || !doc.exists) &&
+          targetId.isNotEmpty &&
+          targetId != '-') {
+        final custLogDoc = await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(targetId)
+            .get();
+        if (custLogDoc.exists) doc = custLogDoc;
+      }
 
       Uint8List? fetchedBytes;
+      String? fetchedUrl;
       final data = doc?.data();
       if (data != null) {
         final rawImg = data['TRANSACTION_IMAGE'] ??
             data['DOCUMENT_IMAGE'] ??
+            data['COMPLAINT_IMAGE'] ??
             data['image'] ??
             data['photo'];
-        fetchedBytes = _decodeImageBytes(rawImg);
+        if (rawImg is String &&
+            (rawImg.trim().startsWith('http://') ||
+                rawImg.trim().startsWith('https://'))) {
+          fetchedUrl = rawImg.trim();
+        } else {
+          fetchedBytes = _decodeImageBytes(rawImg);
+        }
       }
 
       if (!mounted) return;
       if (fetchedBytes != null && fetchedBytes.isNotEmpty) {
         activity.photo = fetchedBytes;
         activity.transactionImage = fetchedBytes;
-        _showImageViewer(fetchedBytes, activity.id);
+        _showImageViewer(imageBytes: fetchedBytes, recordId: activity.id);
+      } else if (fetchedUrl != null && fetchedUrl.isNotEmpty) {
+        _showImageViewer(imageUrl: fetchedUrl, recordId: activity.id);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No image available')),
@@ -370,11 +508,32 @@ class _ActivityLogTaskDetailsScreenState
     return bytes;
   }
 
-  void _showImageViewer(Uint8List imageBytes, String recordId) {
+  void _showImageViewer({
+    Uint8List? imageBytes,
+    String? imageUrl,
+    required String recordId,
+  }) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final dialogWidth = (screenWidth * 0.75).clamp(320.0, screenWidth * 0.9);
     final dialogHeight = (screenHeight * 0.8).clamp(320.0, screenHeight * 0.9);
+
+    Widget imageErrorPlaceholder() => Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
+              const SizedBox(height: 12),
+              Text(
+                'Failed to load image',
+                style: GoogleFonts.poppins(
+                  color: Colors.grey[300],
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+        );
 
     showDialog(
       context: context,
@@ -396,27 +555,17 @@ class _ActivityLogTaskDetailsScreenState
                   panEnabled: true,
                   minScale: 0.5,
                   maxScale: 4.0,
-                  child: Image.memory(
-                    imageBytes,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.error_outline,
-                              size: 64, color: Colors.grey[400]),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Failed to load image',
-                            style: GoogleFonts.poppins(
-                              color: Colors.grey[300],
-                              fontSize: 15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: (imageUrl != null && imageUrl.isNotEmpty)
+                      ? Image.network(
+                          imageUrl,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => imageErrorPlaceholder(),
+                        )
+                      : Image.memory(
+                          imageBytes ?? Uint8List(0),
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => imageErrorPlaceholder(),
+                        ),
                 ),
               ),
               Positioned(
@@ -632,6 +781,9 @@ class _ActivityLogTaskDetailsScreenState
     if (normalizedType == 'PHONEORDER') {
       return _buildPhoneOrderOverviewCard(task);
     }
+    if (normalizedType == 'TICKET') {
+      return _buildTicketOverviewCard(task);
+    }
 
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
@@ -830,9 +982,127 @@ class _ActivityLogTaskDetailsScreenState
     );
   }
 
+  Widget _buildTicketOverviewCard(ActivityModel task) {
+    final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
+    final statusUpper = statusStr.toUpperCase();
+    final isCancelled = _isCancelledTask(task);
+    final isCompleted = !isCancelled &&
+        (statusUpper == 'COMPLETED' ||
+            statusUpper == 'RESOLVED' ||
+            statusUpper == 'DELIVERED' ||
+            task.complaintStatus.trim().toUpperCase() == 'COMPLETED' ||
+            task.complaintStatus.trim().toUpperCase() == 'RESOLVED');
+    final rawActionTime = isCompleted
+        ? ActivityLogTaskCard.getActionTimeText(
+            task,
+            statusUpper.isNotEmpty ? statusUpper : 'COMPLETED',
+          )
+        : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
+
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
+    final agentDisplay = !_isMissing(task.addedAdminType) &&
+            task.addedAdminType.toLowerCase() != 'customer care'
+        ? '${_safe(task.agentName)} (${task.addedAdminType})'
+        : _safe(task.agentName);
+
+    final rescheduledDateRaw = !_isMissing(task.phoneOrderRescheduledDate)
+        ? task.phoneOrderRescheduledDate
+        : task.rescheduledDate;
+    final completedDateTimeText = !_isMissing(task.completedDate)
+        ? _formatDateTime(task.completedDate)
+        : (!_isMissing(task.completedByDate)
+            ? _formatDateTime(task.completedByDate)
+            : (actionTime.isNotEmpty ? actionTime : '-'));
+
+    final isQualityIssue =
+        task.mainIssue.trim().toLowerCase().contains('quality') ||
+            task.issue.trim().toLowerCase().contains('quality');
+    final bottleCountValue = task.replacementBottleCount > 0
+        ? task.replacementBottleCount
+        : task.requiredBottles;
+
+    return _buildOverviewSectionLayout(
+      task,
+      extraHeaderBlock: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 12),
+          _DetailBlock(
+            label: 'Complaint Brief',
+            value: _isMissing(task.complaintBrief)
+                ? 'No complaint brief available'
+                : task.complaintBrief,
+          ),
+        ],
+      ),
+      items: [
+        _DetailField('Complaint Category', _safe(task.mainIssue)),
+        _DetailField('Complaint', _safe(task.subIssue)),
+        _DetailField('Sub issue', _safe(task.subDetailIssue)),
+        _DetailField('Complaint Status', _safe(task.complaintStatus)),
+        if (isQualityIssue)
+          _DetailField(
+            'Bottle Count',
+            bottleCountValue > 0 ? bottleCountValue.toString() : '-',
+          ),
+        if (!isQualityIssue && task.requiredBottles > 0)
+          _DetailField('Required Bottles', task.requiredBottles.toString()),
+        if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
+        _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Date & Time', bookingDateTime),
+        _DetailField('Effective Date', effectiveDate),
+        _DetailField(
+          'Assigned To Type',
+          _firstValid([task.assignedTo, task.role]),
+        ),
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+        _DetailField('Rescheduled Reason', _safe(task.rescheduledReason)),
+        _DetailField(
+          'Acknowledgement Status',
+          _safe(task.acknowledgmentStatus),
+        ),
+        _DetailField(
+          'Acknowledgement Date & Time',
+          _isMissing(task.acknowledgedAt)
+              ? '-'
+              : _formatDateTime(task.acknowledgedAt),
+        ),
+        if (isCompleted)
+          _DetailField('Completed Date & Time', completedDateTimeText),
+        if (isCancelled) ...[
+          _DetailField(
+            'Cancelled Date & Time',
+            _resolvedCancelledDate ??
+                (_isMissing(task.cancelledDate)
+                    ? '-'
+                    : _formatDateTime(task.cancelledDate)),
+          ),
+          _DetailField(
+            'Cancelled Reason',
+            _safe(task.cancellationReason),
+          ),
+        ],
+      ],
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          _buildImageActionRow(task, label: 'Ticket / Attached Image'),
+        ],
+      ),
+    );
+  }
+
   Widget _buildOverviewSectionLayout(
     ActivityModel task, {
     required List<_DetailField> items,
+    Widget? extraHeaderBlock,
     Widget? footer,
   }) {
     return _SectionCard(
@@ -844,6 +1114,7 @@ class _ActivityLogTaskDetailsScreenState
               ? 'No message provided'
               : task.customerMessage,
         ),
+        if (extraHeaderBlock != null) extraHeaderBlock,
         if (!_isMissing(task.remarks) &&
             task.remarks.trim() != task.customerMessage.trim()) ...[
           const SizedBox(height: 12),
@@ -1023,40 +1294,13 @@ class _ActivityLogTaskDetailsScreenState
 
   Widget _buildTicketDetails(ActivityModel task) {
     final orderedProducts = _extractOrderedProducts(task);
+    if (orderedProducts.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return _SectionCard(
-      title: 'Ticket Details',
+      title: 'Related Products',
       children: [
-        _DetailGrid(
-          items: [
-            _DetailField(
-              'Ticket ID',
-              !_isMissing(task.ticketId) ? task.ticketId : _safe(task.id),
-            ),
-            _DetailField('Complaint Category', _safe(task.mainIssue)),
-            _DetailField('Sub Issue', _safe(task.subIssue)),
-            _DetailField('Detail Issue', _safe(task.subDetailIssue)),
-            _DetailField('Complaint Status', _safe(task.complaintStatus)),
-            if (task.requiredBottles > 0)
-              _DetailField('Required Bottles', task.requiredBottles.toString()),
-            if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _DetailBlock(
-          label: 'Complaint Brief',
-          value: _isMissing(task.complaintBrief)
-              ? 'No complaint brief available'
-              : task.complaintBrief,
-        ),
-        if (orderedProducts.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildProductsTable('Related Products', orderedProducts),
-        ],
-        if (task.photo != null && task.photo!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildImageActionRow(task,
-              label: 'Ticket Image', checkRemoteIfNull: false),
-        ],
+        _buildProductsTable('Related Products', orderedProducts),
       ],
     );
   }

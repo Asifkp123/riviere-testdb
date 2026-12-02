@@ -14574,6 +14574,10 @@ pageSize        : $pageSize
             "";
         activityObj.phoneOrderDeliveryTime = deliveryTime;
         activityObj.deliveredDate = map["DELIVERED_DATE"] ?? "-";
+        activityObj.replacementBottleCount = int.tryParse(
+                (map["REPLACEMENT_BOTTLE_COUNT"] ?? map["BOTTLE_COUNT"] ?? "0")
+                    .toString()) ??
+            0;
         final rawExpected = map["EXPECTED_DELIVERY"];
         if (rawExpected != null &&
             rawExpected.toString().trim().isNotEmpty &&
