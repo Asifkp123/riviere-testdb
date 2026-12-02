@@ -462,6 +462,10 @@ class ActivityLogs_Widget extends StatelessWidget {
       role = log.role.trim();
     }
 
+    if (role != "-" && role == role.toUpperCase()) {
+      role = role.replaceAll('_', '').toLowerCase();
+    }
+
     return "$name ($role)";
   }
   @override
