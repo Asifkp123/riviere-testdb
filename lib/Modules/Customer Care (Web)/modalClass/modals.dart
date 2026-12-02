@@ -247,6 +247,8 @@ class ServiceAgreementModel {
 
   final Map<String, dynamic>? fiveGallonBottle;
 
+  Map<String, dynamic>? inHandProducts;
+
   final String remark;
 
   final String serviceDay;
@@ -336,6 +338,8 @@ class ServiceAgreementModel {
     this.products,
 
     this.fiveGallonBottle,
+
+    this.inHandProducts,
 
     required this.remark,
 

@@ -1153,6 +1153,74 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
   );
 }
 
+Widget _buildInhandProductsCell(ServiceAgreementModel model) {
+  final List<String> lines = [];
+  final inHand = model.inHandProducts;
+
+  if (inHand != null) {
+    final fiveGallonData = inHand['fiveGallonBottle'];
+    if (fiveGallonData is Map) {
+      final depositData = fiveGallonData['deposit'];
+      final facilityData = fiveGallonData['facility'];
+      final double depositNet =
+          (depositData is Map && depositData.containsKey('net'))
+              ? ((depositData['net'] ?? 0.0) as num).toDouble()
+              : 0.0;
+      final double facilityNet =
+          (facilityData is Map && facilityData.containsKey('net'))
+              ? ((facilityData['net'] ?? 0.0) as num).toDouble()
+              : 0.0;
+      final int totalCount = (depositNet + facilityNet).toInt();
+      if (totalCount > 0) {
+        lines.add('Five Gallon ($totalCount)');
+      }
+    }
+
+    final productsMap = inHand['products'];
+    if (productsMap is Map) {
+      productsMap.forEach((_, productData) {
+        if (productData is Map) {
+          final String productName =
+              productData['name']?.toString().trim() ?? '';
+          final int totalCount =
+              ((productData['totalCount'] ?? 0.0) as num).toInt();
+          if (productName.isNotEmpty && totalCount > 0) {
+            lines.add('$productName ($totalCount)');
+          }
+        }
+      });
+    }
+  }
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: lines.isEmpty
+          ? [
+              const Text(
+                '-',
+                style: TextStyle(
+                  color: Color(0xFF545454),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              )
+            ]
+          : lines
+              .map((e) => Text(
+                    e,
+                    style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ))
+              .toList(),
+    ),
+  );
+}
+
 // ==================== EXTRA AGREEMENT TABLE ====================
 class ExtraAgreementTable extends StatelessWidget {
   const ExtraAgreementTable({super.key});
@@ -1347,6 +1415,12 @@ class ExtraAgreementTable extends StatelessWidget {
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
+            DataColumn(
+                label: Text(
+              'Inhand Products',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
           ],
           rows: List.generate(displayList.length, (index) {
             final model = displayList[index];
@@ -1503,6 +1577,7 @@ class ExtraAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(_buildProductAndQuantityCell(model)),
+                DataCell(_buildInhandProductsCell(model)),
               ],
             );
           }),
@@ -1718,6 +1793,12 @@ class ReturnAgreementTable extends StatelessWidget {
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
+            DataColumn(
+                label: Text(
+              'Inhand Products',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
           ],
           rows: List.generate(displayList.length, (index) {
             final model = displayList[index];
@@ -1891,6 +1972,7 @@ class ReturnAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(_buildProductAndQuantityCell(model)),
+                DataCell(_buildInhandProductsCell(model)),
               ],
             );
           }),
@@ -2103,6 +2185,12 @@ class LostAgreementTable extends StatelessWidget {
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
+            DataColumn(
+                label: Text(
+              'Inhand Products',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
           ],
           rows: List.generate(displayList.length, (index) {
             final model = displayList[index];
@@ -2272,6 +2360,7 @@ class LostAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(_buildProductAndQuantityCell(model)),
+                DataCell(_buildInhandProductsCell(model)),
               ],
             );
           }),
