@@ -23783,8 +23783,11 @@ pageSize        : $pageSize
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String rawAdminType = (prefs.getString('Designation') ?? '').trim();
+      String adminType =
+          rawAdminType.isNotEmpty ? rawAdminType : 'Customer Care';
       print(
-          "[DEBUG] Prefs -> Name: $forwardedByName, ID: $forwardedById, Designation ID: $designationID");
+          "[DEBUG] Prefs -> Name: $forwardedByName, ID: $forwardedById, Designation ID: $designationID, AdminType: $adminType");
 
       print("[DEBUG] Evaluating Selected Job Roll...");
       final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
@@ -23969,13 +23972,20 @@ pageSize        : $pageSize
           : docId;
 
       // ✅ Reset statuses to PENDING and delete REJECTION_REMARK on reassignment
+      // Ensure task creator fields reflect the Customer Care user editing the task
+      // instead of inheriting the customer's original creator from ...customerData.
       final fullTicketData = {
         ...customerData,
         ...updatedData,
         'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
+        'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
         'ORDER_NUMBER':
             oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SL'),
         'CUSTOMER_ID': customerId,
+        'ADDED_ADMIN_TYPE': adminType,
+        'ADDED_BY_NAME': forwardedByName,
+        'ADDED_BY_ID': forwardedById,
+        'ADDED_BY_DESIGNATION': designationID,
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
         'ROLE': selectedRole,
