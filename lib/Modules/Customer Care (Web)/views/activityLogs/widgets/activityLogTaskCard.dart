@@ -151,7 +151,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     }
   }
 
-  String _getChannelIcon(String channel) {
+  static String getChannelIcon(String channel) {
     switch (channel.toLowerCase().trim()) {
       case 'call':
         return 'assets/web/icons/callingIcon.png';
@@ -1234,7 +1234,7 @@ class ActivityLogTaskCard extends StatelessWidget {
 
                     // Channel Icon
                     Image.asset(
-                      _getChannelIcon(task.selectedChannel),
+                      getChannelIcon(task.selectedChannel),
                       width: 16,
                       height: 16,
                       color: Colors.grey[600],

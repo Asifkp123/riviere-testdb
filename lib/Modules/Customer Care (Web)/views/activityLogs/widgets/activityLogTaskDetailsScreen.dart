@@ -33,7 +33,9 @@ class _ActivityLogTaskDetailsScreenState
   bool _isLoadingSupplemental = false;
   bool _isLoadingImage = false;
   String? _resolvedCancelledDate;
+  String? _resolvedCancelledBy;
   String? _resolvedDeliveredDate;
+  String? _resolvedDeliveredBy;
   String? _resolvedExpectedDelivery;
 
   @override
@@ -65,11 +67,13 @@ class _ActivityLogTaskDetailsScreenState
     }
 
     final needsPhoneOrderDeliveryLookup = normalizedType == 'PHONEORDER' &&
-        (_isMissing(task.deliveredDate) || _isMissing(task.expectedDelivery));
-    final needsCancelledDateLookup =
-        _isCancelledTask(task) && _isMissing(task.cancelledDate);
+        (_isMissing(task.deliveredDate) ||
+            _isMissing(task.expectedDelivery) ||
+            _isMissing(task.completedBy));
+    final needsCancelledLookup = _isCancelledTask(task) &&
+        (_isMissing(task.cancelledDate) || _isMissing(task.cancelledByName));
 
-    if (!needsPhoneOrderDeliveryLookup && !needsCancelledDateLookup) {
+    if (!needsPhoneOrderDeliveryLookup && !needsCancelledLookup) {
       return;
     }
 
@@ -81,7 +85,7 @@ class _ActivityLogTaskDetailsScreenState
       if (needsPhoneOrderDeliveryLookup) {
         await _resolvePhoneOrderDeliveryFields(task);
       }
-      if (needsCancelledDateLookup) {
+      if (needsCancelledLookup) {
         await _resolveCancelledDate(task);
       }
     } finally {
@@ -91,8 +95,14 @@ class _ActivityLogTaskDetailsScreenState
           if (!_isMissing(task.cancelledDate)) {
             _resolvedCancelledDate = _formatDateTime(task.cancelledDate);
           }
+          if (!_isMissing(task.cancelledByName)) {
+            _resolvedCancelledBy = task.cancelledByName.trim();
+          }
           if (!_isMissing(task.deliveredDate)) {
             _resolvedDeliveredDate = _formatDateTime(task.deliveredDate);
+          }
+          if (!_isMissing(task.completedBy)) {
+            _resolvedDeliveredBy = task.completedBy.trim();
           }
           if (!_isMissing(task.expectedDelivery)) {
             _resolvedExpectedDelivery = task.expectedDelivery.trim();
@@ -112,6 +122,17 @@ class _ActivityLogTaskDetailsScreenState
             data['deliveredDate'];
         if (!_isMissing(del)) {
           activity.deliveredDate = del;
+        }
+      }
+      if (_isMissing(activity.completedBy)) {
+        final compBy = data['COMPLETED_BY_NAME'] ??
+            data['COMPLETED_BY'] ??
+            data['COMPLETED_STAFF_NAME'] ??
+            data['COMPLETED_STAFF'] ??
+            data['DELIVERED_BY_NAME'] ??
+            data['DELIVERED_BY'];
+        if (!_isMissing(compBy)) {
+          activity.completedBy = compBy.toString().trim();
         }
       }
       if (_isMissing(activity.expectedDelivery)) {
@@ -166,18 +187,28 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Future<void> _resolveCancelledDate(ActivityModel activity) async {
-    dynamic extractDate(Map<String, dynamic>? data) {
-      if (data == null) return null;
-      final val = data['CANCELLED_DATE'] ??
-          data['CANCELLED_DATE_MILLIS'] ??
-          data['VACATION_CANCELLED_DATE'] ??
-          data['CANCEL_DATE'] ??
-          data['CANCELLATION_DATE'] ??
-          data['CANCELLED_AT'] ??
-          data['STATUS_ACTION_DATE_TIME'] ??
-          data['cancelledDate'] ??
-          data['cancelled_date'];
-      return _isMissing(val) ? null : val;
+    void extractFields(Map<String, dynamic>? data) {
+      if (data == null) return;
+      if (_isMissing(activity.cancelledDate)) {
+        final val = data['CANCELLED_DATE'] ??
+            data['CANCELLED_DATE_MILLIS'] ??
+            data['VACATION_CANCELLED_DATE'] ??
+            data['CANCEL_DATE'] ??
+            data['CANCELLATION_DATE'] ??
+            data['CANCELLED_AT'] ??
+            data['STATUS_ACTION_DATE_TIME'] ??
+            data['cancelledDate'] ??
+            data['cancelled_date'];
+        if (!_isMissing(val)) {
+          activity.cancelledDate = val;
+        }
+      }
+      if (_isMissing(activity.cancelledByName)) {
+        final byVal = data['CANCELLED_BY_NAME'] ?? data['CANCELLED_BY'];
+        if (!_isMissing(byVal)) {
+          activity.cancelledByName = byVal.toString().trim();
+        }
+      }
     }
 
     final id = activity.id.trim();
@@ -215,9 +246,9 @@ class _ActivityLogTaskDetailsScreenState
       try {
         final doc = await lookup();
         if (doc.exists) {
-          final d = extractDate(doc.data());
-          if (d != null) {
-            activity.cancelledDate = d;
+          extractFields(doc.data());
+          if (!_isMissing(activity.cancelledDate) &&
+              !_isMissing(activity.cancelledByName)) {
             return;
           }
         }
@@ -232,10 +263,7 @@ class _ActivityLogTaskDetailsScreenState
             .limit(1)
             .get();
         if (qs.docs.isNotEmpty) {
-          final d = extractDate(qs.docs.first.data());
-          if (d != null) {
-            activity.cancelledDate = d;
-          }
+          extractFields(qs.docs.first.data());
         }
       } catch (_) {}
     }
@@ -531,6 +559,49 @@ class _ActivityLogTaskDetailsScreenState
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   ),
+                Tooltip(
+                  message: !_isMissing(task.selectedChannel)
+                      ? 'Channel: ${task.selectedChannel.trim()}'
+                      : 'Channel',
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.grey.shade200),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          ActivityLogTaskCard.getChannelIcon(
+                              task.selectedChannel),
+                          width: 16,
+                          height: 16,
+                          color: grey4F4F,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.call_outlined,
+                            size: 16,
+                            color: grey4F4F,
+                          ),
+                        ),
+                        if (!_isMissing(task.selectedChannel)) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            task.selectedChannel.trim(),
+                            style: GoogleFonts.poppins(
+                              color: grey4F4F,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 statusBadge,
               ],
             ),
@@ -565,12 +636,16 @@ class _ActivityLogTaskDetailsScreenState
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
     final isPending = statusUpper == 'PENDING' || statusUpper.isEmpty;
-    final actionTime = !isPending
+    final rawActionTime = !isPending
         ? ActivityLogTaskCard.getActionTimeText(task, statusUpper)
         : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
 
-    final bookingDateTime = ActivityLogTaskCard.getBookingDateTime(task);
-    final effectiveDate = ActivityLogTaskCard.getEffectiveDateTime(task);
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
     final agentDisplay = !_isMissing(task.addedAdminType) &&
             task.addedAdminType.toLowerCase() != 'customer care'
         ? '${_safe(task.agentName)} (${task.addedAdminType})'
@@ -660,12 +735,16 @@ class _ActivityLogTaskDetailsScreenState
         (statusUpper == 'DELIVERED' ||
             statusUpper == 'COMPLETED' ||
             task.phoneOrderDeliveryStatus.trim().toUpperCase() == 'DELIVERED');
-    final actionTime = isDelivered
+    final rawActionTime = isDelivered
         ? ActivityLogTaskCard.getActionTimeText(task, 'DELIVERED')
         : '';
+    final actionTime =
+        !_isMissing(rawActionTime) ? _formatDateTime(rawActionTime) : '';
 
-    final bookingDateTime = ActivityLogTaskCard.getBookingDateTime(task);
-    final effectiveDate = ActivityLogTaskCard.getEffectiveDateTime(task);
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
     final agentDisplay = !_isMissing(task.addedAdminType) &&
             task.addedAdminType.toLowerCase() != 'customer care'
         ? '${_safe(task.agentName)} (${task.addedAdminType})'
@@ -683,6 +762,18 @@ class _ActivityLogTaskDetailsScreenState
             : (!_isMissing(task.completedDate)
                 ? _formatDateTime(task.completedDate)
                 : (actionTime.isNotEmpty ? actionTime : '-')));
+    final billAddedBy = context.select<CustomerCareWebMainProvider, String?>(
+      (p) => p.phoneOrderedBill?.addedByName,
+    );
+    final deliveredByText = _firstValid([
+      _resolvedDeliveredBy,
+      task.completedBy,
+      billAddedBy,
+    ]);
+    final cancelledByText = _firstValid([
+      _resolvedCancelledBy,
+      task.cancelledByName,
+    ]);
 
     return _buildOverviewSectionLayout(
       task,
@@ -710,9 +801,12 @@ class _ActivityLogTaskDetailsScreenState
               ? '-'
               : _formatDateTime(task.acknowledgedAt),
         ),
-        if (isDelivered)
+        if (isDelivered) ...[
+          _DetailField('Delivered By', deliveredByText),
           _DetailField('Delivered Date & Time', deliveredDateTimeText),
+        ],
         if (isCancelled) ...[
+          _DetailField('Cancelled By', cancelledByText),
           _DetailField(
             'Cancelled Date & Time',
             _resolvedCancelledDate ??
@@ -1021,7 +1115,7 @@ class _ActivityLogTaskDetailsScreenState
     final shiftDateText = !_isMissing(task.shiftedDate)
         ? _formatDateOnly(task.shiftedDate)
         : (task.effectiveDate.year > 1970
-            ? DateFormat('dd MMMM yyyy').format(task.effectiveDate)
+            ? _formatDateOnly(task.effectiveDate)
             : '-');
     final buildingLocationText = !_isMissing(task.shiftingLocation) &&
             task.shiftingLocation != 'No Location selected'
@@ -1068,7 +1162,7 @@ class _ActivityLogTaskDetailsScreenState
   Widget _buildReturnProductDetails(ActivityModel task) {
     final returnedItems = _extractReturnProducts(task);
     final returnDateText = task.returnDate != null
-        ? DateFormat('dd MMMM yyyy').format(task.returnDate!)
+        ? _formatDateOnly(task.returnDate!)
         : (task.productReturnData != null &&
                 !_isMissing(task.productReturnData!['returnDate']))
             ? _formatDateOnly(task.productReturnData!['returnDate'])
@@ -1830,22 +1924,41 @@ class _ActivityLogTaskDetailsScreenState
 
   String _formatDateOnly(dynamic rawVal) {
     if (_isMissing(rawVal)) return '-';
-    final dt = _parseDate(rawVal);
+    DateTime? dt = _parseDate(rawVal);
+    if (dt == null) {
+      final cardFormatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
+      if (cardFormatted.isNotEmpty) {
+        dt = _parseDate(cardFormatted);
+      }
+    }
     if (dt != null) {
-      return DateFormat('dd MMMM yyyy').format(dt);
+      return DateFormat('dd MMM yyyy').format(dt);
     }
     return rawVal.toString().trim();
   }
 
   String _formatDateTime(dynamic rawVal) {
     if (_isMissing(rawVal)) return '-';
-    final formatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
-    if (formatted.isNotEmpty) return formatted;
-    final dt = _parseDate(rawVal);
-    if (dt != null) {
-      return DateFormat('dd MMMM yyyy, hh:mm a').format(dt);
+    DateTime? dt = _parseDate(rawVal);
+    String sourceStr = rawVal.toString().trim();
+    if (dt == null) {
+      final cardFormatted = ActivityLogTaskCard.formatFullDateTime(rawVal);
+      if (cardFormatted.isNotEmpty) {
+        sourceStr = cardFormatted;
+        dt = _parseDate(cardFormatted);
+      }
     }
-    return rawVal.toString().trim();
+    if (dt != null) {
+      final isDateOnlyString = rawVal is String &&
+          !sourceStr.contains(':') &&
+          dt.hour == 0 &&
+          dt.minute == 0 &&
+          dt.second == 0;
+      return isDateOnlyString
+          ? DateFormat('dd MMM yyyy').format(dt)
+          : DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+    }
+    return sourceStr;
   }
 }
 
