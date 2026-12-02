@@ -5637,9 +5637,9 @@ class CashierProvider with ChangeNotifier {
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
             data["FIVE_GALLON_BOTTLE"] is Map) {
-          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+          bottleCount = depositCount;
         } else {
-          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+          bottleCount = (data["DSR_BOTTLES"] as num?)?.toInt() ?? 0;
         }
 
         depositReturnList.add({
@@ -5662,34 +5662,43 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturns(String staffId, String fromWhere) async {
+  Future<void> fetchDepositReturns(
+    String staffId,
+    String fromWhere, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     depositReturnList.clear();
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-    DateTime startDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-    );
+    DateTime effectiveStartDate = startDate != null
+        ? DateTime(startDate.year, startDate.month, startDate.day)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+          );
 
-    DateTime endDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-      23,
-      59,
-      59,
-    );
+    DateTime effectiveEndDate = endDate != null
+        ? DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+            23,
+            59,
+            59,
+          );
 
 // 🔽 Convert to String
 //     String startDateStr = formatter.format(startDate);
 //     String endDateStr = formatter.format(endDate);
 
     final startDateStr =
-        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+        "${effectiveStartDate.year}-${effectiveStartDate.month.toString().padLeft(2, '0')}-${effectiveStartDate.day.toString().padLeft(2, '0')} 00:00:00";
 
     final endDateStr =
-        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+        "${effectiveEndDate.year}-${effectiveEndDate.month.toString().padLeft(2, '0')}-${effectiveEndDate.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot = await db
@@ -5725,9 +5734,9 @@ class CashierProvider with ChangeNotifier {
 
         if (data["FIVE_GALLON_BOTTLE"] != null &&
             data["FIVE_GALLON_BOTTLE"] is Map) {
-          bottleCount = (data["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0) as int;
+          bottleCount = depositCount;
         } else {
-          bottleCount = (data["DSR_BOTTLES"] ?? 0) as int;
+          bottleCount = (data["DSR_BOTTLES"] as num?)?.toInt() ?? 0;
         }
 
         depositReturnList.add({
@@ -5750,8 +5759,12 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepositReturnsHeadCash(String regionId,
-      {String? routeNumber}) async {
+  Future<void> fetchDepositReturnsHeadCash(
+    String regionId, {
+    String? routeNumber,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDepositReturnsHeadCash',
     );
@@ -5759,23 +5772,27 @@ class CashierProvider with ChangeNotifier {
         "🔥 [HC Telemetry] fetchDepositReturnsHeadCash started (regionId=$regionId)");
     depositReturnList.clear();
 
-    DateTime startDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-    );
-    DateTime endDate = DateTime(
-      selectedCashierDateTime.year,
-      selectedCashierDateTime.month,
-      selectedCashierDateTime.day,
-      23,
-      59,
-      59,
-      999,
-    );
+    DateTime effectiveStartDate = startDate != null
+        ? DateTime(startDate.year, startDate.month, startDate.day)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+          );
+    DateTime effectiveEndDate = endDate != null
+        ? DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999)
+        : DateTime(
+            selectedCashierDateTime.year,
+            selectedCashierDateTime.month,
+            selectedCashierDateTime.day,
+            23,
+            59,
+            59,
+            999,
+          );
 
-    final startOfDay = startDate.toIso8601String();
-    final endOfDay = endDate.toIso8601String();
+    final startOfDay = effectiveStartDate.toIso8601String();
+    final endOfDay = effectiveEndDate.toIso8601String();
 
     try {
       // Build URI with query parameters
@@ -5814,9 +5831,9 @@ class CashierProvider with ChangeNotifier {
 
           // Parse totals
           totalDepositReturnCount =
-              (data['totalDepositReturnCount'] ?? 0) as int;
+              (data['totalDepositReturnCount'] as num?)?.toInt() ?? 0;
           totalDepositReturnAmount =
-              (data['totalDepositReturnAmount'] ?? 0.0).toDouble();
+              (data['totalDepositReturnAmount'] as num?)?.toDouble() ?? 0.0;
 
           print(
               "✅ [HC Telemetry] fetchDepositReturnsHeadCash completed: ${depositReturnList.length} records");

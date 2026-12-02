@@ -11622,6 +11622,29 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   }
   // }
 
+  /// Parses a BigQuery/Firestore cash-received timestamp into a local [DateTime].
+  DateTime? _parseCashReceivedTime(dynamic rawTime) {
+    final unwrapped = rawTime is Map ? rawTime['value'] : rawTime;
+    return _parseCreditSettlementDate(unwrapped)?.toLocal();
+  }
+
+  /// Normalizes BigQuery cash-received API items into row maps with `DateTime` `time`.
+  List<Map<String, dynamic>> _mapCashReceivedApiItems(List<dynamic> listData) {
+    return listData.map((item) {
+      final m = item is Map<String, dynamic>
+          ? Map<String, dynamic>.from(item)
+          : Map<String, dynamic>.from(item as Map);
+      if (m['customer code'] == null || m['customer code'] == '') {
+        m['customer code'] = m['CUSTOMER_CODE'] ?? '';
+      }
+      final parsedTime = _parseCashReceivedTime(m['time'] ?? m['ADDED_BY_DATE']);
+      if (parsedTime != null) {
+        m['time'] = parsedTime;
+      }
+      return m;
+    }).toList();
+  }
+
   /// /// bigquery  function fetchCustomersByCashReceivedForHC
 
   Future<void> fetchCustomersByCashReceivedForHC(
@@ -11647,13 +11670,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByCashReceivedList = listData.map((item) {
-            final m = item as Map<String, dynamic>;
-            if (m['customer code'] == null || m['customer code'] == '') {
-              m['customer code'] = m['CUSTOMER_CODE'] ?? '';
-            }
-            return m;
-          }).toList();
+          customersByCashReceivedList = _mapCashReceivedApiItems(listData);
           await _enrichCustomerCodes(customersByCashReceivedList);
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
@@ -12675,13 +12692,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByCashReceivedList = listData.map((item) {
-            final m = item as Map<String, dynamic>;
-            if (m['customer code'] == null || m['customer code'] == '') {
-              m['customer code'] = m['CUSTOMER_CODE'] ?? '';
-            }
-            return m;
-          }).toList();
+          customersByCashReceivedList = _mapCashReceivedApiItems(listData);
           await _enrichCustomerCodes(customersByCashReceivedList);
           print(
               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
@@ -12959,7 +12970,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] ?? '',
+          'time': _parseCashReceivedTime(data["ADDED_BY_DATE"]) ?? '',
           'products': productsList,
         });
       }
@@ -13136,7 +13147,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] ?? '',
+          'time': _parseCashReceivedTime(data["ADDED_BY_DATE"]) ?? '',
           'products': productsList,
         });
       }
