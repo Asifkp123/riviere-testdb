@@ -15702,6 +15702,97 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void>? _routeDetailsInFlight;
+  final Map<String, List<String>> _routesByRegionCache = {};
+
+  /// Fetches route numbers for a single [region] from Firestore (or cache),
+  /// avoiding a full 252-doc `ROUTES` collection read when only one region is needed.
+  Future<List<String>> fetchRoutesByRegionFromFirestore(String? region) async {
+    final searchRegion = region?.trim() ?? '';
+    if (searchRegion.isEmpty ||
+        searchRegion == 'All' ||
+        searchRegion == 'Region') {
+      return [];
+    }
+
+    final lowerSearch = searchRegion.toLowerCase();
+
+    if (routeDetailsList.isNotEmpty) {
+      final matchedRegionModels = allRegionsList
+          .where((r) =>
+              r.regionName.trim().toLowerCase() == lowerSearch ||
+              r.regionID.trim().toLowerCase() == lowerSearch)
+          .toList();
+      final targetNames = matchedRegionModels
+          .map((r) => r.regionName.trim().toLowerCase())
+          .toSet()
+        ..add(lowerSearch);
+      final targetIds = matchedRegionModels
+          .map((r) => r.regionID.trim().toLowerCase())
+          .toSet()
+        ..add(lowerSearch);
+
+      final cached = routeDetailsList
+          .where((route) {
+            final rName = route.region.trim().toLowerCase();
+            final rId = route.regionId.trim().toLowerCase();
+            return targetNames.contains(rName) || targetIds.contains(rId);
+          })
+          .map((route) => route.routeNo.trim())
+          .where((n) => n.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
+      return cached;
+    }
+
+    if (_routesByRegionCache.containsKey(lowerSearch)) {
+      return _routesByRegionCache[lowerSearch]!;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegionFromFirestore',
+    );
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: searchRegion)
+          .get();
+      session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: searchRegion)
+            .get();
+        session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
+      }
+
+      final routes = querySnapshot.docs
+          .map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return (data["ROUTE_NO"] ?? '').toString().trim();
+          })
+          .where((n) => n.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
+
+      _routesByRegionCache[lowerSearch] = routes;
+      return routes;
+    } catch (e) {
+      debugPrint("Error fetching routes for region $searchRegion: $e");
+      return [];
+    } finally {
+      session.end();
+    }
+  }
+
+  Future<List<String>> loadExistingCustomersProducts() async {
+    if (existingCustomersProductList.isEmpty) {
+      await getAllProducts();
+    }
+    return existingCustomersProductList;
+  }
 
   Future<void> getRouteDetails({bool forceRefresh = false}) {
     if (!forceRefresh && routeDetailsList.isNotEmpty) {
@@ -61198,7 +61289,6 @@ $st
     serviceRequestProductList = [];
 
     _triggerInitialReportFetch();
-    fetchServiceRequestBuildingSuggestions();
   }
 
   void clearServiceRequestRoute(String value) {

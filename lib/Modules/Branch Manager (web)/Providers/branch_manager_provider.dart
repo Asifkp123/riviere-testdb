@@ -3300,6 +3300,8 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   final Map<String, Map<String, dynamic>> _stockCacheByRegion = {};
+  bool _isFetchingStockStatusGM = false;
+  String? _inFlightStockRegionKeyGM;
 
   bool hasCachedStockStatus(String regionId) {
     return _stockCacheByRegion.containsKey(regionId);
@@ -3460,6 +3462,15 @@ class BranchManagerProvider extends ChangeNotifier {
       return;
     }
 
+    final gmCacheKey = selectedRegionIdForSalesAndStock.isNotEmpty
+        ? selectedRegionIdForSalesAndStock
+        : "all";
+    if (_isFetchingStockStatusGM && _inFlightStockRegionKeyGM == gmCacheKey) {
+      return;
+    }
+    _isFetchingStockStatusGM = true;
+    _inFlightStockRegionKeyGM = gmCacheKey;
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCurrentStockStatusGM',
     );
@@ -3472,7 +3483,6 @@ class BranchManagerProvider extends ChangeNotifier {
         selectedRegionNameForSalesAndStock = regionName;
       }
 
-      final gmCacheKey = selectedRegionIdForSalesAndStock.isNotEmpty ? selectedRegionIdForSalesAndStock : "all";
       if (_stockCacheByRegion.containsKey(gmCacheKey)) {
         final cached = _stockCacheByRegion[gmCacheKey]!;
         fiveGallonData['filled'] = cached['filled'] ?? 0;
@@ -3571,6 +3581,8 @@ class BranchManagerProvider extends ChangeNotifier {
       isLoadingCurrent = false;
       notifyListeners();
     } finally {
+      _isFetchingStockStatusGM = false;
+      _inFlightStockRegionKeyGM = null;
       session.end();
     }
   }
@@ -3936,21 +3948,18 @@ class BranchManagerProvider extends ChangeNotifier {
             isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
-      QuerySnapshot damageSnapshot = await damageQuery.get();
-      session.trackRead('MARK_DAMAGE', 'query', damageSnapshot.docs.length);
+      final aggSnapshot = await damageQuery
+          .aggregate(
+            sum('FILLED_FIVE_GALLON_BOTTLE'),
+            sum('EMPTY_FIVE_GALLON_BOTTLE'),
+          )
+          .get();
+      session.trackRead('MARK_DAMAGE', 'query', 1);
 
-      int totalDamagedFilled = 0;
-      int totalDamagedEmpty = 0;
-
-      for (final damageDoc in damageSnapshot.docs) {
-        final damageData = damageDoc.data() as Map<String, dynamic>;
-        final damagedFilledQty =
-            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        totalDamagedFilled += damagedFilledQty;
-        final damagedEmptyQty =
-            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
-        totalDamagedEmpty += damagedEmptyQty;
-      }
+      final int totalDamagedFilled =
+          (aggSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
+      final int totalDamagedEmpty =
+          (aggSnapshot.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
       fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
       int scrapped = fiveGallonData['scrapped'] ?? 0;
@@ -3972,7 +3981,6 @@ class BranchManagerProvider extends ChangeNotifier {
       functionName: 'fetchScrapStockGM',
     );
     try {
-      // Query scrapQuery = db.collection('SCRAPPED_BOTTLES');
       Query scrapQuery = db.collection('SCRAP_DETAILS');
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
@@ -3981,21 +3989,21 @@ class BranchManagerProvider extends ChangeNotifier {
             isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
-      QuerySnapshot scrapSnapshot = await scrapQuery.get();
-      session.trackRead('SCRAPPED_BOTTLES', 'query', scrapSnapshot.docs.length);
+      final aggSnapshot = await scrapQuery
+          .aggregate(sum('SCRAPPED_COUNT'))
+          .get();
+      session.trackRead('SCRAPPED_BOTTLES', 'query', 1);
 
-      int totalScrapped = 0;
-      for (var doc in scrapSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        // totalScrapped += (data['QUANTITY'] ?? 0) as int;
-        totalScrapped += (data['SCRAPPED_COUNT'] ?? 0) as int;
-      }
+      final int totalScrapped =
+          (aggSnapshot.getSum('SCRAPPED_COUNT') ?? 0).toInt();
       fiveGallonData['scrapped'] = totalScrapped;
       int damaged = fiveGallonData['damaged'] ?? 0;
       fiveGallonData['damageRemaining'] = damaged - totalScrapped;
       notifyListeners();
     } catch (e) {
       print("Error fetching scrap stock GM: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -7741,12 +7749,12 @@ class BranchManagerProvider extends ChangeNotifier {
   DocumentSnapshot? _lastRouteDocRoute;
   bool hasMoreRoutes = true;
   bool isLoadingMoreRoutes = false;
-  int routesLimit = 3;
+  int routesLimit = 8;
 
   DocumentSnapshot? _lastExecutiveDoc;
   bool hasMoreExecutives = true;
   bool isLoadingMoreExecutives = false;
-  int executivesLimit = 3;
+  int executivesLimit = 8;
 
   String selectedRegionIdForRouteExec = "all";
   String selectedRegionNameForRouteExec = "all";
@@ -7907,14 +7915,24 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   Future<void> fetchRoutesGM({bool isLoadMore = false}) async {
+    if (isLoadMore && (!hasMoreRoutes || _lastRouteDocRoute == null)) {
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesGM',
     );
     try {
-      isLoadingRoutes = true;
-      routeListBm.clear();
-      filteredRoutes.clear();
-      selectedRouteFilter = 'ALL';
+      if (isLoadMore) {
+        isLoadingMoreRoutes = true;
+      } else {
+        _lastRouteDocRoute = null;
+        hasMoreRoutes = true;
+        isLoadingRoutes = true;
+        routeListBm.clear();
+        filteredRoutes.clear();
+        selectedRouteFilter = 'ALL';
+      }
       notifyListeners();
 
       Query query = db.collection('ROUTES');
@@ -7925,21 +7943,39 @@ class BranchManagerProvider extends ChangeNotifier {
             query.where("REGION_ID", isEqualTo: selectedRegionIdForRouteExec);
       }
 
+      query = query.limit(routesLimit);
+
+      if (isLoadMore && _lastRouteDocRoute != null) {
+        query = query.startAfterDocument(_lastRouteDocRoute!);
+      }
+
       QuerySnapshot querySnapshot = await query.get();
       session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        RouteClassBm route = RouteClassBm.fromJson(data);
-        routeListBm.add(route);
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastRouteDocRoute = querySnapshot.docs.last;
+
+        if (querySnapshot.docs.length < routesLimit) {
+          hasMoreRoutes = false;
+        }
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          RouteClassBm route = RouteClassBm.fromJson(data);
+          routeListBm.add(route);
+        }
+        applyRouteFilterAndSearch();
+      } else {
+        hasMoreRoutes = false;
       }
-      filteredRoutes = List.from(routeListBm);
       print('Total routes fetched: ${routeListBm.length}');
 
       isLoadingRoutes = false;
+      isLoadingMoreRoutes = false;
       notifyListeners();
     } catch (e) {
       isLoadingRoutes = false;
+      isLoadingMoreRoutes = false;
       notifyListeners();
       print('Error fetching routes: $e');
     } finally {
@@ -8113,14 +8149,24 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   Future<void> fetchExecutivesGM({bool isLoadMore = false}) async {
+    if (isLoadMore && (!hasMoreExecutives || _lastExecutiveDoc == null)) {
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchExecutivesGM',
     );
     try {
-      isLoadingExecutives = true;
-      executiveListBm.clear();
-      filteredExecutives.clear();
-      selectedExecutiveFilter = 'ALL';
+      if (isLoadMore) {
+        isLoadingMoreExecutives = true;
+      } else {
+        _lastExecutiveDoc = null;
+        hasMoreExecutives = true;
+        isLoadingExecutives = true;
+        executiveListBm.clear();
+        filteredExecutives.clear();
+        selectedExecutiveFilter = 'ALL';
+      }
       notifyListeners();
 
       Query query = db.collection('STAFF_DETAILS');
@@ -8134,22 +8180,39 @@ class BranchManagerProvider extends ChangeNotifier {
         query = query.where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
       }
 
+      query = query.limit(executivesLimit);
+
+      if (isLoadMore && _lastExecutiveDoc != null) {
+        query = query.startAfterDocument(_lastExecutiveDoc!);
+      }
+
       QuerySnapshot querySnapshot = await query.get();
       session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        ExecutiveClassBm executive = ExecutiveClassBm.fromJson(data);
-        executiveListBm.add(executive);
-      }
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastExecutiveDoc = querySnapshot.docs.last;
 
-      filteredExecutives = List.from(executiveListBm);
+        if (querySnapshot.docs.length < executivesLimit) {
+          hasMoreExecutives = false;
+        }
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          ExecutiveClassBm executive = ExecutiveClassBm.fromJson(data);
+          executiveListBm.add(executive);
+        }
+        applyExecutiveFilterAndSearch();
+      } else {
+        hasMoreExecutives = false;
+      }
       print('Total executives fetched: ${executiveListBm.length}');
 
       isLoadingExecutives = false;
+      isLoadingMoreExecutives = false;
       notifyListeners();
     } catch (e) {
       isLoadingExecutives = false;
+      isLoadingMoreExecutives = false;
       notifyListeners();
       print('Error fetching executives: $e');
     } finally {
@@ -10394,9 +10457,9 @@ class BranchManagerProvider extends ChangeNotifier {
   final Map<String, Map<String, dynamic>> _gmSalesReportCache = {};
 
   bool hasFetchedSalesReportGM(DateTime startDate, DateTime endDate) {
-    return _gmLastFetchedStartDate == startDate &&
-        _gmLastFetchedEndDate == endDate &&
-        _gmLastFetchedRegionId == selectedRegionIdForSalesAndStock;
+    final cacheKey =
+        "${selectedRegionIdForSalesAndStock}_${startDate.toIso8601String().split('T')[0]}_${endDate.toIso8601String().split('T')[0]}";
+    return isFetchingSalesReportGM || _gmSalesReportCache.containsKey(cacheKey);
   }
 
   void selectRegionForSalesAndStock(String regionName, String regionId) {

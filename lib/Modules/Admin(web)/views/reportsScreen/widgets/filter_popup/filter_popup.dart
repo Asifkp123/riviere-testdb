@@ -52,9 +52,12 @@ class ReportFilterDialog extends StatefulWidget {
 
   final List<String> routes;
   final List<String> Function(String? region)? onGetRoutesByRegion;
+  final Future<List<String>> Function(String? region)? onLoadRoutesByRegion;
   final bool showShiftedRoute;
   final List<String> shiftedRoutes;
   final List<String> Function(String? region)? onGetShiftedRoutesByRegion;
+  final Future<List<String>> Function(String? region)?
+      onLoadShiftedRoutesByRegion;
   final Future<List<String>> Function(String? region, String? staffType)?
       onGetStaffsByRegionAndType;
   final Future<List<String>> Function(
@@ -84,6 +87,7 @@ class ReportFilterDialog extends StatefulWidget {
   final Future<List<String>> Function(String? region, String? route, String? type)?
       onGetAddedByStaffsByRegionRouteAndType;
   final List<String> products;
+  final Future<List<String>> Function()? onLoadProducts;
   final List<String> buildingNames;
   final List<String> buildingNumbers;
 
@@ -147,8 +151,10 @@ class ReportFilterDialog extends StatefulWidget {
     this.showPetBottleFoc = true,
     this.routes = const [],
     this.onGetRoutesByRegion,
+    this.onLoadRoutesByRegion,
     this.shiftedRoutes = const [],
     this.onGetShiftedRoutesByRegion,
+    this.onLoadShiftedRoutesByRegion,
     this.onGetStaffsByRegionAndType,
     this.onGetStaffsByRegionRouteAndType,
     this.onGetLocationsByRegionAndRoute,
@@ -168,6 +174,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.onGetAddedByStaffsByRegionAndType,
     this.onGetAddedByStaffsByRegionRouteAndType,
     this.products = const [],
+    this.onLoadProducts,
     this.buildingNames = const [],
     this.buildingNumbers = const [],
     this.regions = const [],
@@ -226,6 +233,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   List<String> currentLocations = [];
   List<String> currentBuildingNames = [];
   List<String> currentBuildingNumbers = [];
+  List<String> currentProducts = [];
+  bool isLoadingRoutes = false;
+  bool isLoadingShiftedRoutes = false;
+  bool isLoadingProducts = false;
   bool isLoadingStaffs = false;
   bool isLoadingAddedByStaffs = false;
   bool isLoadingLocations = false;
@@ -346,13 +357,19 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       }
     }
 
-    currentRoutes = widget.onGetRoutesByRegion != null
-        ? widget.onGetRoutesByRegion!(selectedRegion)
-        : List.from(widget.routes);
+    currentProducts = List.from(widget.products);
 
-    currentShiftedRoutes = widget.onGetShiftedRoutesByRegion != null
-        ? widget.onGetShiftedRoutesByRegion!(selectedShiftedRegion)
-        : List.from(widget.shiftedRoutes);
+    currentRoutes = widget.onLoadRoutesByRegion != null
+        ? List.from(widget.routes)
+        : (widget.onGetRoutesByRegion != null
+            ? widget.onGetRoutesByRegion!(selectedRegion)
+            : List.from(widget.routes));
+
+    currentShiftedRoutes = widget.onLoadShiftedRoutesByRegion != null
+        ? List.from(widget.shiftedRoutes)
+        : (widget.onGetShiftedRoutesByRegion != null
+            ? widget.onGetShiftedRoutesByRegion!(selectedShiftedRegion)
+            : List.from(widget.shiftedRoutes));
 
     if (widget.onGetStaffsByRegionRouteAndType != null ||
         widget.onGetStaffsByRegionAndType != null) {
@@ -381,6 +398,136 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
     } else {
       currentBuildingNames = List.from(widget.buildingNames);
       currentBuildingNumbers = List.from(widget.buildingNumbers);
+    }
+  }
+
+  Future<void> _loadRoutes(String? region) async {
+    if (widget.onLoadRoutesByRegion == null) return;
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+
+    if (!hasRegion) {
+      if (mounted) {
+        setState(() {
+          currentRoutes = [];
+          selectedRoute = null;
+        });
+      }
+      return;
+    }
+
+    if (currentRoutes.isNotEmpty) return;
+
+    setState(() {
+      isLoadingRoutes = true;
+    });
+
+    try {
+      final list = await widget.onLoadRoutesByRegion!(region);
+      if (mounted) {
+        setState(() {
+          currentRoutes = list;
+          if (selectedRoute != null && !currentRoutes.contains(selectedRoute)) {
+            selectedRoute = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentRoutes = [];
+          selectedRoute = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingRoutes = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadShiftedRoutes(String? region) async {
+    if (widget.onLoadShiftedRoutesByRegion == null) return;
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+
+    if (!hasRegion) {
+      if (mounted) {
+        setState(() {
+          currentShiftedRoutes = [];
+          selectedShiftedRoute = null;
+        });
+      }
+      return;
+    }
+
+    if (currentShiftedRoutes.isNotEmpty) return;
+
+    setState(() {
+      isLoadingShiftedRoutes = true;
+    });
+
+    try {
+      final list = await widget.onLoadShiftedRoutesByRegion!(region);
+      if (mounted) {
+        setState(() {
+          currentShiftedRoutes = list;
+          if (selectedShiftedRoute != null &&
+              !currentShiftedRoutes.contains(selectedShiftedRoute)) {
+            selectedShiftedRoute = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentShiftedRoutes = [];
+          selectedShiftedRoute = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingShiftedRoutes = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadProducts() async {
+    if (widget.onLoadProducts == null || currentProducts.isNotEmpty) return;
+
+    setState(() {
+      isLoadingProducts = true;
+    });
+
+    try {
+      final list = await widget.onLoadProducts!();
+      if (mounted) {
+        setState(() {
+          currentProducts = list;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentProducts = [];
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingProducts = false;
+        });
+      }
     }
   }
 
@@ -827,7 +974,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                         onChanged: (value) {
                           setState(() {
                             selectedRegion = value;
-                            if (widget.onGetRoutesByRegion != null) {
+                            if (widget.onLoadRoutesByRegion != null) {
+                              currentRoutes = [];
+                              selectedRoute = null;
+                            } else if (widget.onGetRoutesByRegion != null) {
                               currentRoutes =
                                   widget.onGetRoutesByRegion!(selectedRegion);
                               if (selectedRoute != null &&
@@ -871,9 +1021,21 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                             SearchableDropdownFilterWidget(
                               width: 170,
                               heading: 'Route',
-                              hintText: 'Select Route',
+                              hintText: isLoadingRoutes
+                                  ? 'Loading...'
+                                  : (widget.onLoadRoutesByRegion != null &&
+                                          (selectedRegion == null ||
+                                              selectedRegion!.isEmpty ||
+                                              selectedRegion == 'All' ||
+                                              selectedRegion == 'Region')
+                                      ? 'Select Region first'
+                                      : 'Select Route'),
                               items: currentRoutes,
                               selectedValue: selectedRoute,
+                              isLoading: isLoadingRoutes,
+                              onOpen: widget.onLoadRoutesByRegion != null
+                                  ? () => _loadRoutes(selectedRegion)
+                                  : null,
                               onChanged: (value) {
                                 setState(() {
                                   selectedRoute = value;
@@ -971,7 +1133,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                         onChanged: (value) {
                           setState(() {
                             selectedShiftedRegion = value;
-                            if (widget.onGetShiftedRoutesByRegion != null) {
+                            if (widget.onLoadShiftedRoutesByRegion != null) {
+                              currentShiftedRoutes = [];
+                              selectedShiftedRoute = null;
+                            } else if (widget.onGetShiftedRoutesByRegion != null) {
                               currentShiftedRoutes = widget
                                   .onGetShiftedRoutesByRegion!(
                                       selectedShiftedRegion);
@@ -992,9 +1157,21 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       SearchableDropdownFilterWidget(
                         width: 170,
                         heading: 'Shifted Route',
-                        hintText: 'Select Shifted Route',
+                        hintText: isLoadingShiftedRoutes
+                            ? 'Loading...'
+                            : (widget.onLoadShiftedRoutesByRegion != null &&
+                                    (selectedShiftedRegion == null ||
+                                        selectedShiftedRegion!.isEmpty ||
+                                        selectedShiftedRegion == 'All' ||
+                                        selectedShiftedRegion == 'Region')
+                                ? 'Select Region first'
+                                : 'Select Shifted Route'),
                         items: currentShiftedRoutes,
                         selectedValue: selectedShiftedRoute,
+                        isLoading: isLoadingShiftedRoutes,
+                        onOpen: widget.onLoadShiftedRoutesByRegion != null
+                            ? () => _loadShiftedRoutes(selectedShiftedRegion)
+                            : null,
                         onChanged: (value) {
                           setState(() {
                             selectedShiftedRoute = value;
@@ -1227,9 +1404,15 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                             SearchableDropdownFilterWidget(
                               width: 220,
                               heading: 'Products',
-                              hintText: 'Select Product',
-                              items: widget.products,
+                              hintText: isLoadingProducts
+                                  ? 'Loading...'
+                                  : 'Select Product',
+                              items: currentProducts,
                               selectedValue: selectedProduct,
+                              isLoading: isLoadingProducts,
+                              onOpen: widget.onLoadProducts != null
+                                  ? _loadProducts
+                                  : null,
                               onChanged: (value) {
                                 setState(() {
                                   selectedProduct = value;

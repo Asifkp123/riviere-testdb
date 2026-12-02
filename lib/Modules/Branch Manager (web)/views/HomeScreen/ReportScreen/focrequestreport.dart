@@ -189,23 +189,11 @@ class _FOCReportBMState extends State<FOCReportBM> {
           regions: isBranchManager
               ? adPro.bmRegionNames
               : adPro.regionListForRepost,
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adPro.getRoutesByRegion(context, effectiveRegion!)
-              : [],
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (region ?? effectiveRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return [];
-            }
-            return adPro.getRoutesByRegion(
-              context,
-              reg,
-            );
+                ? (region ?? effectiveRegion)
+                : region;
+            return adPro.fetchRoutesByRegionFromFirestore(reg);
           },
           staffTypes: const [
             'SALES MAN',

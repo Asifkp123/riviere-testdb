@@ -64,8 +64,9 @@ class DashboardScreen_GM extends StatelessWidget {
         }
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
-        if (!value.hasFetchedSalesReportGM(firstDate, endDate)) {
+        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        if (!value.isFetchingSalesReportGM &&
+            !value.hasFetchedSalesReportGM(firstDate, endDate)) {
           value.fetchManagerSalesReportGM(firstDate, endDate);
         }
       });

@@ -182,20 +182,11 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
           // List route only when region is applied
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
-              : [],
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (region ?? effectiveRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return [];
-            }
-            return adminPro.getRoutesByRegion(context, reg);
+                ? (region ?? effectiveRegion)
+                : region;
+            return adminPro.fetchRoutesByRegionFromFirestore(reg);
           },
           onGetStaffsByRegionAndType: (region, staffType) async {
             final reg = isBranchManager

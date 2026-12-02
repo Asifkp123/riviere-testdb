@@ -163,6 +163,14 @@ class _StaffListPageState extends State<StaffListPage> {
     BuildContext context,
     AdminProvider adminValue,
   ) async {
+    if (adminValue.jobRoles.isEmpty) {
+      await adminValue.fetchJobRoles();
+    }
+    if (adminValue.regionListForRepost.length <= 1) {
+      await adminValue.fetchRegionsFromFirestore();
+    }
+    if (!context.mounted) return;
+
     final regionNames = adminValue.regionListForRepost
         .where((n) => n.trim().isNotEmpty)
         .toList();

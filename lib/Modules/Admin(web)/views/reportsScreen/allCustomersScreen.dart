@@ -29,6 +29,7 @@ class AllCustomersScreen extends StatefulWidget {
 
 class _AllCustomersScreenState extends State<AllCustomersScreen> {
   ReportFilterModel? appliedFilters;
+  bool _isOpeningFilter = false;
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -102,10 +103,6 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           }
         }
       }
-      adminPro.getRouteDetails();
-      if (adminPro.regionListForRepost.length <= 1) {
-        adminPro.fetchRegionsFromFirestore();
-      }
       adminPro.customersReportList.clear();
       adminPro.filterCustomersReportList.clear();
       adminPro.customersDocCount = 0;
@@ -150,20 +147,37 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   }
 
   Future<void> _openFilterDialog() async {
-    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    if (_isOpeningFilter) return;
+    _isOpeningFilter = true;
 
-    if (adminPro.phoneOrderStaffList.isEmpty) {
-      await adminPro.fetchStaffForPhoneOrderFilter();
-    }
-    if (!mounted) return;
+    try {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final activeRegion = appliedFilters?.region ?? effectiveRegion;
+      final bool hasSelectedRegion = activeRegion != null &&
+          activeRegion.isNotEmpty &&
+          activeRegion != 'All' &&
+          activeRegion != 'Region';
 
-    final addedByStaffNames = {
-      ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
-      ...adminPro.salesManNames.where((n) => n != 'Salesman' && n != 'All'),
-      ...adminPro.salesExecutiveNames
-          .where((n) => n != 'Sales Executive' && n != 'All'),
-    }.where((name) => name.isNotEmpty).toList()
-      ..sort();
+      if (adminPro.regionListForRepost.length <= 1) {
+        await adminPro.fetchRegionsFromFirestore();
+      }
+      if (hasSelectedRegion && adminPro.phoneOrderStaffList.isEmpty) {
+        await adminPro.fetchStaffForPhoneOrderFilter(
+          regionId: activeRegion,
+        );
+      }
+      if (!mounted) return;
+
+      final addedByStaffNames = hasSelectedRegion
+          ? ({
+              ...adminPro.phoneOrderStaffList.map((e) => e.staffName.trim()),
+              ...adminPro.salesManNames
+                  .where((n) => n != 'Salesman' && n != 'All'),
+              ...adminPro.salesExecutiveNames
+                  .where((n) => n != 'Sales Executive' && n != 'All'),
+            }.where((name) => name.isNotEmpty).toList()
+              ..sort())
+          : <String>[];
 
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
@@ -201,10 +215,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+                region ?? (appliedFilters?.region ?? effectiveRegion));
           },
           onGetAddedByStaffsByRegionRouteAndType: (region, route, type) {
             return adminPro.getStaffsByRegionAndType(
@@ -257,13 +270,16 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       },
     );
 
-    if (result != null) {
-      setState(() {
-        appliedFilters = result;
-        currentPage = 1;
-      });
-      adminPro.resetAllCustomersMergedPagination();
-      _fetchData(adminPro, page: 0);
+      if (result != null) {
+        setState(() {
+          appliedFilters = result;
+          currentPage = 1;
+        });
+        adminPro.resetAllCustomersMergedPagination();
+        _fetchData(adminPro, page: 0);
+      }
+    } finally {
+      _isOpeningFilter = false;
     }
   }
 

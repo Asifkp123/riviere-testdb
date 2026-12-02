@@ -215,12 +215,9 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, initialReg ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-              context,
-              region ?? initialReg ?? 'Region',
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+              region ?? initialReg,
             );
           },
           customerTypes: const [

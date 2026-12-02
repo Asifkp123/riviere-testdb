@@ -202,20 +202,11 @@ class _ReActiveReportScreenState extends State<ReActiveReportScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.trim().isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!.trim())
-              : [],
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (region ?? effectiveRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return [];
-            }
-            return adminPro.getRoutesByRegion(context, reg.trim());
+                ? (region ?? effectiveRegion)
+                : region;
+            return adminPro.fetchRoutesByRegionFromFirestore(reg?.trim());
           },
         );
       },

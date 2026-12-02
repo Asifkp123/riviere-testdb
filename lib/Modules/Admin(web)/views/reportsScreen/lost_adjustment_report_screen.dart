@@ -103,10 +103,6 @@ class _LostAdjustmentReportScreenState
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
-      if (adminPro.fiveGallonList.isEmpty ||
-          adminPro.existingCustomersProductList.isEmpty) {
-        adminPro.getAllProducts();
-      }
       _fetchData(page: 0);
     });
   }
@@ -149,10 +145,6 @@ class _LostAdjustmentReportScreenState
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
     }
-    if (adminPro.fiveGallonList.isEmpty ||
-        adminPro.existingCustomersProductList.isEmpty) {
-      await adminPro.getAllProducts();
-    }
     if (!mounted) return;
 
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
@@ -191,25 +183,11 @@ class _LostAdjustmentReportScreenState
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
-              : [],
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (region ?? effectiveRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, reg);
+                ? (region ?? effectiveRegion)
+                : region;
+            return adminPro.fetchRoutesByRegionFromFirestore(reg);
           },
           serviceDays: const [
             'Sunday',
@@ -221,6 +199,7 @@ class _LostAdjustmentReportScreenState
             'Saturday',
           ],
           products: adminPro.existingCustomersProductList,
+          onLoadProducts: () => adminPro.loadExistingCustomersProducts(),
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             final reg = isBranchManager
                 ? (region ?? effectiveRegion ?? 'Region')

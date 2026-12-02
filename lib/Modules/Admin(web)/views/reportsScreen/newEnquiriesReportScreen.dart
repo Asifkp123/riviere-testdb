@@ -192,12 +192,9 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-              context,
-              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+              region ?? (appliedFilters?.region ?? effectiveRegion),
             );
           },
           onGetLocationsByRegionAndRoute: (region, route) {

@@ -332,8 +332,17 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
           locations: adminWebPro.enquiryLocationList.isNotEmpty
               ? adminWebPro.enquiryLocationList
               : adminPro.NewEnquiryReportLocationList,
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(region, route);
+          },
           buildingNames: adminWebPro.enquiryBuildingNameList,
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(region, route);
+          },
           buildingNumbers: adminWebPro.enquiryBuildingNumberList,
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(region, route);
+          },
           requireRegionOrLocationForBuildings: true,
           showResetButton: true,
           onReset: () {

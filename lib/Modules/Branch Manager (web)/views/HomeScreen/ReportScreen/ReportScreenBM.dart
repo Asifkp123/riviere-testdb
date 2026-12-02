@@ -46,169 +46,168 @@ class ReportScreen_BM extends StatefulWidget {
 }
 
 class _ReportScreen_BMState extends State<ReportScreen_BM> {
-  late final List<Widget> sections;
-
   @override
   void initState() {
     super.initState();
-    sections = [
-      AllCustomersScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ExistingCustomersScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ServiceAgreementReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-
-      CompanyAdjustmentReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ReportFileScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      DepositReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ShiftedCustomersReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      DailySalesReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      NewEnquiriesReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-          // NewReferalsReportScreen(),
-        // ComingSoonScreen(),
-        // ComingSoonScreen(),
-
-        // ServiceReportScreen(),
-      ServiceReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ComplaintsReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-                // AccessoriesTrackingReportScreen(),
-        // ComingSoonScreen(),
-      CouponCustomersReport(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-                // ComingSoonScreen(),
-        // ComingSoonScreen(),
-        // ComingSoonScreen(),
-        // ComingSoonScreen(),
-        // ComingSoonScreen(),
-
-        // CouponRedemptionReport(),
-        // CouponIssueReport(),
-          // StoreReportScreen(),
-             // ComingSoonScreen(),
-        // ComingSoonScreen(),
-      CouponRedemptionReport(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      CouponIssueReport(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      DSRClearanceReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      StoreReportScreen(
-        userRole: widget.userRole,
-        branchRegionId: widget.regionId,
-        branchRegionName: widget.regionName,
-      ),
-      LostAdjustmentReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      widget.userRole == 'General Manager'
-          ? const PriceRequestReportGM()
-          : PriceRequestReportBM(
-              userRole: widget.userRole,
-              branchRegion: widget.regionName,
-              branchRegionId: widget.regionId,
-            ),
-      widget.userRole == 'General Manager'
-          ? FOCReportGM()
-          : FOCReportBM(
-              userRole: widget.userRole,
-              branchRegion: widget.regionName,
-              branchRegionId: widget.regionId,
-            ),
-      DsrCancelledReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      PerformanceReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-      ReActiveReportScreen(
-        userRole: widget.userRole,
-        branchRegion: widget.regionName,
-        branchRegionId: widget.regionId,
-      ),
-    ];
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-      if (adminProvider.existingCustomersProductList.length <= 1) {
-        adminProvider.getAllProducts();
-      }
       if (adminProvider.regionListForRepost.length <= 1) {
         adminProvider.fetchRegionsFromFirestore();
       }
     });
   }
 
+  Widget _buildReportSection(int index) {
+    switch (index) {
+      case 0:
+        return AllCustomersScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 1:
+        return ExistingCustomersScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 2:
+        return ServiceAgreementReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 3:
+        return CompanyAdjustmentReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 4:
+        return ReportFileScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 5:
+        return DepositReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 6:
+        return ShiftedCustomersReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 7:
+        return DailySalesReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 8:
+        return NewEnquiriesReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 9:
+        return ServiceReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 10:
+        return ComplaintsReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 11:
+        return CouponCustomersReport(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 12:
+        return CouponRedemptionReport(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 13:
+        return CouponIssueReport(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 14:
+        return DSRClearanceReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 15:
+        return StoreReportScreen(
+          userRole: widget.userRole,
+          branchRegionId: widget.regionId,
+          branchRegionName: widget.regionName,
+        );
+      case 16:
+        return LostAdjustmentReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 17:
+        return widget.userRole == 'General Manager'
+            ? const PriceRequestReportGM()
+            : PriceRequestReportBM(
+                userRole: widget.userRole,
+                branchRegion: widget.regionName,
+                branchRegionId: widget.regionId,
+              );
+      case 18:
+        return widget.userRole == 'General Manager'
+            ? FOCReportGM()
+            : FOCReportBM(
+                userRole: widget.userRole,
+                branchRegion: widget.regionName,
+                branchRegionId: widget.regionId,
+              );
+      case 19:
+        return DsrCancelledReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 20:
+        return PerformanceReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      case 21:
+        return ReActiveReportScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+      default:
+        return AllCustomersScreen(
+          userRole: widget.userRole,
+          branchRegion: widget.regionName,
+          branchRegionId: widget.regionId,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-
-    Widget getReportsContent() {
-      switch (sidebarProvider.selectedReportIndex) {
-        default:
-          return sections[sidebarProvider.selectedReportIndex];
-      }
-    }
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -227,7 +226,7 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
           sizedBoxWT10,
           // Main Content
           Expanded(
-            child: getReportsContent(),
+            child: _buildReportSection(sidebarProvider.selectedReportIndex),
           ),
         ],
       ),

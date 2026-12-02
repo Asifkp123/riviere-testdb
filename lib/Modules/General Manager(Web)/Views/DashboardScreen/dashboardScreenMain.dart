@@ -426,9 +426,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     SalesMenToggleGM(),
     DriverToggleGM(),
     const CustomersScreenGM(),
-    const NewCustomerScreenGMHome(
-      from: 'HOME',
-    ),
+    const NewCustomerScreenGMHome(from: 'HOME',),
     const DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
     PhoneOrderScreenCRMGM(),

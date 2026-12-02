@@ -92,9 +92,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           }
         }
       }
-      if (adminPro.fiveGallonList.isEmpty) {
-        adminPro.getAllProducts();
-      }
       _fetchData(page: 0);
     });
   }
@@ -169,10 +166,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
     }
-    if (adminPro.fiveGallonList.isEmpty ||
-        adminPro.existingCustomersProductList.isEmpty) {
-      await adminPro.getAllProducts();
-    }
     if (!mounted) return;
 
     final staffNames = {
@@ -231,12 +224,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+                region ?? (appliedFilters?.region ?? effectiveRegion));
           },
+          onLoadProducts: () => adminPro.loadExistingCustomersProducts(),
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adminPro.getStaffsByRegionAndType(
               region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',

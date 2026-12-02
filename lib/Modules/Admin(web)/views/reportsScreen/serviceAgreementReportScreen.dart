@@ -103,11 +103,6 @@ class _ServiceAgreementReportScreenState
           );
         }
       }
-
-      adminPro.fetchStaffForPhoneOrderFilter();
-      if (adminPro.regionListForRepost.length <= 1) {
-        adminPro.fetchRegionsFromFirestore();
-      }
     });
   }
 
@@ -116,6 +111,16 @@ class _ServiceAgreementReportScreenState
     AdminProvider adminPro,
     CustomerCareWebMainProvider custCare,
   ) async {
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter(
+        regionId: isBranchManager ? effectiveRegion : null,
+      );
+    }
+    if (!mounted) return;
+
     final isSummary = adminPro.selectedServiceAgreementFilter == 'SUMMARY';
 
     final result = await showDialog<ReportFilterModel>(
@@ -158,28 +163,20 @@ class _ServiceAgreementReportScreenState
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context,
-              (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
-                  'Region'),
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final activeRegion = region ??
                 (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
-            if (activeRegion == null || activeRegion == 'All' || activeRegion == 'Region') {
-              if (isBranchManager) {
-                return adminPro.getRoutesByRegion(
-                    context, effectiveRegion ?? 'Region');
-              }
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, activeRegion);
+            return adminPro.fetchRoutesByRegionFromFirestore(
+              (activeRegion == null ||
+                      activeRegion == 'All' ||
+                      activeRegion == 'Region') &&
+                  isBranchManager
+                  ? effectiveRegion
+                  : activeRegion,
+            );
           },
           products: adminPro.existingCustomersProductList,
+          onLoadProducts: () => adminPro.loadExistingCustomersProducts(),
           customerCategories: const [
             'Residence Customer',
             'Corporate Customer',

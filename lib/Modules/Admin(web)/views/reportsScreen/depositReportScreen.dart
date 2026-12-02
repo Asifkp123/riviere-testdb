@@ -111,12 +111,6 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           }
         }
       }
-      if (adminPro.regionListForRepost.length <= 1) {
-        adminPro.fetchRegionsFromFirestore();
-      }
-      if (adminPro.phoneOrderStaffList.isEmpty) {
-        adminPro.fetchStaffForPhoneOrderFilter();
-      }
       _fetchData(page: 0);
     });
   }
@@ -156,6 +150,16 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
     BuildContext context,
     AdminProvider adminPro,
   ) async {
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.phoneOrderStaffList.isEmpty) {
+      await adminPro.fetchStaffForPhoneOrderFilter(
+        regionId: isBranchManager ? effectiveRegion : null,
+      );
+    }
+    if (!mounted) return;
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
@@ -191,11 +195,9 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-                context, region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region');
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+                region ?? (appliedFilters?.region ?? effectiveRegion));
           },
           customerCategories: const [
             'Residence Customer',

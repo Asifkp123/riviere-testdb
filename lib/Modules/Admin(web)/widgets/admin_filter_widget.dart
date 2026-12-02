@@ -131,6 +131,12 @@ class AdminFilterWidget extends StatefulWidget {
   // Dynamic Callbacks
   final List<String> Function(String? region)? onGetRoutesByRegion;
   final List<String> Function(String? region)? onGetLocationsByRegion;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetLocationsByRegionAndRoute;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetBuildingNamesByRegionAndRoute;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetBuildingNumbersByRegionAndRoute;
   final Future<List<String>> Function(
       String? staffType, String? region, String? route)? onFetchStaffs;
   final ValueChanged<String?>? onRegionChanged;
@@ -200,6 +206,9 @@ class AdminFilterWidget extends StatefulWidget {
     // Callbacks
     this.onGetRoutesByRegion,
     this.onGetLocationsByRegion,
+    this.onGetLocationsByRegionAndRoute,
+    this.onGetBuildingNamesByRegionAndRoute,
+    this.onGetBuildingNumbersByRegionAndRoute,
     this.onFetchStaffs,
     this.onRegionChanged,
     this.onRouteChange,
@@ -232,7 +241,11 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
 
   List<String> currentRoutes = [];
   List<String> currentLocations = [];
+  List<String> currentBuildingNames = [];
+  List<String> currentBuildingNumbers = [];
   List<String> currentStaffs = [];
+  bool isLoadingLocations = false;
+  bool isLoadingBuildings = false;
   bool isLoadingStaffs = false;
 
   @override
@@ -270,6 +283,9 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
         ? widget.onGetLocationsByRegion!(selectedRegion)
         : List.from(widget.locations);
 
+    currentBuildingNames = List.from(widget.buildingNames);
+    currentBuildingNumbers = List.from(widget.buildingNumbers);
+
     currentStaffs = List.from(widget.staffs);
 
     if (widget.onFetchStaffs != null && currentStaffs.isEmpty) {
@@ -304,6 +320,134 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
     priceController.dispose();
     dsrBottlesController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadLocations() async {
+    if (widget.onGetLocationsByRegionAndRoute == null) return;
+
+    final bool hasRegion = selectedRegion != null &&
+        selectedRegion!.isNotEmpty &&
+        selectedRegion != 'All' &&
+        selectedRegion != 'Region';
+    final bool hasRoute = selectedRoute != null &&
+        selectedRoute!.isNotEmpty &&
+        selectedRoute != 'All' &&
+        selectedRoute != 'Route';
+
+    if (!hasRegion && !hasRoute) {
+      if (mounted) {
+        setState(() {
+          currentLocations = List.from(widget.locations);
+        });
+      }
+      return;
+    }
+
+    if (currentLocations.isNotEmpty) return;
+
+    setState(() {
+      isLoadingLocations = true;
+    });
+
+    try {
+      final list = await widget.onGetLocationsByRegionAndRoute!(
+          selectedRegion, selectedRoute);
+      if (mounted) {
+        setState(() {
+          currentLocations = list;
+          if (selectedLocation != null &&
+              !currentLocations.contains(selectedLocation)) {
+            selectedLocation = null;
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          currentLocations = [];
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadBuildings() async {
+    if (widget.onGetBuildingNamesByRegionAndRoute == null &&
+        widget.onGetBuildingNumbersByRegionAndRoute == null) {
+      return;
+    }
+
+    final bool hasRegion = selectedRegion != null &&
+        selectedRegion!.isNotEmpty &&
+        selectedRegion != 'All' &&
+        selectedRegion != 'Region';
+    final bool hasRoute = selectedRoute != null &&
+        selectedRoute!.isNotEmpty &&
+        selectedRoute != 'All' &&
+        selectedRoute != 'Route';
+
+    if (!hasRegion && !hasRoute) {
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = List.from(widget.buildingNames);
+          currentBuildingNumbers = List.from(widget.buildingNumbers);
+        });
+      }
+      return;
+    }
+
+    if (currentBuildingNames.isNotEmpty || currentBuildingNumbers.isNotEmpty) {
+      return;
+    }
+
+    setState(() {
+      isLoadingBuildings = true;
+    });
+
+    try {
+      final namesFuture = widget.onGetBuildingNamesByRegionAndRoute != null
+          ? widget.onGetBuildingNamesByRegionAndRoute!(
+              selectedRegion, selectedRoute)
+          : Future.value(<String>[]);
+      final numbersFuture = widget.onGetBuildingNumbersByRegionAndRoute != null
+          ? widget.onGetBuildingNumbersByRegionAndRoute!(
+              selectedRegion, selectedRoute)
+          : Future.value(<String>[]);
+
+      final results = await Future.wait([namesFuture, numbersFuture]);
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = results[0];
+          currentBuildingNumbers = results[1];
+          if (selectedBuildingName != null &&
+              !currentBuildingNames.contains(selectedBuildingName)) {
+            selectedBuildingName = null;
+          }
+          if (selectedBuildingNumber != null &&
+              !currentBuildingNumbers.contains(selectedBuildingNumber)) {
+            selectedBuildingNumber = null;
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = [];
+          currentBuildingNumbers = [];
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingBuildings = false;
+        });
+      }
+    }
   }
 
   Future<void> _updateStaffs() async {
@@ -468,6 +612,19 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                                 selectedLocation = null;
                               }
                             }
+                            if (widget.onGetLocationsByRegionAndRoute != null) {
+                              currentLocations = [];
+                              selectedLocation = null;
+                            }
+                            if (widget.onGetBuildingNamesByRegionAndRoute !=
+                                    null ||
+                                widget.onGetBuildingNumbersByRegionAndRoute !=
+                                    null) {
+                              currentBuildingNames = [];
+                              currentBuildingNumbers = [];
+                              selectedBuildingName = null;
+                              selectedBuildingNumber = null;
+                            }
                           });
                           _updateStaffs();
                           widget.onRegionChanged?.call(value);
@@ -519,6 +676,19 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                         onChanged: (value) {
                           setState(() {
                             selectedRoute = value;
+                            if (widget.onGetLocationsByRegionAndRoute != null) {
+                              currentLocations = [];
+                              selectedLocation = null;
+                            }
+                            if (widget.onGetBuildingNamesByRegionAndRoute !=
+                                    null ||
+                                widget.onGetBuildingNumbersByRegionAndRoute !=
+                                    null) {
+                              currentBuildingNames = [];
+                              currentBuildingNumbers = [];
+                              selectedBuildingName = null;
+                              selectedBuildingNumber = null;
+                            }
                           });
                           _updateStaffs();
                           widget.onRouteChange?.call(value);
@@ -572,11 +742,27 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                             SearchableDropdownFilterWidget(
                               width: 220,
                               heading: widget.locationHeading,
-                              hintText: 'Select Location',
+                              hintText: isLoadingLocations
+                                  ? 'Loading...'
+                                  : (widget.onGetLocationsByRegionAndRoute !=
+                                              null &&
+                                          (selectedRegion == null ||
+                                              selectedRegion!.isEmpty ||
+                                              selectedRegion == 'All') &&
+                                          (selectedRoute == null ||
+                                              selectedRoute!.isEmpty ||
+                                              selectedRoute == 'All')
+                                      ? 'Select Region or Route first'
+                                      : 'Select Location'),
                               items: currentLocations.isNotEmpty
                                   ? currentLocations
                                   : widget.locations,
                               selectedValue: selectedLocation,
+                              isLoading: isLoadingLocations,
+                              onOpen:
+                                  widget.onGetLocationsByRegionAndRoute != null
+                                      ? _loadLocations
+                                      : null,
                               onChanged: (value) {
                                 setState(() {
                                   selectedLocation = value;
@@ -633,9 +819,18 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           SearchableDropdownFilterWidget(
                             width: 175,
                             heading: '',
-                            hintText: 'Enter Building Name',
-                            items: widget.buildingNames,
+                            hintText: isLoadingBuildings
+                                ? 'Loading...'
+                                : 'Enter Building Name',
+                            items: currentBuildingNames.isNotEmpty
+                                ? currentBuildingNames
+                                : widget.buildingNames,
                             selectedValue: selectedBuildingName,
+                            isLoading: isLoadingBuildings,
+                            onOpen: widget.onGetBuildingNamesByRegionAndRoute !=
+                                    null
+                                ? _loadBuildings
+                                : null,
                             onChanged: (value) {
                               setState(() {
                                 selectedBuildingName = value;
@@ -645,9 +840,19 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           SearchableDropdownFilterWidget(
                             width: 160,
                             heading: '',
-                            hintText: 'Enter Building No.',
-                            items: widget.buildingNumbers,
+                            hintText: isLoadingBuildings
+                                ? 'Loading...'
+                                : 'Enter Building No.',
+                            items: currentBuildingNumbers.isNotEmpty
+                                ? currentBuildingNumbers
+                                : widget.buildingNumbers,
                             selectedValue: selectedBuildingNumber,
+                            isLoading: isLoadingBuildings,
+                            onOpen:
+                                widget.onGetBuildingNumbersByRegionAndRoute !=
+                                        null
+                                    ? _loadBuildings
+                                    : null,
                             onChanged: (value) {
                               setState(() {
                                 selectedBuildingNumber = value;

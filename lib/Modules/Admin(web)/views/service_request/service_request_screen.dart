@@ -965,12 +965,27 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     AdminProvider dbProvider,
     AdminWebProvider adminController,
   ) async {
-    final regions = dbProvider.regionListForRepost.isNotEmpty
-        ? dbProvider.regionListForRepost
-        : [
-            'All',
-            ...dbProvider.regionModelList.map((e) => e.regionName),
-          ];
+    if (dbProvider.regionListForRepost.length <= 1) {
+      await dbProvider.fetchRegionsFromFirestore();
+    }
+    if (dbProvider.routeDetailsList.isEmpty) {
+      await dbProvider.getRouteDetails();
+    }
+    if (dbProvider.serviceRequestProductList.isEmpty &&
+        dbProvider.existingCustomersProductList.isEmpty) {
+      await dbProvider.loadExistingCustomersProducts();
+    }
+    if (!context.mounted) return;
+
+    final regionNames = dbProvider.regionListForRepost
+        .where((n) => n.trim().isNotEmpty && n != 'Region' && n != 'All')
+        .toList();
+    final regions = [
+      'All',
+      ...(regionNames.isNotEmpty
+          ? regionNames
+          : dbProvider.regionModelList.map((e) => e.regionName)),
+    ];
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -1014,22 +1029,21 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               ..sort();
           },
           buildingNames: dbProvider.serviceRequestBuildingNameList,
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return dbProvider.getBuildingNamesByRegionAndRoute(region, route);
+          },
           buildingNumbers: dbProvider.serviceRequestBuildingNumberList,
-          products: dbProvider.serviceRequestProductList,
-          onRegionChanged: (region) async {
-            final selectedRegion =
-                (region == null || region == 'All') ? 'Region' : region;
-            dbProvider.setSelectedServiceRequestRegion(selectedRegion);
-            dbProvider.clearServiceRequestRoute('Route');
-            dbProvider.routeNumberController.clear();
-            await adminController.fetchRoutesByRegion(selectedRegion);
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return dbProvider.getBuildingNumbersByRegionAndRoute(region, route);
+          },
+          products: dbProvider.serviceRequestProductList.isNotEmpty
+              ? dbProvider.serviceRequestProductList
+              : dbProvider.existingCustomersProductList,
+          onRegionChanged: (region) {
+            // Wait until Apply is tapped to fetch report data
           },
           onRouteChange: (route) {
-            if (route != null && route.isNotEmpty && route != 'All') {
-              dbProvider.setSelectedServiceRequestRoute(route);
-            } else {
-              dbProvider.clearServiceRequestRoute('Route');
-            }
+            // Wait until Apply is tapped to fetch report data
           },
         );
       },
@@ -1045,21 +1059,40 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               result.region!.isNotEmpty)
           ? result.region!
           : 'Region';
-      dbProvider.setSelectedServiceRequestRegion(selectedRegion);
+      dbProvider.selectedServiceRequestRegion = selectedRegion;
 
       if (result.route != null &&
           result.route!.isNotEmpty &&
           result.route != 'All') {
-        dbProvider.setSelectedServiceRequestRoute(result.route!);
+        dbProvider.selectedServiceRequestRoute = result.route!;
         dbProvider.routeNumberController.text = result.route!;
       } else {
-        dbProvider.clearServiceRequestRoute('Route');
+        dbProvider.selectedServiceRequestRoute = 'Route';
         dbProvider.routeNumberController.clear();
       }
 
-      dbProvider.setSelectedServiceRequestBuildingName(result.buildingName);
-      dbProvider.setSelectedServiceRequestBuildingNumber(result.buildingNumber);
-      dbProvider.setSelectedServiceRequestProduct(result.product);
+      dbProvider.selectedServiceRequestBuildingName = result.buildingName;
+      if (result.buildingName == null || result.buildingName!.isEmpty) {
+        dbProvider.serviceRequestBuildingNameController.clear();
+      } else {
+        dbProvider.serviceRequestBuildingNameController.text =
+            result.buildingName!;
+      }
+
+      dbProvider.selectedServiceRequestBuildingNumber = result.buildingNumber;
+      if (result.buildingNumber == null || result.buildingNumber!.isEmpty) {
+        dbProvider.serviceRequestBuildingNumberController.clear();
+      } else {
+        dbProvider.serviceRequestBuildingNumberController.text =
+            result.buildingNumber!;
+      }
+
+      dbProvider.selectedServiceRequestProduct = result.product;
+      if (result.product == null || result.product!.isEmpty) {
+        dbProvider.serviceRequestProductController.clear();
+      } else {
+        dbProvider.serviceRequestProductController.text = result.product!;
+      }
 
       adminController.fromEnquiryDate = result.dateRange?.start;
       adminController.toEnquiryDate = result.dateRange?.end;

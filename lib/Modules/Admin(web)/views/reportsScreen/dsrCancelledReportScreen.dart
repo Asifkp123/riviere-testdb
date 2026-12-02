@@ -113,10 +113,6 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
-      if (adminPro.routeDetailsList.isEmpty &&
-          adminPro.adminViewRoutesList.isEmpty) {
-        adminPro.getRouteDetails();
-      }
       if (adminPro.phoneOrderStaffList.isEmpty) {
         adminPro.fetchStaffForPhoneOrderFilter();
       }
@@ -419,20 +415,11 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
-          routes: (effectiveRegion != null &&
-                  effectiveRegion!.isNotEmpty &&
-                  effectiveRegion != 'Region' &&
-                  effectiveRegion != 'All')
-              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
-              : [],
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final reg = isBranchManager
-                ? (region ?? effectiveRegion ?? 'Region')
-                : (region ?? 'Region');
-            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
-              return [];
-            }
-            return adminPro.getRoutesByRegion(context, reg);
+                ? (region ?? effectiveRegion)
+                : region;
+            return adminPro.fetchRoutesByRegionFromFirestore(reg);
           },
           serviceDays: const [
             'Saturday',

@@ -566,6 +566,8 @@ class SearchableDropdownFilterWidget extends StatefulWidget {
   final List<String> items;
   final String? selectedValue;
   final ValueChanged<String?>? onChanged;
+  final Future<void> Function()? onOpen;
+  final bool isLoading;
   final double width;
 
   const SearchableDropdownFilterWidget({
@@ -575,6 +577,8 @@ class SearchableDropdownFilterWidget extends StatefulWidget {
     required this.items,
     this.selectedValue,
     this.onChanged,
+    this.onOpen,
+    this.isLoading = false,
     this.width = 160,
   });
 
@@ -598,6 +602,22 @@ class _SearchableDropdownFilterWidgetState
   }
 
   @override
+  void didUpdateWidget(covariant SearchableDropdownFilterWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items != oldWidget.items ||
+        widget.isLoading != oldWidget.isLoading ||
+        widget.selectedValue != oldWidget.selectedValue) {
+      if (_overlayEntry != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _isOpen) {
+            _overlayEntry?.markNeedsBuild();
+          }
+        });
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _closeOverlay();
     _searchController.dispose();
@@ -613,6 +633,7 @@ class _SearchableDropdownFilterWidgetState
     setState(() {
       _isOpen = true;
     });
+    widget.onOpen?.call();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_isOpen && mounted) {
         _searchFocusNode.requestFocus();
@@ -754,7 +775,22 @@ class _SearchableDropdownFilterWidgetState
                               constraints: const BoxConstraints(
                                 maxHeight: 190,
                               ),
-                              child: filtered.isEmpty
+                              child: widget.isLoading
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFF304BA5),
+                                        ),
+                                      ),
+                                    )
+                                  : filtered.isEmpty
                                   ? Container(
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 12,

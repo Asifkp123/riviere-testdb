@@ -70,6 +70,14 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
     AdminProvider adminValue,
     DashboardScreenProviderForAdmin dashValue,
   ) async {
+    if (adminValue.jobRollModelList.isEmpty) {
+      await adminValue.getJobRollForAdmin();
+    }
+    if (adminValue.regionModelList.isEmpty) {
+      await adminValue.fetchRegions();
+    }
+    if (!context.mounted) return;
+
     final regionNames = adminValue.regionModelList
         .map((e) => e.regionName ?? '')
         .where((n) => n.trim().isNotEmpty)

@@ -185,12 +185,9 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
           showDsrBottles: false,
           showPrice: false,
           showOthers: false,
-          routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-              context,
-              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+              region ?? (appliedFilters?.region ?? effectiveRegion),
             );
           },
           regions: isBranchManager

@@ -125,9 +125,6 @@ class _CompanyAdjustmentReportScreenState
         adminProvider.selectedRegionForCustomerReport = effectiveRegion!;
       }
 
-      if (adminProvider.routeDetailsList.isEmpty) {
-        adminProvider.getRouteDetails();
-      }
       if (adminProvider.regionListForRepost.length <= 1) {
         adminProvider.fetchRegionsFromFirestore();
       }
@@ -174,26 +171,17 @@ class _CompanyAdjustmentReportScreenState
           regions: isBranchManager
               ? adminProvider.bmRegionNames
               : adminProvider.regionListForRepost,
-          routes: adminProvider.getRoutesByRegion(
-              context,
-              (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
-                  'Region'),
-          onGetRoutesByRegion: (region) {
+          onLoadRoutesByRegion: (region) {
             final activeRegion = region ??
                 (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
-            if (activeRegion == null || activeRegion == 'All' || activeRegion == 'Region') {
-              if (isBranchManager) {
-                return adminProvider.getRoutesByRegion(
-                    context, effectiveRegion ?? 'Region');
-              }
-              return adminProvider.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminProvider.getRoutesByRegion(context, activeRegion);
+            return adminProvider.fetchRoutesByRegionFromFirestore(
+              (activeRegion == null ||
+                      activeRegion == 'All' ||
+                      activeRegion == 'Region') &&
+                  isBranchManager
+                  ? effectiveRegion
+                  : activeRegion,
+            );
           },
           products: const [
             'Pet Bottles',

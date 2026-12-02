@@ -175,18 +175,13 @@ class _ShiftedCustomersReportScreenState
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,
           shiftedRegions: adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(
-              context, (appliedFilters?.region ?? effectiveRegion) ?? 'Region'),
-          onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(
-              context,
-              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+          onLoadRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(
+              region ?? (appliedFilters?.region ?? effectiveRegion),
             );
           },
-          shiftedRoutes: adminPro.getRoutesByRegion(
-              context, appliedFilters?.shiftedRegion ?? 'Region'),
-          onGetShiftedRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? 'Region');
+          onLoadShiftedRoutesByRegion: (region) {
+            return adminPro.fetchRoutesByRegionFromFirestore(region);
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adminPro.getStaffsByRegionAndType(
