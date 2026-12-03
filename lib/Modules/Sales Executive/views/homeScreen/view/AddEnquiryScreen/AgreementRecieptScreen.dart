@@ -43,6 +43,7 @@ class AgreementReceiptScreenSE extends StatefulWidget {
   final List<Map<String, dynamic>> items;
   final List<Map<String, dynamic>> agreementItems;
   final double totalAmount;
+  final bool isExistingOneTimeCustomer;
 
   AgreementReceiptScreenSE(
       {super.key,
@@ -59,7 +60,8 @@ class AgreementReceiptScreenSE extends StatefulWidget {
       required this.docId,
       required this.staffPhone,
       required this.agreementId,
-      required this.agreementItems});
+      required this.agreementItems,
+      this.isExistingOneTimeCustomer = false});
 
   @override
   State<AgreementReceiptScreenSE> createState() =>
@@ -101,32 +103,37 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
         return name.contains('foc') || name.startsWith('m-foc');
       });
       print("hasFocInItems: $hasFocInItems");
-      provider.updateIndex(hasNewAgreement ? 0 : 1);
-      provider.notifyAgreementPdf(
-          hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
-      // if (executiveProvider.saleGrandTotalAmount == 0.0) {
-      //   // If there are FOC items, show the agreement even if total is 0.0
-      //   if (hasFocInItems) {
-      //     provider.notifyAgreementPdf(true);
-      //     provider.updateIndex(0);
-      //   } else {
-      //     provider.notifyAgreementPdf(false);
-      //   }
-      // } else {
-      //   provider.notifyAgreementPdf(true);
-      // }provider.isAccessoryGenerated
-      if (executiveProvider.saleGrandTotalAmount == 0.0) {
-        if (hasFocInItems ||
-            widget.agreementItems.any((item) =>
-                !(item['name']?.toString().toLowerCase().contains('coupon') ??
-                    false))) {
-          provider.notifyAgreementPdf(true);
-          provider.updateIndex(0);
-        } else {
-          provider.notifyAgreementPdf(false);
-        }
+      if (widget.isExistingOneTimeCustomer) {
+        provider.updateIndex(1);
+        provider.notifyAgreementPdf(false);
       } else {
-        provider.notifyAgreementPdf(true);
+        provider.updateIndex(hasNewAgreement ? 0 : 1);
+        provider.notifyAgreementPdf(
+            hasNewAgreement); // Set isAccessoryGenerated based on agreementItems
+        // if (executiveProvider.saleGrandTotalAmount == 0.0) {
+        //   // If there are FOC items, show the agreement even if total is 0.0
+        //   if (hasFocInItems) {
+        //     provider.notifyAgreementPdf(true);
+        //     provider.updateIndex(0);
+        //   } else {
+        //     provider.notifyAgreementPdf(false);
+        //   }
+        // } else {
+        //   provider.notifyAgreementPdf(true);
+        // }provider.isAccessoryGenerated
+        if (executiveProvider.saleGrandTotalAmount == 0.0) {
+          if (hasFocInItems ||
+              widget.agreementItems.any((item) =>
+                  !(item['name']?.toString().toLowerCase().contains('coupon') ??
+                      false))) {
+            provider.notifyAgreementPdf(true);
+            provider.updateIndex(0);
+          } else {
+            provider.notifyAgreementPdf(false);
+          }
+        } else {
+          provider.notifyAgreementPdf(true);
+        }
       }
       print("   After update - selectedIndex: ${provider.selectedIndex}");
       print(

@@ -5882,6 +5882,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["ADDED_ADMIN_TYPE"] = type ?? "Customer Care";
       final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
           ? userName.trim()
           : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
@@ -18311,7 +18312,7 @@ pageSize        : $pageSize
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
+      String adminType = prefs.getString('Designation') ?? 'Unknown';
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
@@ -18348,6 +18349,7 @@ pageSize        : $pageSize
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'ADDED_ADMIN_TYPE': adminType,
         'BOOKING_AGENT': forwardedByName,
         'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_DATE': getUAEDateTime(),
@@ -19732,6 +19734,8 @@ pageSize        : $pageSize
     _bottleQuantity = 0;
     _otherComplaintText = '';
     _error = null;
+    _validationError = "";
+    _showTicketValidationErrors = false;
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
@@ -24128,11 +24132,12 @@ pageSize        : $pageSize
             DateFormat('dd-MM-yyyy').format(shiftingDate!);
       }
 
-      // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
+      // SHIFTING_LOCATION from MapProvider (prefer readable address / map URL over raw coordinates)
       final addr = mapPro.address.trim();
       bool isMockEmulator = addr.contains('37.4219983') ||
           addr.contains('-122.084') ||
-          addr == 'Unknown address';
+          addr == 'Unknown address' ||
+          addr == 'No Location selected';
       bool isMapUrl = addr.contains("maps.app.goo.gl") ||
           addr.contains("goo.gl/maps") ||
           addr.contains("google.com/maps") ||
@@ -24140,13 +24145,15 @@ pageSize        : $pageSize
 
       if (isMapUrl) {
         updatedData['SHIFTING_LOCATION'] = addr;
+      } else if (addr.isNotEmpty && !isMockEmulator && addr != '-') {
+        updatedData['SHIFTING_LOCATION'] = addr;
       } else if (mapPro.selectedLocation != null &&
           mapPro.selectedLocation!.latitude != 37.4219983 &&
-          mapPro.selectedLocation!.longitude != -122.084) {
+          mapPro.selectedLocation!.longitude != -122.084 &&
+          mapPro.selectedLocation!.latitude != 0.0 &&
+          mapPro.selectedLocation!.longitude != 0.0) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
-      } else if (addr.isNotEmpty && !isMockEmulator) {
-        updatedData['SHIFTING_LOCATION'] = addr;
       }
 
       if (mapPro.selectedLocation != null &&
@@ -27316,6 +27323,8 @@ pageSize        : $pageSize
     _bottleQuantity = 0;
     _otherComplaintText = '';
     _error = null;
+    _validationError = "";
+    _showTicketValidationErrors = false;
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
@@ -27435,49 +27444,93 @@ pageSize        : $pageSize
   String _validationError = "";
   String get validationError => _validationError;
 
+  bool _showTicketValidationErrors = false;
+  bool get showTicketValidationErrors => _showTicketValidationErrors;
+
+  void setShowTicketValidationErrors(bool value) {
+    if (_showTicketValidationErrors != value) {
+      _showTicketValidationErrors = value;
+      notifyListeners();
+    }
+  }
+
+  ComplaintType? get _selectedComplaintType {
+    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
+      return null;
+    }
+    for (final type in complaintTypes) {
+      if (type.name == _chosenComplaint) return type;
+    }
+    return null;
+  }
+
+  bool get isBottleCountRequired =>
+      (_selectedSubOption == '5 Gallon Bottle' &&
+          _chosenComplaint != 'Quality') ||
+      (_chosenComplaint == 'Quality' &&
+          (_selectedSubOption == 'Water Quality' ||
+              _selectedSubOption == 'Bottle Quality'));
+
+  String? get complaintCategoryError {
+    if (!_showTicketValidationErrors) return null;
+    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
+      return 'Please select a complaint category.';
+    }
+    return null;
+  }
+
+  String? get complaintSubOptionError {
+    if (!_showTicketValidationErrors) return null;
+    final selectedComplaint = _selectedComplaintType;
+    if (selectedComplaint != null &&
+        selectedComplaint.subOptions.isNotEmpty &&
+        _selectedSubOption == null) {
+      return 'Please select a ${selectedComplaint.name} type.';
+    }
+    return null;
+  }
+
+  String? get complaintSubDetailError {
+    if (!_showTicketValidationErrors) return null;
+    final selectedComplaint = _selectedComplaintType;
+    if (selectedComplaint != null &&
+        _selectedSubOption != null &&
+        selectedComplaint.subOptionDetails.containsKey(_selectedSubOption) &&
+        (_selectedSubOptionDetails[selectedComplaint.name]?.isEmpty ?? true)) {
+      return 'Please select at least one issue for $_selectedSubOption.';
+    }
+    return null;
+  }
+
+  String? get bottleCountError {
+    if (!_showTicketValidationErrors) return null;
+    if (isBottleCountRequired && _bottleQuantity <= 0) {
+      return 'Please select bottle count.';
+    }
+    return null;
+  }
+
+  String? get otherComplaintError {
+    if (!_showTicketValidationErrors) return null;
+    if (_chosenComplaint == "Other" &&
+        otherComplaintController.text.trim().isEmpty) {
+      return 'Please enter additional complaint details.';
+    }
+    return null;
+  }
+
 // Validation logic
   bool validateForm() {
-    // Check if a complaint is selected
-    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
-      _validationError = 'Please select a complaint type.';
-      notifyListeners();
-      return false;
-    }
+    _showTicketValidationErrors = true;
 
-    // Find the selected complaint type
-    final selectedComplaint = complaintTypes.firstWhere(
-      (type) => type.name == _chosenComplaint,
-    );
+    final firstError = complaintCategoryError ??
+        complaintSubOptionError ??
+        complaintSubDetailError ??
+        bottleCountError ??
+        otherComplaintError;
 
-    // Validate sub-options if required
-    if (selectedComplaint.subOptions.isNotEmpty && _selectedSubOption == null) {
-      _validationError =
-          'Please select a sub-option for ${selectedComplaint.name}.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate sub-option details if required
-    if (selectedComplaint.subOptionDetails.containsKey(_selectedSubOption) &&
-        (_selectedSubOptionDetails[selectedComplaint.name]?.isEmpty ?? true)) {
-      _validationError =
-          'Please select at least one issue for $_selectedSubOption.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate bottle count if required
-    // if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
-    if (_selectedSubOption == '5 Gallon Bottle' && _bottleQuantity <= 0) {
-      _validationError = 'Please specify a valid bottle quantity.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate text input if required
-    if (selectedComplaint.name == "Other" &&
-        (otherComplaintController.text?.trim().isEmpty ?? true)) {
-      _validationError = 'Please enter additional complaint details.';
+    if (firstError != null) {
+      _validationError = firstError;
       notifyListeners();
       return false;
     }
@@ -27491,6 +27544,7 @@ pageSize        : $pageSize
   // Clear validation error
   void clearValidationError() {
     _validationError = "";
+    _showTicketValidationErrors = false;
     notifyListeners();
   }
 

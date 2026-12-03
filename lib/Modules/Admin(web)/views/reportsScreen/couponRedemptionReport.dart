@@ -232,6 +232,19 @@ class _CouponRedemptionReportState extends State<CouponRedemptionReport> {
             'SALES EXECUTIVE',
             'DRIVER',
           ],
+          onGetStaffsByRegionRouteAndType: (region, route, type) {
+            return repPro.getCouponRedemptionCustomerNames(
+              region: region ?? initialReg,
+              route: route,
+              staffType: type,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, type) {
+            return repPro.getCouponRedemptionCustomerNames(
+              region: region ?? initialReg,
+              staffType: type,
+            );
+          },
           staffs: (repPro.couponRedemptionReportList
                   .map((e) => e.customerName)
                   .where((name) => name.isNotEmpty)

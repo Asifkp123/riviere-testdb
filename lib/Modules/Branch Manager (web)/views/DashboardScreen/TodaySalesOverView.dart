@@ -1627,7 +1627,13 @@ class SalesOverviewGM extends StatelessWidget {
                             DateTime endDate = firstDate.add(const Duration(
                                 hours: 23, seconds: 59, minutes: 59, milliseconds: 999));
                             mainPro.fetchTodayDeliveriesCountProgress(
-                                mainPro.selectedRegionNameForSalesOverview, firstDate, endDate);
+                                mainPro.selectedRegionIdForSalesOverview
+                                        .isNotEmpty
+                                    ? mainPro.selectedRegionIdForSalesOverview
+                                    : mainPro
+                                        .selectedRegionNameForSalesOverview,
+                                firstDate,
+                                endDate);
                             final authPro =
                                 Provider.of<AuthProviderForBM>(context, listen: false);
                             final addedById = authPro.bmDetails?.id ?? "";
@@ -1856,6 +1862,7 @@ class SalesOverviewGM extends StatelessWidget {
                                 color: black1111,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 14,
+                                
                               ),
                             );
                           },

@@ -1768,6 +1768,7 @@ class ActivityModel {
                   map["STAFF_TYPE"] ??
                   map["ADDED_STAFF_TYPE"] ??
                   map["ADDED_BY_DESIGNATION"] ??
+                  map["ORDER_BY_DESIGNATION"] ??
                   map["CANCELLED_BY_DESIGNATION"])
               ?.toString() ??
           "-",

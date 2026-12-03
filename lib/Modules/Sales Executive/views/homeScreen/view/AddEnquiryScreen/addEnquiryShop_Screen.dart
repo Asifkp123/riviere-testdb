@@ -2507,6 +2507,8 @@ class _AddEnquiryShop_ScreenState extends State<AddEnquiryShop_Screen> {
                                                               customerData:
                                                                   existingCustomer,
                                                               taskId: taskId,
+                                                              isExistingOneTimeCustomer:
+                                                                  true,
                                                             ),
                                                             context,
                                                           );

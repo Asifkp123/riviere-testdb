@@ -2747,387 +2747,78 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPhoneOrders = 0;
     completedPhoneOrders = 0;
     cancelledPhoneOrders = 0;
-    _routeProgressBarsCount = []; // Clear existing route progress data
-    _filteredRouteProgressBars = []; // Clear existing route progress data
-
-    String today = DateFormat('EEEE').format(startDate);
-    final startDateStr =
-        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
-    final endDateStr =
-        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-    FirebaseFirestore db = FirebaseFirestore.instance;
+    _routeProgressBarsCount = [];
+    _filteredRouteProgressBars = [];
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTodayDeliveriesCountProgress',
     );
     try {
-      // Fetch routes for the region
-      QuerySnapshot routesSnapshot = await db
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
+      final url = Uri.parse(
+        "$backendUrl/api/today-delivery-count-progress-bigquery"
+        "?regionId=${Uri.encodeComponent(regionId)}"
+        "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&forceRefresh=$forceRefresh",
+      );
 
-      session.trackRead("ROUTES",
-          "REGION_ID=$regionId",routesSnapshot.size);
-
-      // Fetch all necessary data concurrently
-      final results = await Future.wait([
-        // Query 1: Total customers count for today
-        db
-            .collection('CUSTOMERS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("DELIVERY_DAY", arrayContains: today)
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .count()
-            .get(),
-
-        // Query 2: Total bottles for today
-        db
-            .collection('CUSTOMERS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("DELIVERY_DAY", arrayContains: today)
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .aggregate(sum('DSR_BOTTLES'))
-            .get(),
-
-        // Query 3: Get customers for today
-        db
-            .collection('CUSTOMERS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("DELIVERY_DAY", arrayContains: today)
-            .get(),
-
-        // Query 4: Get completed bills for date range
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("REGION_ID", isEqualTo: regionId)
-            .get(),
-
-        // Query 5: Get completed bottles count
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "COMPLETED")
-            .where("REGION_ID", isEqualTo: regionId)
-            .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-            .get(),
-
-        // Query 6: Get cancelled bills
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "CANCELLED")
-            .where("REGION_ID", isEqualTo: regionId)
-            .get(),
-
-        // Query 7: Get cancelled bottles count
-        db
-            .collection("BILLS")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("STATUS", isEqualTo: "CANCELLED")
-            .where("REGION_ID", isEqualTo: regionId)
-            .aggregate(sum('DSR_BOTTLES'))
-            .get(),
-
-        // Query 8: Get phone orders to filter SE
-        db
-            .collection("PHONE_ORDERS")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .where("REGION_ID", isEqualTo: regionId)
-            .get(),
-      ]);
-
-      // Extract results
-      final customersCount = results[0] as AggregateQuerySnapshot;
-      final totalBottleQuery = results[1] as AggregateQuerySnapshot;
-      final querySnapshot = results[2] as QuerySnapshot;
-      final billQuerySnapshot = results[3] as QuerySnapshot;
-      final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
-      final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
-      final cancelBillCancelledBottleQuery =
-          results[6] as AggregateQuerySnapshot;
-      final phoneOrdersSnapshot = results[7] as QuerySnapshot;
-
-      session.trackRead("CUSTOMERS",
-          "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE", 1);
-      session.trackRead("CUSTOMERS",
-          "REGION_ID=$regionId,DELIVERY_DAY=$today,CUSTOMER_STATUS=ACTIVE", 1);
-      session.trackRead("CUSTOMERS",
-          "REGION_ID=$regionId,CUSTOMER_STATUS=ACTIVE,DELIVERY_DAY=$today",querySnapshot.size);
-      session.trackRead("BILLS",
-          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,REGION_ID=$regionId",billQuerySnapshot.size);
-      session.trackRead("BILLS",
-          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=COMPLETED,REGION_ID=$regionId", 1);
-      session.trackRead("BILLS",
-          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,REGION_ID=$regionId",cancelBillQuerySnapshot.size);
-      session.trackRead("BILLS",
-          "ADDED_BY_DATE=$startDateStr..$endDateStr,STATUS=CANCELLED,REGION_ID=$regionId", 1);
-      session.trackRead("PHONE_ORDERS",
-          "ADDED_DATE=$startDate..$endDate,REGION_ID=$regionId",phoneOrdersSnapshot.size);
-
-      // Filter phone orders to exclude Sales Executive
-      final filteredPhoneDocs = phoneOrdersSnapshot.docs.where((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        if (data == null) return false;
-        final fromWhere = (data['FROM_WHERE'] ?? data['fromWhere'] ?? '')
-            .toString()
-            .toUpperCase();
-        final addedAdminType =
-            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType =
-            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        return fromWhere != 'SALES_EXECUTIVE' &&
-            fromWhere != 'SALES EXECUTIVE' &&
-            addedAdminType != 'SALES EXECUTIVE' &&
-            addedByType != 'SALES EXECUTIVE' &&
-            addedAdminType != 'SALESEXECUTIVE' &&
-            addedByType != 'SALESEXECUTIVE' &&
-            addedAdminType != 'SE' &&
-            addedByType != 'SE';
-      }).toList();
-
-      totalPhoneOrders = filteredPhoneDocs.length;
-      completedPhoneOrders = filteredPhoneDocs.where((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        return data?['PHONE_ORDER_STATUS'] == 'COMPLETED';
-      }).length;
-      cancelledPhoneOrders = filteredPhoneDocs.where((doc) {
-        final data = doc.data() as Map<String, dynamic>?;
-        return data?['PHONE_ORDER_STATUS'] == 'CANCELLED';
-      }).length;
-      totalCustomersCount = customersCount.count ?? 0;
-      totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
-
-      // Process customers data
-      List<Map<String, dynamic>> rawData = [];
-      for (final doc in querySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final addedAdminType =
-            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType =
-            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
-            .toString()
-            .toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' ||
-            addedByType == 'SALES EXECUTIVE' ||
-            addedByRole == 'SALES EXECUTIVE' ||
-            addedAdminType == 'SALESEXECUTIVE' ||
-            addedByType == 'SALESEXECUTIVE' ||
-            addedAdminType == 'SE' ||
-            addedByType == 'SE') {
-          continue;
-        }
-        data['id'] = doc.id;
-        rawData.add(data);
+      final response = await http.get(url);
+      if (response.statusCode != 200) {
+        throw Exception("Failed to load route progress: ${response.statusCode}");
+      }
+      final body = jsonDecode(response.body);
+      if (body['success'] != true || body['data'] == null) {
+        throw Exception(body['message'] ?? "Failed to load route progress");
       }
 
-      // Completed bills
-      List<String> billCustomerIds = billQuerySnapshot.docs
-          .where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final addedAdminType =
-                (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-            final addedByType =
-                (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-            final addedByRole =
-                (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
-                    .toString()
-                    .toUpperCase();
-            if (addedAdminType == 'SALES EXECUTIVE' ||
-                addedByType == 'SALES EXECUTIVE' ||
-                addedByRole == 'SALES EXECUTIVE' ||
-                addedAdminType == 'SALESEXECUTIVE' ||
-                addedByType == 'SALESEXECUTIVE' ||
-                addedAdminType == 'SE' ||
-                addedByType == 'SE') {
-              return false;
-            }
-            final fromWhere =
-                (data['FROM_WHERE'] ?? '').toString().toUpperCase();
-            final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
-            return fromWhere != "PHONE_ORDER" &&
-                fromWhere != "PHONE ORDER" &&
-                fromWhere != "PHONEORDER" &&
-                phoneOrderId.isEmpty;
-          })
-          .map((doc) =>
-              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
-              "")
-          .where((id) => id.isNotEmpty)
-          .toList();
+      final data = body['data'] as Map<String, dynamic>;
 
-      List<Map<String, dynamic>> filteredCustomers = rawData
-          .where((customerData) =>
-              billCustomerIds.contains(customerData["id"]?.toString()))
-          .toList();
+      totalCustomersCount = (data['totalCustomersCount'] ?? 0).toInt();
+      completedCustomersCount = (data['completedCustomersCount'] ?? 0).toInt();
+      cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0).toInt();
+      withdrewCustomersCount = (data['withdrewCustomersCount'] ?? 0).toInt();
+      unavailableCustomersCount =
+          (data['unavailableCustomersCount'] ?? 0).toInt();
 
-      List<String> withdrewCancelBillCustomerIds = [];
-      List<String> unavailableCancelBillCustomerIds = [];
-
-      for (final doc in cancelBillQuerySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final addedAdminType =
-            (data['ADDED_ADMIN_TYPE'] ?? '').toString().toUpperCase();
-        final addedByType =
-            (data['ADDED_BY_TYPE'] ?? '').toString().toUpperCase();
-        final addedByRole = (data['ADDED_BY_ROLE'] ?? data['JOB_ROLE'] ?? '')
-            .toString()
-            .toUpperCase();
-        if (addedAdminType == 'SALES EXECUTIVE' ||
-            addedByType == 'SALES EXECUTIVE' ||
-            addedByRole == 'SALES EXECUTIVE' ||
-            addedAdminType == 'SALESEXECUTIVE' ||
-            addedByType == 'SALESEXECUTIVE' ||
-            addedAdminType == 'SE' ||
-            addedByType == 'SE') {
-          continue;
-        }
-        final fromWhere = (data['FROM_WHERE'] ?? '').toString().toUpperCase();
-        final phoneOrderId = (data['PHONE_ORDER_ID'] ?? '').toString();
-        if (fromWhere == "PHONE_ORDER" ||
-            fromWhere == "PHONE ORDER" ||
-            fromWhere == "PHONEORDER" ||
-            phoneOrderId.isNotEmpty) {
-          continue;
-        }
-        final customerId = data["CUSTOMER_ID"]?.toString() ?? "";
-        if (customerId.isEmpty || billCustomerIds.contains(customerId)) {
-          continue;
-        }
-        final cancelType = (data['CANCELLATION_TYPE'] ?? '').toString();
-        if (cancelType == 'Unavailable') {
-          unavailableCancelBillCustomerIds.add(customerId);
-        } else {
-          withdrewCancelBillCustomerIds.add(customerId);
-        }
-      }
-
-      List<String> cancelBillCustomerIds = [
-        ...withdrewCancelBillCustomerIds,
-        ...unavailableCancelBillCustomerIds
-      ];
-
-      List<Map<String, dynamic>> withdrewFilteredCustomers = rawData
-          .where((customerData) => withdrewCancelBillCustomerIds
-              .contains(customerData["id"]?.toString()))
-          .toList();
-
-      List<Map<String, dynamic>> unavailableFilteredCustomers = rawData
-          .where((customerData) => unavailableCancelBillCustomerIds
-              .contains(customerData["id"]?.toString()))
-          .toList();
-
-      List<Map<String, dynamic>> cancelFilteredCustomers = [
-        ...withdrewFilteredCustomers,
-        ...unavailableFilteredCustomers,
-      ];
-
-      completedCustomersCount = filteredCustomers.length;
+      totalBottlesCount = (data['totalBottlesCount'] ?? 0).toDouble();
       totalCompletedBottlesCount =
-          billCompletedBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-      withdrewCustomersCount = withdrewFilteredCustomers.length;
-      unavailableCustomersCount = unavailableFilteredCustomers.length;
-      cancelledCustomersCount =
-          withdrewCustomersCount + unavailableCustomersCount;
-
-      totalWithdrewBottlesCount = 0;
-      totalUnavailableBottlesCount = 0;
-
-      for (final doc in cancelBillQuerySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>?;
-        final customerId = data?['CUSTOMER_ID'] as String? ?? '';
-        if (customerId.isNotEmpty && billCustomerIds.contains(customerId)) {
-          continue;
-        }
-        final value = data?['DSR_BOTTLES'] ?? 0;
-        double amt = 0.0;
-        if (value is num) {
-          amt = value.toDouble();
-        } else if (value is String) {
-          amt = double.tryParse(value) ?? 0.0;
-        }
-        final cancelType = (data?['CANCELLATION_TYPE'] ?? '').toString();
-        if (cancelType == 'Unavailable') {
-          totalUnavailableBottlesCount += amt;
-        } else {
-          totalWithdrewBottlesCount += amt;
-        }
-      }
+          (data['totalCompletedBottlesCount'] ?? 0).toDouble();
       totalCancelledBottlesCount =
-          totalWithdrewBottlesCount + totalUnavailableBottlesCount;
+          (data['totalCancelledBottlesCount'] ?? 0).toDouble();
+      totalWithdrewBottlesCount =
+          (data['totalWithdrewBottlesCount'] ?? 0).toDouble();
+      totalUnavailableBottlesCount =
+          (data['totalUnavailableBottlesCount'] ?? 0).toDouble();
+      totalPendingBottlesCount =
+          (data['totalPendingBottlesCount'] ?? 0).toDouble();
 
-      totalPendingBottlesCount = rawData
-          .where((e) =>
-              !billCustomerIds.contains(e['id']?.toString()) &&
-              !cancelBillCustomerIds.contains(e['id']?.toString()))
-          .fold<double>(0.0, (p, e) {
-        try {
-          final value = e['DSR_BOTTLES'];
-          if (value is num) return p + value.toDouble();
-          if (value is String) return p + (double.tryParse(value) ?? 0.0);
-        } catch (err) {
-          print("Error parsing pending DSR_BOTTLES: $err");
+      totalPhoneOrders = (data['totalPhoneOrders'] ?? 0).toInt();
+      completedPhoneOrders = (data['completedPhoneOrders'] ?? 0).toInt();
+      cancelledPhoneOrders = (data['cancelledPhoneOrders'] ?? 0).toInt();
+
+      final List<dynamic> routesJson =
+          (data['routeProgressBars'] as List<dynamic>?) ?? [];
+      for (final item in routesJson) {
+        if (item is Map<String, dynamic>) {
+          _routeProgressBarsCount.add(ProgressBarItemRoute(
+            deliveredCount: (item['deliveredCount'] ?? 0).toInt(),
+            cancelledCount: (item['cancelledCount'] ?? 0).toInt(),
+            pendingCount: (item['pendingCount'] ?? 0).toInt(),
+            flex1: (item['flex1'] ?? 0).toInt(),
+            flex2: (item['flex2'] ?? 0).toInt(),
+            flex3: (item['flex3'] ?? 0).toInt(),
+            routeNumber: (item['routeNumber'] ?? '').toString(),
+            total: (item['total'] ?? 0).toInt(),
+          ));
         }
-        return p;
-      });
-
-      // Calculate route progress
-      for (var routeDoc in routesSnapshot.docs) {
-        String routeNumber = routeDoc['ROUTE_NO']?.toString() ?? '';
-
-        // Filter customers for this route
-        List<Map<String, dynamic>> routeCustomers = rawData
-            .where((customer) =>
-                customer['ROUTE_NUMBER']?.toString() == routeNumber)
-            .toList();
-
-        int totalRouteCustomers = routeCustomers.length;
-        int deliveredCount = filteredCustomers
-            .where((customer) =>
-                customer['ROUTE_NUMBER']?.toString() == routeNumber)
-            .length;
-
-        int cancelledCount = cancelFilteredCustomers
-            .where((customer) =>
-                customer['ROUTE_NUMBER']?.toString() == routeNumber)
-            .length;
-        int pendingCount =
-            totalRouteCustomers - (deliveredCount + cancelledCount);
-
-        // Calculate flex values based on counts relative to total
-        int totalCount = deliveredCount + cancelledCount + pendingCount;
-        int flex1 = totalCount > 0 ? (deliveredCount * 100 ~/ totalCount) : 0;
-        int flex2 = totalCount > 0 ? (cancelledCount * 100 ~/ totalCount) : 0;
-        int flex3 = totalCount > 0 ? (pendingCount * 100 ~/ totalCount) : 0;
-
-        // Add to routeProgressBars
-        _routeProgressBarsCount.add(ProgressBarItemRoute(
-          deliveredCount: deliveredCount,
-          cancelledCount: cancelledCount,
-          pendingCount: pendingCount,
-          flex1: flex1,
-          flex2: flex2,
-          flex3: flex3,
-          routeNumber: routeNumber,
-          total: totalRouteCustomers,
-        ));
       }
+
       _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
       notifyListeners();
       setRouteProgressLoading(false);
     } catch (e) {
       setRouteProgressLoading(false);
       print('Error fetching route progress: $e');
-      // Optionally handle error (e.g., show a snackbar)
     } finally {
       session.end();
     }

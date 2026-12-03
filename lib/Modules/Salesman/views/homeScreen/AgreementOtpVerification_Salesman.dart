@@ -21,7 +21,7 @@ import '../../../../Models/productModel.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 import '../../controllers/serviceAgreementController.dart';
-import '../../models/ticketPendingModel.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
 
 class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
   CustomerDetailsModel customerDetailsModel;
@@ -416,6 +416,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
   final String fromShiftLocation;
   final String? docId;
   final TicketModelSm task;
+  final TextEditingController _pinController = TextEditingController();
   AgreementOtpVerificationSalesManLostAd(
       {super.key,
       required this.category,
@@ -520,6 +521,7 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                 Consumer2<SalesManProvider, AuthProviderForSalesMan>(
                     builder: (context21, salesmanPro, authProvider, child) {
                   return Pinput(
+                    controller: _pinController,
                     length: 6,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
@@ -545,70 +547,8 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                     showCursor: true,
                     onChanged: (String pin) async {
                       if (pin.length == 6) {
-                        salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
-                        // final agreementId = salesmanPro.generateAgreementId(customerDetailsModel.customerId);
-                        if (fromWhere == "RETURN_PRODUCT") {
-                          salesmanPro.setReturnProductTotal();
-                          final billId =
-                              DateTime.now().microsecondsSinceEpoch.toString();
-                          final userData = await salesmanPro.getUserData();
-                          salesmanPro.productReturnAgreement(
-                              customerDetailsModel,
-                              billId,
-                              phoneOrderId,
-                              "RETURN_PRODUCT",
-                              "RETURN",
-                              ServiceProductModel.empty());
-                          salesmanPro.notifyAgreementPdf(true);
-                          ServiceAgreementProviderForSalesMan agreementPro =
-                              Provider.of<ServiceAgreementProviderForSalesMan>(
-                                  context,
-                                  listen: false);
-                          agreementPro.onCategorySelected('Return');
-                          salesmanPro.productReturnSuccessAlert(
-                              context,
-                              customerDetailsModel,
-                              billId,
-                              userData["phoneNumber"] ?? "",
-                              userData["job_role"] ?? "");
-                        } else {
-                          if (authProvider.fixedOtpList.contains("8590022047")) {
-                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                            print("entered to fixed otp : ");
-                            String agreementText =
-                                getAgreementTextForCategory(category);
-                            _showCustomBottomSheetAndNavigate(
-                                context, agreementText);
-                            salesmanPro.verifyAgreementFixedOtp(
-                                context,
-                                category,
-                                customerDetailsModel,
-                                fromWhere,
-                                phoneOrderId,
-                                phoneNumber,
-                                fromShiftLocation,task.callType);
-                            salesmanPro
-                                .salesDetailsGrandTotalSum(customerDetailsModel);
-                          } else {
-                            print("entered to fixed otp else : ");
-                            // salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
-                            String agreementText =
-                                getAgreementTextForCategory(category);
-                            _showCustomBottomSheetAndNavigate(
-                                context, agreementText);
-                            salesmanPro.verifyAgreementOtp(
-                                context,
-                                pin,
-                                category,
-                                phoneNumber,
-                                customerDetailsModel,
-                                fromWhere,
-                                phoneOrderId,
-                                fromShiftLocation ,task.callType,);
-                            salesmanPro
-                                .salesDetailsGrandTotalSum(customerDetailsModel);
-                          }
-                        }
+                        await _handleOtpVerify(
+                            context, salesmanPro, authProvider, pin);
                       }
                     },
                   );
@@ -660,21 +600,34 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                     width: width / 1.15,
                     height: height / 17,
                     onPressed: () {
-                      salesmanPro.updateLostAdjustmentStatus(agreementId: docId??'');
-                      String agreementText = getAgreementTextForCategory(category);
+                      final bool isLostTask =
+                          task.callType == "LostAgreement" ||
+                              task.callType == "LostAdjustment";
+                      final String effectiveCategory =
+                          isLostTask ? "Lost" : category;
+                      print(
+                          "🔍 [LOST OTP - SKIP] task.callType=${task.callType}, rawCategory=$category, effectiveCategory=$effectiveCategory, navigateToSalesDetails=$isLostTask");
+                      if (!isLostTask) {
+                        salesmanPro.updateLostAdjustmentStatus(
+                            agreementId: docId ?? '');
+                      }
+                      String agreementText =
+                          getAgreementTextForCategory(effectiveCategory);
                       _showCustomBottomSheetAndNavigate(context, agreementText);
                       salesmanPro.skipButtonFunction(
                           context,
-                          category,
+                          effectiveCategory,
                           phoneNumber,
                           customerDetailsModel,
                           fromWhere,
                           phoneOrderId,
-                        fromShiftLocation ,task.callType,);
-  
-                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                      // String agreementText = getAgreementTextForCategory(category);
-                      // _showCustomBottomSheetAndNavigate(context, agreementText);
+                          fromShiftLocation,
+                          task.callType,
+                          navigateToSalesDetails: isLostTask,
+                          ticketData: task);
+
+                      salesmanPro
+                          .salesDetailsGrandTotalSum(customerDetailsModel);
                     },
                   );
                 }),
@@ -683,22 +636,101 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                 width: 20,
               ),
               Expanded(
-                child: PrimaryButton_Widget(
-                  text: "Verify",
-                  fontSize: 16,
-                  width: width / 1.15,
-                  height: height / 17,
-                  onPressed: () {
-                    // String agreementText = getAgreementTextForCategory(category);
-                    // _showCustomBottomSheetAndNavigate(context, agreementText);
-                  },
-                ),
+                child: Consumer2<SalesManProvider, AuthProviderForSalesMan>(
+                    builder: (context44, salesmanPro, authProvider, child) {
+                  return PrimaryButton_Widget(
+                    text: "Verify",
+                    fontSize: 16,
+                    width: width / 1.15,
+                    height: height / 17,
+                    onPressed: () async {
+                      final pin = _pinController.text.trim();
+                      if (pin.length != 6) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text("Please enter 6-digit OTP")),
+                        );
+                        return;
+                      }
+                      await _handleOtpVerify(
+                          context, salesmanPro, authProvider, pin);
+                    },
+                  );
+                }),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _handleOtpVerify(
+    BuildContext context,
+    SalesManProvider salesmanPro,
+    AuthProviderForSalesMan authProvider,
+    String pin,
+  ) async {
+    final bool isLostTask =
+        task.callType == "LostAgreement" || task.callType == "LostAdjustment";
+    final String effectiveCategory = isLostTask ? "Lost" : category;
+    print(
+        "🔍 [LOST OTP - VERIFY] task.callType=${task.callType}, rawCategory=$category, effectiveCategory=$effectiveCategory, navigateToSalesDetails=$isLostTask");
+
+    if (!isLostTask) {
+      salesmanPro.updateLostAdjustmentStatus(agreementId: docId ?? '');
+    }
+    if (fromWhere == "RETURN_PRODUCT") {
+      salesmanPro.setReturnProductTotal();
+      final billId = DateTime.now().microsecondsSinceEpoch.toString();
+      final userData = await salesmanPro.getUserData();
+      salesmanPro.productReturnAgreement(customerDetailsModel, billId,
+          phoneOrderId, "RETURN_PRODUCT", "RETURN", ServiceProductModel.empty());
+      salesmanPro.notifyAgreementPdf(true);
+      ServiceAgreementProviderForSalesMan agreementPro =
+          Provider.of<ServiceAgreementProviderForSalesMan>(context,
+              listen: false);
+      agreementPro.onCategorySelected('Return');
+      salesmanPro.productReturnSuccessAlert(
+          context,
+          customerDetailsModel,
+          billId,
+          userData["phoneNumber"] ?? "",
+          userData["job_role"] ?? "");
+    } else if (authProvider.fixedOtpList.contains("8590022047")) {
+      print("entered to fixed otp : ");
+      String agreementText = getAgreementTextForCategory(effectiveCategory);
+      _showCustomBottomSheetAndNavigate(context, agreementText);
+      salesmanPro.verifyAgreementFixedOtp(
+          context,
+          effectiveCategory,
+          customerDetailsModel,
+          fromWhere,
+          phoneOrderId,
+          phoneNumber,
+          fromShiftLocation,
+          task.callType,
+          navigateToSalesDetails: isLostTask,
+          ticketData: task);
+      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+    } else {
+      print("entered to fixed otp else : ");
+      String agreementText = getAgreementTextForCategory(effectiveCategory);
+      _showCustomBottomSheetAndNavigate(context, agreementText);
+      salesmanPro.verifyAgreementOtp(
+          context,
+          pin,
+          effectiveCategory,
+          phoneNumber,
+          customerDetailsModel,
+          fromWhere,
+          phoneOrderId,
+          fromShiftLocation,
+          task.callType,
+          navigateToSalesDetails: isLostTask,
+          ticketData: task);
+      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+    }
   }
 
   void _showCustomBottomSheetAndNavigate(

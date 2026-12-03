@@ -115,6 +115,14 @@ class _CustomerScreenState extends State<CustomerScreen> {
     BuildContext context,
     AdminProvider dbProvider,
   ) async {
+    if (dbProvider.regionModelList.isEmpty) {
+      await dbProvider.fetchRegions();
+    }
+    if (dbProvider.routeDetailsList.isEmpty) {
+      await dbProvider.getRouteDetails();
+    }
+    if (!context.mounted) return;
+
     final regions = [
       'All',
       ...dbProvider.regionModelList
@@ -152,28 +160,18 @@ class _CustomerScreenState extends State<CustomerScreen> {
           onGetRoutesByRegion: (region) {
             return dbProvider.getRoutesByRegion(context, region ?? 'All');
           },
-          locations: dbProvider.getLocationByRoute(
-            context,
-            dbProvider.selectedRouteNoForReport,
-            dbProvider.selectedCity,
-          ),
-          onGetLocationsByRegion: (region) {
-            return dbProvider.getLocationByRoute(
-              context,
-              dbProvider.selectedRouteNoForReport,
-              region ?? 'All',
-            );
+          locations: const [],
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return dbProvider.getLocationsByRegionAndRoute(region, route);
           },
-          buildingNames: dbProvider.getBuildingByRegionAndRoute(
-            context,
-            dbProvider.selectedCity,
-            dbProvider.selectedRouteNoForReport,
-          ),
-          buildingNumbers: dbProvider.getBuildingNumberByRegionAndRoute(
-            context,
-            dbProvider.selectedCity,
-            dbProvider.selectedRouteNoForReport,
-          ),
+          buildingNames: const [],
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return dbProvider.getBuildingNamesByRegionAndRoute(region, route);
+          },
+          buildingNumbers: const [],
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return dbProvider.getBuildingNumbersByRegionAndRoute(region, route);
+          },
           customerTypes: const [
             'Residence Customer',
             'Corporate customer',
