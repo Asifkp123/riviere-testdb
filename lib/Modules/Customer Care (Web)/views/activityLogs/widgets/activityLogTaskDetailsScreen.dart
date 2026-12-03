@@ -790,6 +790,9 @@ class _ActivityLogTaskDetailsScreenState
     if (normalizedType == 'PRODUCT_RETURN') {
       return _buildReturnProductOverviewCard(task);
     }
+    if (normalizedType == 'MARK_VACATION') {
+      return _buildVacationOverviewCard(task);
+    }
 
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
@@ -1103,7 +1106,7 @@ class _ActivityLogTaskDetailsScreenState
     );
   }
 
-  Widget _buildShiftLocationOverviewCard(ActivityModel task) {
+  List<_DetailField> _buildCommonOverviewItems(ActivityModel task) {
     final bookingDateTime =
         _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
     final effectiveDate =
@@ -1116,6 +1119,66 @@ class _ActivityLogTaskDetailsScreenState
         ? task.phoneOrderRescheduledDate
         : task.rescheduledDate;
 
+    return [
+      _DetailField('Booking Agent', agentDisplay),
+      _DetailField('Booking Date & Time', bookingDateTime),
+      _DetailField('Effective Date', effectiveDate),
+      _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+      if (task.assignedStaffName.isNotEmpty)
+        _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
+      if (task.assignedExecutiveStaffName.isNotEmpty)
+        _DetailField(
+          'Assigned Executive Staff',
+          task.assignedExecutiveStaffName.join(', '),
+        ),
+      if (!_isMissing(task.assignedRoute))
+        _DetailField('Assigned Route', task.assignedRoute),
+      if (!_isMissing(task.completedBy))
+        _DetailField('Completed / Delivered By', task.completedBy),
+      if (!_isMissing(task.completedDate))
+        _DetailField(
+            'Completed Date & Time', _formatDateTime(task.completedDate))
+      else if (!_isMissing(task.completedByDate))
+        _DetailField(
+            'Completed Date & Time', _formatDateTime(task.completedByDate)),
+      if (!_isMissing(task.acknowledgmentStatus))
+        _DetailField('Acknowledgement Status', task.acknowledgmentStatus),
+      if (!_isMissing(task.acknowledgedBy))
+        _DetailField(
+          task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+              ? 'Rejected By'
+              : 'Accepted By',
+          task.acknowledgedBy,
+        ),
+      if (!_isMissing(task.acknowledgedAt))
+        _DetailField(
+          'Acknowledgement Date & Time',
+          _formatDateTime(task.acknowledgedAt),
+        ),
+      if (!_isMissing(rescheduledDateRaw))
+        _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+      if (!_isMissing(task.rescheduledByName))
+        _DetailField('Rescheduled By', task.rescheduledByName),
+      if (!_isMissing(task.rescheduledReason))
+        _DetailField('Rescheduled Reason', task.rescheduledReason),
+      if (_isCancelledTask(task)) ...[
+        _DetailField('Cancelled By', _safe(task.cancelledByName)),
+        _DetailField(
+          'Cancelled Date & Time',
+          _resolvedCancelledDate ??
+              (_isMissing(task.cancelledDate)
+                  ? '-'
+                  : _formatDateTime(task.cancelledDate)),
+        ),
+        _DetailField(
+          'Cancellation Reason',
+          _safe(task.cancellationReason),
+        ),
+      ],
+    ];
+  }
+
+  Widget _buildShiftLocationOverviewCard(ActivityModel task) {
     final deliveryDayText = _resolveShiftDeliveryDays(task);
     final shiftDateText = !_isMissing(task.shiftedDate)
         ? _formatDateOnly(task.shiftedDate)
@@ -1130,62 +1193,7 @@ class _ActivityLogTaskDetailsScreenState
     return _buildOverviewSectionLayout(
       task,
       items: [
-        _DetailField('Booking Agent', agentDisplay),
-        _DetailField('Booking Date & Time', bookingDateTime),
-        _DetailField('Effective Date', effectiveDate),
-        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
-        if (task.assignedStaffName.isNotEmpty)
-          _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
-        if (task.assignedExecutiveStaffName.isNotEmpty)
-          _DetailField(
-            'Assigned Executive Staff',
-            task.assignedExecutiveStaffName.join(', '),
-          ),
-        if (!_isMissing(task.assignedRoute))
-          _DetailField('Assigned Route', task.assignedRoute),
-        if (!_isMissing(task.completedBy))
-          _DetailField('Completed / Delivered By', task.completedBy),
-        if (!_isMissing(task.completedDate))
-          _DetailField(
-              'Completed Date & Time', _formatDateTime(task.completedDate))
-        else if (!_isMissing(task.completedByDate))
-          _DetailField(
-              'Completed Date & Time', _formatDateTime(task.completedByDate)),
-        if (!_isMissing(task.acknowledgmentStatus))
-          _DetailField('Acknowledgement Status', task.acknowledgmentStatus),
-        if (!_isMissing(task.acknowledgedBy))
-          _DetailField(
-            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                ? 'Rejected By'
-                : 'Accepted By',
-            task.acknowledgedBy,
-          ),
-        if (!_isMissing(task.acknowledgedAt))
-          _DetailField(
-            'Acknowledgement Date & Time',
-            _formatDateTime(task.acknowledgedAt),
-          ),
-        if (!_isMissing(rescheduledDateRaw))
-          _DetailField(
-              'Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
-        if (!_isMissing(task.rescheduledByName))
-          _DetailField('Rescheduled By', task.rescheduledByName),
-        if (!_isMissing(task.rescheduledReason))
-          _DetailField('Rescheduled Reason', task.rescheduledReason),
-        if (_isCancelledTask(task)) ...[
-          _DetailField('Cancelled By', _safe(task.cancelledByName)),
-          _DetailField(
-            'Cancelled Date & Time',
-            _resolvedCancelledDate ??
-                (_isMissing(task.cancelledDate)
-                    ? '-'
-                    : _formatDateTime(task.cancelledDate)),
-          ),
-          _DetailField(
-            'Cancellation Reason',
-            _safe(task.cancellationReason),
-          ),
-        ],
+        ..._buildCommonOverviewItems(task),
         _DetailField('Shifted Region', _safe(task.shiftedRegion)),
         _DetailField('Shifted Route', _safe(task.shiftedRoute)),
         _DetailField('Building Location', buildingLocationText),
@@ -1212,79 +1220,11 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildReturnProductOverviewCard(ActivityModel task) {
-    final bookingDateTime =
-        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
-    final effectiveDate =
-        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
-    final agentDisplay = !_isMissing(task.addedAdminType) &&
-            task.addedAdminType.toLowerCase() != 'customer care'
-        ? '${_safe(task.agentName)} (${task.addedAdminType})'
-        : _safe(task.agentName);
-    final rescheduledDateRaw = !_isMissing(task.phoneOrderRescheduledDate)
-        ? task.phoneOrderRescheduledDate
-        : task.rescheduledDate;
     final returnedItems = _extractReturnProducts(task);
 
     return _buildOverviewSectionLayout(
       task,
-      items: [
-        _DetailField('Booking Agent', agentDisplay),
-        _DetailField('Booking Date & Time', bookingDateTime),
-        _DetailField('Effective Date', effectiveDate),
-        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
-        if (task.assignedStaffName.isNotEmpty)
-          _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
-        if (task.assignedExecutiveStaffName.isNotEmpty)
-          _DetailField(
-            'Assigned Executive Staff',
-            task.assignedExecutiveStaffName.join(', '),
-          ),
-        if (!_isMissing(task.assignedRoute))
-          _DetailField('Assigned Route', task.assignedRoute),
-        if (!_isMissing(task.completedBy))
-          _DetailField('Completed / Delivered By', task.completedBy),
-        if (!_isMissing(task.completedDate))
-          _DetailField(
-              'Completed Date & Time', _formatDateTime(task.completedDate))
-        else if (!_isMissing(task.completedByDate))
-          _DetailField(
-              'Completed Date & Time', _formatDateTime(task.completedByDate)),
-        if (!_isMissing(task.acknowledgmentStatus))
-          _DetailField('Acknowledgement Status', task.acknowledgmentStatus),
-        if (!_isMissing(task.acknowledgedBy))
-          _DetailField(
-            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                ? 'Rejected By'
-                : 'Accepted By',
-            task.acknowledgedBy,
-          ),
-        if (!_isMissing(task.acknowledgedAt))
-          _DetailField(
-            'Acknowledgement Date & Time',
-            _formatDateTime(task.acknowledgedAt),
-          ),
-        if (!_isMissing(rescheduledDateRaw))
-          _DetailField(
-              'Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
-        if (!_isMissing(task.rescheduledByName))
-          _DetailField('Rescheduled By', task.rescheduledByName),
-        if (!_isMissing(task.rescheduledReason))
-          _DetailField('Rescheduled Reason', task.rescheduledReason),
-        if (_isCancelledTask(task)) ...[
-          _DetailField('Cancelled By', _safe(task.cancelledByName)),
-          _DetailField(
-            'Cancelled Date & Time',
-            _resolvedCancelledDate ??
-                (_isMissing(task.cancelledDate)
-                    ? '-'
-                    : _formatDateTime(task.cancelledDate)),
-          ),
-          _DetailField(
-            'Cancellation Reason',
-            _safe(task.cancellationReason),
-          ),
-        ],
-      ],
+      items: _buildCommonOverviewItems(task),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1303,6 +1243,29 @@ class _ActivityLogTaskDetailsScreenState
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildVacationOverviewCard(ActivityModel task) {
+    return _buildOverviewSectionLayout(
+      task,
+      items: [
+        ..._buildCommonOverviewItems(task),
+        _DetailField(
+          'Vacation Start Date',
+          _formatDateOnly(task.vacationFromDate),
+        ),
+        _DetailField(
+          'Vacation End Date',
+          _formatDateOnly(task.vacationToDate),
+        ),
+        _DetailField(
+          'Vacation Status',
+          _safe(!_isMissing(task.vacationStatus)
+              ? task.vacationStatus
+              : task.customerStatus),
+        ),
+      ],
     );
   }
 
@@ -1570,33 +1533,7 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildVacationDetails(ActivityModel task) {
-    return _SectionCard(
-      title: 'Vacation Details',
-      children: [
-        _DetailGrid(
-          items: [
-            _DetailField(
-              'Vacation Start Date',
-              _formatDateOnly(task.vacationFromDate),
-            ),
-            _DetailField(
-              'Vacation End Date',
-              _formatDateOnly(task.vacationToDate),
-            ),
-            _DetailField(
-              'Next Delivery Date',
-              _formatDateOnly(task.customerNextDeliveryDate),
-            ),
-            _DetailField(
-              'Vacation Status',
-              _safe(!_isMissing(task.vacationStatus)
-                  ? task.vacationStatus
-                  : task.customerStatus),
-            ),
-          ],
-        ),
-      ],
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildNewConnectionDetails(ActivityModel task) {
