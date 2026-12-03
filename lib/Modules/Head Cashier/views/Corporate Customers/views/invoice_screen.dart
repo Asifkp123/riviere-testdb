@@ -219,6 +219,13 @@ class CorporateCustomerInvoiceScreen extends StatelessWidget {
       serial++;
     }
 
+    debugPrint("[DEBUG_CORP_INVOICE] CorporateCustomerInvoiceScreen: customerId=${customerData.customerId}, summaryData.length=${summaryData.length}, tableItems.length=${tableItems.length}");
+    if (summaryData.isNotEmpty && tableItems.isEmpty) {
+      for (var d in summaryData) {
+        debugPrint("[DEBUG_CORP_INVOICE] Skipped/empty summary item: billId=${d.billId}, agreementType=${d.agreementType}, filled5Gal=${d.filledfivegallonbottle}, products=${d.products.length}, focBottles=${d.focBottles}, mFocBottles=${d.mFocBottles}, coupons=${d.couponDataList.length}");
+      }
+    }
+
     double subtotal = 0.0;
     double totalVat = 0.0;
 
