@@ -40,6 +40,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       enquiryId;
   bool isFromTask;
   String? newDriverFrom;
+  bool isExistingOneTimeCustomer;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.callType,
@@ -58,6 +59,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.enquiryId,
     required this.isFromTask,
      this.newDriverFrom,
+    this.isExistingOneTimeCustomer = false,
   });
 
   @override
@@ -830,6 +832,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               provider.selectedCoupons,
                               enquiryId,
                               context,
+                              isExistingOneTimeCustomer:
+                                  isExistingOneTimeCustomer,
                             );
 
                             String computeCustomerTypeForBill(CustomerDetailsModel customer) {
@@ -993,7 +997,55 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               });
                             }
 
-                            if (customerDetailsModel.products.isNotEmpty) {
+                            if (isExistingOneTimeCustomer) {
+                              for (var p in provider.petBottleList.where(
+                                  (p) => p.isSelected && p.salesCount > 0)) {
+                                final planType = (p.plans == 'Sale' ||
+                                        p.plans == 'Facility')
+                                    ? p.plans
+                                    : 'Sale';
+                                final amount = p.plans == 'Facility'
+                                    ? '0.0'
+                                    : (p.price * p.salesCount).toString();
+                                final rate = p.plans == 'Facility'
+                                    ? '0.0'
+                                    : p.price.toString();
+
+                                items.add({
+                                  'name': p.productName,
+                                  'type': planType,
+                                  'quantity': p.salesCount,
+                                  'rate': rate,
+                                  'amount': amount,
+                                  'productStatus': '',
+                                  'taxType': p.taxType.isNotEmpty
+                                      ? p.taxType
+                                      : (customerDetailsModel
+                                              .customerTaxCategory ??
+                                          'EXCLUDING'),
+                                });
+                              }
+
+                              for (var a in provider.accessoriesList.where(
+                                  (a) => a.isSelected && a.salesCount > 0)) {
+                                if (a.plans == 'Sale') {
+                                  items.add({
+                                    'name': a.productName,
+                                    'type': a.plans,
+                                    'quantity': a.salesCount,
+                                    'rate': a.price.toString(),
+                                    'amount':
+                                        (a.price * a.salesCount).toString(),
+                                    'productStatus': '',
+                                    'taxType': a.taxType.isNotEmpty
+                                        ? a.taxType
+                                        : (customerDetailsModel
+                                                .customerTaxCategory ??
+                                            'EXCLUDING'),
+                                  });
+                                }
+                              }
+                            } else if (customerDetailsModel.products.isNotEmpty) {
                               customerDetailsModel.products.forEach((key, value) {
                                 final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                     ? value.plans
@@ -1196,6 +1248,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   staffPhone: staffPhone,
                                   agreementItems: agreementItems,
                                   agreementId: agreementId,
+                                  isExistingOneTimeCustomer:
+                                      isExistingOneTimeCustomer,
                                 ),
                                 context,
                               );

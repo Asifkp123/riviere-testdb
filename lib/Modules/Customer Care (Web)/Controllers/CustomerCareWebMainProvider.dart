@@ -5882,6 +5882,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["ADDED_ADMIN_TYPE"] = type ?? "Customer Care";
       final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
           ? userName.trim()
           : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
@@ -18311,7 +18312,7 @@ pageSize        : $pageSize
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
+      String adminType = prefs.getString('Designation') ?? 'Unknown';
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
@@ -18348,6 +18349,7 @@ pageSize        : $pageSize
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'ADDED_ADMIN_TYPE': adminType,
         'BOOKING_AGENT': forwardedByName,
         'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_DATE': getUAEDateTime(),
@@ -24128,11 +24130,12 @@ pageSize        : $pageSize
             DateFormat('dd-MM-yyyy').format(shiftingDate!);
       }
 
-      // SHIFTING_LOCATION from MapProvider (ignoring mock/emulator default coordinates)
+      // SHIFTING_LOCATION from MapProvider (prefer readable address / map URL over raw coordinates)
       final addr = mapPro.address.trim();
       bool isMockEmulator = addr.contains('37.4219983') ||
           addr.contains('-122.084') ||
-          addr == 'Unknown address';
+          addr == 'Unknown address' ||
+          addr == 'No Location selected';
       bool isMapUrl = addr.contains("maps.app.goo.gl") ||
           addr.contains("goo.gl/maps") ||
           addr.contains("google.com/maps") ||
@@ -24140,13 +24143,15 @@ pageSize        : $pageSize
 
       if (isMapUrl) {
         updatedData['SHIFTING_LOCATION'] = addr;
+      } else if (addr.isNotEmpty && !isMockEmulator && addr != '-') {
+        updatedData['SHIFTING_LOCATION'] = addr;
       } else if (mapPro.selectedLocation != null &&
           mapPro.selectedLocation!.latitude != 37.4219983 &&
-          mapPro.selectedLocation!.longitude != -122.084) {
+          mapPro.selectedLocation!.longitude != -122.084 &&
+          mapPro.selectedLocation!.latitude != 0.0 &&
+          mapPro.selectedLocation!.longitude != 0.0) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
-      } else if (addr.isNotEmpty && !isMockEmulator) {
-        updatedData['SHIFTING_LOCATION'] = addr;
       }
 
       if (mapPro.selectedLocation != null &&

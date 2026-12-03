@@ -119,10 +119,11 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                         height: 40,
                         text: "View Invoice",
                         onPressed: () async {
+                          debugPrint("[DEBUG_CORP_INVOICE] View Invoice clicked for customerId=${customer?.customerId}, customerName=${customer?.customerName}");
                           final customerDetailsModel = await salesmanPro
                               .getCustomerDetails(customer!.customerId);
                           if (customerDetailsModel == null) {
-                            debugPrint("⚠️ Customer details not found!");
+                            debugPrint("[DEBUG_CORP_INVOICE] Customer details not found for customerId=${customer?.customerId}");
                             return;
                           }
                           DateTime endDate = DateTime.now();
@@ -134,9 +135,8 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                               0;
                           DateTime startDate =
                           endDate.subtract(Duration(days: daysToSubtract));
-                          debugPrint("📅 End Date (Today): $endDate");
-                          debugPrint("🕓 Payment Term: $paymentTerm");
-                          debugPrint("➡️ Start Date: $startDate");
+                          debugPrint("[DEBUG_CORP_INVOICE] CustomerDetailsModel: id=${customerDetailsModel.customerId}, name=${customerDetailsModel.customerName}, paymentTerm=$paymentTerm, daysToSubtract=$daysToSubtract");
+                          debugPrint("[DEBUG_CORP_INVOICE] Date Range: startDate=$startDate, endDate=$endDate");
 
                           final completedDetails =
                           await salesmanPro.fetchBillsForCorporateCustomer(
@@ -144,6 +144,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                             startDate: startDate,
                             customerId: customer!.customerId,
                           );
+                          debugPrint("[DEBUG_CORP_INVOICE] fetchBillsForCorporateCustomer returned count=${completedDetails.length}");
 
                           callNext(
                             CorporateCustomerInvoiceScreen(

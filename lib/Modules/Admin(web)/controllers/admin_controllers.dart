@@ -32492,20 +32492,11 @@ class AdminProvider with ChangeNotifier {
     return double.tryParse(val.toString()) ?? 0.0;
   }
 
-  /// Enriches [customers] with computed `inHandProducts` using the same
-  /// `CUSTOMERS` + `SERVICE_AGREEMENTS` calculation used by `ProductStatus_widget`.
-  Future<void> _enrichCustomersInHandProductsFromAgreements(
-      List<CustomerReportModel> customers) async {
-    if (customers.isEmpty) return;
-
-    final List<String> lookupIds = customers
-        .map((c) => c.customerId.isNotEmpty ? c.customerId : c.customerCode)
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-
-    if (lookupIds.isEmpty) return;
-
+  /// Batch-fetches `CUSTOMERS` and `SERVICE_AGREEMENTS` docs for [lookupIds].
+  Future<({
+    Map<String, Map<String, dynamic>> customerDocsMap,
+    Map<String, List<Map<String, dynamic>>> agreementsByCustomer,
+  })> _fetchCustomersAndAgreementsByIds(List<String> lookupIds) async {
     final Map<String, Map<String, dynamic>> customerDocsMap = {};
     final Map<String, List<Map<String, dynamic>>> agreementsByCustomer = {};
 
@@ -32548,6 +32539,67 @@ class AdminProvider with ChangeNotifier {
         }),
       ]);
     }
+
+    return (
+      customerDocsMap: customerDocsMap,
+      agreementsByCustomer: agreementsByCustomer,
+    );
+  }
+
+  /// Enriches [agreements] with computed `inHandProducts` from
+  /// `CUSTOMERS` + `SERVICE_AGREEMENTS`.
+  Future<void> _enrichServiceAgreementsInHandProducts(
+      List<ServiceAgreementModel> agreements) async {
+    if (agreements.isEmpty) return;
+
+    final List<String> lookupIds = agreements
+        .map((a) =>
+            a.customerId.isNotEmpty ? a.customerId : a.customerCode)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (lookupIds.isEmpty) return;
+
+    final fetched = await _fetchCustomersAndAgreementsByIds(lookupIds);
+
+    for (final agreement in agreements) {
+      final docId = agreement.customerId.isNotEmpty
+          ? agreement.customerId
+          : agreement.customerCode;
+      if (docId.isEmpty) continue;
+
+      final custData = fetched.customerDocsMap[docId];
+      final customerAgreements = fetched.agreementsByCustomer[docId] ??
+          (agreement.customerId.isNotEmpty && agreement.customerId != docId
+              ? fetched.agreementsByCustomer[agreement.customerId]
+              : null) ??
+          const <Map<String, dynamic>>[];
+
+      agreement.inHandProducts = _computeInHandFromCustomerAndAgreements(
+        custData,
+        customerAgreements,
+      );
+    }
+  }
+
+  /// Enriches [customers] with computed `inHandProducts` using the same
+  /// `CUSTOMERS` + `SERVICE_AGREEMENTS` calculation used by `ProductStatus_widget`.
+  Future<void> _enrichCustomersInHandProductsFromAgreements(
+      List<CustomerReportModel> customers) async {
+    if (customers.isEmpty) return;
+
+    final List<String> lookupIds = customers
+        .map((c) => c.customerId.isNotEmpty ? c.customerId : c.customerCode)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    if (lookupIds.isEmpty) return;
+
+    final fetched = await _fetchCustomersAndAgreementsByIds(lookupIds);
+    final customerDocsMap = fetched.customerDocsMap;
+    final agreementsByCustomer = fetched.agreementsByCustomer;
 
     // Fallback to enquiryId for CUSTOMERS doc if primary ID was not found
     final List<String> fallbackEnquiryIds = customers
@@ -51128,6 +51180,12 @@ $st
 
           final startSerial = (page * limit) + 1;
           assignSerialNumbersAgreements(agreements, start: startSerial);
+          final typeUpper = (serviceAgreementType ?? '').trim().toUpperCase();
+          if (typeUpper == 'EXTRA' ||
+              typeUpper == 'LOST' ||
+              typeUpper == 'RETURN') {
+            await _enrichServiceAgreementsInHandProducts(agreements);
+          }
           _processFetchedDataForServiceAgreements(agreements);
         } else {
           throw Exception(jsonResponse['message'] ?? 'Failed to load report');

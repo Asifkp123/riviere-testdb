@@ -46,6 +46,7 @@ class CustomerSalesDetailsScreen extends StatefulWidget {
       customerId;
   String docId, fromAddedEnquiry, customerCategory, taskId;
   final CustomerDetailsModel customerData;
+  final bool isExistingOneTimeCustomer;
   CustomerSalesDetailsScreen({
     super.key,
     required this.docId,
@@ -62,6 +63,7 @@ class CustomerSalesDetailsScreen extends StatefulWidget {
     required this.customerCategory,
     required this.taskId,
     required this.customerData,
+    this.isExistingOneTimeCustomer = false,
   });
 
   @override
@@ -3577,6 +3579,9 @@ class _CustomerSalesDetailsScreenState
                                                   enquiryId: widget.docId,
                                                   isFromTask: false,
                                                   callType: '',
+                                                  isExistingOneTimeCustomer:
+                                                      widget
+                                                          .isExistingOneTimeCustomer,
                                                 ),
                                                 context);
                                           } else {
@@ -3596,7 +3601,10 @@ class _CustomerSalesDetailsScreenState
                                                 widget.route,
                                                 widget.taskId,
                                                 false,
-                                                widget.customerData);
+                                                widget.customerData,
+                                                isExistingOneTimeCustomer:
+                                                    widget
+                                                        .isExistingOneTimeCustomer);
                                           }
                                         }
                                       } catch (e) {
