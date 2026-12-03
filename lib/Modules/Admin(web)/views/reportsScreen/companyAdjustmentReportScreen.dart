@@ -91,7 +91,8 @@ class _CompanyAdjustmentReportScreenState
         final prefs = await SharedPreferences.getInstance();
         final loginType = prefs.getString('loginType');
         final staffRegion = prefs.getString('region');
-        if (loginType == 'BranchManager' || widget.userRole == 'Branch Manager') {
+        if (loginType == 'BranchManager' ||
+            widget.userRole == 'Branch Manager') {
           if (staffRegion != null && staffRegion.isNotEmpty) {
             _detectedBranchRegion = staffRegion;
             if (_appliedFiltersNotifier.value?.region == null) {
@@ -176,9 +177,9 @@ class _CompanyAdjustmentReportScreenState
                 (_appliedFiltersNotifier.value?.region ?? effectiveRegion);
             return adminProvider.fetchRoutesByRegionFromFirestore(
               (activeRegion == null ||
-                      activeRegion == 'All' ||
-                      activeRegion == 'Region') &&
-                  isBranchManager
+                          activeRegion == 'All' ||
+                          activeRegion == 'Region') &&
+                      isBranchManager
                   ? effectiveRegion
                   : activeRegion,
             );
@@ -234,12 +235,12 @@ class _CompanyAdjustmentReportScreenState
         adminPro.fromDate = null;
         adminPro.toDate = null;
       }
-      adminProvider.selectedRegionForCustomerReport =
-          result.region ?? (isBranchManager ? (effectiveRegion ?? 'Region') : 'Region');
+      adminProvider.selectedRegionForCustomerReport = result.region ??
+          (isBranchManager ? (effectiveRegion ?? 'Region') : 'Region');
       adminPro.setSelectedRouteForMissingReport(result.route ?? 'Route');
       adminPro.setSelectedProduct(result.product ?? 'Product');
-      adminProvider.setSelectedStaffTypeReport(
-          result.staffType ?? 'Staff Type');
+      adminProvider
+          .setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminProvider.updateSelectedValue(result.staff ?? '');
 
       await adminPro.fetchInitialMissingAdjustment(
@@ -263,7 +264,8 @@ class _CompanyAdjustmentReportScreenState
       backgroundColor: clFFFFFF,
       body: Consumer3<ReportsProvider, DashboardScreenProviderForAdmin,
               AdminProvider>(
-          builder: (context34, adminPro, sidebarProvider, adminProvider, child) {
+          builder:
+              (context34, adminPro, sidebarProvider, adminProvider, child) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -343,8 +345,10 @@ class _CompanyAdjustmentReportScreenState
                                             appliedFilters.region !=
                                                 (widget.branchRegion ??
                                                     _detectedBranchRegion ??
-                                                    (adminProvider.bmRegionNames.isNotEmpty
-                                                        ? adminProvider.bmRegionNames.first
+                                                    (adminProvider.bmRegionNames
+                                                            .isNotEmpty
+                                                        ? adminProvider
+                                                            .bmRegionNames.first
                                                         : null))) ||
                                         appliedFilters.route != null ||
                                         appliedFilters.product != null ||
@@ -364,7 +368,8 @@ class _CompanyAdjustmentReportScreenState
                                 productCategory: adminPro.selectProduct,
                                 status: adminPro.selectedMissingAdjustFilter,
                                 staff: adminProvider.selectedValueforreport,
-                                staffType: adminProvider.selectedStaffTypeReport,
+                                staffType:
+                                    adminProvider.selectedStaffTypeReport,
                                 toDate: adminPro.toDate,
                                 fromDate: adminPro.fromDate,
                                 queryText: adminPro
@@ -383,12 +388,15 @@ class _CompanyAdjustmentReportScreenState
                                           ? adminProvider.bmRegionNames.first
                                           : null))
                                   : null;
-                              _appliedFiltersNotifier.value = defaultRegion != null
-                                  ? ReportFilterModel(region: defaultRegion)
-                                  : null;
-                              adminPro.refreshMissingAdjustmentReport(adminProvider);
+                              _appliedFiltersNotifier.value =
+                                  defaultRegion != null
+                                      ? ReportFilterModel(region: defaultRegion)
+                                      : null;
+                              adminPro.refreshMissingAdjustmentReport(
+                                  adminProvider);
                               if (defaultRegion != null) {
-                                adminProvider.selectedRegionForCustomerReport = defaultRegion;
+                                adminProvider.selectedRegionForCustomerReport =
+                                    defaultRegion;
                               }
                             },
                           ),
@@ -396,7 +404,8 @@ class _CompanyAdjustmentReportScreenState
                           ExcelDownloadButton(
                             isLoading: false,
                             onTap: () {
-                              adminPro.downloadFilteredMissingAdjustmentAsExcelWebApi(
+                              adminPro
+                                  .downloadFilteredMissingAdjustmentAsExcelWebApi(
                                 regionQuery: adminProvider
                                     .selectedRegionForCustomerReport,
                                 fromDate: adminPro.fromDate,
@@ -406,7 +415,8 @@ class _CompanyAdjustmentReportScreenState
                                 productCategory: adminPro.selectProduct,
                                 status: adminPro.selectedMissingAdjustFilter,
                                 staff: adminProvider.selectedValueforreport,
-                                staffType: adminProvider.selectedStaffTypeReport,
+                                staffType:
+                                    adminProvider.selectedStaffTypeReport,
                                 queryText: adminPro
                                     .missingAdjustSearchController.text
                                     .trim(),
@@ -438,7 +448,8 @@ class _CompanyAdjustmentReportScreenState
                                   productCategory: adminPro.selectProduct,
                                   status: adminPro.selectedMissingAdjustFilter,
                                   staff: adminProvider.selectedValueforreport,
-                                  staffType: adminProvider.selectedStaffTypeReport,
+                                  staffType:
+                                      adminProvider.selectedStaffTypeReport,
                                   toDate: adminPro.toDate,
                                   fromDate: adminPro.fromDate,
                                   queryText: adminPro
@@ -758,7 +769,7 @@ class PaginationMissingWidget extends StatelessWidget {
     return Consumer2<AdminProvider, ReportsProvider>(
       builder: (context345, provider, reportsPro, child) {
         return Center(
-          child: FirestorePaginationWidget(
+            child: FirestorePaginationWidget(
           totalDocCount: reportsPro.missingAdjustmentDocCount,
           pageSize: reportsPro.missingAdjustmentPageSize,
           currentPageIndex: reportsPro.missingAdjustmentCurrentPageIndex,
@@ -814,8 +825,7 @@ class PaginationMissingWidget extends StatelessWidget {
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
-        )
-        );
+        ));
       },
     );
   }
