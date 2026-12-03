@@ -190,6 +190,37 @@ class _ServiceReportScreenState extends State<ServiceReportScreen> {
               region ?? (appliedFilters?.region ?? effectiveRegion),
             );
           },
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, type) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              type,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, type) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              type,
+            );
+          },
           regions: isBranchManager
               ? adminPro.bmRegionNames
               : adminPro.regionListForRepost,

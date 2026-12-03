@@ -295,6 +295,18 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
               route,
             );
           },
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
           showCustomerCategory: true,
           showCustomerType: true,
           showPetBottleCustomer: false,

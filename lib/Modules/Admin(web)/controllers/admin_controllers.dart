@@ -36742,7 +36742,9 @@ class AdminProvider with ChangeNotifier {
     return [];
   }
 
-  Future<List<String>> getBuildingNamesByRegionAndRoute(
+  final Map<String, Map<String, List<String>>> _buildingFilterCache = {};
+
+  Future<Map<String, List<String>>> _getBuildingFilterData(
       String? region, String? route) async {
     final bool hasRegion = region != null &&
         region.trim().isNotEmpty &&
@@ -36754,7 +36756,13 @@ class AdminProvider with ChangeNotifier {
         route != "All";
 
     if (!hasRegion && !hasRoute) {
-      return [];
+      return {'names': [], 'numbers': []};
+    }
+
+    final String cacheKey =
+        '${hasRegion ? region.trim().toLowerCase() : ''}|${hasRoute ? route.trim().toLowerCase() : ''}';
+    if (_buildingFilterCache.containsKey(cacheKey)) {
+      return _buildingFilterCache[cacheKey]!;
     }
 
     try {
@@ -36782,7 +36790,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       final snap = await query.get();
-      final List<String> list = [];
+      final Set<String> names = {};
+      final Set<String> numbers = {};
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
         if (hasRegion && hasRoute) {
@@ -36796,81 +36805,36 @@ class AdminProvider with ChangeNotifier {
         }
         final name = data['BUILDING_NAME']?.toString() ?? '';
         if (name.isNotEmpty && name != '-') {
-          list.add(name);
-        }
-      }
-      list.sort();
-      return list.toSet().toList();
-    } catch (e) {
-      print('Error fetching building names by region and route: $e');
-    }
-    return [];
-  }
-
-  Future<List<String>> getBuildingNumbersByRegionAndRoute(
-      String? region, String? route) async {
-    final bool hasRegion = region != null &&
-        region.trim().isNotEmpty &&
-        region != "Region" &&
-        region != "All";
-    final bool hasRoute = route != null &&
-        route.trim().isNotEmpty &&
-        route != "Route" &&
-        route != "All";
-
-    if (!hasRegion && !hasRoute) {
-      return [];
-    }
-
-    try {
-      Query query = db.collection('BUILDINGS');
-      if (hasRoute) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
-      } else if (hasRegion) {
-        String regId = '';
-        try {
-          if (allRegionsList.isEmpty) {
-            await fetchRegionsFromFirestore();
-          }
-          regId = allRegionsList
-              .firstWhere((e) =>
-                  e.regionName.trim().toLowerCase() ==
-                  region.trim().toLowerCase())
-              .regionID;
-        } catch (_) {}
-
-        if (regId.isNotEmpty) {
-          query = query.where('REGION_ID', isEqualTo: regId);
-        } else {
-          query = query.where('REGION', isEqualTo: region.trim());
-        }
-      }
-
-      final snap = await query.get();
-      final List<String> list = [];
-      for (var doc in snap.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (hasRegion && hasRoute) {
-          final docRegion =
-              (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
-                  .toString();
-          if (docRegion.isNotEmpty &&
-              docRegion.toLowerCase() != region.trim().toLowerCase()) {
-            continue;
-          }
+          names.add(name);
         }
         final number =
             (data['BUILDING_NUMBER'] ?? data['BUILDING_NO'] ?? '').toString();
         if (number.isNotEmpty && number != '-') {
-          list.add(number);
+          numbers.add(number);
         }
       }
-      list.sort();
-      return list.toSet().toList();
+
+      final sortedNames = names.toList()..sort();
+      final sortedNumbers = numbers.toList()..sort();
+      final result = {'names': sortedNames, 'numbers': sortedNumbers};
+      _buildingFilterCache[cacheKey] = result;
+      return result;
     } catch (e) {
-      print('Error fetching building numbers by region and route: $e');
+      print('Error fetching buildings by region and route: $e');
+      return {'names': [], 'numbers': []};
     }
-    return [];
+  }
+
+  Future<List<String>> getBuildingNamesByRegionAndRoute(
+      String? region, String? route) async {
+    final data = await _getBuildingFilterData(region, route);
+    return List<String>.from(data['names'] ?? const []);
+  }
+
+  Future<List<String>> getBuildingNumbersByRegionAndRoute(
+      String? region, String? route) async {
+    final data = await _getBuildingFilterData(region, route);
+    return List<String>.from(data['numbers'] ?? const []);
   }
 
   Future<void> fetchNewEnquiriesFromBigQuery({
@@ -43647,15 +43611,26 @@ $st
         route != 'All' &&
         route != 'Route';
 
-    if (!hasRegion && !hasType && !hasRoute) {
+    if (!hasRegion && !hasRoute) {
       return [];
     }
 
     try {
-      if (phoneOrderStaffList.isEmpty) {
+      final String targetCacheKey = hasRegion ? region : 'ALL';
+      if (hasRegion &&
+          !_cachedPhoneOrderStaffMap.containsKey('ALL') &&
+          !_cachedPhoneOrderStaffMap.containsKey(targetCacheKey)) {
         await fetchStaffForPhoneOrderFilter(
-          regionId: hasRegion ? region : null,
+          regionId: region,
         );
+      } else if (!hasRegion &&
+          !_cachedPhoneOrderStaffMap.containsKey('ALL')) {
+        await fetchStaffForPhoneOrderFilter(regionId: null);
+      } else if (_cachedPhoneOrderStaffMap.containsKey('ALL')) {
+        phoneOrderStaffList = List.from(_cachedPhoneOrderStaffMap['ALL']!);
+      } else {
+        phoneOrderStaffList =
+            List.from(_cachedPhoneOrderStaffMap[targetCacheKey]!);
       }
 
       final List<String> targetRoles = [];
