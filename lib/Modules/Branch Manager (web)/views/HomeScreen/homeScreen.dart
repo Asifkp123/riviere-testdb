@@ -110,7 +110,7 @@ class HomeScreenForBranchManager extends StatefulWidget {
 
   const HomeScreenForBranchManager({super.key, this.regionId, this.regionName});
 
-  @override
+  @override 
   State<HomeScreenForBranchManager> createState() => _HomeScreenForBranchManagerState();
 }
 
@@ -238,6 +238,12 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
         );
         branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
         bmSalesPro.getDashBoardCountRegionWise(regionId: _selectedRegionId);
+        bmSalesPro.fetchProductSalesAmount(
+          regionId: _selectedRegionId,
+          regionName: _selectedRegionName,
+          startDate: firstDate,
+          endDate: endDate,
+        );
       }
     }
   }
@@ -270,6 +276,12 @@ class _HomeScreenForBranchManagerState extends State<HomeScreenForBranchManager>
         regionName: _selectedRegionName,
       );
       branchProvider.fetchManagerSalesReport(_selectedRegionId, firstDate, endDate);
+      bmSalesPro.fetchProductSalesAmount(
+        regionId: _selectedRegionId,
+        regionName: _selectedRegionName,
+        startDate: firstDate,
+        endDate: endDate,
+      );
       return;
     }
 

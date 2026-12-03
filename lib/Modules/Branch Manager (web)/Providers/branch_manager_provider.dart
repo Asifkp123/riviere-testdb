@@ -10381,9 +10381,15 @@ class BranchManagerProvider extends ChangeNotifier {
         depositReturnedAmount = (cachedData['depositReturnedAmount'] ?? 0).toDouble();
         totalSalesByCardAmount = (cachedData['totalSalesByCardAmount'] ?? 0).toDouble();
         totalSalesByCashAmount = (cachedData['totalSalesByCashAmount'] ?? 0).toDouble();
+        totalSalesByOnlineAmount = (cachedData['totalSalesByOnlineAmount'] ?? 0).toDouble();
         double couponReceivedCash = (cachedData['couponReceivedCash'] ?? 0).toDouble();
-        double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
-        finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) - depositReturnedAmount.abs();
+        finalReceivedAmount = cachedData['finalReceivedAmount'] != null
+            ? (cachedData['finalReceivedAmount'] as num).toDouble()
+            : ((totalSalesByCashAmount +
+                    totalSalesByCardAmount +
+                    totalSalesByOnlineAmount +
+                    couponReceivedCash) -
+                depositReturnedAmount.abs());
         isFetchingSalesReport = false;
         notifyListeners();
         return;
@@ -10392,6 +10398,7 @@ class BranchManagerProvider extends ChangeNotifier {
         totalSalesAmount = 0;
         totalSalesByCashAmount = 0;
         totalSalesByCardAmount = 0;
+        totalSalesByOnlineAmount = 0;
         depositReturnedAmount = 0;
         finalReceivedAmount = 0;
         saleByCouponAmount = 0.0;
@@ -10426,13 +10433,18 @@ class BranchManagerProvider extends ChangeNotifier {
               (data['totalSalesByCardAmount'] ?? 0).toDouble();
           totalSalesByCashAmount =
               (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByOnlineAmount =
+              (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
           double couponReceivedCash =
               (data['couponReceivedCash'] ?? 0).toDouble();
 
-          double totalCashPlusCard =
-              totalSalesByCashAmount + totalSalesByCardAmount;
-          finalReceivedAmount = (totalCashPlusCard + couponReceivedCash) -
-              depositReturnedAmount.abs();
+          finalReceivedAmount = data['finalReceivedAmount'] != null
+              ? (data['finalReceivedAmount'] as num).toDouble()
+              : ((totalSalesByCashAmount +
+                      totalSalesByCardAmount +
+                      totalSalesByOnlineAmount +
+                      couponReceivedCash) -
+                  depositReturnedAmount.abs());
         } else {
           throw Exception(
               jsonResponse['message'] ?? "Failed to fetch sales report data");
