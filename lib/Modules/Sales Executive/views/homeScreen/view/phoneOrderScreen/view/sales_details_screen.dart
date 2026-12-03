@@ -589,6 +589,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           showWarningSnackBar(context,
                                               '⚠️ Agreement is cancelled. Cannot modify bottles');
                                           return;
+                                        }
+                                              if (salesManPro.isAllBottlesLost(
+                                                  widget.customerData)) {
+                                          showWarningSnackBar(context,
+                                              '⚠️ All bottles marked as lost. Cannot modify bottles');
+                                          return;
                                         }final productId = salesManPro
                                                   .fiveGallonProductId;
                                               if (productId == null ||
@@ -649,7 +655,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             widget.customerData),
                                         // controller: salesManPro.returnDsrCt,
                                         textAlign: TextAlign.center,
-                                        readOnly: salesManPro.isCancelAgreement == "YES",
+                                        readOnly: salesManPro.isCancelAgreement == "YES" ||
+                                            salesManPro.isAllBottlesLost(
+                                                widget.customerData),
                                         keyboardType: TextInputType.number,
                                         focusNode:
                                         salesManPro.fiveGallonFocusNode,
@@ -659,6 +667,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           if (salesManPro.isCancelAgreement == "YES") {
                                             showWarningSnackBar(context,
                                                 '⚠️ Agreement is cancelled. Cannot modify bottles');
+                                            salesManPro
+                                                .sumOfDsrAndFOC(widget.customerData)
+                                                .text = '0';
+                                            return;
+                                          }
+                                          if (salesManPro.isAllBottlesLost(
+                                              widget.customerData)) {
+                                            showWarningSnackBar(context,
+                                                '⚠️ All bottles marked as lost. Cannot modify bottles');
                                             salesManPro
                                                 .sumOfDsrAndFOC(widget.customerData)
                                                 .text = '0';
@@ -934,6 +951,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         if (salesManPro.isCancelAgreement == "YES") {
                                           showWarningSnackBar(context,
                                               '⚠️ Agreement is cancelled. Cannot add bottles');
+                                          return;
+                                        }
+                                        if (salesManPro.isAllBottlesLost(
+                                            widget.customerData)) {
+                                          showWarningSnackBar(context,
+                                              '⚠️ All bottles marked as lost. Cannot add bottles');
                                           return;
                                         }
                                               // 🔒 Prevent multiple simultaneous taps
@@ -8023,7 +8046,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         newfrom: widget.newfrom,
         selectedDate: widget.selectedDate,
       );
-
+      if (widget.ticketData != null &&
+          (widget.ticketData!.callType == "LostAgreement" ||
+              widget.ticketData!.callType == "LostAdjustment")) {
+        await salesmanPro.updateLostAdjustmentStatus(
+          agreementId: widget.ticketData!.agreementId,
+        );
+      }
       if (widget.phoneOrderId != null && widget.phoneOrderId.isNotEmpty) {
         FirebaseFirestore.instance
             .collection('PHONE_ORDERS')
@@ -8333,7 +8362,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
     return '-';
   }
-
   Widget buildPaymentCheckbox(
       BuildContext context, String paymentType, String fromWhere) {
     return Consumer<SalesManProvider>(builder: (context32, provider, child) {
@@ -8406,7 +8434,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
           ),
           Text(paymentType,
               style:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         ],
       );
     });
@@ -8442,27 +8470,27 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                   const SizedBox(height: 8),
                   Consumer<SalesManProvider>(
                       builder: (context23, salesmanPro, child) {
-                    return Text_Widget(
-                      text:
+                        return Text_Widget(
+                          text:
                           'Sale Bottle Count: ${salesmanPro.dsrSaleCount + double.parse(salesmanPro.focSelectedCountCT.text) + double.parse(salesmanPro.mFocSelectedCountCT.text)} ',
-                      fontSize: 13,
-                      fontweight: FontWeight.w600,
-                      color: black1111,
-                      textAlign: TextAlign.center,
-                    );
-                  }),
+                          fontSize: 13,
+                          fontweight: FontWeight.w600,
+                          color: black1111,
+                          textAlign: TextAlign.center,
+                        );
+                      }),
                   const SizedBox(height: 5),
                   Consumer<SalesManProvider>(
                       builder: (context23, salesmanPro, child) {
-                    return Text_Widget(
-                      text:
+                        return Text_Widget(
+                          text:
                           'Return Bottle Count: ${salesmanPro.returnDsrAndFocCt.text} ',
-                      fontSize: 13,
-                      fontweight: FontWeight.w600,
-                      color: black1111,
-                      textAlign: TextAlign.center,
-                    );
-                  }),
+                          fontSize: 13,
+                          fontweight: FontWeight.w600,
+                          color: black1111,
+                          textAlign: TextAlign.center,
+                        );
+                      }),
                   const SizedBox(height: 10),
                   const Text_Widget(
                     text: 'Please verify that the payment has been received.',
@@ -8481,13 +8509,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   //
 
   Future<List<SelectedCouponModel>?> showMultiCouponDialog(
-    BuildContext context,
-    List<CouponPurchaseModel> couponList,
-    List<SelectedCouponModel> alreadySelected,
-    String staffId,
-    String? customerTaxCategory,
-    SalesManProvider salesManProvider,
-  ) {
+      BuildContext context,
+      List<CouponPurchaseModel> couponList,
+      List<SelectedCouponModel> alreadySelected,
+      String staffId,
+      String? customerTaxCategory,
+      SalesManProvider salesManProvider,
+      ) {
     TextEditingController countController = TextEditingController();
 
     CouponPurchaseModel? selectedCoupon;
@@ -8495,14 +8523,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     // Load previous selections into dialog
     List<SelectedCouponModel> selectedCoupons = alreadySelected
         .map((c) => SelectedCouponModel(
-              couponId: c.couponId,
-              couponName: c.couponName,
-              leafCount: c.leafCount,
-              leafPrice: c.leafPrice,
-              redeemedCount: c.redeemedCount,
-              currentStock: c.currentStock,
-              totalLeaf: c.totalLeaf,
-            ))
+      couponId: c.couponId,
+      couponName: c.couponName,
+      leafCount: c.leafCount,
+      leafPrice: c.leafPrice,
+      redeemedCount: c.redeemedCount,
+      currentStock: c.currentStock,
+      totalLeaf: c.totalLeaf,
+    ))
         .toList();
 
     return showDialog<List<SelectedCouponModel>>(
@@ -8514,7 +8542,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
             return Dialog(
               backgroundColor: Colors.transparent,
               insetPadding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
@@ -8606,12 +8634,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
+                              BorderSide(color: Colors.grey.shade300),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
+                              BorderSide(color: Colors.grey.shade300),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -8628,21 +8656,21 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 .where((c) => !c.isCustomerCoupon)
                                 .toList();
                             final List<DropdownMenuItem<CouponPurchaseModel>>
-                                items = [];
+                            items = [];
 
                             if (customerCoupons.isNotEmpty) {
                               items.add(
                                   const DropdownMenuItem<CouponPurchaseModel>(
-                                enabled: false,
-                                value: null,
-                                child: Text(
-                                  "── Customer Coupons ──",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.blueGrey,
-                                      fontSize: 13),
-                                ),
-                              ));
+                                    enabled: false,
+                                    value: null,
+                                    child: Text(
+                                      "── Customer Coupons ──",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.blueGrey,
+                                          fontSize: 13),
+                                    ),
+                                  ));
                               for (final coupon in customerCoupons) {
                                 items.add(DropdownMenuItem(
                                   value: coupon,
@@ -8658,16 +8686,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             if (regionCoupons.isNotEmpty) {
                               items.add(
                                   const DropdownMenuItem<CouponPurchaseModel>(
-                                enabled: false,
-                                value: null,
-                                child: Text(
-                                  "── Region Coupons ──",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.blueGrey,
-                                      fontSize: 13),
-                                ),
-                              ));
+                                    enabled: false,
+                                    value: null,
+                                    child: Text(
+                                      "── Region Coupons ──",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.blueGrey,
+                                          fontSize: 13),
+                                    ),
+                                  ));
                               for (final coupon in regionCoupons) {
                                 items.add(DropdownMenuItem(
                                   value: coupon,
@@ -8679,7 +8707,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ));
                               }
                             }
-  
+
                             return items;
                           }(),
                           onChanged: (value) {
@@ -8710,12 +8738,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
+                              BorderSide(color: Colors.grey.shade300),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide:
-                                  BorderSide(color: Colors.grey.shade300),
+                              BorderSide(color: Colors.grey.shade300),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -8732,162 +8760,162 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         // --------------------------------
                         Consumer<SalesManProvider>(
                             builder: (contextsss, salesManPro, child) {
-                          return Container(
-                            height: 46,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xff3A8DFF),
-                                  Color(0xff0059D6),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.blue.withOpacity(.25),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
+                              return Container(
+                                height: 46,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              icon: const Icon(Icons.add, color: Colors.white),
-                              label: const Text(
-                                "Add Coupon",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              onPressed: () {
-                                if (selectedCoupon == null ||
-                                    countController.text.trim().isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            "Select a coupon and enter count")),
-                                  );
-                                  return;
-                                }
-
-                                int qty = int.parse(countController.text);
-                                if (qty <= 0) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            "Coupon count must be greater than 0")),
-                                  );
-                                  return; // stop dialog close
-                                }
-
-                                // -------------------------------
-                                // 1️⃣ Calculate total coupons BEFORE adding
-                                // -------------------------------
-                                int currentTotal = selectedCoupons.fold(
-                                  0,
-                                  (sum, c) => sum + c.redeemedCount,
-                                );
-
-                                // If editing an existing coupon → subtract old count
-                                int foundIndex = selectedCoupons.indexWhere(
-                                    (e) => e.couponId == selectedCoupon!.id);
-
-                                int adjustedTotal = currentTotal;
-                                if (foundIndex != -1) {
-                                  adjustedTotal -=
-                                      selectedCoupons[foundIndex].redeemedCount;
-                                }
-
-                                // -------------------------------
-                                // 2️⃣ Calculate new total if added
-                                // -------------------------------
-                                int newTotal = adjustedTotal + qty;
-
-                                // -------------------------------
-                                // 3️⃣ Compare with dsrSaleCount
-                                // -------------------------------
-                                int maxAllowed = salesManPro.dsrSaleCount;
-
-                                if (newTotal > maxAllowed) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        "Total coupons cannot exceed $maxAllowed (DSR Quantity)",
-                                      ),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xff3A8DFF),
+                                      Color(0xff0059D6),
+                                    ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.blue.withOpacity(.25),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
                                     ),
-                                  );
-                                  return;
-                                }
+                                  ],
+                                ),
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.add, color: Colors.white),
+                                  label: const Text(
+                                    "Add Coupon",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14.5,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    if (selectedCoupon == null ||
+                                        countController.text.trim().isEmpty) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "Select a coupon and enter count")),
+                                      );
+                                      return;
+                                    }
 
-                                //validate the leaf count validation for only customer coupons
-                                // 1 - qty count must be less than or equal used + qty count in the list
-                                if (selectedCoupon!.isCustomerCoupon) {
-                                  int totalCurrentStock =
-                                      selectedCoupon!.currentStock;
-                                  log("totalCurrentStock $totalCurrentStock and qty $qty");
+                                    int qty = int.parse(countController.text);
+                                    if (qty <= 0) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "Coupon count must be greater than 0")),
+                                      );
+                                      return; // stop dialog close
+                                    }
 
-                                  if (qty > totalCurrentStock) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                            "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
-                                      ),
+                                    // -------------------------------
+                                    // 1️⃣ Calculate total coupons BEFORE adding
+                                    // -------------------------------
+                                    int currentTotal = selectedCoupons.fold(
+                                      0,
+                                          (sum, c) => sum + c.redeemedCount,
                                     );
-                                    return; // stop dialog close
-                                  }
-                                }
 
-                                // -------------------------------
-                                // 4️⃣ Add or update coupon safely
-                                // -------------------------------
-                                if (foundIndex != -1) {
-                                  selectedCoupons[foundIndex].redeemedCount =
-                                      qty;
-                                } else {
-                                  selectedCoupons.add(
-                                    SelectedCouponModel(
-                                      couponId: selectedCoupon!.id,
-                                      couponName: selectedCoupon!.couponName,
-                                      leafCount: selectedCoupon!.leafCount,
-                                      // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
-                                      // leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
-                                      // leafPrice: selectedCoupon!.isCustomerCoupon
-                                      //     ? (selectedCoupon!.leafCount > 0
-                                      //     ? selectedCoupon!.price / selectedCoupon!.leafCount
-                                      //     : 0.0)
-                                      //     : salesManProvider.calculateLeafPrice(
-                                      //     selectedCoupon!, customerTaxCategory),
-                                      leafPrice:
+                                    // If editing an existing coupon → subtract old count
+                                    int foundIndex = selectedCoupons.indexWhere(
+                                            (e) => e.couponId == selectedCoupon!.id);
+
+                                    int adjustedTotal = currentTotal;
+                                    if (foundIndex != -1) {
+                                      adjustedTotal -=
+                                          selectedCoupons[foundIndex].redeemedCount;
+                                    }
+
+                                    // -------------------------------
+                                    // 2️⃣ Calculate new total if added
+                                    // -------------------------------
+                                    int newTotal = adjustedTotal + qty;
+
+                                    // -------------------------------
+                                    // 3️⃣ Compare with dsrSaleCount
+                                    // -------------------------------
+                                    int maxAllowed = salesManPro.dsrSaleCount;
+
+                                    if (newTotal > maxAllowed) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            "Total coupons cannot exceed $maxAllowed (DSR Quantity)",
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
+
+                                    //validate the leaf count validation for only customer coupons
+                                    // 1 - qty count must be less than or equal used + qty count in the list
+                                    if (selectedCoupon!.isCustomerCoupon) {
+                                      int totalCurrentStock =
+                                          selectedCoupon!.currentStock;
+                                      log("totalCurrentStock $totalCurrentStock and qty $qty");
+
+                                      if (qty > totalCurrentStock) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                "You can only redeem ${selectedCoupon!.currentStock} more for this coupon"),
+                                          ),
+                                        );
+                                        return; // stop dialog close
+                                      }
+                                    }
+
+                                    // -------------------------------
+                                    // 4️⃣ Add or update coupon safely
+                                    // -------------------------------
+                                    if (foundIndex != -1) {
+                                      selectedCoupons[foundIndex].redeemedCount =
+                                          qty;
+                                    } else {
+                                      selectedCoupons.add(
+                                        SelectedCouponModel(
+                                          couponId: selectedCoupon!.id,
+                                          couponName: selectedCoupon!.couponName,
+                                          leafCount: selectedCoupon!.leafCount,
+                                          // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
+                                          // leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
+                                          // leafPrice: selectedCoupon!.isCustomerCoupon
+                                          //     ? (selectedCoupon!.leafCount > 0
+                                          //     ? selectedCoupon!.price / selectedCoupon!.leafCount
+                                          //     : 0.0)
+                                          //     : salesManProvider.calculateLeafPrice(
+                                          //     selectedCoupon!, customerTaxCategory),
+                                          leafPrice:
                                           salesManProvider.calculateLeafPrice(
                                               selectedCoupon!,
                                               customerTaxCategory),
-                                      redeemedCount: qty,
-                                      isCustomerCoupon:
+                                          redeemedCount: qty,
+                                          isCustomerCoupon:
                                           selectedCoupon!.isCustomerCoupon,
-                                      currentStock:
+                                          currentStock:
                                           selectedCoupon!.currentStock,
-                                      totalLeaf: selectedCoupon!.totalLeaf,
-                                    ),
-                                  );
-                                }
+                                          totalLeaf: selectedCoupon!.totalLeaf,
+                                        ),
+                                      );
+                                    }
 
-                                setState(() {});
+                                    setState(() {});
 
-                                selectedCoupon = null;
-                                countController.clear();
-                              },
-                            ),
-                          );
-                        }),
+                                    selectedCoupon = null;
+                                    countController.clear();
+                                  },
+                                ),
+                              );
+                            }),
 
                         const SizedBox(height: 14),
 
@@ -8898,100 +8926,100 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           child: selectedCoupons.isEmpty
                               ? const SizedBox.shrink()
                               : ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxHeight: 180,
-                                  ),
-                                  child: ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount: selectedCoupons.length,
-                                    itemBuilder: (context, index) {
-                                      final c = selectedCoupons[index];
+                            constraints: const BoxConstraints(
+                              maxHeight: 180,
+                            ),
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: selectedCoupons.length,
+                              itemBuilder: (context, index) {
+                                final c = selectedCoupons[index];
 
-                                      return Container(
-                                        margin:
-                                            const EdgeInsets.only(bottom: 8),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 14, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          border: Border.all(
-                                              color: Colors.blue.shade100),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black
-                                                  .withOpacity(0.03),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              height: 36,
-                                              width: 36,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.blue.shade50,
-                                              ),
-                                              child: const Icon(
-                                                Icons
-                                                    .confirmation_number_outlined,
-                                                color: Color(0xff0059D6),
-                                                size: 18,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    "${c.couponName} × ${c.redeemedCount}",
-                                                    style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 14,
-                                                      color: Colors.black87,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  Text(
-                                                    "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)} AED",
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color:
-                                                          Colors.grey.shade700,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            IconButton(
-                                              constraints:
-                                                  const BoxConstraints(),
-                                              padding: EdgeInsets.zero,
-                                              icon: const Icon(Icons.delete,
-                                                  color: Colors.redAccent,
-                                                  size: 22),
-                                              onPressed: () {
-                                                setState(() {
-                                                  selectedCoupons
-                                                      .removeAt(index);
-                                                });
-                                              },
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
+                                return Container(
+                                  margin:
+                                  const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius:
+                                    BorderRadius.circular(14),
+                                    border: Border.all(
+                                        color: Colors.blue.shade100),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withOpacity(0.03),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        height: 36,
+                                        width: 36,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.blue.shade50,
+                                        ),
+                                        child: const Icon(
+                                          Icons
+                                              .confirmation_number_outlined,
+                                          color: Color(0xff0059D6),
+                                          size: 18,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "${c.couponName} × ${c.redeemedCount}",
+                                              style: const TextStyle(
+                                                fontWeight:
+                                                FontWeight.bold,
+                                                fontSize: 14,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)} AED",
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight:
+                                                FontWeight.w600,
+                                                color:
+                                                Colors.grey.shade700,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        constraints:
+                                        const BoxConstraints(),
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(Icons.delete,
+                                            color: Colors.redAccent,
+                                            size: 22),
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedCoupons
+                                                .removeAt(index);
+                                          });
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
 
                         const SizedBox(height: 16),
@@ -9005,7 +9033,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               child: OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   padding:
-                                      const EdgeInsets.symmetric(vertical: 13),
+                                  const EdgeInsets.symmetric(vertical: 13),
                                   side: BorderSide(color: Colors.grey.shade400),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
@@ -9049,7 +9077,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             .trim()
                                             .isNotEmpty) {
                                       int qty = int.tryParse(
-                                              countController.text.trim()) ??
+                                          countController.text.trim()) ??
                                           0;
 
                                       // -------------------------------
@@ -9070,20 +9098,20 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       // -------------------------------
                                       int currentTotal = selectedCoupons.fold(
                                         0,
-                                        (sum, c) => sum + c.redeemedCount,
+                                            (sum, c) => sum + c.redeemedCount,
                                       );
 
                                       // Check if this coupon already exists in list
                                       int foundIndex =
-                                          selectedCoupons.indexWhere(
-                                        (e) => e.couponId == selectedCoupon!.id,
+                                      selectedCoupons.indexWhere(
+                                            (e) => e.couponId == selectedCoupon!.id,
                                       );
 
                                       int adjustedTotal = currentTotal;
 
                                       if (foundIndex != -1) {
                                         adjustedTotal -= selectedCoupons[
-                                                foundIndex]
+                                        foundIndex]
                                             .redeemedCount; // subtract old qty
                                       }
 
@@ -9133,20 +9161,20 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           SelectedCouponModel(
                                             couponId: selectedCoupon!.id,
                                             couponName:
-                                                selectedCoupon!.couponName,
+                                            selectedCoupon!.couponName,
                                             leafCount:
-                                                selectedCoupon!.leafCount,
+                                            selectedCoupon!.leafCount,
                                             leafPrice: salesManProvider
                                                 .calculateLeafPrice(
-                                                    selectedCoupon!,
-                                                    customerTaxCategory),
+                                                selectedCoupon!,
+                                                customerTaxCategory),
                                             redeemedCount: qty,
                                             isCustomerCoupon: selectedCoupon!
                                                 .isCustomerCoupon,
                                             currentStock:
-                                                selectedCoupon!.currentStock,
+                                            selectedCoupon!.currentStock,
                                             totalLeaf:
-                                                selectedCoupon!.totalLeaf,
+                                            selectedCoupon!.totalLeaf,
                                           ),
                                         );
                                       }
@@ -9189,7 +9217,7 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeProvider =
-        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
     List<String> petbottleimage = [
       'assets/petBottles/b200ml.png', // Corrected image names for SE
@@ -9323,27 +9351,27 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                           child: PrimaryButton_Widget(
                             text: "Continue",
                             onPressed: (saleValue
-                                    .selectedBottlesServiveAgree.isNotEmpty)
+                                .selectedBottlesServiveAgree.isNotEmpty)
                                 ? () {
-                                    if (saleValue.selectedBottlesServiveAgree
-                                        .contains(0)) {
-                                      homeProvider.select220mlServiceAgree();
-                                    }
-                                    if (saleValue.selectedBottlesServiveAgree
-                                        .contains(1)) {
-                                      homeProvider.select300mlServiceAgree();
-                                    }
-                                    if (saleValue.selectedBottlesServiveAgree
-                                        .contains(2)) {
-                                      homeProvider.select500mlServiceAgree();
-                                    }
-                                    if (saleValue.selectedBottlesServiveAgree
-                                        .contains(3)) {
-                                      homeProvider.select1LServiceAgree();
-                                    }
-                                    saleValue.clearSelections();
-                                    Navigator.pop(context);
-                                  }
+                              if (saleValue.selectedBottlesServiveAgree
+                                  .contains(0)) {
+                                homeProvider.select220mlServiceAgree();
+                              }
+                              if (saleValue.selectedBottlesServiveAgree
+                                  .contains(1)) {
+                                homeProvider.select300mlServiceAgree();
+                              }
+                              if (saleValue.selectedBottlesServiveAgree
+                                  .contains(2)) {
+                                homeProvider.select500mlServiceAgree();
+                              }
+                              if (saleValue.selectedBottlesServiveAgree
+                                  .contains(3)) {
+                                homeProvider.select1LServiceAgree();
+                              }
+                              saleValue.clearSelections();
+                              Navigator.pop(context);
+                            }
                                 : () {}, // Disable button if nothing is selected
                           ),
                         ),
@@ -9524,11 +9552,11 @@ double _getCouponTotal(SalesManProvider pro) {
 }
 
 Future<void> showBankTransferDialog(
-  BuildContext context,
-  SalesManProvider provider,
-  CustomerDetailsModel customerData,
-  String fromWhere,
-) {
+    BuildContext context,
+    SalesManProvider provider,
+    CustomerDetailsModel customerData,
+    String fromWhere,
+    ) {
   final List<String> bankTypes = provider.firestoreOnlineTypes.isNotEmpty
       ? provider.firestoreOnlineTypes
       : ['Payment Link', 'Insta Shop', 'Bank Transfer'];
@@ -9556,7 +9584,7 @@ Future<void> showBankTransferDialog(
           return Dialog(
             backgroundColor: Colors.transparent,
             insetPadding:
-                const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(28),
@@ -9653,7 +9681,7 @@ Future<void> showBankTransferDialog(
                           },
                           child: Container(
                             margin:
-                                const EdgeInsets.only(bottom: 10), // reduced
+                            const EdgeInsets.only(bottom: 10), // reduced
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12, // reduced
@@ -9662,17 +9690,17 @@ Future<void> showBankTransferDialog(
                               borderRadius: BorderRadius.circular(16),
                               gradient: isSelected
                                   ? const LinearGradient(
-                                      colors: [
-                                        Color(0xff3A8DFF),
-                                        Color(0xff0059D6),
-                                      ],
-                                    )
+                                colors: [
+                                  Color(0xff3A8DFF),
+                                  Color(0xff0059D6),
+                                ],
+                              )
                                   : const LinearGradient(
-                                      colors: [
-                                        Color(0xffFFFFFF),
-                                        Color(0xffEEF5FF),
-                                      ],
-                                    ),
+                                colors: [
+                                  Color(0xffFFFFFF),
+                                  Color(0xffEEF5FF),
+                                ],
+                              ),
                               border: Border.all(
                                 color: isSelected
                                     ? Colors.transparent
@@ -9718,10 +9746,10 @@ Future<void> showBankTransferDialog(
                                   ),
                                   child: isSelected
                                       ? const Icon(
-                                          Icons.check,
-                                          size: 14,
-                                          color: Colors.blue,
-                                        )
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.blue,
+                                  )
                                       : null,
                                 ),
                               ],
@@ -9783,11 +9811,11 @@ Future<void> showBankTransferDialog(
                                   if (selectedType == null) return;
                                   provider.bankTransferTypeNew = selectedType;
                                   provider.bankTransferAmountNew =
-                                      showAmountField
-                                          ? (double.tryParse(
-                                                  amountCtrl.text.trim()) ??
-                                              0.0)
-                                          : provider.salesDetailsGrandTotal;
+                                  showAmountField
+                                      ? (double.tryParse(
+                                      amountCtrl.text.trim()) ??
+                                      0.0)
+                                      : provider.salesDetailsGrandTotal;
                                   provider.checkGrandTotalAmount(
                                     context,
                                     'Online',
@@ -9822,11 +9850,11 @@ Future<void> showBankTransferDialog(
 }
 
 Future<void> showCardPaymentDialog(
-  BuildContext context,
-  SalesManProvider provider,
-  CustomerDetailsModel customerData,
-  String fromWhere,
-) {
+    BuildContext context,
+    SalesManProvider provider,
+    CustomerDetailsModel customerData,
+    String fromWhere,
+    ) {
   final List<String> cardTypes = provider.firestoreCardTypes.isNotEmpty
       ? provider.firestoreCardTypes
       : ['NETWORK PAYMENT', 'ADCB MERCHANT'];
@@ -9846,7 +9874,7 @@ Future<void> showCardPaymentDialog(
           return Dialog(
             backgroundColor: Colors.transparent,
             insetPadding:
-                const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(28),
@@ -9944,17 +9972,17 @@ Future<void> showCardPaymentDialog(
                               borderRadius: BorderRadius.circular(16),
                               gradient: isSelected
                                   ? const LinearGradient(
-                                      colors: [
-                                        Color(0xff3A8DFF),
-                                        Color(0xff0059D6),
-                                      ],
-                                    )
+                                colors: [
+                                  Color(0xff3A8DFF),
+                                  Color(0xff0059D6),
+                                ],
+                              )
                                   : const LinearGradient(
-                                      colors: [
-                                        Color(0xffFFFFFF),
-                                        Color(0xffEEF5FF),
-                                      ],
-                                    ),
+                                colors: [
+                                  Color(0xffFFFFFF),
+                                  Color(0xffEEF5FF),
+                                ],
+                              ),
                               border: Border.all(
                                 color: isSelected
                                     ? Colors.transparent
@@ -10000,10 +10028,10 @@ Future<void> showCardPaymentDialog(
                                   ),
                                   child: isSelected
                                       ? const Icon(
-                                          Icons.check,
-                                          size: 14,
-                                          color: Colors.blue,
-                                        )
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.blue,
+                                  )
                                       : null,
                                 ),
                               ],
@@ -10018,7 +10046,7 @@ Future<void> showCardPaymentDialog(
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 13),
+                                const EdgeInsets.symmetric(vertical: 13),
                                 side: BorderSide(color: Colors.grey.shade400),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),

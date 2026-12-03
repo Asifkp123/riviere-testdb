@@ -197,6 +197,23 @@ class _CompanyAdjustmentReportScreenState
             'Sales Executive',
             'Driver',
           ],
+          onGetStaffsByRegionRouteAndType: (region, route, type) {
+            return adminProvider.getStaffsByRegionAndType(
+              region ??
+                  (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
+                  'Region',
+              type,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, type) {
+            return adminProvider.getStaffsByRegionAndType(
+              region ??
+                  (_appliedFiltersNotifier.value?.region ?? effectiveRegion) ??
+                  'Region',
+              type,
+            );
+          },
           staffs: adminPro.filterMissingAdjustmentList
               .map((e) => e.addedByName)
               .where((name) => name.isNotEmpty)

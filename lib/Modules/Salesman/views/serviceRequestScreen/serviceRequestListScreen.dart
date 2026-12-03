@@ -1048,6 +1048,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                     myTicketModelSm.customerId);
                                         final dataToUse = updatedCustomerData;
                                         salesmanPro.clearLostControllers();
+                                        salesmanPro.clearExtraAgreementControllers();
+                                        salesmanPro.resetSalesSummaryValues();
+                                        salesmanPro.clearReturnControllers();
+                                        salesmanPro.clearCancelAgreement();
+                                        salesmanPro.isCancelAgreement = "";
+                                        salesmanPro.clearAgreements(dataToUse!);
+                                        salesmanPro.clearInHandControllers();
+                                        salesmanPro.clearCouponSelection();
+                                        salesmanPro.resetSaleAndReturnCounts(dataToUse);
+                                        salesmanPro.lostFocQuantity = 0;
+                                        salesmanPro.clearProducts();
                                         // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
                                         salesmanPro
                                             .setLostAccessoriesList(dataToUse!);
@@ -1107,6 +1118,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                     myTicketModelSm.customerId);
                                         final dataToUse = updatedCustomerData;
                                         salesmanPro.clearLostControllers();
+                                        salesmanPro.clearLostControllers();
+                                        salesmanPro.clearExtraAgreementControllers();
+                                        salesmanPro.resetSalesSummaryValues();
+                                        salesmanPro.clearReturnControllers();
+                                        salesmanPro.clearCancelAgreement();
+                                        salesmanPro.isCancelAgreement = "";
+                                        salesmanPro.clearAgreements(dataToUse!);
+                                        salesmanPro.clearInHandControllers();
+                                        salesmanPro.clearCouponSelection();
+                                        salesmanPro.resetSaleAndReturnCounts(dataToUse);
+                                        salesmanPro.lostFocQuantity = 0;
+                                        salesmanPro.clearProducts();
                                         // salesmanPro.fetchLostQuantities(myTicketModelSm.docId,dataToUse!,"APPROVED");
                                         salesmanPro
                                             .setLostAccessoriesList(dataToUse!);
@@ -1167,6 +1190,18 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             "foc value in pending task...........${salesmanPro.cancelledFocBottles}");
                                         final dataToUse = updatedCustomerData;
                                         salesmanPro.clearLostControllers();
+
+                                        salesmanPro.clearExtraAgreementControllers();
+                                        salesmanPro.resetSalesSummaryValues();
+                                        salesmanPro.clearReturnControllers();
+                                        salesmanPro.clearCancelAgreement();
+                                        salesmanPro.isCancelAgreement = "";
+                                        salesmanPro.clearAgreements(dataToUse!);
+                                        salesmanPro.clearInHandControllers();
+                                        salesmanPro.clearCouponSelection();
+                                        salesmanPro.resetSaleAndReturnCounts(dataToUse);
+                                        salesmanPro.lostFocQuantity = 0;
+                                        salesmanPro.clearProducts();
                                         salesmanPro.clearInHandControllers();
                                         salesmanPro
                                             .setLostAccessoriesList(dataToUse!);

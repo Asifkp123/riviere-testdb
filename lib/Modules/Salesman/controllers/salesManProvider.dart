@@ -37,6 +37,7 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
 import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import '../models/CouponListModel.dart';
@@ -47,7 +48,7 @@ import '../models/algolia_model.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../models/selectedCoupon_model.dart';
-import '../models/ticketPendingModel.dart';
+import 'package:riviere/Modules/Salesman/models/ticketPendingModel.dart';
 import '../views/homeScreen/views/InvoiceScreen.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/saleCancelPage.dart';
@@ -3675,6 +3676,15 @@ class SalesManProvider extends ChangeNotifier {
   bool isIncrementSaleLoading = false;
   bool isUpdatingProduct = false;
 
+  bool isAllBottlesLost(CustomerDetailsModel customerData) {
+    if (!selectedSaleAgreements.contains(AgreementType.lost)) return false;
+    final int totalAvailable =
+        customerData.dsrBottles + customerData.approvedFocBottles;
+    final int totalLost =
+        fiveGallonLostDeposit + fiveGallonLostFacility + lostFocQuantity;
+    return (totalAvailable - totalLost) <= 0;
+  }
+
   Future<void> incrementSale(
     int activeDsr,
     int focBottles,
@@ -3745,7 +3755,8 @@ class SalesManProvider extends ChangeNotifier {
           incremented = true;
         }
       } else if (agreements.contains(AgreementType.lost)) {
-        final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+        final int totalLost =
+            fiveGallonLostDeposit + fiveGallonLostFacility + lostFocQuantity;
         final int effectiveMaxLost = activeDsr + focBottles - totalLost;
         if (effectiveMaxLost <= 0) {
           showWarningSnackBar(
@@ -3759,7 +3770,8 @@ class SalesManProvider extends ChangeNotifier {
           return;
         }
         // if (dsrSaleCount < maxSale) dsrSaleCount++;
-        final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+        final int effectiveDsr =
+            activeDsr - (fiveGallonLostDeposit + fiveGallonLostFacility);
         if (dsrReturnCount < effectiveDsr) {
           dsrSaleCount++;
           dsrReturnCount++;
@@ -4083,7 +4095,8 @@ class SalesManProvider extends ChangeNotifier {
           }
         } else if (agreements.contains(AgreementType.lost)) {
           print("🔵 i=$i — branch: LOST");
-          final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+          final int totalLost =
+              fiveGallonLostDeposit + fiveGallonLostFacility + lostFocQuantity;
           final int effectiveMaxLost = activeDsr + focBottles - totalLost;
           print("🔵 i=$i — totalLost=$totalLost effectiveMaxLost=$effectiveMaxLost");
           if (effectiveMaxLost <= 0) {
@@ -4097,7 +4110,8 @@ class SalesManProvider extends ChangeNotifier {
                 context, '⚠️ Cannot increment — bottles marked as lost.');
             break;
           }
-          final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+          final int effectiveDsr =
+              activeDsr - (fiveGallonLostDeposit + fiveGallonLostFacility);
           if (dsrReturnCount < effectiveDsr) {
             print("🔵 i=$i — dsrSaleCount++ & dsrReturnCount++ (LOST branch, under effectiveDsr=$effectiveDsr)");
             dsrSaleCount++;
@@ -5562,7 +5576,7 @@ class SalesManProvider extends ChangeNotifier {
       String endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
-      print("customerId $customerId");
+      debugPrint("[DEBUG_CORP_INVOICE] fetchBillsForCorporateCustomer start: customerId=$customerId, startDateStr=$startDateStr, endDateStr=$endDateStr");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -5571,8 +5585,10 @@ class SalesManProvider extends ChangeNotifier {
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
       session.trackRead('BILLS', 'query', snapshot.docs.length);
+      debugPrint("[DEBUG_CORP_INVOICE] BILLS query returned ${snapshot.docs.length} docs for customerId=$customerId");
 
       if (snapshot.docs.isEmpty) {
+        debugPrint("[DEBUG_CORP_INVOICE] No BILLS docs matched query, returning empty list");
         return [];
       }
 
@@ -5580,10 +5596,8 @@ class SalesManProvider extends ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final billData = doc.data();
-        print("kssssssssssssssssss $billData");
-
         final billId = doc.id;
-        print("tttttttttttttttttttt $billId");
+        debugPrint("[DEBUG_CORP_INVOICE] Processing billId=$billId, STATUS=${billData['STATUS']}, ADDED_BY_DATE=${billData['ADDED_BY_DATE']} (${billData['ADDED_BY_DATE']?.runtimeType}), AGREEMENTS=${billData['AGREEMENTS']}, FILLED_FIVE_GALLON_BOTTLE=${billData['FILLED_FIVE_GALLON_BOTTLE']}, PRODUCTS_KEYS=${(billData['PRODUCTS'] is Map) ? (billData['PRODUCTS'] as Map).keys.toList() : billData['PRODUCTS']?.runtimeType}");
         // Ensure agreements is a List<String>
         final agreements = List<String>.from(billData["AGREEMENTS"] ?? []);
         if (agreements.contains("CANCELLED")) {
@@ -5596,6 +5610,7 @@ class SalesManProvider extends ChangeNotifier {
               .get();
           session.trackRead(
               'SERVICE_AGREEMENTS', 'query', agreementsSnap.docs.length);
+          debugPrint("[DEBUG_CORP_INVOICE] Bill has CANCELLED agreement; SERVICE_AGREEMENTS query returned ${agreementsSnap.docs.length} docs");
 
           if (agreementsSnap.docs.isNotEmpty) {
             for (var agrDoc in agreementsSnap.docs) {
@@ -5606,17 +5621,16 @@ class SalesManProvider extends ChangeNotifier {
             }
           }
         } else {
-          print("dkkkkkkkkkkkkk : ${billData['FILLED_FIVE_GALLON_BOTTLE']}");
-          print("kmdvdmvdm ");
           bills.add(SummaryDetailsModel.fromMap(billData, billId));
         }
       }
 
       bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
+      debugPrint("[DEBUG_CORP_INVOICE] fetchBillsForCorporateCustomer returning ${bills.length} SummaryDetailsModel items");
       notifyListeners();
       return bills;
     } catch (e) {
-      print("Error: $e");
+      debugPrint("[DEBUG_CORP_INVOICE] Error in fetchBillsForCorporateCustomer: $e");
       return [];
     } finally {
       session.end();
@@ -15677,6 +15691,63 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _completeAgreementOtpNavigation(
+    BuildContext context,
+    CustomerDetailsModel customerData,
+    String fromWhere,
+    String phoneOrderId,
+    String fromShiftLocation, {
+    bool navigateToSalesDetails = false,
+    TicketModelSm? ticketData,
+  }) {
+    Future.delayed(const Duration(seconds: 2), () async {
+      setAgreements(
+          customerData, customerData.dsrBottles, selectedSaleAgreements);
+
+      if (navigateToSalesDetails) {
+        print(
+            "🔍 [LOST OTP] Redirecting to SalesDetailsScreen for customer=${customerData.customerId}, callType=${ticketData?.callType}");
+        final salesExPro =
+            Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.clearCouponQRVariables();
+        salesExPro.clearQrControllers();
+        showOtherProducts(customerData);
+        fetchPetBottlesAndTissue();
+        await getFiveGallonProductId();
+        notifySalesShowCount(customerData);
+        salesDetailsGrandTotalSum(customerData);
+        salesExPro.fetchPetBottleFocStatus(customerData.customerId);
+
+        final prefs = await SharedPreferences.getInstance();
+        final addedById = prefs.getString('userId') ?? '';
+        final addedByName = prefs.getString('userName') ?? '';
+        final addedByPhone = prefs.getString('phoneNumber') ?? '';
+        final userJobRole = prefs.getString('job_role') ?? '';
+
+        if (!context.mounted) return;
+        back(context);
+        callNextReplacement(
+          SalesDetailsScreen(
+            customerData: customerData,
+            addedById: addedById,
+            addedByName: addedByName,
+            addedByPhone: addedByPhone,
+            fromWhere: fromWhere,
+            userDesignation: userJobRole,
+            phoneOrderId: phoneOrderId,
+            fromShiftLocation: fromShiftLocation,
+            ticketData: ticketData,
+          ),
+          context,
+        );
+      } else {
+        salesDetailsGrandTotalSum(customerData);
+        back(context);
+        back(context);
+      }
+    });
+  }
+
   skipButtonFunction(
     BuildContext context,
     String agreementType,
@@ -15685,8 +15756,10 @@ class SalesManProvider extends ChangeNotifier {
     String fromWhere,
     String phoneOrderId,
     String fromShiftLocation,
-    String callType,
-  ) {
+    String callType, {
+    bool navigateToSalesDetails = false,
+    TicketModelSm? ticketData,
+  }) {
     print("calltypepased$callType");
     String key = DateTime.now().microsecondsSinceEpoch.toString();
     notifyAgreementPdf(true);
@@ -15768,13 +15841,15 @@ class SalesManProvider extends ChangeNotifier {
     //         context);
     //   }
     // });
-    Future.delayed(const Duration(seconds: 2), () {
-      setAgreements(
-          customerData, customerData.dsrBottles, selectedSaleAgreements);
-      salesDetailsGrandTotalSum(customerData);
-      back(context);
-      back(context);
-    });
+    _completeAgreementOtpNavigation(
+      context,
+      customerData,
+      fromWhere,
+      phoneOrderId,
+      fromShiftLocation,
+      navigateToSalesDetails: navigateToSalesDetails,
+      ticketData: ticketData,
+    );
     // focClearing();
     notifyListeners();
   }
@@ -15788,8 +15863,10 @@ class SalesManProvider extends ChangeNotifier {
     String fromWhere,
     String phoneOrderId,
     String fromShiftLocation,
-    String callType,
-  ) {
+    String callType, {
+    bool navigateToSalesDetails = false,
+    TicketModelSm? ticketData,
+  }) {
     if (otpNumber == enteredOtp) {
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
@@ -15878,13 +15955,15 @@ class SalesManProvider extends ChangeNotifier {
       //         context);
       //   }
       // });
-      Future.delayed(const Duration(seconds: 2), () {
-        setAgreements(
-            customerData, customerData.dsrBottles, selectedSaleAgreements);
-        salesDetailsGrandTotalSum(customerData);
-        back(context);
-        back(context);
-      });
+      _completeAgreementOtpNavigation(
+        context,
+        customerData,
+        fromWhere,
+        phoneOrderId,
+        fromShiftLocation,
+        navigateToSalesDetails: navigateToSalesDetails,
+        ticketData: ticketData,
+      );
     }
     notifyListeners();
   }
@@ -15897,8 +15976,10 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String userPhone,
     String fromShiftLocation,
-    String callType,
-  ) {
+    String callType, {
+    bool navigateToSalesDetails = false,
+    TicketModelSm? ticketData,
+  }) {
     print("calltypepased$callType");
     notifyAgreementPdf(true);
     print("entered to verifyAgreementFixedOtp");
@@ -15986,13 +16067,15 @@ class SalesManProvider extends ChangeNotifier {
     //         context);
     //   }
     // });
-    Future.delayed(const Duration(seconds: 2), () {
-      setAgreements(
-          customerData, customerData.dsrBottles, selectedSaleAgreements);
-      salesDetailsGrandTotalSum(customerData);
-      back(context);
-      back(context);
-    });
+    _completeAgreementOtpNavigation(
+      context,
+      customerData,
+      fromWhere,
+      phoneOrderId,
+      fromShiftLocation,
+      navigateToSalesDetails: navigateToSalesDetails,
+      ticketData: ticketData,
+    );
 
     notifyListeners();
   }
