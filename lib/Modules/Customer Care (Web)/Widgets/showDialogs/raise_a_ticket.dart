@@ -287,7 +287,12 @@ class raise_a_ticket extends StatelessWidget {
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(provider.error ?? "Please complete the form"),
+                                content: Text(
+                                  provider.validationError.isNotEmpty
+                                      ? provider.validationError
+                                      : (provider.error ??
+                                          "Please complete the form"),
+                                ),
                                 backgroundColor: Colors.red,
                                 duration: const Duration(seconds: 2),
                               ),

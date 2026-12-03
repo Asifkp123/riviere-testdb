@@ -255,6 +255,24 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
               type,
             );
           },
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              route,
+            );
+          },
           serviceDays: const [
             'Sunday',
             'Monday',

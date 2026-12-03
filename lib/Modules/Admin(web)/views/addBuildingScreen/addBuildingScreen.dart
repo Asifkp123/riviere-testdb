@@ -51,36 +51,19 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
     BuildContext context,
     AdminProvider values,
   ) async {
+    if (values.regionModelList.isEmpty) {
+      await values.fetchRegions();
+    }
+    if (values.routeDetailsList.isEmpty) {
+      await values.getRouteDetails();
+    }
+    if (!context.mounted) return;
+
     final regionNames = values.regionModelList
         .map((e) => e.regionName ?? '')
         .where((n) => n.trim().isNotEmpty)
         .toList();
     final regions = ['All', ...regionNames];
-
-    List<String> getLocationsForRegion(String? region) {
-      if (region == null || region == 'All' || region.isEmpty) {
-        final locs = values.locationsList
-            .map((e) => e.locationName)
-            .where((l) => l.trim().isNotEmpty)
-            .toSet()
-            .toList();
-        locs.sort();
-        return ['All', ...locs];
-      } else {
-        final locs = values.locationsList
-            .where((e) => e.regionName == region)
-            .map((e) => e.locationName)
-            .where((l) => l.trim().isNotEmpty)
-            .toSet()
-            .toList();
-        locs.sort();
-        return ['All', ...locs];
-      }
-    }
-
-    final initialLocations = getLocationsForRegion(
-      values.selectedRegions.isEmpty ? 'All' : values.selectedRegions,
-    );
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -113,15 +96,16 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
               values.selectedRegions.isEmpty ? 'All' : values.selectedRegions,
             ),
           ],
-          locations: initialLocations,
+          locations: const [],
           onGetRoutesByRegion: (region) {
             return [
               'All',
               ...values.getRouteNumbers(context, region ?? 'All'),
             ];
           },
-          onGetLocationsByRegion: (region) {
-            return getLocationsForRegion(region);
+          onGetLocationsByRegionAndRoute: (region, route) async {
+            final locs = await values.getLocationsByRegionAndRoute(region, route);
+            return ['All', ...locs];
           },
           onRegionChanged: (region) async {
             final sel = (region == null || region == 'All') ? 'All' : region;

@@ -674,12 +674,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         route.isNotEmpty &&
         route != 'All' &&
         route != 'Route';
-    final bool hasStaffType = staffType != null &&
-        staffType.isNotEmpty &&
-        staffType != 'All' &&
-        staffType != 'Staff Type';
 
-    if (!hasRegion && !hasRoute && !hasStaffType) {
+    if (!hasRegion && !hasRoute) {
       if (mounted) {
         setState(() {
           currentStaffs = List.from(widget.staffs);
@@ -740,12 +736,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         route.isNotEmpty &&
         route != 'All' &&
         route != 'Route';
-    final bool hasStaffType = staffType != null &&
-        staffType.isNotEmpty &&
-        staffType != 'All' &&
-        staffType != 'Staff Type';
 
-    if (!hasRegion && !hasRoute && !hasStaffType) {
+    if (!hasRegion && !hasRoute) {
       if (mounted) {
         setState(() {
           currentAddedByStaffs = List.from(widget.addedByStaffs);

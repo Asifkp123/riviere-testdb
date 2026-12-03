@@ -45,6 +45,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
                   .map((type) => _buildSelectableComplaintType(context, type.name, type.id))
                   .toList(),
             ),
+            _buildInlineError(provider.complaintCategoryError),
 
             // Render sub-options and metadata-driven UI for the selected complaint
             if (provider.chosenComplaint != null) // Updated field name
@@ -126,11 +127,13 @@ class _ComplaintFormState extends State<ComplaintForm> {
                                     );
                                   }).toList(),
                                 ),
+                              _buildInlineError(provider.complaintSubDetailError),
                               SizedBox(height: 20),
                             ],
                           ],
                         );
                       }),
+                      _buildInlineError(provider.complaintSubOptionError),
 
 
                       // ...type.subOptions.map((subOption) {
@@ -188,11 +191,13 @@ class _ComplaintFormState extends State<ComplaintForm> {
                     if (provider.selectedSubOption == '5 Gallon Bottle' && provider.chosenComplaint != 'Quality') ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
+                      _buildInlineError(provider.bottleCountError),
                     ],
                     if (provider.chosenComplaint == 'Quality' &&
                         (provider.selectedSubOption == 'Water Quality' || provider.selectedSubOption == 'Bottle Quality')) ...[
                       sizedBoxHT10,
                       _buildBottleCountWidget(context),
+                      _buildInlineError(provider.bottleCountError),
                     ],
                     // Render text input if required
                     if (type.name=="Other") ...[
@@ -205,6 +210,7 @@ class _ComplaintFormState extends State<ComplaintForm> {
                       ),
                       sizedBoxHT10,
                       _buildOtherComplaintTextField(context),
+                      _buildInlineError(provider.otherComplaintError),
                     ],
                   ],
                 );
@@ -363,6 +369,9 @@ Widget _buildBottleCountWidget(BuildContext context) {
     decoration: BoxDecoration(
       color: whiteFFFF,
       borderRadius: BorderRadius.circular(8),
+      border: provider.bottleCountError != null
+          ? Border.all(color: Colors.red, width: 1)
+          : null,
     ),
     child: Row(
       children: [
@@ -441,5 +450,22 @@ Widget _buildOtherComplaintTextField(BuildContext context) {
     onChanged: (value) {
       provider.updateOtherComplaintText(value);
     },
+  );
+}
+
+Widget _buildInlineError(String? error) {
+  if (error == null || error.isEmpty) {
+    return const SizedBox.shrink();
+  }
+  return Padding(
+    padding: const EdgeInsets.only(top: 6, left: 4),
+    child: Text(
+      error,
+      style: const TextStyle(
+        color: Colors.red,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }

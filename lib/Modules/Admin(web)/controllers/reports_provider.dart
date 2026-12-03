@@ -5810,6 +5810,69 @@ return [];
     }
   }
 
+  final Map<String, List<String>> _couponRedemptionCustomerNamesCache = {};
+
+  Future<List<String>> getCouponRedemptionCustomerNames({
+    String? region,
+    String? route,
+    String? staffType,
+  }) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+
+    if (!hasRegion && !hasRoute) {
+      return [];
+    }
+
+    final cacheKey =
+        '${hasRegion ? region.trim().toLowerCase() : ''}|${hasRoute ? route.trim().toLowerCase() : ''}|${hasType ? staffType.trim().toLowerCase() : ''}';
+    if (_couponRedemptionCustomerNamesCache.containsKey(cacheKey)) {
+      return List<String>.from(_couponRedemptionCustomerNamesCache[cacheKey]!);
+    }
+
+    try {
+      final uri = Uri.parse('$backendUrl/api/coupon-redemptions/page');
+      final body = {
+        'pageIndex': 0,
+        'regionQuery': hasRegion ? region : 'Region',
+        'routeQuery': hasRoute ? route : 'Route',
+        'staffType': hasType ? staffType : 'Staff Type',
+        'pageSize': 500,
+      };
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+      if (response.statusCode != 200) return [];
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      if (decoded['success'] != true) return [];
+      final List<dynamic> rawList = decoded['list'] ?? [];
+      final names = rawList
+          .map((e) =>
+              (e['CUSTOMER_NAME'] ?? e['customerName'] ?? '').toString().trim())
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
+      _couponRedemptionCustomerNamesCache[cacheKey] = names;
+      return List<String>.from(names);
+    } catch (e) {
+      debugPrint('getCouponRedemptionCustomerNames error: $e');
+      return [];
+    }
+  }
+
   Future<void> fetchCouponRedemptionReportAtPage(
     int pageIndex, {
     String? queryText,

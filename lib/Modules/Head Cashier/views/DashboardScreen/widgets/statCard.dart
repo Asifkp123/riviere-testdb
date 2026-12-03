@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as html;
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/my_functions.dart';
@@ -236,6 +239,8 @@ class HeadCashierShortageExcess extends StatelessWidget {
                           fontweight: wt600,
                           color: black1111,
                         ),
+                        const Spacer(),
+                        _buildDownloadExcelButton(context),
                       ],
                     ),
                     sizedBoxHT10,
@@ -741,6 +746,290 @@ class HeadCashierShortageExcess extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildDownloadExcelButton(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        final headCashierPro =
+            Provider.of<HeadCashierMainProvider>(context, listen: false);
+        final list = headCashierPro.customersByPaymentTypeList;
+
+        if (list.isEmpty) {
+          showToast("No Data found to export");
+          return;
+        }
+
+        _exportToExcel(list);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xff238D3E)),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/images/vscode-icons_file-type-excel.png",
+              height: 20,
+              width: 20,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(
+                  Icons.download,
+                  color: Color(0xff238D3E),
+                  size: 20,
+                );
+              },
+            ),
+            const SizedBox(width: 6),
+            Text_Widget(
+              text: "Download Excel",
+              fontSize: 14,
+              fontweight: wt600,
+              color: const Color(0xff238D3E),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportToExcel(List<Map<String, dynamic>> list) async {
+    try {
+      final String reportTitle = _getTitle();
+      final xlsio.Workbook workbook = xlsio.Workbook();
+      final xlsio.Worksheet sheet = workbook.worksheets[0];
+      final String sanitizedSheetName =
+          reportTitle.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      sheet.name = sanitizedSheetName.length > 31
+          ? sanitizedSheetName.substring(0, 31)
+          : sanitizedSheetName;
+
+      // ------------------ STYLES ------------------
+      final xlsio.Style titleStyle = workbook.styles.add('titleStyle');
+      titleStyle.bold = true;
+      titleStyle.fontSize = 16;
+      titleStyle.hAlign = xlsio.HAlignType.center;
+      titleStyle.vAlign = xlsio.VAlignType.center;
+
+      final xlsio.Style subTitleStyle = workbook.styles.add('subTitleStyle');
+      subTitleStyle.bold = true;
+      subTitleStyle.fontSize = 11;
+      subTitleStyle.hAlign = xlsio.HAlignType.left;
+
+      final xlsio.Style headerStyle = workbook.styles.add('headerStyle');
+      headerStyle.bold = true;
+      headerStyle.backColor = '#4682B4';
+      headerStyle.fontColor = '#FFFFFF';
+      headerStyle.hAlign = xlsio.HAlignType.center;
+      headerStyle.vAlign = xlsio.VAlignType.center;
+      headerStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+
+      final xlsio.Style dataStyle = workbook.styles.add('dataStyle');
+      dataStyle.hAlign = xlsio.HAlignType.center;
+      dataStyle.vAlign = xlsio.VAlignType.center;
+      dataStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+      dataStyle.wrapText = true;
+
+      final xlsio.Style dataLeftStyle = workbook.styles.add('dataLeftStyle');
+      dataLeftStyle.hAlign = xlsio.HAlignType.left;
+      dataLeftStyle.vAlign = xlsio.VAlignType.center;
+      dataLeftStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+      dataLeftStyle.wrapText = true;
+
+      final xlsio.Style totalStyle = workbook.styles.add('totalStyle');
+      totalStyle.bold = true;
+      totalStyle.backColor = '#E0E0E0';
+      totalStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+      totalStyle.hAlign = xlsio.HAlignType.center;
+      totalStyle.vAlign = xlsio.VAlignType.center;
+
+      // ------------------ SUMMARY TOTALS (matches card) ------------------
+      final int totalCount = list.fold<int>(
+        0,
+        (sum, item) {
+          if (item['products'] != null &&
+              (item['products'] as List).isNotEmpty) {
+            return sum +
+                (item['products'] as List).fold<int>(
+                  0,
+                  (pSum, p) =>
+                      pSum + (((p['qty'] ?? p['quantity'] ?? 0) as num).toInt()),
+                );
+          }
+          return sum +
+              (((item['quantity'] ?? item['qty'] ?? 0) as num).toInt());
+        },
+      );
+
+      final double totalAmount = list.fold<double>(
+        0.0,
+        (sum, item) {
+          if (item['products'] != null &&
+              (item['products'] as List).isNotEmpty) {
+            return sum +
+                (item['products'] as List).fold<double>(0.0, (pSum, p) {
+                  final double price =
+                      ((p['price'] ?? p['PRICE'] ?? 0.0) as num).toDouble();
+                  final int qty =
+                      ((p['qty'] ?? p['quantity'] ?? 0) as num).toInt();
+                  return pSum + (price * qty);
+                });
+          }
+          final double price =
+              ((item['price'] ?? item['PRICE'] ?? 0.0) as num).toDouble();
+          final int qty =
+              ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+          return sum + (price * qty);
+        },
+      );
+
+      // ------------------ TITLE & METADATA ------------------
+      sheet.getRangeByIndex(1, 1, 1, 5).merge();
+      sheet
+          .getRangeByIndex(1, 1)
+          .setText("${reportTitle.toUpperCase()} REPORT");
+      sheet.getRangeByIndex(1, 1).cellStyle = titleStyle;
+
+      sheet
+          .getRangeByIndex(3, 1)
+          .setText("Count: $totalCount | Amount: ${amountFormat(totalAmount)} AED");
+      sheet.getRangeByIndex(3, 1).cellStyle = subTitleStyle;
+
+      int currentRow = 5;
+
+      // ------------------ TABLE HEADERS (exact table columns) ------------------
+      final headers = ['SL No.', 'Route', 'Product', 'Qty', 'Price'];
+      for (int i = 0; i < headers.length; i++) {
+        final range = sheet.getRangeByIndex(currentRow, i + 1);
+        range.setText(headers[i]);
+        range.cellStyle = headerStyle;
+      }
+      sheet.setRowHeightInPixels(currentRow, 25);
+      currentRow++;
+
+      // ------------------ DATA ROWS (exact table values) ------------------
+      double grandTotalQty = 0.0;
+      double grandTotalAmount = 0.0;
+
+      for (int i = 0; i < list.length; i++) {
+        final row = list[i];
+        final List products =
+            (row['products'] != null && (row['products'] as List).isNotEmpty)
+                ? (row['products'] as List)
+                : [
+                    {
+                      'productName': row['product_name'] ??
+                          row['productName'] ??
+                          row['product'] ??
+                          '-',
+                      'qty': row['quantity'] ?? row['qty'] ?? 0,
+                      'price': row['price'] ?? row['PRICE'] ?? 0,
+                    }
+                  ];
+
+        final String productNamesStr = products.map<String>((prod) {
+          final String name = (prod['productName'] ??
+                  prod['product_name'] ??
+                  prod['product'] ??
+                  '-')
+              .toString();
+          return name.isNotEmpty ? name : '-';
+        }).join('\n');
+
+        final String qtysStr = products.map<String>((prod) {
+          final double qty =
+              ((prod['qty'] ?? prod['quantity'] ?? 0) as num).toDouble();
+          grandTotalQty += qty;
+          return qty.toStringAsFixed(0);
+        }).join('\n');
+
+        final String pricesStr = products.map<String>((prod) {
+          final double price =
+              ((prod['price'] ?? prod['PRICE'] ?? 0) as num).toDouble();
+          final double qty =
+              ((prod['qty'] ?? prod['quantity'] ?? 0) as num).toDouble();
+          final double total = price * qty;
+          grandTotalAmount += total;
+          return '${total.toStringAsFixed(2)} AED';
+        }).join('\n');
+
+        sheet.getRangeByIndex(currentRow, 1).setText('${i + 1}');
+        sheet.getRangeByIndex(currentRow, 1).cellStyle = dataStyle;
+
+        sheet
+            .getRangeByIndex(currentRow, 2)
+            .setText((row['route'] ?? '').toString());
+        sheet.getRangeByIndex(currentRow, 2).cellStyle = dataStyle;
+
+        sheet.getRangeByIndex(currentRow, 3).setText(productNamesStr);
+        sheet.getRangeByIndex(currentRow, 3).cellStyle = dataLeftStyle;
+
+        sheet.getRangeByIndex(currentRow, 4).setText(qtysStr);
+        sheet.getRangeByIndex(currentRow, 4).cellStyle = dataStyle;
+
+        sheet.getRangeByIndex(currentRow, 5).setText(pricesStr);
+        sheet.getRangeByIndex(currentRow, 5).cellStyle = dataStyle;
+
+        if (products.length > 1) {
+          sheet.setRowHeightInPixels(currentRow, products.length * 20);
+        }
+
+        currentRow++;
+      }
+
+      // ------------------ TOTAL ROW ------------------
+      sheet.getRangeByIndex(currentRow, 1, currentRow, 3).merge();
+      sheet.getRangeByIndex(currentRow, 1).setText("TOTAL");
+      for (int col = 1; col <= 3; col++) {
+        sheet.getRangeByIndex(currentRow, col).cellStyle = totalStyle;
+      }
+
+      sheet
+          .getRangeByIndex(currentRow, 4)
+          .setText(grandTotalQty.toStringAsFixed(0));
+      sheet.getRangeByIndex(currentRow, 4).cellStyle = totalStyle;
+
+      sheet
+          .getRangeByIndex(currentRow, 5)
+          .setText('${grandTotalAmount.toStringAsFixed(2)} AED');
+      sheet.getRangeByIndex(currentRow, 5).cellStyle = totalStyle;
+
+      // Auto-fit columns
+      for (int col = 1; col <= 5; col++) {
+        sheet.autoFitColumn(col);
+      }
+
+      // ------------------ SAVE & DOWNLOAD ------------------
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      final blob = html.Blob(
+        [bytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final String nowStr = DateFormat('dd_MMM_yyyy').format(DateTime.now());
+      final String filePrefix =
+          reportTitle.replaceAll('/', '_').replaceAll(' ', '_');
+      html.AnchorElement()
+        ..href = url
+        ..setAttribute('download', '${filePrefix}_$nowStr.xlsx')
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print("Error generating Shortage/Excess Excel: $e");
+    }
   }
 
 

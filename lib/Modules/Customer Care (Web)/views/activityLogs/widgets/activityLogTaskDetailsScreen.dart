@@ -1106,7 +1106,12 @@ class _ActivityLogTaskDetailsScreenState
     );
   }
 
-  List<_DetailField> _buildCommonOverviewItems(ActivityModel task) {
+  List<_DetailField> _buildCommonOverviewItems(
+    ActivityModel task, {
+    bool includeEffectiveDate = true,
+    bool includeAssignedTo = true,
+    bool includeAssignedRoute = true,
+  }) {
     final bookingDateTime =
         _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
     final effectiveDate =
@@ -1122,8 +1127,9 @@ class _ActivityLogTaskDetailsScreenState
     return [
       _DetailField('Booking Agent', agentDisplay),
       _DetailField('Booking Date & Time', bookingDateTime),
-      _DetailField('Effective Date', effectiveDate),
-      _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+      if (includeEffectiveDate) _DetailField('Effective Date', effectiveDate),
+      if (includeAssignedTo)
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
       if (task.assignedStaffName.isNotEmpty)
         _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
       if (task.assignedExecutiveStaffName.isNotEmpty)
@@ -1131,7 +1137,7 @@ class _ActivityLogTaskDetailsScreenState
           'Assigned Executive Staff',
           task.assignedExecutiveStaffName.join(', '),
         ),
-      if (!_isMissing(task.assignedRoute))
+      if (includeAssignedRoute && !_isMissing(task.assignedRoute))
         _DetailField('Assigned Route', task.assignedRoute),
       if (!_isMissing(task.completedBy))
         _DetailField('Completed / Delivered By', task.completedBy),
@@ -1250,7 +1256,12 @@ class _ActivityLogTaskDetailsScreenState
     return _buildOverviewSectionLayout(
       task,
       items: [
-        ..._buildCommonOverviewItems(task),
+        ..._buildCommonOverviewItems(
+          task,
+          includeEffectiveDate: false,
+          includeAssignedTo: false,
+          includeAssignedRoute: false,
+        ),
         _DetailField(
           'Vacation Start Date',
           _formatDateOnly(task.vacationFromDate),
@@ -1258,12 +1269,6 @@ class _ActivityLogTaskDetailsScreenState
         _DetailField(
           'Vacation End Date',
           _formatDateOnly(task.vacationToDate),
-        ),
-        _DetailField(
-          'Vacation Status',
-          _safe(!_isMissing(task.vacationStatus)
-              ? task.vacationStatus
-              : task.customerStatus),
         ),
       ],
     );
@@ -1525,7 +1530,39 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildShiftLocationDetails(ActivityModel task) {
-    return const SizedBox.shrink();
+    final prevDeliveryDayText = task.customerDeliveryDay.isNotEmpty
+        ? _formatDayList(task.customerDeliveryDay)
+        : (task.deliveryDay.isNotEmpty
+            ? _formatDayList(task.deliveryDay)
+            : '-');
+    final prevDsrText = !_isMissing(task.dsrBottles)
+        ? task.dsrBottles.toString().trim()
+        : (task.customerDsrBottles > 0
+            ? task.customerDsrBottles.toString()
+            : '-');
+
+    return _SectionCard(
+      title: 'Previous Customer Details',
+      children: [
+        _DetailGrid(
+          items: [
+            _DetailField('Region', _safe(task.customerRegion)),
+            _DetailField('Route', _safe(task.customerRoute)),
+            _DetailField('Location', _safe(task.location)),
+            _DetailField('Building Location', _safe(task.buildingLocation)),
+            _DetailField('Building Name', _safe(task.customerBuildingName)),
+            _DetailField('Building Number', _safe(task.buildingNumber)),
+            _DetailField('Floor Number', _safe(task.customerFloorNo)),
+            _DetailField('Room Number', _safe(task.customerRoomNo)),
+            _DetailField('Street Name', _safe(task.streetName)),
+            _DetailField('Main Road', _safe(task.mainRoad)),
+            _DetailField('Landmark', _safe(task.landMark)),
+            _DetailField('Delivery Day', prevDeliveryDayText),
+            _DetailField('DSR Bottles', prevDsrText),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _buildReturnProductDetails(ActivityModel task) {

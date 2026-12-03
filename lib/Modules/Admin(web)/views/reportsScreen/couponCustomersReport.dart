@@ -185,6 +185,19 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
             'SALES EXECUTIVE',
             'DRIVER',
           ],
+          onGetStaffsByRegionRouteAndType: (region, route, type) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              type,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, type) {
+            return adminPro.getStaffsByRegionAndType(
+              region ?? (appliedFilters?.region ?? effectiveRegion) ?? 'Region',
+              type,
+            );
+          },
           staffs: (reportsPro.filterCouponCustomerList
                   .map((e) => e.customerName)
                   .where((name) => name.isNotEmpty)
