@@ -784,6 +784,9 @@ class _ActivityLogTaskDetailsScreenState
     if (normalizedType == 'TICKET') {
       return _buildTicketOverviewCard(task);
     }
+    if (normalizedType == 'SHIFT_LOCATION') {
+      return _buildShiftLocationOverviewCard(task);
+    }
 
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
@@ -839,7 +842,7 @@ class _ActivityLogTaskDetailsScreenState
           _DetailField('Completed Date & Time',
               _formatDateTime(task.completedByDate)),
         if (!_isMissing(task.acknowledgmentStatus))
-          _DetailField('Acceptance Status', task.acknowledgmentStatus),
+          _DetailField('Acknowledgement Status', task.acknowledgmentStatus),
         if (!_isMissing(task.acknowledgedBy))
           _DetailField(
             task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
@@ -849,9 +852,7 @@ class _ActivityLogTaskDetailsScreenState
           ),
         if (!_isMissing(task.acknowledgedAt))
           _DetailField(
-            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
-                ? 'Rejected Date & Time'
-                : 'Accepted Date & Time',
+            'Acknowledgement Date & Time',
             _formatDateTime(task.acknowledgedAt),
           ),
         if (!_isMissing(rescheduledDateRaw))
@@ -1096,6 +1097,114 @@ class _ActivityLogTaskDetailsScreenState
           _buildImageActionRow(task, label: 'Ticket / Attached Image'),
         ],
       ),
+    );
+  }
+
+  Widget _buildShiftLocationOverviewCard(ActivityModel task) {
+    final bookingDateTime =
+        _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
+    final effectiveDate =
+        _formatDateOnly(ActivityLogTaskCard.getEffectiveDateTime(task));
+    final agentDisplay = !_isMissing(task.addedAdminType) &&
+            task.addedAdminType.toLowerCase() != 'customer care'
+        ? '${_safe(task.agentName)} (${task.addedAdminType})'
+        : _safe(task.agentName);
+    final rescheduledDateRaw = !_isMissing(task.phoneOrderRescheduledDate)
+        ? task.phoneOrderRescheduledDate
+        : task.rescheduledDate;
+
+    final deliveryDayText = _resolveShiftDeliveryDays(task);
+    final shiftDateText = !_isMissing(task.shiftedDate)
+        ? _formatDateOnly(task.shiftedDate)
+        : (task.effectiveDate.year > 1970
+            ? _formatDateOnly(task.effectiveDate)
+            : '-');
+    final buildingLocationText = !_isMissing(task.shiftingLocation) &&
+            task.shiftingLocation != 'No Location selected'
+        ? task.shiftingLocation
+        : _safe(task.buildingLocation);
+
+    return _buildOverviewSectionLayout(
+      task,
+      items: [
+        _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Date & Time', bookingDateTime),
+        _DetailField('Effective Date', effectiveDate),
+        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        if (task.assignedStaffName.isNotEmpty)
+          _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
+        if (task.assignedExecutiveStaffName.isNotEmpty)
+          _DetailField(
+            'Assigned Executive Staff',
+            task.assignedExecutiveStaffName.join(', '),
+          ),
+        if (!_isMissing(task.assignedRoute))
+          _DetailField('Assigned Route', task.assignedRoute),
+        if (!_isMissing(task.completedBy))
+          _DetailField('Completed / Delivered By', task.completedBy),
+        if (!_isMissing(task.completedDate))
+          _DetailField(
+              'Completed Date & Time', _formatDateTime(task.completedDate))
+        else if (!_isMissing(task.completedByDate))
+          _DetailField(
+              'Completed Date & Time', _formatDateTime(task.completedByDate)),
+        if (!_isMissing(task.acknowledgmentStatus))
+          _DetailField('Acknowledgement Status', task.acknowledgmentStatus),
+        if (!_isMissing(task.acknowledgedBy))
+          _DetailField(
+            task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED'
+                ? 'Rejected By'
+                : 'Accepted By',
+            task.acknowledgedBy,
+          ),
+        if (!_isMissing(task.acknowledgedAt))
+          _DetailField(
+            'Acknowledgement Date & Time',
+            _formatDateTime(task.acknowledgedAt),
+          ),
+        if (!_isMissing(rescheduledDateRaw))
+          _DetailField(
+              'Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
+        if (!_isMissing(task.rescheduledByName))
+          _DetailField('Rescheduled By', task.rescheduledByName),
+        if (!_isMissing(task.rescheduledReason))
+          _DetailField('Rescheduled Reason', task.rescheduledReason),
+        if (_isCancelledTask(task)) ...[
+          _DetailField('Cancelled By', _safe(task.cancelledByName)),
+          _DetailField(
+            'Cancelled Date & Time',
+            _resolvedCancelledDate ??
+                (_isMissing(task.cancelledDate)
+                    ? '-'
+                    : _formatDateTime(task.cancelledDate)),
+          ),
+          _DetailField(
+            'Cancellation Reason',
+            _safe(task.cancellationReason),
+          ),
+        ],
+        _DetailField('Shifted Region', _safe(task.shiftedRegion)),
+        _DetailField('Shifted Route', _safe(task.shiftedRoute)),
+        _DetailField('Building Location', buildingLocationText),
+        _DetailField('Shifted Location', _safe(task.shiftedLocation)),
+        _DetailField('Building Name', _safe(task.shiftedBuildingName)),
+        _DetailField('Building Number', _safe(task.shiftedBuildingNumber)),
+        _DetailField('Floor Number', _safe(task.shiftedFloor)),
+        _DetailField('Room Number', _safe(task.shiftedRoomNo)),
+        _DetailField('Street Name', _safe(task.shiftedStreet)),
+        _DetailField('Landmark', _safe(task.shiftedLandmark)),
+        _DetailField('Shifting Date', shiftDateText),
+        _DetailField('Delivery Day', deliveryDayText),
+        _DetailField(
+          'Bottles Carried During Shift',
+          _safe(task.dsrShift),
+        ),
+        _DetailField(
+          'Bottles Needed in New Location',
+          task.requiredBottles.toString(),
+        ),
+        _DetailField('Shifted Status', _safe(task.shiftedStatus)),
+      ],
     );
   }
 
@@ -1355,52 +1464,7 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildShiftLocationDetails(ActivityModel task) {
-    final deliveryDayText = _resolveShiftDeliveryDays(task);
-    final shiftDateText = !_isMissing(task.shiftedDate)
-        ? _formatDateOnly(task.shiftedDate)
-        : (task.effectiveDate.year > 1970
-            ? _formatDateOnly(task.effectiveDate)
-            : '-');
-    final buildingLocationText = !_isMissing(task.shiftingLocation) &&
-            task.shiftingLocation != 'No Location selected'
-        ? task.shiftingLocation
-        : _safe(task.buildingLocation);
-
-    return _SectionCard(
-      title: 'Location Shift Details',
-      children: [
-        _DetailGrid(
-          items: [
-            _DetailField('Shifted Region', _safe(task.shiftedRegion)),
-            _DetailField('Shifted Route', _safe(task.shiftedRoute)),
-            _DetailField('Building Location', buildingLocationText),
-            _DetailField('Shifted Location', _safe(task.shiftedLocation)),
-            _DetailField('Building Name', _safe(task.shiftedBuildingName)),
-            _DetailField('Building Number', _safe(task.shiftedBuildingNumber)),
-            _DetailField('Floor Number', _safe(task.shiftedFloor)),
-            _DetailField('Room Number', _safe(task.shiftedRoomNo)),
-            _DetailField('Street Name', _safe(task.shiftedStreet)),
-            _DetailField('Landmark', _safe(task.shiftedLandmark)),
-            _DetailField('Shifting Date', shiftDateText),
-            _DetailField('Delivery Day', deliveryDayText),
-            _DetailField(
-              'Bottles Carried During Shift',
-              _safe(task.dsrShift),
-            ),
-            _DetailField(
-              'Bottles Needed in New Location',
-              task.requiredBottles.toString(),
-            ),
-            _DetailField('Shifted Status', _safe(task.shiftedStatus)),
-            if (task.shiftedLocLat != 0 || task.shiftedLocLong != 0)
-              _DetailField(
-                'Coordinates',
-                '${task.shiftedLocLat}, ${task.shiftedLocLong}',
-              ),
-          ],
-        ),
-      ],
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildReturnProductDetails(ActivityModel task) {

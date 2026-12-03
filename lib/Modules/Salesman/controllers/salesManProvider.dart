@@ -10007,18 +10007,33 @@ class SalesManProvider extends ChangeNotifier {
         updateData['LOCATION_LOWERCASE'] = shiftedLocation.toLowerCase();
       }
 
-      // Update BUILDING_LOCATION with map address (shiftingLocation or shiftedLocation fallback)
-      String? buildingMapLoc = (shiftingLocation != null &&
-              shiftingLocation.trim().isNotEmpty &&
-              shiftingLocation.trim() != '-')
+      bool isValidBuildingLocationText(String? val) {
+        if (val == null) return false;
+        final trimmed = val.trim();
+        if (trimmed.isEmpty || trimmed == '-') return false;
+        final lower = trimmed.toLowerCase();
+        if (lower == 'unknown address' ||
+            lower == 'error retrieving address' ||
+            lower == 'no location selected' ||
+            trimmed.contains('37.4219983') ||
+            trimmed.contains('-122.084') ||
+            lower.contains('maps.app.goo.gl') ||
+            lower.contains('goo.gl/maps') ||
+            lower.contains('google.com/maps') ||
+            lower.contains('maps.google.com')) {
+          return false;
+        }
+        return !RegExp(r'^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$')
+            .hasMatch(trimmed);
+      }
+
+      // Update BUILDING_LOCATION with human-readable address (skipping raw coordinates/map URLs)
+      String? buildingMapLoc = isValidBuildingLocationText(shiftingLocation)
           ? shiftingLocation
-          : shiftedLocation;
-      if (buildingMapLoc != null &&
-          buildingMapLoc.trim().isNotEmpty &&
-          buildingMapLoc.trim() != '-' &&
-          buildingMapLoc.trim().toLowerCase() != 'unknown address' &&
-          !buildingMapLoc.contains('37.4219983') &&
-          !buildingMapLoc.contains('-122.084')) {
+          : (isValidBuildingLocationText(shiftedLocation)
+              ? shiftedLocation
+              : null);
+      if (buildingMapLoc != null) {
         updateData['BUILDING_LOCATION'] = buildingMapLoc.trim();
         updateData['BUILDING_LOCATION_LOWERCASE'] =
             buildingMapLoc.trim().toLowerCase();
@@ -10059,13 +10074,8 @@ class SalesManProvider extends ChangeNotifier {
           if (taskDoc.exists) {
             var taskData = taskDoc.data() as Map<String, dynamic>;
             String? logShiftingLoc = taskData['SHIFTING_LOCATION']?.toString();
-            if (logShiftingLoc != null &&
-                logShiftingLoc.trim().isNotEmpty &&
-                logShiftingLoc.trim() != '-' &&
-                logShiftingLoc.trim().toLowerCase() != 'unknown address' &&
-                !logShiftingLoc.contains('37.4219983') &&
-                !logShiftingLoc.contains('-122.084')) {
-              shiftingLocation = logShiftingLoc.trim();
+            if (isValidBuildingLocationText(logShiftingLoc)) {
+              shiftingLocation = logShiftingLoc!.trim();
               updateData['BUILDING_LOCATION'] = shiftingLocation;
               updateData['BUILDING_LOCATION_LOWERCASE'] =
                   shiftingLocation!.toLowerCase();
