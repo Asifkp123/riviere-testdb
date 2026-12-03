@@ -521,15 +521,31 @@ class CustomerCardWidget extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                              Text(
-                                DateFormat('dd/MM/yyyy hh:mm a').format(
-                                  DateTime.parse(
-                                      enquiry.enquiryDate.toString()),
-                                ),
-                                style: const TextStyle(fontSize: 10),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    DateFormat('dd/MM/yyyy hh:mm a').format(
+                                      DateTime.parse(
+                                          enquiry.enquiryDate.toString()),
+                                    ),
+                                    style: const TextStyle(fontSize: 10),
+                                  ),
+                                  if (enquiry.addedByDesignation.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      "Added by - ${enquiry.addedByDesignation}",
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ],
-                          )
+                          ),
                         ],
                       ),
                     ),

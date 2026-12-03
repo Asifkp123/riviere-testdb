@@ -55,6 +55,7 @@ class SalesManPhoneOrderModel {
   String cancelledByName;
   String customerMessageNew;
   dynamic confirmedImage;
+  String addedByDesignation;
   SalesManPhoneOrderModel(
       this.phoneOrderId,
       this.customerId,
@@ -108,6 +109,7 @@ class SalesManPhoneOrderModel {
       this.cancelledByName = "",
       this.customerMessageNew = "",
       this.confirmedImage,
+      this.addedByDesignation = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -283,6 +285,9 @@ class SalesManPhoneOrderModel {
       cancelledByNameStr,
       (map["CUSOTMER_MESSAGE_NEW"] ?? map["CUSTOMER_MESSAGE_NEW"] ?? "").toString(),
       confImg,
+      ((map["ORDER_BY_DESIGNATION"] ?? "").toString().trim().isNotEmpty
+          ? (map["ORDER_BY_DESIGNATION"] ?? "").toString().trim().toLowerCase()
+          : (map["ADDED_ADMIN_TYPE"] ?? "").toString().trim()),
     );
   }
 }
