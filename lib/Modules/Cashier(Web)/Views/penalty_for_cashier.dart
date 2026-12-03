@@ -14,6 +14,7 @@ import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
 import '../Services/bottle_loss_excel_service.dart';
+import '../Services/shortage_excess_excel_service.dart';
 
 class BottleLossForCashier extends StatelessWidget {
   String fromWhere;
@@ -832,6 +833,8 @@ class shortageExcess extends StatelessWidget {
                           fontweight: wt600,
                           color: black1111,
                         ),
+                        const Spacer(),
+                        _buildDownloadExcelButton(context),
                       ],
                     ),
                     sizedBoxHT10,
@@ -1421,6 +1424,190 @@ class shortageExcess extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDownloadExcelButton(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        final cashierPro =
+            Provider.of<CashierProvider>(context, listen: false);
+
+        List<Map<String, dynamic>> list = [];
+        String countInfo = '0';
+        String totalAmountInfo = '0';
+        String staffName = '';
+        String staffType = '';
+        final String routeName = cashierPro.searchStaffRoute.isNotEmpty
+            ? cashierPro.searchStaffRoute.join(',')
+            : '';
+
+        if (fromWhere == "FINANCE" ||
+            fromWhere == "BM" ||
+            fromWhere == "GM") {
+          final financePro =
+              Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+          list = financePro.customersByPaymentTypeList;
+          final int count = list.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as num).toInt(),
+          );
+          final double totalAmount = list.fold<double>(
+            0.0,
+            (sum, item) =>
+                sum +
+                (((item['price'] ?? 0.0) as num).toDouble() *
+                    ((item['quantity'] ?? 0) as num).toInt()),
+          );
+          countInfo = '$count';
+          totalAmountInfo = totalAmount.toStringAsFixed(2);
+        } else if (fromWhere == "sale") {
+          final hcPro =
+              Provider.of<HeadCashierMainProvider>(context, listen: false);
+
+          for (var item in hcPro.customersByPaymentTypeList) {
+            String route = item['route'] ?? '';
+            List<dynamic> products = item['products'] ?? [];
+
+            if (products.isNotEmpty) {
+              for (var product in products) {
+                String productName = (product['productName'] ??
+                        product['product_name'] ??
+                        '')
+                    .toString();
+                int qty =
+                    ((product['qty'] ?? product['quantity'] ?? 0) as num)
+                        .toInt();
+                double price =
+                    ((product['price'] ?? product['PRICE'] ?? 0) as num)
+                        .toDouble();
+
+                list.add({
+                  'route': route,
+                  'product_name': productName,
+                  'quantity': qty,
+                  'price': price,
+                });
+              }
+            } else {
+              String productName =
+                  (item['product_name'] ?? item['productName'] ?? '')
+                      .toString();
+              int qty =
+                  ((item['quantity'] ?? item['qty'] ?? 0) as num).toInt();
+              double price =
+                  ((item['price'] ?? item['PRICE'] ?? 0) as num).toDouble();
+
+              list.add({
+                'route': route,
+                'product_name': productName,
+                'quantity': qty,
+                'price': price,
+              });
+            }
+          }
+
+          if (dataType == 'Excess') {
+            countInfo = '${hcPro.excessCount}';
+            totalAmountInfo = hcPro.excessAmount.toStringAsFixed(2);
+          } else {
+            countInfo = '${hcPro.shortageCount}';
+            totalAmountInfo = hcPro.shortageAmount.toStringAsFixed(2);
+          }
+        } else if (fromWhere == "HC") {
+          final hcPro =
+              Provider.of<HeadCashierMainProvider>(context, listen: false);
+          list = cashierPro.customersByPaymentTypeList;
+          if (dataType == 'Excess') {
+            countInfo = '${hcPro.excessCount}';
+            totalAmountInfo = hcPro.excessAmount.toStringAsFixed(2);
+          } else {
+            countInfo = '${hcPro.shortageCount}';
+            totalAmountInfo = hcPro.shortageAmount.toStringAsFixed(2);
+          }
+          staffName = hcPro.selectedStaffName ?? '';
+          staffType = hcPro.isSearchingExecutive
+              ? 'Sales Executive'
+              : hcPro.isSearchingSalesman
+                  ? 'Salesman'
+                  : hcPro.isSearchingDriver
+                      ? 'Driver'
+                      : hcPro.searchText;
+        } else {
+          list = cashierPro.customersByPaymentTypeList;
+          final int count = list.fold<int>(
+            0,
+            (sum, item) => sum + ((item['quantity'] ?? 0) as num).toInt(),
+          );
+          final double totalAmount = list.fold<double>(
+            0.0,
+            (sum, item) =>
+                sum +
+                (((item['price'] ?? 0.0) as num).toDouble() *
+                    ((item['quantity'] ?? 0) as num).toInt()),
+          );
+          countInfo = '$count';
+          totalAmountInfo = totalAmount.toStringAsFixed(2);
+          if (fromWhere != "DASHBOARD" && !cashierPro.isRouteReportSelected) {
+            staffName = cashierPro.searchStaffName ?? '';
+            staffType = cashierPro.searchStaffType;
+          }
+        }
+
+        if (list.isEmpty) {
+          showToast("No Data found to export");
+          return;
+        }
+
+        ShortageExcessExcelService.exportShortageExcessExcel(
+          shortageExcessList: list,
+          reportTitle: _getTitle(),
+          routeName: routeName,
+          staffName: staffName,
+          staffType: staffType,
+          countInfo: countInfo,
+          totalAmountInfo: totalAmountInfo,
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: const Color(0xff238D3E)),
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/images/vscode-icons_file-type-excel.png",
+              height: 20,
+              width: 20,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(
+                  Icons.download,
+                  color: Color(0xff238D3E),
+                  size: 20,
+                );
+              },
+            ),
+            const SizedBox(width: 6),
+            Text_Widget(
+              text: "Download Excel",
+              fontSize: 14,
+              fontweight: wt600,
+              color: const Color(0xff238D3E),
+            ),
+          ],
+        ),
       ),
     );
   }
