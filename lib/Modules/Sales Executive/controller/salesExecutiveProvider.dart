@@ -8211,7 +8211,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String taskId,
       List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context,
+      {bool isExistingOneTimeCustomer = false}) async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
 
@@ -9062,13 +9063,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("STOCK_TRANSFER")
         .doc("${customerData.route}_$key")
         .set(stockTransferMap);
-    await db
-        .collection("SERVICE_AGREEMENTS")
-        .doc("Nw$documentId")
-        .set(serviceAgreementMap);
+    if (!isExistingOneTimeCustomer) {
+      await db
+          .collection("SERVICE_AGREEMENTS")
+          .doc("Nw$documentId")
+          .set(serviceAgreementMap);
+    }
     if (enquiryId.isNotEmpty) {
       await db.collection("ENQUIRIES").doc(enquiryId).update({
-        "AGREEMENT_ID": "Nw$documentId",
+        if (!isExistingOneTimeCustomer) "AGREEMENT_ID": "Nw$documentId",
         "COUPON_DETAILS": couponDetailsList,
         "JOINED_DATE": custJoinedDate,
         "CUSTOMER_JOINED_DATE": custJoinedDate,

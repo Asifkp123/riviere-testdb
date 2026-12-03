@@ -5882,6 +5882,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["REMARKS"] = remarkController.text.trim();
       // map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["ADDED_ADMIN_TYPE"] = type ?? "Customer Care";
       final String bookingAgent = (userName != null && userName.trim().isNotEmpty)
           ? userName.trim()
           : (prefs.getString('hotelName') ?? prefs.getString('STAFF_NAME') ?? "Unknown");
@@ -18311,7 +18312,7 @@ pageSize        : $pageSize
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
+      String adminType = prefs.getString('Designation') ?? 'Unknown';
       // -- Prefixes for search
       Set<String> prefixes = {};
       void addPrefixes(String str) {
@@ -18348,6 +18349,7 @@ pageSize        : $pageSize
         'ROUTE': customerData['ROUTE_NUMBER'] ?? 0,
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? 0,
         'ADDED_BY_NAME': forwardedByName,
+        'ADDED_ADMIN_TYPE': adminType,
         'BOOKING_AGENT': forwardedByName,
         'BOOKING_AGENT_ID': forwardedById,
         'ADDED_BY_DATE': getUAEDateTime(),
