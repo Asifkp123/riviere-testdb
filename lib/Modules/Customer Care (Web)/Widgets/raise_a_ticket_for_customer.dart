@@ -181,8 +181,11 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                           ),
                           TextFormField(
                             controller: value14.messageController,
-                            // readOnly: true,
-
+                            onChanged: (_) {
+                              if (value14.showTicketValidationErrors) {
+                                setState(() {});
+                              }
+                            },
                             decoration: InputDecoration(
                                 hintText: "",
                                 border: OutlineInputBorder(
@@ -200,6 +203,24 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                     );
                   },
                 ),
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value14, _) {
+                    final showError = value14.showTicketValidationErrors &&
+                        value14.messageController.text.trim().isEmpty;
+                    if (!showError) return const SizedBox.shrink();
+                    return const Padding(
+                      padding: EdgeInsets.only(top: 6, left: 4),
+                      child: Text(
+                        "Please enter customer message",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 sizedBoxHT10,
                 Text_Widget(
                   text: "Delivery Date",
@@ -210,63 +231,85 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                 sizedBoxHT5,
                 Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value, child) {
-                    return InkWell(
-                      onTap: () async {
-                        DateTime? pickedDate = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime(2101),
-                        );
-                        if (pickedDate != null) {
-                          value.updateDate(pickedDate);
-                        }
-                      },
-                      child: Container(
-                        width: width / 3.5,
-                        height: 45,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        decoration: BoxDecoration(
-                          color: clFFFFFF,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                value.selectedDate != null
-                                    ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
-                                    : "Select",
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.black,
-                                ),
+                    final showDateError = value.showTicketValidationErrors &&
+                        value.selectedDate == null;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: () async {
+                            DateTime? pickedDate = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime.now(),
+                              firstDate: DateTime.now(),
+                              lastDate: DateTime(2101),
+                            );
+                            if (pickedDate != null) {
+                              value.updateDate(pickedDate);
+                            }
+                          },
+                          child: Container(
+                            width: width / 3.5,
+                            height: 45,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            decoration: BoxDecoration(
+                              color: clFFFFFF,
+                              borderRadius: BorderRadius.circular(12),
+                              border: showDateError
+                                  ? Border.all(color: Colors.red, width: 1)
+                                  : null,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    value.selectedDate != null
+                                        ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
+                                        : "Select",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      DateTime? pickedDate = await showDatePicker(
+                                        context: context,
+                                        initialDate: DateTime.now(),
+                                        firstDate: DateTime.now(),
+                                        lastDate: DateTime(2101),
+                                      );
+                                      if (pickedDate != null) {
+                                        value.updateDate(pickedDate);
+                                      }
+                                    },
+                                    child: const Icon(
+                                      Icons.calendar_month,
+                                      color: Colors.black,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              GestureDetector(
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate: DateTime.now(),
-                                    firstDate: DateTime.now(),
-                                    lastDate: DateTime(2101),
-                                  );
-                                  if (pickedDate != null) {
-                                    value.updateDate(pickedDate);
-                                  }
-                                },
-                                child: const Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.black,
-                                  size: 18,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
+                        if (showDateError)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 6, left: 4),
+                            child: Text(
+                              "Please select a delivery date",
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                      ],
                     );
                   },
                 ),
@@ -352,44 +395,69 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                 sizedBoxHT10,
                 Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value10, child) {
-                    return Container(
-                      // height: height / 14,
-                      width: formElementWidth,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              left: 15,
-                              top: 5,
-                            ),
-                            child: Text_Widget(
-                              text: "Brief the Complaint",
-                              fontSize: font11,
-                              color: grey5454,
-                              fontweight: wt400,
-                            ),
+                    final showBriefError = value10.showTicketValidationErrors &&
+                        value10.briefForTicketsController.text.trim().isEmpty;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: formElementWidth,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                            border: showBriefError
+                                ? Border.all(color: Colors.red, width: 1)
+                                : null,
                           ),
-                          TextFormField(
-                            controller: value10.briefForTicketsController,
-                            decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 15,
+                                  top: 5,
                                 ),
-                                filled: true,
-                                fillColor: whiteFFFF,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 7),
-                                hoverColor: Colors.white),
+                                child: Text_Widget(
+                                  text: "Brief the Complaint",
+                                  fontSize: font11,
+                                  color: grey5454,
+                                  fontweight: wt400,
+                                ),
+                              ),
+                              TextFormField(
+                                controller: value10.briefForTicketsController,
+                                onChanged: (_) {
+                                  if (value10.showTicketValidationErrors) {
+                                    setState(() {});
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    filled: true,
+                                    fillColor: whiteFFFF,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 7),
+                                    hoverColor: Colors.white),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                        if (showBriefError)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 6, left: 4),
+                            child: Text(
+                              "Please brief the complaint",
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                      ],
                     );
                   },
                 ),
@@ -430,9 +498,35 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                     }
                   }
 
-                  return Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text(displayText));
+                  final String? assignError = provider.showTicketValidationErrors
+                      ? provider.validateJobAssignment(
+                          rolesList: provider.fetchRaiseTicketJobRolesList,
+                          selectedAgents: provider.selectedAgents,
+                          selectedExecutive: provider.selectedExecutive,
+                          selectedRouteId: provider.selectedPhoneOrderRouteId)
+                      : null;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (displayText.isNotEmpty)
+                        Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Text(displayText)),
+                      if (assignError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, left: 4),
+                          child: Text(
+                            assignError,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
                 }),
                 sizedBoxHT5,
                 Row(
@@ -485,38 +579,25 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                       .map((e) => e.agentName));
                                   print("value10.selectedAgents");
 
-                                  if (value10.messageController.text
+                                  value10.setShowTicketValidationErrors(true);
+                                  setState(() {});
+
+                                  final bool hasMessage = value10
+                                      .messageController.text
                                       .trim()
-                                      .isEmpty) {
-                                    _showDialogSnackBar(
-                                        "Please enter customer message");
-                                    return;
-                                  }
-
-                                  if (value10.selectedDate == null ||
-                                      value10.selectedDate.toString().isEmpty) {
-                                    _showDialogSnackBar("Please select a date");
-                                    return;
-                                  }
-
-                                  if (!value10.validateForm()) {
-                                    _showDialogSnackBar(
-                                      value10.validationError.isNotEmpty
-                                          ? value10.validationError
-                                          : "Please select complaint details",
-                                    );
-                                    return;
-                                  }
-
-                                  if (value10.briefForTicketsController.text
+                                      .isNotEmpty;
+                                  final bool hasDate =
+                                      value10.selectedDate != null &&
+                                          value10.selectedDate
+                                              .toString()
+                                              .isNotEmpty;
+                                  final bool isComplaintValid =
+                                      value10.validateForm();
+                                  final bool hasBrief = value10
+                                      .briefForTicketsController.text
                                       .trim()
-                                      .isEmpty) {
-                                    _showDialogSnackBar(
-                                        "Please brief the complaint");
-                                    return;
-                                  }
-
-                                  final jobRoleError =
+                                      .isNotEmpty;
+                                  final String? jobRoleError =
                                       value10.validateJobAssignment(
                                           rolesList: value10
                                               .fetchRaiseTicketJobRolesList,
@@ -527,6 +608,29 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                           selectedRouteId: value10
                                               .selectedPhoneOrderRouteId);
 
+                                  if (!hasMessage) {
+                                    _showDialogSnackBar(
+                                        "Please enter customer message");
+                                    return;
+                                  }
+                                  if (!hasDate) {
+                                    _showDialogSnackBar(
+                                        "Please select a delivery date");
+                                    return;
+                                  }
+                                  if (!isComplaintValid) {
+                                    _showDialogSnackBar(
+                                      value10.validationError.isNotEmpty
+                                          ? value10.validationError
+                                          : "Please select complaint details",
+                                    );
+                                    return;
+                                  }
+                                  if (!hasBrief) {
+                                    _showDialogSnackBar(
+                                        "Please brief the complaint");
+                                    return;
+                                  }
                                   if (jobRoleError != null) {
                                     _showDialogSnackBar(jobRoleError);
                                     return;
