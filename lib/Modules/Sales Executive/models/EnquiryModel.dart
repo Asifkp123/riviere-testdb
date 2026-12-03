@@ -61,6 +61,7 @@ class EnquiryModel {
   String isNewCustomerEnquiry;
   String customerCode;
   dynamic transactionImage;
+  String addedByDesignation;
 
   EnquiryModel(
     this.enquiryId,
@@ -113,6 +114,7 @@ class EnquiryModel {
     this.isNewCustomerEnquiry, {
     this.customerCode = "",
     this.transactionImage,
+    this.addedByDesignation = "",
   });
 
   // Dummy Data Constructor
@@ -232,6 +234,7 @@ class EnquiryModel {
         '',
         transactionImage: order.transactionImage,
         customerCode: order.customerCode,
+        addedByDesignation: order.addedByDesignation,
         );
   }
   factory EnquiryModel.fromSalesManagerCancelledDsr(
