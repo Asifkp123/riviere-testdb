@@ -19734,6 +19734,8 @@ pageSize        : $pageSize
     _bottleQuantity = 0;
     _otherComplaintText = '';
     _error = null;
+    _validationError = "";
+    _showTicketValidationErrors = false;
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
@@ -27321,6 +27323,8 @@ pageSize        : $pageSize
     _bottleQuantity = 0;
     _otherComplaintText = '';
     _error = null;
+    _validationError = "";
+    _showTicketValidationErrors = false;
     otherComplaintController.clear();
     briefForTicketsController.clear();
     selectedTicetImage = null;
@@ -27440,49 +27444,93 @@ pageSize        : $pageSize
   String _validationError = "";
   String get validationError => _validationError;
 
+  bool _showTicketValidationErrors = false;
+  bool get showTicketValidationErrors => _showTicketValidationErrors;
+
+  void setShowTicketValidationErrors(bool value) {
+    if (_showTicketValidationErrors != value) {
+      _showTicketValidationErrors = value;
+      notifyListeners();
+    }
+  }
+
+  ComplaintType? get _selectedComplaintType {
+    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
+      return null;
+    }
+    for (final type in complaintTypes) {
+      if (type.name == _chosenComplaint) return type;
+    }
+    return null;
+  }
+
+  bool get isBottleCountRequired =>
+      (_selectedSubOption == '5 Gallon Bottle' &&
+          _chosenComplaint != 'Quality') ||
+      (_chosenComplaint == 'Quality' &&
+          (_selectedSubOption == 'Water Quality' ||
+              _selectedSubOption == 'Bottle Quality'));
+
+  String? get complaintCategoryError {
+    if (!_showTicketValidationErrors) return null;
+    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
+      return 'Please select a complaint category.';
+    }
+    return null;
+  }
+
+  String? get complaintSubOptionError {
+    if (!_showTicketValidationErrors) return null;
+    final selectedComplaint = _selectedComplaintType;
+    if (selectedComplaint != null &&
+        selectedComplaint.subOptions.isNotEmpty &&
+        _selectedSubOption == null) {
+      return 'Please select a ${selectedComplaint.name} type.';
+    }
+    return null;
+  }
+
+  String? get complaintSubDetailError {
+    if (!_showTicketValidationErrors) return null;
+    final selectedComplaint = _selectedComplaintType;
+    if (selectedComplaint != null &&
+        _selectedSubOption != null &&
+        selectedComplaint.subOptionDetails.containsKey(_selectedSubOption) &&
+        (_selectedSubOptionDetails[selectedComplaint.name]?.isEmpty ?? true)) {
+      return 'Please select at least one issue for $_selectedSubOption.';
+    }
+    return null;
+  }
+
+  String? get bottleCountError {
+    if (!_showTicketValidationErrors) return null;
+    if (isBottleCountRequired && _bottleQuantity <= 0) {
+      return 'Please select bottle count.';
+    }
+    return null;
+  }
+
+  String? get otherComplaintError {
+    if (!_showTicketValidationErrors) return null;
+    if (_chosenComplaint == "Other" &&
+        otherComplaintController.text.trim().isEmpty) {
+      return 'Please enter additional complaint details.';
+    }
+    return null;
+  }
+
 // Validation logic
   bool validateForm() {
-    // Check if a complaint is selected
-    if (_chosenComplaint == null || _chosenComplaint!.trim().isEmpty) {
-      _validationError = 'Please select a complaint type.';
-      notifyListeners();
-      return false;
-    }
+    _showTicketValidationErrors = true;
 
-    // Find the selected complaint type
-    final selectedComplaint = complaintTypes.firstWhere(
-      (type) => type.name == _chosenComplaint,
-    );
+    final firstError = complaintCategoryError ??
+        complaintSubOptionError ??
+        complaintSubDetailError ??
+        bottleCountError ??
+        otherComplaintError;
 
-    // Validate sub-options if required
-    if (selectedComplaint.subOptions.isNotEmpty && _selectedSubOption == null) {
-      _validationError =
-          'Please select a sub-option for ${selectedComplaint.name}.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate sub-option details if required
-    if (selectedComplaint.subOptionDetails.containsKey(_selectedSubOption) &&
-        (_selectedSubOptionDetails[selectedComplaint.name]?.isEmpty ?? true)) {
-      _validationError =
-          'Please select at least one issue for $_selectedSubOption.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate bottle count if required
-    // if (selectedComplaint.requiresBottleCount && _bottleQuantity <= 0) {
-    if (_selectedSubOption == '5 Gallon Bottle' && _bottleQuantity <= 0) {
-      _validationError = 'Please specify a valid bottle quantity.';
-      notifyListeners();
-      return false;
-    }
-
-    // Validate text input if required
-    if (selectedComplaint.name == "Other" &&
-        (otherComplaintController.text?.trim().isEmpty ?? true)) {
-      _validationError = 'Please enter additional complaint details.';
+    if (firstError != null) {
+      _validationError = firstError;
       notifyListeners();
       return false;
     }
@@ -27496,6 +27544,7 @@ pageSize        : $pageSize
   // Clear validation error
   void clearValidationError() {
     _validationError = "";
+    _showTicketValidationErrors = false;
     notifyListeners();
   }
 
