@@ -486,8 +486,14 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                 decoration: const BoxDecoration(
                   color: clFFFFFF,
                 ),
-                child: _buildDataTable(headingsForCustomerConsumption,
-                    (reportsPro.filterCouponCustomerList), context),
+                child: reportsPro.isLoadingCouponCustomer
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
+                    : _buildDataTable(headingsForCustomerConsumption,
+                        (reportsPro.filterCouponCustomerList), context),
               ),
             ),
             Builder(
