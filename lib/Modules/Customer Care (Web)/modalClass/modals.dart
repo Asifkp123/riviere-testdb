@@ -425,21 +425,42 @@ addedByType: map["ADDED_ADMIN_TYPE"]?.toString() ??
     map["addedAdminType"]?.toString() ??
     map["staffType"]?.toString() ??
     '',
-referralByName: map['REFERAL_BY_NAME']?.toString() ??
-    map['referalByName']?.toString() ??
-    map['REFERRAL_BY_NAME']?.toString() ??
-    map['referralByName']?.toString() ??
-    '',
-referralByStaffType: map['REFERAL_BY_STAFF_TYPE']?.toString() ??
-    map['referalByStaffType']?.toString() ??
-    map['REFERRAL_BY_STAFF_TYPE']?.toString() ??
-    map['referralByStaffType']?.toString() ??
-    '',
+referralByName: _resolveFirstNonEmpty([
+  map['REFERAL_BY_NAME'],
+  map['referalByName'],
+  map['REFERRAL_BY_NAME'],
+  map['referralByName'],
+  map['ADDED_BY_NAME'],
+  map['addedByName'],
+  map['salesManName'],
+]),
+referralByStaffType: _resolveFirstNonEmpty([
+  map['REFERAL_BY_STAFF_TYPE'],
+  map['referalByStaffType'],
+  map['REFERRAL_BY_STAFF_TYPE'],
+  map['referralByStaffType'],
+  map['ADDED_ADMIN_TYPE'],
+  map['addedByType'],
+  map['addedAdminType'],
+  map['staffType'],
+]),
 focBottles: _toInt(map['FOC_BOTTLES']),
 );
 }
 
 // --- Helper Methods to reduce "Stuck" code ---
+
+/// Returns the first non-null, non-empty value (ignoring literal `'null'`), or `''`.
+static String _resolveFirstNonEmpty(List<dynamic> candidates) {
+  for (final item in candidates) {
+    if (item == null) continue;
+    final value = item.toString().trim();
+    if (value.isNotEmpty && value.toLowerCase() != 'null') {
+      return value;
+    }
+  }
+  return '';
+}
 
 static Map<String, dynamic>? _parseBottleData(Map<String, dynamic>? data) {
 if (data == null) return null;
