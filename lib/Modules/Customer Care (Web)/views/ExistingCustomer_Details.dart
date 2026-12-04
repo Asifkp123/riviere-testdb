@@ -1864,38 +1864,15 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                                     ///otherCall
                                                     InkWell(
-                                                      onTap: () {
+                                                      onTap: () async {
                                                         String status = value
                                                             .getCustomerStatus();
                                                         if (status !=
                                                             'PENDING') {
-                                                          for (var role in value
-                                                              .jobRollsList) {
-                                                            role.isJobRollSelected =
-                                                                false;
-                                                          }
-
-                                                          value.selectedAgents
-                                                              .clear();
-                                                          value.selectedExecutive
-                                                              .clear();
-                                                          value
-                                                              .remarkForCallOtherCT
-                                                              .clear();
-                                                          value.selectedAll =
-                                                              false;
-                                                          value.selectSalesExecutiveAll =
-                                                              false;
-                                                          value.selectedPhoneOrderRouteId =
-                                                              null;
-                                                          value.selectedPhoneOrderRegionName =
-                                                              '';
-                                                          value.selectedOtherCallImage =
-                                                              null;
-                                                          value
-                                                              .fetchPhoneOrderJobRoles();
-                                                          value
+                                                          value.clearCallOtherFormData();
+                                                          await value
                                                               .fetchOtherCallJobRoles();
+                                                          if (!context.mounted) return;
                                                           showDialog(
                                                             context: context,
                                                             builder: (context) {

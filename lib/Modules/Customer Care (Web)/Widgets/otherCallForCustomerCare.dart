@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
+import 'save_draft_button.dart';
 
 class OtherCallForCustomerCare extends StatefulWidget {
   final String cusId, route, routeId;
@@ -30,14 +31,69 @@ class OtherCallForCustomerCare extends StatefulWidget {
 }
 
 class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
+  bool _hasUserEdited = false;
+
   @override
   void initState() {
     super.initState();
-    if (widget.docId == null) {
+    if (widget.docId == null && !widget.isReassign) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         context.read<CustomerCareWebMainProvider>().clearCallOtherFormData();
+        _loadDraftIfExists();
       });
     }
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadOtherCallDraft(
+      widget.cusId,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final error = await provider.saveOtherCallDraft(widget.cusId);
+    if (!mounted) return;
+    if (error == null) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft saved successfully'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    if (widget.docId == null && !widget.isReassign) {
+      try {
+        final provider =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        provider.clearCallOtherFormData();
+        provider.clearCustomerMessage();
+      } catch (e) {
+        debugPrint('Error clearing other call state: $e');
+      }
+    }
+    Navigator.pop(context);
   }
 
   @override
@@ -60,15 +116,40 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             sizedBoxHT10,
-            Center(
-              child: Text_Widget(
-                text: widget.docId != null
-                    ? (widget.isReassign ? "Reassign Other Call" : "Edit Other Call")
-                    : "Other Call",
-                fontSize: font12,
-                fontweight: wt600,
-                color: black1111,
-              ),
+            Row(
+              children: [
+                const Expanded(child: SizedBox.shrink()),
+                Text_Widget(
+                  text: widget.docId != null
+                      ? (widget.isReassign
+                          ? "Reassign Other Call"
+                          : "Edit Other Call")
+                      : "Other Call",
+                  fontSize: font12,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: (widget.docId == null && !widget.isReassign)
+                        ? Consumer<CustomerCareWebMainProvider>(
+                            builder: (context, provider, _) {
+                              return FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SaveDraftButton(
+                                  onTap: _saveDraft,
+                                  isLoading: provider.isSavingOtherCallDraft,
+                                  height: 28,
+                                  width: 82,
+                                ),
+                              );
+                            },
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ],
             ),
             sizedBoxHT10,
 
@@ -99,6 +180,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                       ),
                       TextFormField(
                         controller: value14.messageController,
+                        onChanged: (_) => _hasUserEdited = true,
                         // readOnly: true,
 
                         decoration: InputDecoration(
@@ -129,6 +211,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
               builder: (context, value, child) {
                 return InkWell(
                   onTap: () async {
+                    _hasUserEdited = true;
                     DateTime? pickedDate = await showDatePicker(
                       context: context,
                       initialDate: DateTime.now(),
@@ -164,6 +247,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                           ),
                           GestureDetector(
                             onTap: () async {
+                              _hasUserEdited = true;
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
                                 initialDate: DateTime.now(),
@@ -285,6 +369,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                   width: width / 2,
                   child: TextFormField(
                     controller: value.remarkForCallOtherCT,
+                    onChanged: (_) => _hasUserEdited = true,
                     decoration: InputDecoration(
                         hintText: "Remarks",
                         hintStyle: TextStyle(
@@ -360,9 +445,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
+                  onTap: _clearAndClose,
                   child: Container(
                     height: height / 15,
                     width: formElementWidth /
@@ -471,6 +554,7 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                               );
 
                               if (result.success) {
+                                await value19.deleteOtherCallDraft(widget.cusId);
                                 value19.clearCallOtherFormData();
                                 value19.clearCustomerMessage();
                               }

@@ -742,9 +742,11 @@ class CustomerCareTaskClass {
           ? [json['ADDED_BY'].toString()]
           : [],
       addedById: json['ADDED_BY_ID']?.toString() ?? '-',
-      bottleCount: json['BOTTLE_COUNT'] is int
+      bottleCount: (json['BOTTLE_COUNT'] is int && json['BOTTLE_COUNT'] > 0)
           ? json['BOTTLE_COUNT']
-          : int.tryParse(json['BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
+          : (int.tryParse(json['BOTTLE_COUNT']?.toString() ?? '0') ?? 0) > 0
+              ? int.tryParse(json['BOTTLE_COUNT']?.toString() ?? '0')
+              : (int.tryParse(json['REPLACEMENT_BOTTLE_COUNT']?.toString() ?? '0') ?? 0),
       bottleType: json['BOTTLE_TYPE'] ?? '-',
       complaintDetails: json['COMPLAINT_DETAILS'] ?? '-',
       complaintId: json['COMPLAINT_ID']?.toString() ?? '-',

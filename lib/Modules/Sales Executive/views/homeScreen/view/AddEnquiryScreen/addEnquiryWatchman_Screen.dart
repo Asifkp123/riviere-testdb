@@ -154,25 +154,36 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                           scale: 0.9,
                           child: Checkbox(
                             value: value.isExistingCustomer,
-                            onChanged: (bool? value1) {
-                              value.existingCustomer(value1!);
-                            },
+                            onChanged: value.isOneTimeCustomer
+                                ? null
+                                : (bool? value1) {
+                                    value.existingCustomer(value1!);
+                                  },
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4.0),
                             ),
                             activeColor: blue3F9D,
                             checkColor: Colors.white,
-                            side: const BorderSide(color: grey9F9F),
+                            side: BorderSide(
+                              color: value.isOneTimeCustomer
+                                  ? grey9F9F.withOpacity(0.4)
+                                  : grey9F9F,
+                            ),
                           ),
                         ),
                         GestureDetector(
-                          onTap: () {
-                            value.existingCustomer(!value.isExistingCustomer);
-                          },
+                          onTap: value.isOneTimeCustomer
+                              ? null
+                              : () {
+                                  value.existingCustomer(
+                                      !value.isExistingCustomer);
+                                },
                           child: Text('Existing Customer',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                color: black0000,
+                                color: value.isOneTimeCustomer
+                                    ? grey9F9F
+                                    : black0000,
                                 fontWeight: wt500,
                                 fontSize: font12,
                               ))),

@@ -155,25 +155,35 @@ class _AddEnquiryCorporate_ScreenState
                           scale: 0.9,
                           child: Checkbox(
                             value: value.isCreditCustomer,
-                            onChanged: (bool? value1) {
-                              value.creditCustomer(value1!);
-                            },
+                            onChanged: value.isOneTimeCustomer
+                                ? null
+                                : (bool? value1) {
+                                    value.creditCustomer(value1!);
+                                  },
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4.0),
                             ),
                             activeColor: blue3F9D,
                             checkColor: Colors.white,
-                            side: const BorderSide(color: grey9F9F),
+                            side: BorderSide(
+                              color: value.isOneTimeCustomer
+                                  ? grey9F9F.withOpacity(0.4)
+                                  : grey9F9F,
+                            ),
                           ),
                         ),
                         GestureDetector(
-                          onTap: () {
-                            value.creditCustomer(!value.isCreditCustomer);
-                          },
+                          onTap: value.isOneTimeCustomer
+                              ? null
+                              : () {
+                                  value.creditCustomer(!value.isCreditCustomer);
+                                },
                           child: Text('Credit Customer',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                color: black0000,
+                                color: value.isOneTimeCustomer
+                                    ? grey9F9F
+                                    : black0000,
                                 fontWeight: wt500,
                                 fontSize: font12,
                               ))),
@@ -191,27 +201,38 @@ class _AddEnquiryCorporate_ScreenState
                           scale: 0.9,
                           child: Checkbox(
                             value: value.isExistingCustomer,
-                            onChanged: (bool? value1) {
-                              value.existingCustomer(value1!);
-                              value.validateRoomAndPhones();
-                            },
+                            onChanged: value.isOneTimeCustomer
+                                ? null
+                                : (bool? value1) {
+                                    value.existingCustomer(value1!);
+                                    value.validateRoomAndPhones();
+                                  },
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(4.0),
                             ),
                             activeColor: blue3F9D,
                             checkColor: Colors.white,
-                            side: const BorderSide(color: grey9F9F),
+                            side: BorderSide(
+                              color: value.isOneTimeCustomer
+                                  ? grey9F9F.withOpacity(0.4)
+                                  : grey9F9F,
+                            ),
                           ),
                         ),
                         GestureDetector(
-                          onTap: () {
-                            value.existingCustomer(!value.isExistingCustomer);
-                            value.validateRoomAndPhones();
-                          },
+                          onTap: value.isOneTimeCustomer
+                              ? null
+                              : () {
+                                  value.existingCustomer(
+                                      !value.isExistingCustomer);
+                                  value.validateRoomAndPhones();
+                                },
                           child: Text('Existing Customer',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                color: black0000,
+                                color: value.isOneTimeCustomer
+                                    ? grey9F9F
+                                    : black0000,
                                 fontWeight: wt500,
                                 fontSize: font12,
                               ))),

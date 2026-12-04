@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_country_code_picker/fl_country_code_picker.dart';
@@ -22,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../../../Widgets/locationTextfield_Widget.dart';
+import 'package:riviere/utils/form_clipboard_helper.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../../Models/productModel.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -36,6 +38,7 @@ import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../appbarWidget/navigation_row_widget.dart';
 import '../product_accessory_count_list_widget.dart';
+import '../save_draft_button.dart';
 
 class AddNewCustomerScreen extends StatefulWidget {
   const AddNewCustomerScreen({super.key});
@@ -45,6 +48,8 @@ class AddNewCustomerScreen extends StatefulWidget {
 }
 
 class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
+  static const String _clipboardPayloadType = 'riviere_add_new_customer_form';
+
   // Form keys and validation
   final _formKey = GlobalKey<FormState>();
   final _customerFormData = CustomerFormData();
@@ -64,6 +69,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   // int _bottleCount = 11;
   String _selectedRegion = '';
   bool _isInHandProductsExpanded = false;
+  bool _hasUserEdited = false;
 
   // bool mobilenumer1 = false;
   // bool mobilenumer2 = false;
@@ -151,6 +157,190 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     carePro.jobrollSelectionFalse();
 
     print('🎉 [loadInitialData] COMPLETE - All data loaded successfully');
+  }
+
+  Future<void> _showDraftDropdownMenu(BuildContext buttonContext) async {
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    if (carePro.isAddCustomerDraftLoading) return;
+
+    final RenderBox? button = buttonContext.findRenderObject() as RenderBox?;
+    final RenderBox? overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    if (button == null || overlay == null) return;
+
+    final Offset topLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
+    final RelativeRect position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        topLeft.dx,
+        topLeft.dy + button.size.height + 4,
+        button.size.width,
+        button.size.height,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    final currentPage =
+        carePro.selectedIndex == 1 ? 'EXISTING_CUSTOMER' : 'NEW_CUSTOMER';
+    final drafts = await carePro.fetchAddCustomerDraftsList(
+      shouldAbort: () => !mounted,
+      page: currentPage,
+    );
+    if (!mounted) return;
+
+    if (drafts.isEmpty) {
+      await showMenu<void>(
+        context: context,
+        position: position,
+        color: whiteFFFF,
+        items: const [
+          PopupMenuItem<void>(
+            enabled: false,
+            child: Text('No saved draft'),
+          ),
+        ],
+      );
+      return;
+    }
+
+    final selectedData = await showMenu<Map<String, dynamic>>(
+      context: context,
+      position: position,
+      color: whiteFFFF,
+      items: drafts.map((data) {
+        final customerName = (data['customerName']?.toString().trim() ?? '');
+        final tabLabel = (data['selectedTabIndex'] == 1)
+            ? 'Existing Customer'
+            : 'New Customer';
+        final routeVal = (data['route']?.toString().trim() ?? '');
+        final regionVal = (data['regionName']?.toString().trim() ?? '');
+        final rawUpdatedAt = data['updatedAt'];
+        DateTime? updatedDate;
+        if (rawUpdatedAt is Timestamp) {
+          updatedDate = rawUpdatedAt.toDate();
+        } else if (rawUpdatedAt is DateTime) {
+          updatedDate = rawUpdatedAt;
+        } else if (rawUpdatedAt is String) {
+          updatedDate = DateTime.tryParse(rawUpdatedAt);
+        }
+        final updatedAtText = updatedDate != null
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(updatedDate)
+            : '';
+        final subtitleParts = [
+          tabLabel,
+          if (regionVal.isNotEmpty) regionVal,
+          if (routeVal.isNotEmpty) 'Route: $routeVal',
+          if (updatedAtText.isNotEmpty) updatedAtText,
+        ];
+        return PopupMenuItem<Map<String, dynamic>>(
+          value: data,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                customerName.isNotEmpty ? customerName : 'Saved Draft',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
+                ),
+              ),
+              Text(
+                subtitleParts.join(' • '),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: grey5454,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+
+    if (selectedData == null || !mounted) return;
+
+    await carePro.applyAddCustomerDraft(selectedData, context);
+    if (!mounted) return;
+
+    final regionVal = (selectedData['regionName']?.toString().trim() ?? '');
+    final restoredRegion = regionVal.isNotEmpty ? regionVal : carePro.regionName;
+    final restoredEffectiveDate =
+        selectedData['effectiveDate']?.toString() ?? '';
+
+    setState(() {
+      if (restoredRegion.isNotEmpty) {
+        _selectedRegion = restoredRegion;
+      }
+      if (restoredEffectiveDate.isNotEmpty) {
+        _effectiveDateController.text = restoredEffectiveDate;
+      }
+    });
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    if (carePro.isSavingAddCustomerDraft) return;
+
+    try {
+      final currentPage =
+          carePro.selectedIndex == 1 ? 'EXISTING_CUSTOMER' : 'NEW_CUSTOMER';
+      final error = await carePro.saveAddCustomerDraft(
+        context,
+        selectedRegion: _selectedRegion,
+        effectiveDateText: _effectiveDateController.text,
+        page: currentPage,
+      );
+      if (!mounted) return;
+      if (error == null) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Draft saved successfully'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save draft: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    try {
+      final carePro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      carePro.cleardata();
+      carePro.clearCustomerSearchData();
+      Provider.of<MobileNumberProvider>(context, listen: false).clearAll();
+      Provider.of<ActivityLogsProvider>(context, listen: false)
+          .clearSelectedCustomer();
+    } catch (e) {
+      debugPrint('Error clearing add customer state: $e');
+    }
+    Navigator.pop(context);
   }
 
   bool isAltPressed = false;
@@ -948,6 +1138,75 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     });
   }
 
+  /// copy form fields
+  Future<void> _copyFormFields(CustomerCareWebMainProvider log) {
+    return FormClipboardHelper.copyFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      readFields: () => {
+        'customerMessage': log.customerMsgController.text,
+        'customerName': log.customerNameController.text,
+        'route': log.routeController.text,
+        'location': log.locationController.text,
+        'buildingName': log.buildingNameController.text,
+        'buildingNumber': log.buildingNumberController.text,
+        'buildingLocation': log.customerBuildingLocation.text,
+        'floorNumber': log.floorController.text,
+        'roomNumber': log.roomController.text,
+        'email': log.emailController.text,
+        'streetName': log.streetNameController.text,
+        'landmark': log.landMarkController.text,
+        'noOfDispenser': log.noOfDispenserController.text,
+        'weeklyConsumption': log.weeklyConsumptionController.text,
+        'previousAmount': log.previousAmountController.text,
+        'currentSupplier': log.currentSupplierController.text,
+        'authorityName': log.authorityNameController.text,
+        'authorityNumber': log.authorityNumberController.text,
+        'designation': log.designationController.text,
+        'trnNumber': log.trnNumberController.text,
+        'creditLimit': log.creditLimitController.text,
+        'effectiveDate': _effectiveDateController.text,
+        'remarks': log.remarkController.text,
+      },
+    );
+  }
+
+  // paste form fields
+  Future<void> _pasteFormFields(CustomerCareWebMainProvider log) {
+    return FormClipboardHelper.pasteFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      fieldSetters: {
+        'customerMessage': (v) => log.customerMsgController.text = v,
+        'customerName': (v) => log.customerNameController.text = v,
+        'route': (v) {
+          log.routeController.text = v;
+          log.setRoute(v, log.routeID);
+        },
+        'location': (v) => log.locationController.text = v,
+        'buildingName': (v) => log.buildingNameController.text = v,
+        'buildingNumber': (v) => log.buildingNumberController.text = v,
+        'buildingLocation': (v) => log.customerBuildingLocation.text = v,
+        'floorNumber': (v) => log.floorController.text = v,
+        'roomNumber': (v) => log.roomController.text = v,
+        'email': (v) => log.emailController.text = v,
+        'streetName': (v) => log.streetNameController.text = v,
+        'landmark': (v) => log.landMarkController.text = v,
+        'noOfDispenser': (v) => log.noOfDispenserController.text = v,
+        'weeklyConsumption': (v) => log.weeklyConsumptionController.text = v,
+        'previousAmount': (v) => log.previousAmountController.text = v,
+        'currentSupplier': (v) => log.currentSupplierController.text = v,
+        'authorityName': (v) => log.authorityNameController.text = v,
+        'authorityNumber': (v) => log.authorityNumberController.text = v,
+        'designation': (v) => log.designationController.text = v,
+        'trnNumber': (v) => log.trnNumberController.text = v,
+        'creditLimit': (v) => log.creditLimitController.text = v,
+        'effectiveDate': (v) => _effectiveDateController.text = v,
+        'remarks': (v) => log.remarkController.text = v,
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -976,7 +1235,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 _clearFormFields(); // Alt + C to clear
                 break;
               case LogicalKeyboardKey.keyX:
-                Navigator.pop(context); // Alt + X to exit
+                _clearAndClose(); // Alt + X to exit
                 break;
               case LogicalKeyboardKey.keyR:
                 _customerFormData.customerNameFocus
@@ -1011,7 +1270,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           }
         }
       },
-      child: Scaffold(
+      child: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.keyV, control: true): () {
+            _pasteFormFields(context.read<CustomerCareWebMainProvider>());
+          },
+          const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+            _pasteFormFields(context.read<CustomerCareWebMainProvider>());
+          },
+        },
+        child: Scaffold(
         backgroundColor: const Color(0xFFF4F4F4),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -1019,6 +1287,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Form(
                 key: _formKey,
+                onChanged: () {
+                  _hasUserEdited = true;
+                },
                 child: Consumer<CustomerCareWebMainProvider>(
                     builder: (context, log, child) {
                   final bool isCorporate =
@@ -1033,7 +1304,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             InkWell(
-                              onTap: () => Navigator.pop(context), // Go back
+                              onTap: _clearAndClose, // Go back
                               borderRadius: BorderRadius.circular(12),
                               child: Container(
                                 padding: const EdgeInsets.all(8),
@@ -1160,6 +1431,79 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     index: 1,
                                     isSelected: tabProvider.selectedIndex == 1,
                                     onTap: () => _switchTab(1, tabProvider),
+                                  ),
+                                  const Spacer(),
+                                  Builder(
+                                    builder: (btnContext) {
+                                      return InkWell(
+                                        onTap: tabProvider
+                                                .isAddCustomerDraftLoading
+                                            ? null
+                                            : () => _showDraftDropdownMenu(
+                                                btnContext),
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Container(
+                                          height: 28,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: blue3F9D.withValues(
+                                                  alpha: 0.4),
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: tabProvider
+                                                    .isAddCustomerDraftLoading
+                                                ? const SizedBox(
+                                                    width: 14,
+                                                    height: 14,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  )
+                                                : Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: 'Drafts',
+                                                        fontSize: font10,
+                                                        fontweight: wt600,
+                                                        color: blue3F9D,
+                                                      ),
+                                                      const SizedBox(width: 2),
+                                                      const Icon(
+                                                        Icons.arrow_drop_down,
+                                                        color: blue3F9D,
+                                                        size: 16,
+                                                      ),
+                                                    ],
+                                                  ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(width: 10),
+                                  SaveDraftButton(
+                                    onTap: _saveDraft,
+                                    isLoading:
+                                        tabProvider.isSavingAddCustomerDraft,
+                                    height: 28,
+                                    width: 82,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  CopyButton(
+                                    onTap: () => _copyFormFields(log),
+                                    color: blue3F9D,
+                                    backgroundColor: whiteFFFF,
+                                    fontSize: font10,
                                   ),
                                 ],
                               ),
@@ -1561,6 +1905,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 .customerTypeFocusNode,
                                             options: databaseProvider
                                                 .customerTypeNames,
+                                            value: databaseProvider
+                                                    .customerTypeNames
+                                                    .contains(databaseProvider
+                                                        .selectedCustomerType)
+                                                ? databaseProvider
+                                                    .selectedCustomerType
+                                                : null,
                                             onSelected: (String? selected) {
                                               if (selected != null) {
                                                 if (selected !=
@@ -4088,6 +4439,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 

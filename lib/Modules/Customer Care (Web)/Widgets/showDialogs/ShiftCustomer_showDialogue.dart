@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 import 'package:riviere/Widgets/showBottomSheerCustom.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
+import 'package:riviere/utils/form_clipboard_helper.dart';
 
 import '../../../../Models/newProductModel.dart';
 import '../../../Admin(web)/models/adminModels.dart';
@@ -27,6 +28,7 @@ import '../../modalClass/builidng_model.dart';
 import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../AddotherProduct_DropDown.dart';
 import '../route_dropdown_widget.dart';
+import '../save_draft_button.dart';
 
 class ShiftCustomer_showDialogue extends StatefulWidget {
   final String cusID;
@@ -52,7 +54,11 @@ class ShiftCustomer_showDialogue extends StatefulWidget {
 
 class _ShiftCustomer_showDialogueState
     extends State<ShiftCustomer_showDialogue> {
+  static const String _clipboardPayloadType = 'riviere_shift_customer_form';
+
   final _formKey = GlobalKey<FormState>();
+  bool _hasUserEdited = false;
+  late FocusNode _dialogFocusNode;
   late FocusNode routeFocusNode;
   late FocusNode locationFocusNode;
   late FocusNode locationDropdownFocusNode;
@@ -62,6 +68,7 @@ class _ShiftCustomer_showDialogueState
   @override
   void initState() {
     super.initState();
+    _dialogFocusNode = FocusNode();
     routeFocusNode = FocusNode();
     locationFocusNode = FocusNode();
     locationDropdownFocusNode = FocusNode();
@@ -69,6 +76,10 @@ class _ShiftCustomer_showDialogueState
     buildingNumberFocusNode = FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context
+          .read<CustomerCareWebMainProvider>()
+          .clearShiftCustomerSharedFields();
       if (widget.cusID.isNotEmpty) {
         final custPro =
             Provider.of<CustomerDetailsProvider>(context, listen: false);
@@ -81,6 +92,7 @@ class _ShiftCustomer_showDialogueState
             Provider.of<CustomerDetailsProvider>(context, listen: false);
         custPro.inHandProductIsLoading = false;
       }
+      _loadDraftIfExists();
     });
 
     locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
@@ -136,6 +148,7 @@ class _ShiftCustomer_showDialogueState
 
   @override
   void dispose() {
+    _dialogFocusNode.dispose();
     routeFocusNode.dispose();
     locationFocusNode.dispose();
     locationDropdownFocusNode.dispose();
@@ -144,7 +157,190 @@ class _ShiftCustomer_showDialogueState
     super.dispose();
   }
 
+  String _readAutoText(
+    TextEditingController autoController,
+    TextEditingController fallbackController,
+  ) {
+    try {
+      if (autoController.text.trim().isNotEmpty) {
+        return autoController.text;
+      }
+    } catch (_) {}
+    return fallbackController.text;
+  }
+
+  Future<void> _copyFormFields(
+    CustomerCareWebMainProvider provider,
+    MapProvider mapPro,
+  ) {
+    final salesExPro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return FormClipboardHelper.copyFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      readFields: () => {
+        'customerMessage': provider.messageController.text,
+        'route': provider.routeController.text,
+        'location': salesExPro.enquiryCustomerLocationCt.text,
+        'buildingLocation': mapPro.shiftLocationController.text,
+        'streetName': provider.streetNameForShiftCustomerController.text,
+        'landmark': provider.landmarkShiftCustomerController.text,
+        'buildingName': _readAutoText(
+          provider.buildingNameAutoController,
+          provider.buildingNameShiftCustomerController,
+        ),
+        'buildingNumber': _readAutoText(
+          provider.buildingNumberAutoController,
+          provider.buildingNumberShiftCustomerController,
+        ),
+        'floorNumber': provider.floorNumberShiftCustomerController.text,
+        'roomNumber': provider.roomNumberShiftCustomerController.text,
+        'bottlesCarried': provider.bottlesCarriedShiftCustomerController.text,
+        'bottlesNeeded': provider.bottlesNeededShiftCustomerController.text,
+      },
+    );
+  }
+
+  Future<void> _pasteFormFields(
+    CustomerCareWebMainProvider provider,
+    MapProvider mapPro,
+  ) {
+    final salesExPro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return FormClipboardHelper.pasteFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      fieldSetters: {
+        'customerMessage': (v) => provider.messageController.text = v,
+        'route': (v) {
+          provider.routeController.text = v;
+          provider.setRoute(v, provider.routeID);
+        },
+        'location': (v) {
+          salesExPro.enquiryCustomerLocationCt.text = v;
+          final selectedRegion = provider.regionName.isNotEmpty
+              ? provider.regionName
+              : widget.region;
+          if (selectedRegion.isNotEmpty) {
+            provider.getBuildingsByRegion(selectedRegion, v.trim());
+          }
+        },
+        'buildingLocation': (v) {
+          mapPro.shiftLocationController.text = v;
+          mapPro.locationTextAdd(v);
+        },
+        'streetName': (v) =>
+            provider.streetNameForShiftCustomerController.text = v,
+        'landmark': (v) =>
+            provider.landmarkShiftCustomerController.text = v,
+        'buildingName': (v) {
+          provider.buildingNameShiftCustomerController.text = v;
+          try {
+            provider.buildingNameAutoController.text = v;
+          } catch (_) {}
+        },
+        'buildingNumber': (v) {
+          provider.buildingNumberShiftCustomerController.text = v;
+          try {
+            provider.buildingNumberAutoController.text = v;
+          } catch (_) {}
+        },
+        'floorNumber': (v) =>
+            provider.floorNumberShiftCustomerController.text = v,
+        'roomNumber': (v) =>
+            provider.roomNumberShiftCustomerController.text = v,
+        'bottlesCarried': (v) =>
+            provider.bottlesCarriedShiftCustomerController.text = v,
+        'bottlesNeeded': (v) =>
+            provider.bottlesNeededShiftCustomerController.text = v,
+      },
+    );
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadShiftCustomerDraft(
+      widget.cusID,
+      context,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final error = await provider.saveShiftCustomerDraft(
+      widget.cusID,
+      context,
+      fallbackRegion: widget.region,
+      buildingName: _readAutoText(
+        provider.buildingNameAutoController,
+        provider.buildingNameShiftCustomerController,
+      ),
+      buildingNumber: _readAutoText(
+        provider.buildingNumberAutoController,
+        provider.buildingNumberShiftCustomerController,
+      ),
+    );
+    if (!mounted) return;
+    if (error == null) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft saved successfully'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    try {
+      final provider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      provider.clearShiftCustomer();
+      provider.messageController.clear();
+      provider.selectedExecutive.clear();
+      provider.selectedPhoneOrderRouteId = null;
+      for (final role in provider.fetchShiftLocationJobRolesList) {
+        role.isJobRollSelected = false;
+      }
+    } catch (e) {
+      debugPrint('Error clearing CustomerCareWebMainProvider: $e');
+    }
+    try {
+      Provider.of<MapProvider>(context, listen: false).clearMapControllers();
+    } catch (e) {
+      debugPrint('Error clearing MapProvider: $e');
+    }
+    try {
+      final salesExPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesExPro.enquiryCustomerLocationCt.clear();
+      salesExPro.selectedDeliveryDays = [];
+      salesExPro.enquiryCustomerDeliveryDayCt.clear();
+    } catch (e) {
+      debugPrint('Error clearing salesExPro shiftedLocation: $e');
+    }
+    finish(context);
+  }
+
   Future<void> _selectDate(BuildContext context) async {
+    _hasUserEdited = true;
     final provider =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
@@ -196,7 +392,20 @@ class _ShiftCustomer_showDialogueState
               provider.routeNo.isNotEmpty
                   ? provider.routeNo
                   : "";
-          return AlertDialog(
+          return CallbackShortcuts(
+            bindings: <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.keyV, control: true):
+                  () {
+                _pasteFormFields(provider, mapPro);
+              },
+              const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+                _pasteFormFields(provider, mapPro);
+              },
+            },
+            child: Focus(
+              focusNode: _dialogFocusNode,
+              autofocus: true,
+              child: AlertDialog(
             backgroundColor: whiteF7F7,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -208,38 +417,50 @@ class _ShiftCustomer_showDialogueState
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(width: 200),
+                      const Expanded(child: SizedBox.shrink()),
                       Text_Widget(
                         text: "Shift Location",
                         fontSize: font12,
                         fontweight: wt600,
                         color: black1111,
                       ),
-                      sizedBoxWT100,
-                      Padding(
-                        padding: const EdgeInsets.only(right: 20.0),
-                        child: InkWell(
-                          canRequestFocus: false,
-                          onTap: () {
-                            try {
-                              final salesExPro =
-                                  Provider.of<SalesExecutiveProvider>(context,
-                                      listen: false);
-                              salesExPro.enquiryCustomerLocationCt.clear();
-                              salesExPro.selectedDeliveryDays = [];
-                              salesExPro.enquiryCustomerDeliveryDayCt.clear();
-                            } catch (e) {
-                              print(
-                                  "Error clearing salesExPro shiftedLocation: $e");
-                            }
-                            finish(context);
-                          },
-                          child: const Icon(
-                            Icons.cancel,
-                            color: Colors.black,
-                            size: 25,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 20.0),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SaveDraftButton(
+                                    onTap: _saveDraft,
+                                    isLoading: provider.isSavingShiftDraft,
+                                    height: 28,
+                                    width: 82,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  CopyButton(
+                                    onTap: () => _copyFormFields(provider, mapPro),
+                                    color: blue3F9D,
+                                    backgroundColor: whiteFFFF,
+                                    fontSize: font10,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  InkWell(
+                                    canRequestFocus: false,
+                                    onTap: _clearAndClose,
+                                    child: const Icon(
+                                      Icons.cancel,
+                                      color: Colors.black,
+                                      size: 25,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -260,6 +481,9 @@ class _ShiftCustomer_showDialogueState
                         width: width / 1.4,
                         child: Form(
                           key: _formKey,
+                          onChanged: () {
+                            _hasUserEdited = true;
+                          },
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -469,6 +693,7 @@ class _ShiftCustomer_showDialogueState
                                       Checkbox(
                                         value: provider.isSameBuilding,
                                         onChanged: (bool? value) {
+                                          _hasUserEdited = true;
                                           provider.prefillSameBuildingData(
                                             value ?? false,
                                             customerDetailsForExistingCustomer,
@@ -532,6 +757,7 @@ class _ShiftCustomer_showDialogueState
 
                                             return GestureDetector(
                                               onTap: () {
+                                                _hasUserEdited = true;
                                                 provider.selectRegion(index);
                                                 provider
                                                     .updateRegionForProductPriceChange(
@@ -2708,25 +2934,7 @@ class _ShiftCustomer_showDialogueState
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       InkWell(
-                                        onTap: () {
-                                          try {
-                                            final salesExPro = Provider.of<
-                                                    SalesExecutiveProvider>(
-                                                context,
-                                                listen: false);
-                                            salesExPro.enquiryCustomerLocationCt
-                                                .clear();
-                                            salesExPro.selectedDeliveryDays =
-                                                [];
-                                            salesExPro
-                                                .enquiryCustomerDeliveryDayCt
-                                                .clear();
-                                          } catch (e) {
-                                            print(
-                                                "Error clearing salesExPro shiftedLocation: $e");
-                                          }
-                                          finish(context);
-                                        },
+                                        onTap: _clearAndClose,
                                         child: Container(
                                           height: 48,
                                           width: width / 3.9,
@@ -2900,6 +3108,7 @@ class _ShiftCustomer_showDialogueState
                                               );
 
                                               if (result.success) {
+                                                await value10.deleteShiftCustomerDraft(cusID);
                                                 value10.clearShiftCustomer();
                                                 try {
                                                   final salesExPro = Provider
@@ -2971,7 +3180,9 @@ class _ShiftCustomer_showDialogueState
                 ),
               ],
             ),
-          );
+          ),
+        ),
+      );
         },
       ),
     );

@@ -711,19 +711,82 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
     );
   }
 
+  String _normalizeSectionName(String raw) {
+    final clean = raw.trim();
+    final lower = clean.toLowerCase();
+    if (lower == 'section a' || lower == 'a') return 'Section A';
+    if (lower == 'section b' || lower == 'b') return 'Section B';
+    return clean;
+  }
+
+  /// Builds section dropdown items with matching staff names when both
+  /// Region and Route are selected.
+  List<String> _buildSectionItems({
+    required String region,
+    required String route,
+    required List<Map<String, String>> staffList,
+  }) {
+    final hasRegion =
+        region.isNotEmpty && region != 'Region' && region != 'All';
+    final hasRoute = route.isNotEmpty && route != 'Route' && route != 'All';
+    if (!hasRegion || !hasRoute) {
+      return const ['Section A', 'Section B'];
+    }
+
+    final Map<String, List<String>> sectionStaff = {
+      'Section A': [],
+      'Section B': [],
+    };
+    for (final staff in staffList) {
+      final name = (staff['name'] ?? '').trim();
+      if (name.isEmpty) continue;
+      final sec = _normalizeSectionName(staff['section'] ?? '');
+      if (sec.isEmpty) continue;
+      sectionStaff.putIfAbsent(sec, () => []).add(name);
+    }
+
+    return sectionStaff.entries.map((entry) {
+      if (entry.value.isEmpty) return entry.key;
+      return '${entry.key} - ${entry.value.join(', ')}';
+    }).toList();
+  }
+
+  String _extractSectionValue(String displayValue) {
+    final idx = displayValue.indexOf(' - ');
+    return idx == -1 ? displayValue : displayValue.substring(0, idx);
+  }
+
+  String _sectionDisplayValue(String sectionValue, List<String> items) {
+    if (sectionValue.isEmpty) return '';
+    return items.firstWhere(
+      (item) => _extractSectionValue(item) == sectionValue,
+      orElse: () => sectionValue,
+    );
+  }
+
   Widget _sectionFromField(AdminProvider provider) {
     return field(
       "Section",
       child: Selector<AdminProvider, String>(
         selector: (_, p) => p.selectedSectionFrom,
-        builder: (_, selectedValue, __) => CustomPopupDropdown(
-          isSearchable: true,
-          width: 200,
-          innerWidth: 133,
-          title: "Section",
-          items: const ['Section A', 'Section B'],
-          selectedValue: selectedValue,
-          onSelect: (v) => provider.selectValue('sectionFrom', v),
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => _buildSectionItems(
+            region: p.selectedRegionForCustomerReport,
+            route: p.selectedRouteNoForReport,
+            staffList: p.salesMan,
+          ),
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Section",
+            items: items,
+            selectedValue: _sectionDisplayValue(selectedValue, items),
+            onSelect: (v) =>
+                provider.selectValue('sectionFrom', _extractSectionValue(v)),
+          ),
         ),
       ),
     );
@@ -1014,14 +1077,24 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
       "Section",
       child: Selector<AdminProvider, String>(
         selector: (_, p) => p.selectedSectionTo,
-        builder: (_, selectedValue, __) => CustomPopupDropdown(
-          isSearchable: true,
-          width: 200,
-          innerWidth: 133,
-          title: "Section",
-          items: const ['Section A', 'Section B'],
-          selectedValue: selectedValue,
-          onSelect: (v) => provider.selectValue('sectionTo', v),
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => _buildSectionItems(
+            region: p.selectedRegionForCustomerReport,
+            route: p.selectedRouteTo,
+            staffList: p.salesManTo,
+          ),
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Section",
+            items: items,
+            selectedValue: _sectionDisplayValue(selectedValue, items),
+            onSelect: (v) =>
+                provider.selectValue('sectionTo', _extractSectionValue(v)),
+          ),
         ),
       ),
     );

@@ -145,26 +145,40 @@ class _AddEnquiryShop_ScreenState extends State<AddEnquiryShop_Screen> {
                         scale: 0.9,
                         child: Checkbox(
                           value: value.isExistingCustomer,
-                          onChanged: (bool? value1) {
-                            value.existingCustomer(value1!);
-                          },
+                          onChanged: value.isOneTimeCustomer
+                              ? null
+                              : (bool? value1) {
+                                  value.existingCustomer(value1!);
+                                },
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                                 4.0), // Optional, for rounded edges
                           ),
                           activeColor: blue3F9D, // Color when selected
                           checkColor: Colors.white, // Color of the checkmark
-                          side: const BorderSide(
-                              color: grey9F9F), // Border color when unselected
+                          side: BorderSide(
+                              color: value.isOneTimeCustomer
+                                  ? grey9F9F.withOpacity(0.4)
+                                  : grey9F9F), // Border color when unselected
                         ),
                       ),
-                      Text('Existing Customer',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
+                      GestureDetector(
+                        onTap: value.isOneTimeCustomer
+                            ? null
+                            : () {
+                                value.existingCustomer(
+                                    !value.isExistingCustomer);
+                              },
+                        child: Text('Existing Customer',
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                              color: value.isOneTimeCustomer
+                                  ? grey9F9F
+                                  : black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
+                      ),
                     ],
                   );
                 },

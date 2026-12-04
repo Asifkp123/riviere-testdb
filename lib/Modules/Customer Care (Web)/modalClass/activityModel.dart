@@ -1128,7 +1128,11 @@ class ActivityModel {
     String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
     String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
     String addedByCustomerType =
-        map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
+        (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().trim().isNotEmpty == true
+                ? map["ADDED_BY_CUSTOMER_TYPE"]
+                : map["ADDED_BY_CUSTOMER_CATEGORY"])
+            ?.toString() ??
+            "-";
     String addedByCustomerName =
         map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
     String addedByBuildingName =
@@ -1943,8 +1947,7 @@ class ActivityModel {
                 map["RESCHEDULED_REMARKS"] ??
                 ((finalStatus.toUpperCase() == "RESCHEDULED" ||
                         pDeliveryStatus.toUpperCase() == "RESCHEDULED" ||
-                        calledStatus.toUpperCase() == "RESCHEDULED" ||
-                        reScheduledDate != "-")
+                        calledStatus.toUpperCase() == "RESCHEDULED")
                     ? (map["REMARKS"] ?? map["REMARK"] ?? map["remark"])
                     : null))
             ?.toString()
