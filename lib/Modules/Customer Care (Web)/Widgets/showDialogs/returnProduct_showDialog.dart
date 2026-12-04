@@ -12,8 +12,9 @@ import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/jobRoles.dart';
 import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import '../save_draft_button.dart';
 
-class ReturnProductShowDialog extends StatelessWidget {
+class ReturnProductShowDialog extends StatefulWidget {
   final String customerId, routeID, routeNo;
   final String? docId;
   final String? region;
@@ -28,6 +29,84 @@ class ReturnProductShowDialog extends StatelessWidget {
     required this.routeNo,
     this.isReassign = false,
   });
+
+  @override
+  State<ReturnProductShowDialog> createState() =>
+      _ReturnProductShowDialogState();
+}
+
+class _ReturnProductShowDialogState extends State<ReturnProductShowDialog> {
+  String get customerId => widget.customerId;
+  String get routeID => widget.routeID;
+  String get routeNo => widget.routeNo;
+  String? get docId => widget.docId;
+  String? get region => widget.region;
+  bool get isReassign => widget.isReassign;
+
+  bool _hasUserEdited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.docId == null && !widget.isReassign) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<CustomerCareWebMainProvider>().clearReturnProductFormData();
+        _loadDraftIfExists();
+      });
+    }
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadReturnProductDraft(
+      widget.customerId,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    if (provider.isSavingReturnProductDraft) return;
+
+    try {
+      final error = await provider.saveReturnProductDraft(widget.customerId);
+      if (!mounted) return;
+      if (error == null) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Draft saved successfully'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save draft: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +136,8 @@ class ReturnProductShowDialog extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(width: 200),
+                      const Expanded(child: SizedBox.shrink()),
                       Text_Widget(
                         text: isReassign
                             ? "Reassign Return Product"
@@ -68,18 +146,43 @@ class ReturnProductShowDialog extends StatelessWidget {
                         fontweight: wt600,
                         color: black1111,
                       ),
-                      sizedBoxWT100,
-                      Padding(
-                        padding: const EdgeInsets.only(right: 20.0),
-                        child: InkWell(
-                          onTap: () {
-                            provider.clearReturnControllers();
-                            finish(context);
-                          },
-                          child: const Icon(
-                            Icons.cancel,
-                            color: Colors.black,
-                            size: 25,
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 20.0),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (docId == null && !isReassign) ...[
+                                    SaveDraftButton(
+                                      onTap: _saveDraft,
+                                      isLoading: provider.isSavingReturnProductDraft,
+                                      height: 28,
+                                      width: 82,
+                                    ),
+                                    const SizedBox(width: 10),
+                                  ],
+                                  InkWell(
+                                    onTap: () {
+                                      if (docId == null && !isReassign) {
+                                        provider.clearReturnProductFormData();
+                                      } else {
+                                        provider.clearReturnControllers();
+                                      }
+                                      finish(context);
+                                    },
+                                    child: const Icon(
+                                      Icons.cancel,
+                                      color: Colors.black,
+                                      size: 25,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -117,6 +220,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       ),
                                       TextFormField(
                                         controller: provider.messageController,
+                                        onChanged: (_) => _hasUserEdited = true,
                                         // readOnly: true,
                                         decoration: textFieldDecoration.copyWith(
 
@@ -143,6 +247,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                               sizedBoxHT5,
                               GestureDetector(
                                 onTap: () async {
+                                  _hasUserEdited = true;
                                   final DateTime? picked = await showDatePicker(
                                     context: context,
                                     initialDate: provider.returnProductDateNew ?? DateTime.now(),
@@ -362,6 +467,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 color: black1111,
                                               ),
                                               onChanged: (value) {
+                                                _hasUserEdited = true;
                                                 double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
                                                     (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
                                                 if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
@@ -583,7 +689,8 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               );
 
                                               Navigator.pop(context); // Close loading dialog
-                                              provider.clearReturnControllers();
+                                              await provider.deleteReturnProductDraft(customerId);
+                                              provider.clearReturnProductFormData();
                                               finish(context);
 
                                               ScaffoldMessenger.of(context).showSnackBar(
