@@ -15,7 +15,7 @@ import 'package:riviere/GoogleMapLocation/dgis_location_picker_export.dart';
 // ORIGINAL UNTOUCHED IMPLEMENTATION (COMMENTED OUT FOR EASY REVERT)
 // To revert back: uncomment this original class and comment out the duplicate below.
 // ============================================================================
-/*
+
 class LocationTextfield_Widget extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onPressed;
@@ -154,14 +154,14 @@ class LocationTextfield_Widget extends StatelessWidget {
     );
   }
 }
-*/
+
 
 // ============================================================================
 // NEW ENHANCED IMPLEMENTATION (WITH GOOGLE MAPS / 2GIS PROVIDER SELECTOR)
 // Default selection: 2GIS.
 // To revert: comment out this implementation and uncomment the original above.
 // ============================================================================
-
+/*
 enum MapProviderType { google, dgis }
 
 class LocationTextfield_Widget extends StatefulWidget {
@@ -487,3 +487,4 @@ class _LocationTextfield_WidgetState extends State<LocationTextfield_Widget> {
     );
   }
 }
+*/

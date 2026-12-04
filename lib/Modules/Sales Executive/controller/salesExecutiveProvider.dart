@@ -2717,18 +2717,21 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   bool isBachelor = false;
   void toggleBachelor(bool value) {
+    if (isOneTimeCustomer && value) return;
     isBachelor = value;
     notifyListeners();
   }
 
   bool isExistingCustomer = false;
   void existingCustomer(bool value) {
+    if (isOneTimeCustomer && value) return;
     isExistingCustomer = value;
     notifyListeners();
   }
 
   bool isPetBottleCustomer = false;
   void togglePetBottleCustomer(bool value) {
+    if (isOneTimeCustomer && value) return;
     isPetBottleCustomer = value;
     notifyListeners();
   }
@@ -2738,6 +2741,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   void toggleOneTimeCustomer(bool value) {
     isOneTimeCustomer = value;
     if (value) {
+      isBachelor = false;
+      isExistingCustomer = false;
+      isPetBottleCustomer = false;
+      isCreditCustomer = false;
       selectedDeliveryDays.clear();
       enquiryCustomerDeliveryDayCt.clear();
     }
@@ -2781,6 +2788,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
+    if (isOneTimeCustomer && value) return;
     isCreditCustomer = value;
     notifyListeners();
   }

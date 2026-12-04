@@ -476,36 +476,42 @@ class _BachelorCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<SalesExecutiveProvider, bool>(
-      selector: (_, p) => p.isBachelor,
-      builder: (context, isBachelor, child) {
-        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context, provider, child) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Transform.scale(
               scale: 0.9,
               child: Checkbox(
-                value: isBachelor,
-                onChanged: (bool? value) {
-                  provider.toggleBachelor(value!);
-                },
+                value: provider.isBachelor,
+                onChanged: provider.isOneTimeCustomer
+                    ? null
+                    : (bool? value) {
+                        provider.toggleBachelor(value!);
+                      },
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4.0),
                 ),
                 activeColor: blue3F9D,
                 checkColor: Colors.white,
-                side: const BorderSide(color: grey9F9F),
+                side: BorderSide(
+                  color: provider.isOneTimeCustomer
+                      ? grey9F9F.withOpacity(0.4)
+                      : grey9F9F,
+                ),
               ),
             ),
             GestureDetector(
-              onTap: () {
-                provider.toggleBachelor(!isBachelor);
-              },
+              onTap: provider.isOneTimeCustomer
+                  ? null
+                  : () {
+                      provider.toggleBachelor(!provider.isBachelor);
+                    },
               child: Text('Bachelor',
                   style: GoogleFonts.poppins(
                       textStyle: TextStyle(
-                    color: black0000,
+                    color: provider.isOneTimeCustomer ? grey9F9F : black0000,
                     fontWeight: wt500,
                     fontSize: font12,
                   ))),
@@ -522,36 +528,42 @@ class _ExistingCustomerCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<SalesExecutiveProvider, bool>(
-      selector: (_, p) => p.isExistingCustomer,
-      builder: (context, isExisting, child) {
-        final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context, provider, child) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Transform.scale(
               scale: 0.9,
               child: Checkbox(
-                value: isExisting,
-                onChanged: (bool? value) {
-                  provider.existingCustomer(value!);
-                },
+                value: provider.isExistingCustomer,
+                onChanged: provider.isOneTimeCustomer
+                    ? null
+                    : (bool? value) {
+                        provider.existingCustomer(value!);
+                      },
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4.0),
                 ),
                 activeColor: blue3F9D,
                 checkColor: Colors.white,
-                side: const BorderSide(color: grey9F9F),
+                side: BorderSide(
+                  color: provider.isOneTimeCustomer
+                      ? grey9F9F.withOpacity(0.4)
+                      : grey9F9F,
+                ),
               ),
             ),
             GestureDetector(
-              onTap: () {
-                provider.existingCustomer(!isExisting);
-              },
+              onTap: provider.isOneTimeCustomer
+                  ? null
+                  : () {
+                      provider.existingCustomer(!provider.isExistingCustomer);
+                    },
               child: Text('Existing Customer',
                   style: GoogleFonts.poppins(
                       textStyle: TextStyle(
-                    color: black0000,
+                    color: provider.isOneTimeCustomer ? grey9F9F : black0000,
                     fontWeight: wt500,
                     fontSize: font12,
                   ))),

@@ -20,26 +20,35 @@ class PetBottleCheckbox_Widget extends StatelessWidget {
               scale: 0.9,
               child: Checkbox(
                 value: provider.isPetBottleCustomer,
-                onChanged: (bool? value) {
-                  provider.togglePetBottleCustomer(value!);
-                },
+                onChanged: provider.isOneTimeCustomer
+                    ? null
+                    : (bool? value) {
+                        provider.togglePetBottleCustomer(value!);
+                      },
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4.0),
                 ),
                 activeColor: blue3F9D,
                 checkColor: Colors.white,
-                side: const BorderSide(color: grey9F9F),
+                side: BorderSide(
+                  color: provider.isOneTimeCustomer
+                      ? grey9F9F.withOpacity(0.4)
+                      : grey9F9F,
+                ),
               ),
             ),
             GestureDetector(
-              onTap: () {
-                provider.togglePetBottleCustomer(!provider.isPetBottleCustomer);
-              },
+              onTap: provider.isOneTimeCustomer
+                  ? null
+                  : () {
+                      provider
+                          .togglePetBottleCustomer(!provider.isPetBottleCustomer);
+                    },
               child: Text(
                 'Pet Bottle Customer',
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    color: black0000,
+                    color: provider.isOneTimeCustomer ? grey9F9F : black0000,
                     fontWeight: wt500,
                     fontSize: font12,
                   ),
