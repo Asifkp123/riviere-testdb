@@ -39898,10 +39898,12 @@ class AdminProvider with ChangeNotifier {
         selectedLocationFrom = '';
         selectedBuildingFrom = '';
         selectedBuildingNumberFrom = '';
+        selectedSectionFrom = '';
         selectedSalesExecutive = null;
         selectedSalesMans = null;
         locationDetailsList.clear();
         salesExecutives.clear();
+        salesMan.clear();
         selectedSalesMans?.clear();
         buildingNumberList.clear();
         locationNamesFrom.clear();
@@ -39961,6 +39963,7 @@ class AdminProvider with ChangeNotifier {
         selectedLocationTo = '';
         selectedBuildingTo = '';
         selectedBuildingNumberTo = '';
+        selectedSectionTo = '';
         selectedSalesExecutiveTo = null;
         selectedSalesMansTo = null;
         salesExecutivesTo.clear();
@@ -43329,10 +43332,12 @@ $st
     selectedLocationFrom = '';
     selectedBuildingFrom = '';
     selectedBuildingNumberFrom = '';
+    selectedSectionFrom = '';
     selectedSalesExecutive = null;
     selectedSalesMans = null;
     locationDetailsList.clear();
     salesExecutives.clear();
+    salesMan.clear();
     selectedSalesMans?.clear();
     buildingNumberList.clear();
     buildingList.clear();
@@ -44024,9 +44029,11 @@ $st
       session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesManTo = querySnapshot.docs
           .map((doc) {
-            final id = doc['STAFF_EMPLOYEE_ID']?.toString() ?? '';
-            final name = doc['STAFF_NAME']?.toString() ?? '';
-            return {'id': id, 'name': name};
+            final data = doc.data() as Map<String, dynamic>;
+            final id = data['STAFF_EMPLOYEE_ID']?.toString() ?? '';
+            final name = data['STAFF_NAME']?.toString() ?? '';
+            final section = data['SECTION']?.toString() ?? '';
+            return {'id': id, 'name': name, 'section': section};
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
@@ -44159,9 +44166,11 @@ $st
       session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
       salesMan = querySnapshot.docs
           .map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
             return {
-              'id': doc['STAFF_EMPLOYEE_ID']?.toString() ?? '',
-              'name': doc['STAFF_NAME']?.toString() ?? '',
+              'id': data['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+              'name': data['STAFF_NAME']?.toString() ?? '',
+              'section': data['SECTION']?.toString() ?? '',
             };
           })
           .where((item) => item['name']!.isNotEmpty)
