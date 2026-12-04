@@ -1692,6 +1692,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               mainIssue == 'quality' ||
               subIssue == 'water quality' ||
               subIssue == 'bottle quality';
+          final int parsedBottleCount =
+              (taskData['BOTTLE_COUNT'] is int && taskData['BOTTLE_COUNT'] > 0)
+                  ? taskData['BOTTLE_COUNT']
+                  : (int.tryParse(taskData['BOTTLE_COUNT']?.toString() ?? '0') ?? 0) > 0
+                      ? (int.tryParse(taskData['BOTTLE_COUNT']?.toString() ?? '0') ?? 0)
+                      : (int.tryParse(taskData['REPLACEMENT_BOTTLE_COUNT']?.toString() ?? '0') ?? 0);
+          setInitialCount(parsedBottleCount);
           taskAssignedBySm = 'Route';
           isNeedCheckBox(true);
           isAssignedTaskTo(false);
