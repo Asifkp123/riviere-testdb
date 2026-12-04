@@ -109,9 +109,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
     // Delay listening until provider is available
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final sidebarProvider =
+      _sidebarProvider =
           Provider.of<DashboardScreenProviderForBM>(context, listen: false);
-      sidebarProvider.addListener(_onSidebarIndexChanged);
+      _sidebarProvider!.addListener(_onSidebarIndexChanged);
     });
   }
 
@@ -148,7 +148,10 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate =
             firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-        branchProvider.fetchCurrentStockStatus();
+        branchProvider.fetchCurrentStockStatus(
+          regionId: widget.regionId,
+          regionName: widget.regionName,
+        );
         branchProvider.fetchManagerSalesReport(
             widget.regionId, firstDate, endDate);
         bmSalesProvider.fetchProductSalesAmount(
@@ -156,7 +159,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
             regionName: widget.regionName,
             startDate: firstDate,
             endDate: endDate);
-        bmSalesProvider.getDashBoardCountRegionWise();
+        bmSalesProvider.getDashBoardCountRegionWise(regionId: widget.regionId);
         break;
       case 2:
         bmSalesProvider.fetchRegionWiseAll();
