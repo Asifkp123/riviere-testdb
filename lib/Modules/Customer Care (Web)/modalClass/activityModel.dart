@@ -1743,7 +1743,13 @@ class ActivityModel {
       transactionBytes,
       returnDate,
       effectiveDate,
-      map["REMARKS"]?.toString() ?? map["remark"]?.toString() ?? "-",
+      (map["remark"]?.toString().trim().isNotEmpty == true &&
+                  map["remark"].toString().trim() != "-" &&
+                  map["remark"].toString().trim() != "null"
+              ? map["remark"]
+              : map["REMARKS"])
+          ?.toString() ??
+          "-",
       map["SELECTED_CHANNEL"]?.toString() ??
           "Call", // Default to "Call" if not specified
       orderedProductsList,
@@ -1787,7 +1793,14 @@ class ActivityModel {
       acknowledgmentStatus.trim().toUpperCase(),
       rejectionRemark,
       deliveryTime,
-      map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+      (map["COMPLETED_REMARK"]?.toString().trim().isNotEmpty == true
+                  ? map["COMPLETED_REMARK"]
+                  : (map["COMPLETION_REMARK"]?.toString().trim().isNotEmpty ==
+                          true
+                      ? map["COMPLETION_REMARK"]
+                      : map["CUSTOMER_CARE_COMPLETION_REMARK"]))
+              ?.toString() ??
+          "-",
       map["CANCELLED_BY_NAME"]?.toString() ?? "-",
       acknowledgedBy,
       acknowledgedAt,

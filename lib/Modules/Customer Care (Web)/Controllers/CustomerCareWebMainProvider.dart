@@ -14574,7 +14574,14 @@ pageSize        : $pageSize
           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
           rejectionRemark,
           deliveryTime,
-          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+          (map["COMPLETED_REMARK"]?.toString().trim().isNotEmpty == true
+                  ? map["COMPLETED_REMARK"]
+                  : (map["COMPLETION_REMARK"]?.toString().trim().isNotEmpty ==
+                          true
+                      ? map["COMPLETION_REMARK"]
+                      : map["CUSTOMER_CARE_COMPLETION_REMARK"]))
+              ?.toString() ??
+              "-",
           map["CANCELLED_BY_NAME"]?.toString() ?? "-",
           acknowledgedBy,
           acknowledgedAt,

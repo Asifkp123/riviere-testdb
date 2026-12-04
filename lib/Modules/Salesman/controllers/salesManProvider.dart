@@ -1640,7 +1640,6 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
         "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
         "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
-        "REMARKS": remark,
         "RESCHEDULED_REMARK": remark,
         "RESCHEDULED_MESSAGE": remark,
         "RESCHEDULED_REASON": remark,
@@ -1671,7 +1670,6 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_ACTION_DATE": Timestamp.fromDate(now),
         "RESCHEDULED_ACTION_DATE_STR": DateFormat('yyyy-MM-dd').format(now),
         "RESCHEDULED_BY_DATE": Timestamp.fromDate(now),
-        "REMARKS": remark,
         "RESCHEDULED_REMARK": remark,
         "RESCHEDULED_MESSAGE": remark,
         "RESCHEDULED_REASON": remark,
@@ -19994,7 +19992,6 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_MESSAGE": rescheduleRemarkCt.text.trim(),
         "RESCHEDULED_REMARK": rescheduleRemarkCt.text.trim(),
         "RESCHEDULED_REASON": rescheduleRemarkCt.text.trim(),
-        "REMARKS": rescheduleRemarkCt.text.trim(),
         "RESCHEDULED_BY_ID": userId,
         "RESCHEDULED_BY_DESIGNATION": jobRole,
         "RESCHEDULED_BY_NAME": userName,
@@ -21716,7 +21713,8 @@ class SalesManProvider extends ChangeNotifier {
 
     ticketPendingTasks.removeWhere((e) => e.docId == taskId);
     final Map<String, dynamic> taskMap = {
-      "REMARKS": otherCallRemarkCt.text,
+      if (otherCallRemarkCt.text.trim().isNotEmpty)
+        "COMPLETED_REMARK": otherCallRemarkCt.text.trim(),
       "CALLED_STATUS": "Completed",
       "CALL_TYPE_STATUS": "COMPLETED",
       "SHIFTED_STATUS": "COMPLETED",
