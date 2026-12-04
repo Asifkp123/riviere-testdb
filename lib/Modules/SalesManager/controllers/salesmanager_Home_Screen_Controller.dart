@@ -1692,6 +1692,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               mainIssue == 'quality' ||
               subIssue == 'water quality' ||
               subIssue == 'bottle quality';
+          final int parsedBottleCount =
+              (taskData['BOTTLE_COUNT'] is int && taskData['BOTTLE_COUNT'] > 0)
+                  ? taskData['BOTTLE_COUNT']
+                  : (int.tryParse(taskData['BOTTLE_COUNT']?.toString() ?? '0') ?? 0) > 0
+                      ? (int.tryParse(taskData['BOTTLE_COUNT']?.toString() ?? '0') ?? 0)
+                      : (int.tryParse(taskData['REPLACEMENT_BOTTLE_COUNT']?.toString() ?? '0') ?? 0);
+          setInitialCount(parsedBottleCount);
           taskAssignedBySm = 'Route';
           isNeedCheckBox(true);
           isAssignedTaskTo(false);
@@ -2075,13 +2082,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       final String existingCallType = (existingData['CALL_TYPE'] ?? callType).toString().trim().toLowerCase();
       final String existingMainIssue = (existingData['MAIN_ISSUE'] ?? '').toString().trim().toLowerCase();
       final String existingSubIssue = (existingData['SUB_ISSUE'] ?? '').toString().trim().toLowerCase();
+      final String existingComplaintTypes = (existingData['COMPLAINT_TYPES'] ?? '').toString().trim().toLowerCase();
 
-      final bool isQualityTask = existingCallType == 'quality' ||
+      final bool isQualityOrReplacementTask = existingCallType == 'quality' ||
+          existingCallType == 'replacement' ||
           existingMainIssue == 'quality' ||
-          existingSubIssue == 'water quality' ||
-          existingSubIssue == 'bottle quality';
+          existingMainIssue == 'replacement' ||
+          existingSubIssue.contains('quality') ||
+          existingComplaintTypes.contains('quality') ||
+          existingComplaintTypes.contains('replacement');
 
-      if (isQualityTask) {
+      if (isQualityOrReplacementTask) {
         taskMap["CALL_TYPE_STATUS"] = "APPROVED";
         taskMap["APPROVED_STATUS"] = "APPROVED";
         taskMap["APPROVED_BY_ID"] = userId ?? "";
@@ -2109,9 +2120,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           'DOC_ID': newLogId,
           'ID': newLogId,
           'STATUS': 'PENDING',
-          'CALL_TYPE_STATUS': isQualityTask ? 'APPROVED' : 'REQUESTED',
-          if (isQualityTask) 'APPROVED_STATUS': 'APPROVED',
-          if (isQualityTask) 'APPROVED_BY_ID': userId ?? "",
+          'CALL_TYPE_STATUS': isQualityOrReplacementTask ? 'APPROVED' : 'REQUESTED',
+          if (isQualityOrReplacementTask) 'APPROVED_STATUS': 'APPROVED',
+          if (isQualityOrReplacementTask) 'APPROVED_BY_ID': userId ?? "",
           'ACKNOWLEDGMENT_STATUS': 'PENDING',
           if (orderNumber.isNotEmpty) 'ORDER_NUMBER': orderNumber,
           'CREATED_AT': Timestamp.now(),
@@ -2183,7 +2194,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ...taskMap,
           'ACTIVE_LOG_ID': newLogId,
           'STATUS': 'PENDING',
-          'CALL_TYPE_STATUS': 'REQUESTED',
+          'CALL_TYPE_STATUS': isQualityOrReplacementTask ? 'APPROVED' : 'REQUESTED',
+          if (isQualityOrReplacementTask) 'APPROVED_STATUS': 'APPROVED',
+          if (isQualityOrReplacementTask) 'APPROVED_BY_ID': userId ?? "",
           'REJECTION_REMARK': FieldValue.delete(),
         };
 

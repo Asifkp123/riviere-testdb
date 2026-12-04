@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Widgets/AssignCheckBoxForCustomer.dart';
+import '../../Widgets/save_draft_button.dart';
 import '../../modalClass/jobRoles.dart';
 import 'package:riviere/Models/callBackModel.dart';
 
@@ -50,6 +51,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
 class _PhoneOrderPageCustomerCareWebState
     extends State<PhoneOrderPage_CustomerCareWeb> {
   final _formKey = GlobalKey<FormState>();
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
@@ -57,7 +59,11 @@ class _PhoneOrderPageCustomerCareWebState
     print("📱 initState - isEdit=${widget.isEdit}");
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final careProvider = context.read<CustomerCareWebMainProvider>();
+      if (!widget.isEdit && !widget.isReassign) {
+        careProvider.clearPhoneOrderFormData();
+      }
       careProvider.regionName = widget.region;
       careProvider.selectedPhoneOrderRegionName = widget.region;
       careProvider.routeController.clear();
@@ -68,6 +74,9 @@ class _PhoneOrderPageCustomerCareWebState
         customerId: widget.cusID,
         routeId: widget.routeId,
       );
+      if (!widget.isEdit && !widget.isReassign) {
+        _loadDraftIfExists();
+      }
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
@@ -85,6 +94,58 @@ class _PhoneOrderPageCustomerCareWebState
   void dispose() {
     context.read<CustomerCareWebMainProvider>().cancelStoreInventoryStockListener();
     super.dispose();
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadPhoneOrderDraft(
+      widget.cusID,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final error = await provider.savePhoneOrderDraft(widget.cusID);
+    if (!mounted) return;
+    if (error == null) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft saved successfully'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    if (!widget.isEdit && !widget.isReassign) {
+      try {
+        final provider =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        provider.clearPhoneOrder();
+        provider.clearPhoneOrderFormData();
+      } catch (e) {
+        debugPrint('Error clearing phone order state: $e');
+      }
+    }
+    back(context);
   }
 
   @override
@@ -130,14 +191,12 @@ class _PhoneOrderPageCustomerCareWebState
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           InkWell(
-                            onTap: () {
-                              back(context);
-                            },
+                            onTap: _clearAndClose,
                             child: const Icon(
                               Icons.arrow_back_ios_new,
                               color: grey4F4F,
@@ -155,6 +214,13 @@ class _PhoneOrderPageCustomerCareWebState
                               color: Colors.black,
                             ),
                           ),
+                          if (!widget.isEdit && !widget.isReassign)
+                            SaveDraftButton(
+                              onTap: _saveDraft,
+                              isLoading: value.isSavingPhoneOrderDraft,
+                              height: 28,
+                              width: 82,
+                            ),
                         ],
                       ),
                     ),
@@ -184,6 +250,7 @@ class _PhoneOrderPageCustomerCareWebState
                             ),
                             TextFormField(
                               controller: value14.messageController,
+                              onChanged: (_) => _hasUserEdited = true,
                               // readOnly: true,
                               decoration: InputDecoration(
                                 hintText: "",
@@ -214,6 +281,9 @@ class _PhoneOrderPageCustomerCareWebState
                     ),
                     child: Form(
                       key: _formKey,
+                      onChanged: () {
+                        _hasUserEdited = true;
+                      },
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -228,6 +298,7 @@ class _PhoneOrderPageCustomerCareWebState
                           sizedBoxHT10,
                           InkWell(
                             onTap: () async {
+                              _hasUserEdited = true;
                               DateTime? pickedDate = await showDatePicker(
                                 context: context,
                                 initialDate: DateTime.now(),
@@ -265,6 +336,7 @@ class _PhoneOrderPageCustomerCareWebState
                                     ),
                                     GestureDetector(
                                       onTap: () async {
+                                        _hasUserEdited = true;
                                         DateTime? pickedDate =
                                             await showDatePicker(
                                           context: context,
@@ -802,6 +874,7 @@ class _PhoneOrderPageCustomerCareWebState
                             ),
                             child: GestureDetector(
                               onTap: () {
+                                _hasUserEdited = true;
                                 value.toggleUrgentOrder();
                               },
                               child: Row(
@@ -948,9 +1021,7 @@ class _PhoneOrderPageCustomerCareWebState
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       InkWell(
-                        onTap: () {
-                          back(context);
-                        },
+                        onTap: _clearAndClose,
                         child: Container(
                           height: 45,
                           width: formElementWidth / 3,

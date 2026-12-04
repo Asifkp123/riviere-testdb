@@ -10358,41 +10358,75 @@ class BranchManagerProvider extends ChangeNotifier {
   double totalSalesByOnlineAmount = 0;
   double saleByCouponAmount = 0.0;
   bool isFetchingSalesReport = false;
-  final Map<String, Map<String, dynamic>> _bmSalesReportCache = {};
+  int _bmSalesRequestToken = 0;
+  static const Duration _salesCacheTtl = Duration(seconds: 60);
+  final Map<String, ({Map<String, dynamic> data, DateTime fetchedAt})>
+      _bmSalesReportCache = {};
 
-  bool hasCachedSalesReport(String regionId, DateTime startDate, DateTime endDate) {
+  bool hasCachedSalesReport(
+      String regionId, DateTime startDate, DateTime endDate) {
     final String startDateStr = startDate.toIso8601String();
     final String endDateStr = endDate.toIso8601String();
-    final cacheKey = "${regionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
-    return _bmSalesReportCache.containsKey(cacheKey);
+    final cacheKey =
+        "${regionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+    final entry = _bmSalesReportCache[cacheKey];
+    if (entry == null) return false;
+    return DateTime.now().difference(entry.fetchedAt) < _salesCacheTtl;
+  }
+
+  void _applySalesReportData(Map<String, dynamic> data) {
+    totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+    depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
+    totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+    totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+    totalSalesByOnlineAmount =
+        (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+    double couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+    finalReceivedAmount = data['finalReceivedAmount'] != null
+        ? (data['finalReceivedAmount'] as num).toDouble()
+        : ((totalSalesByCashAmount +
+                totalSalesByCardAmount +
+                totalSalesByOnlineAmount +
+                couponReceivedCash) -
+            depositReturnedAmount.abs());
   }
 
   Future<void> fetchManagerSalesReport(
-      String regionId, DateTime startDate, DateTime endDate) async {
+      String regionId, DateTime startDate, DateTime endDate,
+      {bool forceRefresh = false}) async {
+    final int requestToken = ++_bmSalesRequestToken;
     try {
-      final String startDateStr = startDate.toIso8601String();
-      final String endDateStr = endDate.toIso8601String();
-      final cacheKey = "${regionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
-
-      // If cached data exists, load it immediately with 0ms UI delay
-      if (_bmSalesReportCache.containsKey(cacheKey)) {
-        final cachedData = _bmSalesReportCache[cacheKey]!;
-        totalSalesAmount = (cachedData['totalSalesAmount'] ?? 0).toDouble();
-        depositReturnedAmount = (cachedData['depositReturnedAmount'] ?? 0).toDouble();
-        totalSalesByCardAmount = (cachedData['totalSalesByCardAmount'] ?? 0).toDouble();
-        totalSalesByCashAmount = (cachedData['totalSalesByCashAmount'] ?? 0).toDouble();
-        totalSalesByOnlineAmount = (cachedData['totalSalesByOnlineAmount'] ?? 0).toDouble();
-        double couponReceivedCash = (cachedData['couponReceivedCash'] ?? 0).toDouble();
-        finalReceivedAmount = cachedData['finalReceivedAmount'] != null
-            ? (cachedData['finalReceivedAmount'] as num).toDouble()
-            : ((totalSalesByCashAmount +
-                    totalSalesByCardAmount +
-                    totalSalesByOnlineAmount +
-                    couponReceivedCash) -
-                depositReturnedAmount.abs());
+      String effectiveRegionId = regionId.trim();
+      if (effectiveRegionId.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        effectiveRegionId = prefs.getString('regionId')?.trim() ?? '';
+      }
+      if (effectiveRegionId.isEmpty) {
+        debugPrint("⚠️ fetchManagerSalesReport skipped: empty regionId");
         isFetchingSalesReport = false;
         notifyListeners();
         return;
+      }
+
+      final String startDateStr = startDate.toIso8601String();
+      final String endDateStr = endDate.toIso8601String();
+      final cacheKey =
+          "${effectiveRegionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+
+      final cachedEntry = _bmSalesReportCache[cacheKey];
+      final bool isCacheFresh = cachedEntry != null &&
+          DateTime.now().difference(cachedEntry.fetchedAt) < _salesCacheTtl;
+
+      if (!forceRefresh && isCacheFresh) {
+        _applySalesReportData(cachedEntry.data);
+        isFetchingSalesReport = false;
+        notifyListeners();
+        return;
+      } else if (cachedEntry != null) {
+        // Show stale cache immediately while refreshing in background
+        _applySalesReportData(cachedEntry.data);
+        isFetchingSalesReport = false;
+        notifyListeners();
       } else {
         isFetchingSalesReport = true;
         totalSalesAmount = 0;
@@ -10406,45 +10440,28 @@ class BranchManagerProvider extends ChangeNotifier {
       }
 
       final Map<String, String> queryParameters = {
-        'regionId': regionId,
+        'regionId': effectiveRegionId,
         'startDate': startDateStr,
         'endDate': endDateStr,
       };
 
-      final uri =
-          Uri.parse("$backendUrl/api/se-or-route-sales-report-head-cashier-bigquery")
-              .replace(
+      final uri = Uri.parse(
+              "$backendUrl/api/se-or-route-sales-report-head-cashier-bigquery")
+          .replace(
         queryParameters: queryParameters,
       );
       print("Branch Manager calling sales overview URL: $uri");
       final response = await http.get(uri);
 
+      if (requestToken != _bmSalesRequestToken) return;
+
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
-
-          _bmSalesReportCache[cacheKey] = Map<String, dynamic>.from(data);
-
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount =
-              (data['depositReturnedAmount'] ?? 0).toDouble();
-          totalSalesByCardAmount =
-              (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount =
-              (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByOnlineAmount =
-              (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
-          double couponReceivedCash =
-              (data['couponReceivedCash'] ?? 0).toDouble();
-
-          finalReceivedAmount = data['finalReceivedAmount'] != null
-              ? (data['finalReceivedAmount'] as num).toDouble()
-              : ((totalSalesByCashAmount +
-                      totalSalesByCardAmount +
-                      totalSalesByOnlineAmount +
-                      couponReceivedCash) -
-                  depositReturnedAmount.abs());
+          final data = Map<String, dynamic>.from(jsonResponse['data']);
+          _bmSalesReportCache[cacheKey] =
+              (data: data, fetchedAt: DateTime.now());
+          _applySalesReportData(data);
         } else {
           throw Exception(
               jsonResponse['message'] ?? "Failed to fetch sales report data");
@@ -10455,23 +10472,30 @@ class BranchManagerProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint(" Error in fetchManagerSalesReport: $e");
     } finally {
-      isFetchingSalesReport = false;
-      notifyListeners();
+      if (requestToken == _bmSalesRequestToken) {
+        isFetchingSalesReport = false;
+        notifyListeners();
+      }
     }
   }
 
   String selectedRegionNameForSalesAndStock = "All";
   String selectedRegionIdForSalesAndStock = "all";
   bool isFetchingSalesReportGM = false;
+  int _gmSalesRequestToken = 0;
   DateTime? _gmLastFetchedStartDate;
   DateTime? _gmLastFetchedEndDate;
   String? _gmLastFetchedRegionId;
-  final Map<String, Map<String, dynamic>> _gmSalesReportCache = {};
+  final Map<String, ({Map<String, dynamic> data, DateTime fetchedAt})>
+      _gmSalesReportCache = {};
 
   bool hasFetchedSalesReportGM(DateTime startDate, DateTime endDate) {
     final cacheKey =
         "${selectedRegionIdForSalesAndStock}_${startDate.toIso8601String().split('T')[0]}_${endDate.toIso8601String().split('T')[0]}";
-    return isFetchingSalesReportGM || _gmSalesReportCache.containsKey(cacheKey);
+    final entry = _gmSalesReportCache[cacheKey];
+    final bool isFresh = entry != null &&
+        DateTime.now().difference(entry.fetchedAt) < _salesCacheTtl;
+    return isFetchingSalesReportGM || isFresh;
   }
 
   void selectRegionForSalesAndStock(String regionName, String regionId) {
@@ -10488,42 +10512,34 @@ class BranchManagerProvider extends ChangeNotifier {
   }
 
   Future<void> fetchManagerSalesReportGM(DateTime startDate, DateTime endDate,
-      {String? regionId}) async {
+      {String? regionId, bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchManagerSalesReportGM',
     );
+    final int requestToken = ++_gmSalesRequestToken;
+    final String effRegionId = regionId ?? selectedRegionIdForSalesAndStock;
     print(
-        "🔥 [GM Telemetry] fetchManagerSalesReportGM started (regionId=${regionId ?? selectedRegionIdForSalesAndStock})");
-
-    if (isFetchingSalesReportGM) {
-      session.end();
-      return;
-    }
+        "🔥 [GM Telemetry] fetchManagerSalesReportGM started (regionId=$effRegionId)");
 
     try {
       final String startDateStr = startDate.toIso8601String();
       final String endDateStr = endDate.toIso8601String();
-      final String effRegionId = regionId ?? selectedRegionIdForSalesAndStock;
-      final cacheKey = "${effRegionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
+      final cacheKey =
+          "${effRegionId}_${startDateStr.split('T')[0]}_${endDateStr.split('T')[0]}";
 
-      if (_gmSalesReportCache.containsKey(cacheKey)) {
-        final cachedData = _gmSalesReportCache[cacheKey]!;
-        totalSalesAmount = (cachedData['totalSalesAmount'] ?? 0).toDouble();
-        depositReturnedAmount = (cachedData['depositReturnedAmount'] ?? 0).toDouble();
-        totalSalesByCardAmount = (cachedData['totalSalesByCardAmount'] ?? 0).toDouble();
-        totalSalesByCashAmount = (cachedData['totalSalesByCashAmount'] ?? 0).toDouble();
-        totalSalesByOnlineAmount = (cachedData['totalSalesByOnlineAmount'] ?? 0).toDouble();
-        double couponReceivedCash = (cachedData['couponReceivedCash'] ?? 0).toDouble();
-        finalReceivedAmount = cachedData['finalReceivedAmount'] != null
-            ? (cachedData['finalReceivedAmount'] as num).toDouble()
-            : ((totalSalesByCashAmount +
-                    totalSalesByCardAmount +
-                    totalSalesByOnlineAmount +
-                    couponReceivedCash) -
-                depositReturnedAmount.abs());
+      final cachedEntry = _gmSalesReportCache[cacheKey];
+      final bool isCacheFresh = cachedEntry != null &&
+          DateTime.now().difference(cachedEntry.fetchedAt) < _salesCacheTtl;
+
+      if (!forceRefresh && isCacheFresh) {
+        _applySalesReportData(cachedEntry.data);
         isFetchingSalesReportGM = false;
         notifyListeners();
         return;
+      } else if (cachedEntry != null) {
+        _applySalesReportData(cachedEntry.data);
+        isFetchingSalesReportGM = false;
+        notifyListeners();
       } else {
         isFetchingSalesReportGM = true;
         totalSalesAmount = 0;
@@ -10548,34 +10564,15 @@ class BranchManagerProvider extends ChangeNotifier {
       print("GM calling sales report URL: $uri");
       final response = await http.get(uri);
 
+      if (requestToken != _gmSalesRequestToken) return;
+
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
-
-          _gmSalesReportCache[cacheKey] = Map<String, dynamic>.from(data);
-
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount =
-              (data['depositReturnedAmount'] ?? 0).toDouble();
-          totalSalesByCardAmount =
-              (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount =
-              (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByOnlineAmount =
-              (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
-          double couponReceivedCash =
-              (data['couponReceivedCash'] ?? 0).toDouble();
-
-          // Total Received Amount matches Head Cashier (HC) dashboard exactly:
-          // Cash + Card + Online (Bank) + Coupon Cash − ABS(Deposit Returned)
-          finalReceivedAmount = data['finalReceivedAmount'] != null
-              ? (data['finalReceivedAmount'] as num).toDouble()
-              : ((totalSalesByCashAmount +
-                      totalSalesByCardAmount +
-                      totalSalesByOnlineAmount +
-                      couponReceivedCash) -
-                  depositReturnedAmount.abs());
+          final data = Map<String, dynamic>.from(jsonResponse['data']);
+          _gmSalesReportCache[cacheKey] =
+              (data: data, fetchedAt: DateTime.now());
+          _applySalesReportData(data);
 
           _gmLastFetchedStartDate = startDate;
           _gmLastFetchedEndDate = endDate;
@@ -10593,8 +10590,10 @@ class BranchManagerProvider extends ChangeNotifier {
       session.trackError(e.toString(), st);
       debugPrint("❌ [GM Telemetry] Error in fetchManagerSalesReportGM: $e");
     } finally {
-      isFetchingSalesReportGM = false;
-      notifyListeners();
+      if (requestToken == _gmSalesRequestToken) {
+        isFetchingSalesReportGM = false;
+        notifyListeners();
+      }
       session.end();
     }
   }

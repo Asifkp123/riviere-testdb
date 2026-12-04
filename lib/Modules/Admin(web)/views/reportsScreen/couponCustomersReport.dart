@@ -34,6 +34,8 @@ class CouponCustomersReport extends StatefulWidget {
 
 class _CouponCustomersReportState extends State<CouponCustomersReport> {
   ReportFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -87,17 +89,7 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
         adminPro.fetchRegionsFromFirestore();
       }
       adminPro.selectedRegionForCustomerReport = effectiveRegion ?? 'Region';
-      await reportsPro.fetchInitialCouponCustomers(
-        queryText: reportsPro.couponCustomerSearchController.text.trim(),
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-        customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        routeQuery: reportsPro.selectedRouteNoForReport,
-        serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
-        staffType: adminPro.selectedStaffTypeReport,
-        customerName: adminPro.selectedValueforreport,
-      );
+      await _fetchInitial(adminPro, reportsPro);
     });
   }
 
@@ -229,18 +221,107 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
       adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminPro.updateSelectedValue(result.staff ?? '');
 
-      await reportsPro.fetchInitialCouponCustomers(
-        queryText: reportsPro.couponCustomerSearchController.text.trim(),
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-        customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        routeQuery: reportsPro.selectedRouteNoForReport,
-        serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
-        staffType: adminPro.selectedStaffTypeReport,
-        customerName: adminPro.selectedValueforreport,
-      );
+      if (mounted) {
+        setState(() {
+          currentPage = 1;
+        });
+      }
+      await _fetchInitial(adminPro, reportsPro);
     }
+  }
+
+  Future<void> _fetchInitial(
+    AdminProvider adminPro,
+    ReportsProvider reportsPro,
+  ) async {
+    reportsPro.couponCustomerPageSize = rowsPerPage;
+    await reportsPro.fetchInitialCouponCustomers(
+      queryText: reportsPro.couponCustomerSearchController.text.trim(),
+      fromDate: adminPro.fromCustomerReportDate,
+      toDate: adminPro.toCustomerReportDate,
+      customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+      regionQuery: adminPro.selectedRegionForCustomerReport,
+      routeQuery: reportsPro.selectedRouteNoForReport,
+      serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
+      staffType: adminPro.selectedStaffTypeReport,
+      customerName: adminPro.selectedValueforreport,
+    );
+  }
+
+  Future<void> _fetchAtPage(
+    AdminProvider adminPro,
+    ReportsProvider reportsPro,
+    int pageIndex,
+  ) async {
+    reportsPro.couponCustomerPageSize = rowsPerPage;
+    await reportsPro.fetchCouponCustomerAtPage(
+      pageIndex,
+      queryText: reportsPro.couponCustomerSearchController.text,
+      fromDate: adminPro.fromCustomerReportDate,
+      toDate: adminPro.toCustomerReportDate,
+      regionQuery: adminPro.selectedRegionForCustomerReport,
+      routeQuery: reportsPro.selectedRouteNoForReport,
+      customerCategoryQuery: reportsPro.selectedCouponCustomerReport,
+      serviceDayQuery: reportsPro.selectedCouponCustomerForReport,
+      staffType: adminPro.selectedStaffTypeReport,
+      customerName: adminPro.selectedValueforreport,
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        final reportsPro =
+            Provider.of<ReportsProvider>(context, listen: false);
+        _fetchInitial(adminPro, reportsPro);
+      }
+    });
   }
 
   @override
@@ -316,21 +397,10 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                         width: 235,
                         onChanged: (value) {},
                         onSubmitted: (value) async {
-                          await reportsPro.fetchInitialCouponCustomers(
-                            queryText: value.trim(),
-                            fromDate: adminPro.fromCustomerReportDate,
-                            toDate: adminPro.toCustomerReportDate,
-                            customerCategoryQuery:
-                                reportsPro.selectedCouponCustomerReport,
-                            regionQuery:
-                                adminPro.selectedRegionForCustomerReport,
-                            routeQuery:
-                                reportsPro.selectedRouteNoForReport,
-                            serviceDayQuery: reportsPro
-                                .selectedCouponCustomerForReport,
-                            staffType: adminPro.selectedStaffTypeReport,
-                            customerName: adminPro.selectedValueforreport,
-                          );
+                          setState(() {
+                            currentPage = 1;
+                          });
+                          await _fetchInitial(adminPro, reportsPro);
                         },
                       ),
                       const SizedBox(width: 10),
@@ -358,23 +428,10 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                       const SizedBox(width: 10),
                       ReportSearchButton(
                         onTap: () async {
-                          await reportsPro.fetchInitialCouponCustomers(
-                            queryText: reportsPro
-                                .couponCustomerSearchController.text
-                                .trim(),
-                            fromDate: adminPro.fromCustomerReportDate,
-                            toDate: adminPro.toCustomerReportDate,
-                            customerCategoryQuery:
-                                reportsPro.selectedCouponCustomerReport,
-                            regionQuery:
-                                adminPro.selectedRegionForCustomerReport,
-                            routeQuery:
-                                reportsPro.selectedRouteNoForReport,
-                            serviceDayQuery: reportsPro
-                                .selectedCouponCustomerForReport,
-                            staffType: adminPro.selectedStaffTypeReport,
-                            customerName: adminPro.selectedValueforreport,
-                          );
+                          setState(() {
+                            currentPage = 1;
+                          });
+                          await _fetchInitial(adminPro, reportsPro);
                         },
                       ),
                       const Spacer(),
@@ -395,22 +452,10 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                           } else {
                             appliedFilters = null;
                           }
-                          setState(() {});
-                          await reportsPro.fetchInitialCouponCustomers(
-                            queryText: '',
-                            fromDate: adminPro.fromCustomerReportDate,
-                            toDate: adminPro.toCustomerReportDate,
-                            customerCategoryQuery:
-                                reportsPro.selectedCouponCustomerReport,
-                            regionQuery:
-                                adminPro.selectedRegionForCustomerReport,
-                            routeQuery:
-                                reportsPro.selectedRouteNoForReport,
-                            serviceDayQuery: reportsPro
-                                .selectedCouponCustomerForReport,
-                            staffType: adminPro.selectedStaffTypeReport,
-                            customerName: adminPro.selectedValueforreport,
-                          );
+                          setState(() {
+                            currentPage = 1;
+                          });
+                          await _fetchInitial(adminPro, reportsPro);
                         },
                       ),
                       const SizedBox(width: 10),
@@ -441,24 +486,44 @@ class _CouponCustomersReportState extends State<CouponCustomersReport> {
                 decoration: const BoxDecoration(
                   color: clFFFFFF,
                 ),
-                child: _buildDataTable(headingsForCustomerConsumption,
-                    (reportsPro.filterCouponCustomerList), context),
+                child: reportsPro.isLoadingCouponCustomer
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
+                    : _buildDataTable(headingsForCustomerConsumption,
+                        (reportsPro.filterCouponCustomerList), context),
               ),
             ),
-            Consumer<ReportsProvider>(builder: (context, va, child) {
-              return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: va.isLoadingCouponCustomer
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: blue0DED,
-                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                          ),
-                        )
-                      : PaginationCouponCustomerWidget());
-            }),
+            Builder(
+              builder: (context) {
+                final totalCount = reportsPro.couponCustomerDocCount;
+                final totalPages =
+                    totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                final currentPg = currentPage.clamp(1, totalPages);
+
+                return Container(
+                  color: clFFFFFF,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: ReportPaginationWidget(
+                    currentPage: currentPg,
+                    totalPages: totalPages,
+                    rowsPerPage: rowsPerPage,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                      _fetchAtPage(adminPro, reportsPro, page - 1);
+                    },
+                    onRowsPerPageTap: (details) {
+                      _showRowsPerPageMenu(context, details);
+                    },
+                  ),
+                );
+              },
+            ),
           ],
         );
       }),

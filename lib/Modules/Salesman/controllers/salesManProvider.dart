@@ -20890,6 +20890,7 @@ class SalesManProvider extends ChangeNotifier {
             data['REGION_ID'] != null &&
             data['REGION_ID'].toString().isNotEmpty &&
             data['REGION_ID'].toString() != regionId &&
+            data['ASSIGNED_REGION_ID']?.toString() != regionId &&
             data['SHIFTED_REGION_ID']?.toString() != regionId) {
           continue;
         }
@@ -21519,6 +21520,7 @@ class SalesManProvider extends ChangeNotifier {
             data['REGION_ID'] != null &&
             data['REGION_ID'].toString().isNotEmpty &&
             data['REGION_ID'].toString() != regionId &&
+            data['ASSIGNED_REGION_ID']?.toString() != regionId &&
             data['SHIFTED_REGION_ID']?.toString() != regionId) {
           continue;
         }
