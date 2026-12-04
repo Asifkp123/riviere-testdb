@@ -40,6 +40,8 @@ class _CompanyAdjustmentReportScreenState
       ValueNotifier<ReportFilterModel?>(null);
 
   String? _detectedBranchRegion;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -128,6 +130,11 @@ class _CompanyAdjustmentReportScreenState
 
       if (adminProvider.regionListForRepost.length <= 1) {
         adminProvider.fetchRegionsFromFirestore();
+      }
+
+      if (mounted) {
+        Provider.of<ReportsProvider>(context, listen: false)
+            .missingAdjustmentPageSize = rowsPerPage;
       }
     });
   }
@@ -243,19 +250,109 @@ class _CompanyAdjustmentReportScreenState
           .setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminProvider.updateSelectedValue(result.staff ?? '');
 
-      await adminPro.fetchInitialMissingAdjustment(
-        routeQuery: adminPro.selectedRouteNoForReport,
-        regionQuery: adminProvider.selectedRegionForCustomerReport,
-        quantity: adminPro.quantityController.text,
-        productCategory: adminPro.selectProduct,
-        status: adminPro.selectedMissingAdjustFilter,
-        staff: adminProvider.selectedValueforreport,
-        staffType: adminProvider.selectedStaffTypeReport,
-        toDate: adminPro.toDate,
-        fromDate: adminPro.fromDate,
-        queryText: adminPro.missingAdjustSearchController.text.trim(),
-      );
+      if (mounted) {
+        setState(() {
+          currentPage = 1;
+        });
+      }
+      await _fetchInitial(adminPro, adminProvider);
     }
+  }
+
+  Future<void> _fetchInitial(
+    ReportsProvider adminPro,
+    AdminProvider adminProvider,
+  ) async {
+    adminPro.missingAdjustmentPageSize = rowsPerPage;
+    await adminPro.fetchInitialMissingAdjustment(
+      routeQuery: adminPro.selectedRouteNoForReport,
+      regionQuery: adminProvider.selectedRegionForCustomerReport,
+      quantity: adminPro.quantityController.text,
+      productCategory: adminPro.selectProduct,
+      status: adminPro.selectedMissingAdjustFilter,
+      staff: adminProvider.selectedValueforreport,
+      staffType: adminProvider.selectedStaffTypeReport,
+      toDate: adminPro.toDate,
+      fromDate: adminPro.fromDate,
+      queryText: adminPro.missingAdjustSearchController.text.trim(),
+    );
+  }
+
+  Future<void> _fetchAtPage(
+    ReportsProvider adminPro,
+    AdminProvider adminProvider,
+    int pageIndex,
+  ) async {
+    adminPro.missingAdjustmentPageSize = rowsPerPage;
+    await adminPro.fetchMissingAdjustmentAtPage(
+      pageIndex,
+      routeQuery: adminPro.selectedRouteNoForReport,
+      regionQuery: adminProvider.selectedRegionForCustomerReport,
+      quantity: adminPro.quantityController.text,
+      productCategory: adminPro.selectProduct,
+      status: adminPro.selectedMissingAdjustFilter,
+      staff: adminProvider.selectedValueforreport,
+      staffType: adminProvider.selectedStaffTypeReport,
+      toDate: adminPro.toDate,
+      fromDate: adminPro.fromDate,
+      queryText: adminPro.missingAdjustSearchController.text.trim(),
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<ReportsProvider>(context, listen: false);
+        final adminProvider =
+            Provider.of<AdminProvider>(context, listen: false);
+        _fetchInitial(adminPro, adminProvider);
+      }
+    });
   }
 
   @override
@@ -360,22 +457,10 @@ class _CompanyAdjustmentReportScreenState
                           const SizedBox(width: 10),
                           ReportSearchButton(
                             onTap: () {
-                              adminPro.fetchInitialMissingAdjustment(
-                                routeQuery: adminPro.selectedRouteNoForReport,
-                                regionQuery: adminProvider
-                                    .selectedRegionForCustomerReport,
-                                quantity: adminPro.quantityController.text,
-                                productCategory: adminPro.selectProduct,
-                                status: adminPro.selectedMissingAdjustFilter,
-                                staff: adminProvider.selectedValueforreport,
-                                staffType:
-                                    adminProvider.selectedStaffTypeReport,
-                                toDate: adminPro.toDate,
-                                fromDate: adminPro.fromDate,
-                                queryText: adminPro
-                                    .missingAdjustSearchController.text
-                                    .trim(),
-                              );
+                              setState(() {
+                                currentPage = 1;
+                              });
+                              _fetchInitial(adminPro, adminProvider);
                             },
                           ),
                           const Spacer(),
@@ -392,6 +477,10 @@ class _CompanyAdjustmentReportScreenState
                                   defaultRegion != null
                                       ? ReportFilterModel(region: defaultRegion)
                                       : null;
+                              setState(() {
+                                currentPage = 1;
+                              });
+                              adminPro.missingAdjustmentPageSize = rowsPerPage;
                               adminPro.refreshMissingAdjustmentReport(
                                   adminProvider);
                               if (defaultRegion != null) {
@@ -439,23 +528,11 @@ class _CompanyAdjustmentReportScreenState
                             padding: const EdgeInsets.only(right: 8),
                             child: InkWell(
                               onTap: () {
+                                setState(() {
+                                  currentPage = 1;
+                                });
                                 adminPro.setSelectedMissingAdjustFilter(filter);
-                                adminPro.fetchInitialMissingAdjustment(
-                                  routeQuery: adminPro.selectedRouteNoForReport,
-                                  regionQuery: adminProvider
-                                      .selectedRegionForCustomerReport,
-                                  quantity: adminPro.quantityController.text,
-                                  productCategory: adminPro.selectProduct,
-                                  status: adminPro.selectedMissingAdjustFilter,
-                                  staff: adminProvider.selectedValueforreport,
-                                  staffType:
-                                      adminProvider.selectedStaffTypeReport,
-                                  toDate: adminPro.toDate,
-                                  fromDate: adminPro.fromDate,
-                                  queryText: adminPro
-                                      .missingAdjustSearchController.text
-                                      .trim(),
-                                );
+                                _fetchInitial(adminPro, adminProvider);
                               },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
@@ -525,22 +602,34 @@ class _CompanyAdjustmentReportScreenState
             ),
 
             // Pagination
-            Consumer<ReportsProvider>(builder: (context, va, child) {
-              return Padding(
-                padding: const EdgeInsets.all(16),
-                child: Center(
-                  child: va.isLoadingMissingAdjustment
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: blue0DED,
-                          ),
-                        )
-                      : const PaginationMissingWidget(),
-                ),
-              );
-            }),
+            Builder(
+              builder: (context) {
+                final totalCount = adminPro.missingAdjustmentDocCount;
+                final totalPages =
+                    totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                final currentPg = currentPage.clamp(1, totalPages);
+
+                return Container(
+                  color: clFFFFFF,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: ReportPaginationWidget(
+                    currentPage: currentPg,
+                    totalPages: totalPages,
+                    rowsPerPage: rowsPerPage,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                      _fetchAtPage(adminPro, adminProvider, page - 1);
+                    },
+                    onRowsPerPageTap: (details) {
+                      _showRowsPerPageMenu(context, details);
+                    },
+                  ),
+                );
+              },
+            ),
           ],
         );
       }),

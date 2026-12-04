@@ -14636,16 +14636,26 @@ pageSize        : $pageSize
               rawCompleted, map["DELIVERY_DATE"] ?? map["DATE"]);
           activityObj.completedByDate = uaeComp != "-" ? uaeComp : rawCompleted.toString().trim();
         }
+        final bool isRescheduledStatus =
+            activityObj.customerStatus.trim().toUpperCase() == "RESCHEDULED" ||
+                activityObj.phoneOrderDeliveryStatus.trim().toUpperCase() ==
+                    "RESCHEDULED" ||
+                activityObj.calledStatus.trim().toUpperCase() == "RESCHEDULED" ||
+                activityObj.cancelledOrderStatus.trim().toUpperCase() ==
+                    "RESCHEDULED" ||
+                activityObj.complaintStatus.trim().toUpperCase() ==
+                    "RESCHEDULED";
         activityObj.rescheduledReason = (map["RESCHEDULED_MESSAGE"] ??
-                map["RESCHEDULED_REMARK"] ??
-                map["RESCHEDULE_REASON"] ??
-                map["RESCHEDULED_REASON"] ??
-                map["RESCHEDULE_REMARK"] ??
-                map["RESCHEDULED_REMARKS"] ??
-                map["REMARKS"] ??
-                map["remark"])
-            ?.toString()
-            .trim() ??
+                    map["RESCHEDULED_REMARK"] ??
+                    map["RESCHEDULE_REASON"] ??
+                    map["RESCHEDULED_REASON"] ??
+                    map["RESCHEDULE_REMARK"] ??
+                    map["RESCHEDULED_REMARKS"] ??
+                    (isRescheduledStatus
+                        ? (map["REMARKS"] ?? map["REMARK"] ?? map["remark"])
+                        : null))
+                ?.toString()
+                .trim() ??
             "-";
         if (activityObj.rescheduledReason.isEmpty ||
             activityObj.rescheduledReason == "null") {

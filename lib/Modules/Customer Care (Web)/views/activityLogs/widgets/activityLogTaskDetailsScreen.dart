@@ -793,6 +793,18 @@ class _ActivityLogTaskDetailsScreenState
     if (normalizedType == 'MARK_VACATION') {
       return _buildVacationOverviewCard(task);
     }
+    if (normalizedType == 'SERVICE_REQUEST') {
+      return _buildServiceRequestOverviewCard(task);
+    }
+    if (normalizedType == 'NEW_CONNECTION') {
+      return _buildOverviewSectionLayout(
+        task,
+        items: _buildCommonOverviewItems(task),
+      );
+    }
+    if (normalizedType == 'OTHERCALL') {
+      return _buildOtherCallOverviewCard(task);
+    }
 
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
@@ -1111,6 +1123,7 @@ class _ActivityLogTaskDetailsScreenState
     bool includeEffectiveDate = true,
     bool includeAssignedTo = true,
     bool includeAssignedRoute = true,
+    String? assignedToValue,
   }) {
     final bookingDateTime =
         _formatDateTime(ActivityLogTaskCard.getBookingDateTime(task));
@@ -1129,7 +1142,10 @@ class _ActivityLogTaskDetailsScreenState
       _DetailField('Booking Date & Time', bookingDateTime),
       if (includeEffectiveDate) _DetailField('Effective Date', effectiveDate),
       if (includeAssignedTo)
-        _DetailField('Assigned To', _safe(task.assignedToDisplay)),
+        _DetailField(
+          'Assigned To',
+          assignedToValue ?? _safe(task.assignedToDisplay),
+        ),
       if (task.assignedStaffName.isNotEmpty)
         _DetailField('Assigned Staff', task.assignedStaffName.join(', ')),
       if (task.assignedExecutiveStaffName.isNotEmpty)
@@ -1249,6 +1265,103 @@ class _ActivityLogTaskDetailsScreenState
           ],
         ],
       ),
+    );
+  }
+
+  String _resolveServiceRequestAssignedTo(ActivityModel task) {
+    final assignedCategory = _firstValid([task.assignedTo, task.role]);
+    if (assignedCategory != '-' &&
+        assignedCategory.trim().toLowerCase() != 'route') {
+      return assignedCategory;
+    }
+    return _safe(task.assignedToDisplay);
+  }
+
+  Widget _buildServiceRequestOverviewCard(ActivityModel task) {
+    final orderedProducts = _extractOrderedProducts(task);
+    final hasPhoto = task.photo != null && task.photo!.isNotEmpty;
+
+    return _buildOverviewSectionLayout(
+      task,
+      extraHeaderBlock: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 12),
+          _DetailBlock(
+            label: 'Complaint Brief',
+            value: _isMissing(task.complaintBrief)
+                ? 'No complaint brief available'
+                : task.complaintBrief,
+          ),
+        ],
+      ),
+      items: [
+        ..._buildCommonOverviewItems(
+          task,
+          assignedToValue: _resolveServiceRequestAssignedTo(task),
+        ),
+        _DetailField('Complaint Category', _safe(task.mainIssue)),
+        if (!_isMissing(task.subIssue))
+          _DetailField('Sub Issue', task.subIssue),
+        if (!_isMissing(task.subDetailIssue))
+          _DetailField('Detail Issue', task.subDetailIssue),
+        if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
+        if (!_isMissing(task.attentingBy))
+          _DetailField('Attending By', task.attentingBy),
+      ],
+      footer: (orderedProducts.isNotEmpty || hasPhoto)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (orderedProducts.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _buildProductsTable('Products / Items', orderedProducts),
+                ],
+                if (hasPhoto) ...[
+                  const SizedBox(height: 16),
+                  _buildImageActionRow(task,
+                      label: 'Service Request Image', checkRemoteIfNull: false),
+                ],
+              ],
+            )
+          : null,
+    );
+  }
+
+  Widget _buildOtherCallOverviewCard(ActivityModel task) {
+    final hasBrief = !_isMissing(task.complaintBrief);
+    final hasPhoto = task.photo != null && task.photo!.isNotEmpty;
+
+    return _buildOverviewSectionLayout(
+      task,
+      extraHeaderBlock: hasBrief
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                _DetailBlock(
+                  label: 'Details / Brief',
+                  value: task.complaintBrief,
+                ),
+              ],
+            )
+          : null,
+      items: [
+        ..._buildCommonOverviewItems(task),
+        if (!_isMissing(task.attentingBy))
+          _DetailField('Attending By', task.attentingBy),
+        if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
+      ],
+      footer: hasPhoto
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                _buildImageActionRow(task,
+                    label: 'Attached Image', checkRemoteIfNull: false),
+              ],
+            )
+          : null,
     );
   }
 
@@ -1481,52 +1594,7 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildServiceRequestDetails(ActivityModel task) {
-    final orderedProducts = _extractOrderedProducts(task);
-    return _SectionCard(
-      title: 'Service Request Details',
-      children: [
-        _DetailGrid(
-          items: [
-            _DetailField(
-              'Service Request ID',
-              !_isMissing(task.serviceRequestId)
-                  ? task.serviceRequestId
-                  : _safe(task.id),
-            ),
-            _DetailField('Complaint Category', _safe(task.mainIssue)),
-            if (!_isMissing(task.subIssue))
-              _DetailField('Sub Issue', task.subIssue),
-            if (!_isMissing(task.subDetailIssue))
-              _DetailField('Detail Issue', task.subDetailIssue),
-            _DetailField(
-              'Request Status',
-              _safe(!_isMissing(task.complaintStatus)
-                  ? task.complaintStatus
-                  : task.customerStatus),
-            ),
-            if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
-            if (!_isMissing(task.attentingBy))
-              _DetailField('Attending By', task.attentingBy),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _DetailBlock(
-          label: 'Complaint Brief',
-          value: _isMissing(task.complaintBrief)
-              ? 'No complaint brief available'
-              : task.complaintBrief,
-        ),
-        if (orderedProducts.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildProductsTable('Products / Items', orderedProducts),
-        ],
-        if (task.photo != null && task.photo!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildImageActionRow(task,
-              label: 'Service Request Image', checkRemoteIfNull: false),
-        ],
-      ],
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildShiftLocationDetails(ActivityModel task) {
@@ -1575,125 +1643,156 @@ class _ActivityLogTaskDetailsScreenState
 
   Widget _buildNewConnectionDetails(ActivityModel task) {
     final orderedProducts = _extractOrderedProducts(task);
-    return _SectionCard(
-      title: 'New Connection Details',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _DetailGrid(
-          items: [
-            _DetailField(
-              'Region',
-              _firstValid(
-                  [task.addedByRegion, task.newRegion, task.customerRegion]),
+        _SectionCard(
+          title: 'New Connection Details',
+          children: [
+            _DetailGrid(
+              items: [
+                _DetailField(
+                  'Region',
+                  _firstValid([task.newRegion, task.customerRegion]),
+                ),
+                _DetailField(
+                  'Route',
+                  _firstValid([task.newRoute, task.customerRoute]),
+                ),
+                _DetailField(
+                  'Customer Type',
+                  _firstValid([
+                    task.newCustomerCategory,
+                    task.customerCategory,
+                  ]),
+                ),
+                _DetailField(
+                  'Customer Name',
+                  _firstValid([
+                    task.newCustomerName,
+                    task.customerName,
+                  ]),
+                ),
+                _DetailField(
+                  'Customer ID',
+                  _firstValid([task.customerCode, task.customerId]),
+                ),
+                _DetailField(
+                  'Mobile Number',
+                  _safe(task.customerMainPhoneNumber),
+                ),
+                _DetailField('WhatsApp Number', _safe(task.customerWhatsapp)),
+                _DetailField('Email', _safe(task.email)),
+                _DetailField(
+                  'Service Day',
+                  _formatDayList(task.deliveryDay),
+                ),
+                _DetailField(
+                  'DSR Bottles',
+                  task.customerDsrBottles > 0
+                      ? task.customerDsrBottles.toString()
+                      : _safe(task.dsrBottles),
+                ),
+                _DetailField(
+                  'Required Bottles',
+                  task.requiredBottles.toString(),
+                ),
+                _DetailField(
+                  'Building Name',
+                  _firstValid([
+                    task.newBuildingName,
+                    task.customerBuildingName,
+                  ]),
+                ),
+                _DetailField(
+                  'Building Number',
+                  _safe(task.buildingNumber),
+                ),
+                _DetailField(
+                  'Floor Number',
+                  _safe(task.customerFloorNo),
+                ),
+                _DetailField(
+                  'Room Number',
+                  _safe(task.customerRoomNo),
+                ),
+                _DetailField(
+                  'Building Location',
+                  _firstValid([
+                    task.buildingLocation,
+                    task.location,
+                  ]),
+                ),
+                _DetailField('Street Name', _safe(task.streetName)),
+                _DetailField(
+                    'Weekly Consumption', _safe(task.weeklyConsumption)),
+                _DetailField(
+                  'Current Amount',
+                  task.customerPrice != 0 ? '${task.customerPrice} AED' : '-',
+                ),
+                _DetailField('DND Status', _safe(task.dndStatus)),
+                _DetailField('Current Supplier', _safe(task.currentSupplier)),
+                if (!_isMissing(task.fiveGallon))
+                  _DetailField('Five Gallon', task.fiveGallon),
+                if (!_isMissing(task.minidispenser))
+                  _DetailField('Mini Dispenser', task.minidispenser),
+                if (!_isMissing(task.bottleRack))
+                  _DetailField('Bottle Rack', task.bottleRack),
+                if (!_isMissing(task.hotcoolDispenser))
+                  _DetailField('Hot & Cool Dispenser', task.hotcoolDispenser),
+              ],
             ),
-            _DetailField(
-              'Route',
-              _firstValid(
-                  [task.addedByRoute, task.newRoute, task.customerRoute]),
-            ),
-            _DetailField(
-              'Customer Type',
-              _firstValid([
-                task.addedByCustomerType,
-                task.newCustomerCategory,
-                task.customerCategory,
-              ]),
-            ),
-            _DetailField(
-              'Customer Name',
-              _firstValid([
-                task.addedByCustomerName,
-                task.newCustomerName,
-                task.customerName,
-              ]),
-            ),
-            _DetailField(
-              'Customer ID',
-              _firstValid(
-                  [task.addedCustomerID, task.customerCode, task.customerId]),
-            ),
-            _DetailField(
-              'Mobile Number',
-              _firstValid([
-                task.addedCustomerMobileNumber,
-                task.customerMainPhoneNumber,
-              ]),
-            ),
-            _DetailField('WhatsApp Number', _safe(task.customerWhatsapp)),
-            _DetailField('Email', _safe(task.email)),
-            _DetailField(
-              'Service Day',
-              task.addedCustomerDeliveryDay.isNotEmpty
-                  ? _formatDayList(task.addedCustomerDeliveryDay)
-                  : _formatDayList(task.deliveryDay),
-            ),
-            _DetailField(
-              'DSR Bottles',
-              task.addedCustomerDsr > 0
-                  ? task.addedCustomerDsr.toString()
-                  : _safe(task.dsrBottles),
-            ),
-            _DetailField(
-              'Required Bottles',
-              task.requiredBottles.toString(),
-            ),
-            _DetailField(
-              'Building Name',
-              _firstValid([
-                task.addedByBuildingName,
-                task.newBuildingName,
-                task.customerBuildingName,
-              ]),
-            ),
-            _DetailField(
-              'Building Number',
-              _firstValid([task.addedByBuildingNumber, task.buildingNumber]),
-            ),
-            _DetailField(
-              'Floor Number',
-              _firstValid(
-                  [task.addedCustomerFloorNumber, task.customerFloorNo]),
-            ),
-            _DetailField(
-              'Room Number',
-              _firstValid([task.addedCustomerRoomNumber, task.customerRoomNo]),
-            ),
-            _DetailField(
-              'Building Location',
-              _firstValid([
-                task.addedCustomerBuildingLocation,
-                task.buildingLocation,
-                task.location,
-              ]),
-            ),
-            _DetailField('Street Name', _safe(task.streetName)),
-            _DetailField('Weekly Consumption', _safe(task.weeklyConsumption)),
-            _DetailField(
-              'Current Amount',
-              task.customerPrice != 0 ? '${task.customerPrice} AED' : '-',
-            ),
-            _DetailField('DND Status', _safe(task.dndStatus)),
-            _DetailField('Current Supplier', _safe(task.currentSupplier)),
-            if (!_isMissing(task.fiveGallon))
-              _DetailField('Five Gallon', task.fiveGallon),
-            if (!_isMissing(task.minidispenser))
-              _DetailField('Mini Dispenser', task.minidispenser),
-            if (!_isMissing(task.bottleRack))
-              _DetailField('Bottle Rack', task.bottleRack),
-            if (!_isMissing(task.hotcoolDispenser))
-              _DetailField('Hot & Cool Dispenser', task.hotcoolDispenser),
+            if (orderedProducts.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Divider(height: 1, thickness: 0.4),
+              const SizedBox(height: 16),
+              _buildProductsTable('Ordered Products', orderedProducts),
+            ],
+            if (task.photo != null && task.photo!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _buildImageActionRow(task,
+                  label: 'Attached Image', checkRemoteIfNull: false),
+            ],
           ],
         ),
-        if (orderedProducts.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          const Divider(height: 1, thickness: 0.4),
-          const SizedBox(height: 16),
-          _buildProductsTable('Ordered Products', orderedProducts),
-        ],
-        if (task.photo != null && task.photo!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildImageActionRow(task,
-              label: 'Attached Image', checkRemoteIfNull: false),
-        ],
+        const SizedBox(height: 16),
+        _SectionCard(
+          title: 'Customer Details',
+          children: [
+            _DetailGrid(
+              items: [
+                _DetailField('Customer ID', _safe(task.addedCustomerID)),
+                _DetailField('Customer Name', _safe(task.addedByCustomerName)),
+                _DetailField('Customer Type', _safe(task.addedByCustomerType)),
+                _DetailField(
+                    'Mobile Number', _safe(task.addedCustomerMobileNumber)),
+                _DetailField('Region', _safe(task.addedByRegion)),
+                _DetailField('Route', _safe(task.addedByRoute)),
+                _DetailField('Building Name', _safe(task.addedByBuildingName)),
+                _DetailField(
+                    'Building Number', _safe(task.addedByBuildingNumber)),
+                _DetailField('Building Location',
+                    _safe(task.addedCustomerBuildingLocation)),
+                _DetailField(
+                    'Floor Number', _safe(task.addedCustomerFloorNumber)),
+                _DetailField(
+                    'Room Number', _safe(task.addedCustomerRoomNumber)),
+                _DetailField(
+                  'Service Day',
+                  task.addedCustomerDeliveryDay.isNotEmpty
+                      ? _formatDayList(task.addedCustomerDeliveryDay)
+                      : '-',
+                ),
+                _DetailField(
+                  'DSR Bottles',
+                  task.addedCustomerDsr > 0
+                      ? task.addedCustomerDsr.toString()
+                      : '-',
+                ),
+              ],
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -1772,28 +1871,7 @@ class _ActivityLogTaskDetailsScreenState
   }
 
   Widget _buildOtherCallDetails(ActivityModel task) {
-    return _SectionCard(
-      title: 'Other Call Details',
-      children: [
-        _DetailGrid(
-          items: [
-            _DetailField('Status', _safe(task.otherCallStatus)),
-            if (!_isMissing(task.attentingBy))
-              _DetailField('Attending By', task.attentingBy),
-            if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
-          ],
-        ),
-        if (!_isMissing(task.complaintBrief)) ...[
-          const SizedBox(height: 12),
-          _DetailBlock(label: 'Details / Brief', value: task.complaintBrief),
-        ],
-        if (task.photo != null && task.photo!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _buildImageActionRow(task,
-              label: 'Attached Image', checkRemoteIfNull: false),
-        ],
-      ],
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildCancelledOrderDetails(ActivityModel task) {
