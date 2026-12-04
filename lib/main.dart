@@ -767,7 +767,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
-            home: SplashScreenForGM(),
+            // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
             // home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
