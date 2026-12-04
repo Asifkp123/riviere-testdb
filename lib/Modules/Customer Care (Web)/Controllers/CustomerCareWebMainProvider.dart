@@ -29612,6 +29612,8 @@ pageSize        : $pageSize
   void mainComplaintFun(String complaint, String complaintID) {
     _mainComplaint = complaint;
     _mainComplaintID = complaintID;
+    _subComplaint = '';
+    _subDetailComplaint = '';
     notifyListeners();
   }
 

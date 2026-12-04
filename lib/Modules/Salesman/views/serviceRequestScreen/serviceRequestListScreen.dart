@@ -2949,10 +2949,12 @@ class TicketCard extends StatelessWidget {
   }
 
   Widget buildCallTypeWidget(TicketModelSm ticket, double width) {
+    final mainIssueLower = ticket.mainIssue.trim().toLowerCase();
     final isQuality = ticket.callType.trim().toLowerCase() == 'quality' ||
-        ticket.mainIssue.trim().toLowerCase() == 'quality' ||
-        ticket.subIssue.trim().toLowerCase() == 'water quality' ||
-        ticket.subIssue.trim().toLowerCase() == 'bottle quality';
+        mainIssueLower == 'quality' ||
+        (mainIssueLower != 'other' &&
+            (ticket.subIssue.trim().toLowerCase() == 'water quality' ||
+                ticket.subIssue.trim().toLowerCase() == 'bottle quality'));
 
     if (isQuality) {
       return Column(
