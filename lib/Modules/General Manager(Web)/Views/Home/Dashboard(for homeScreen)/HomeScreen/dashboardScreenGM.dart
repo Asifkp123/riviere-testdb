@@ -742,15 +742,25 @@ class DashboardScreen_GM extends StatelessWidget {
                                             mainAxisAlignment:
                                             MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                "${value.totalSalesAmount.toStringAsFixed(2)} AED",
-
-                                                style: GoogleFonts.inter(
-                                                  color: blue2C3F,
-                                                  fontSize: font32,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
+                                              value.isFetchingSalesReportGM
+                                                  ? const SizedBox(
+                                                      height: 38,
+                                                      width: 38,
+                                                      child: Center(
+                                                        child: CircularProgressIndicator(
+                                                          strokeWidth: 2.5,
+                                                          color: blue2C3F,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      "${value.totalSalesAmount.toStringAsFixed(2)} AED",
+                                                      style: GoogleFonts.inter(
+                                                        color: blue2C3F,
+                                                        fontSize: font32,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
                                               Text("Total Sales Amount",
                                                   style: GoogleFonts.inter(
                                                     color: grey5454,
@@ -786,14 +796,25 @@ class DashboardScreen_GM extends StatelessWidget {
                                             mainAxisAlignment:
                                             MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
-                                                style: GoogleFonts.inter(
-                                                  color: Colors.green,
-                                                  fontSize: font32,
-                                                  fontWeight: FontWeight.w800,
-                                                ),
-                                              ),
+                                              value.isFetchingSalesReportGM
+                                                  ? const SizedBox(
+                                                      height: 38,
+                                                      width: 38,
+                                                      child: Center(
+                                                        child: CircularProgressIndicator(
+                                                          strokeWidth: 2.5,
+                                                          color: Colors.green,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      "${value.finalReceivedAmount.toStringAsFixed(2)} AED",
+                                                      style: GoogleFonts.inter(
+                                                        color: Colors.green,
+                                                        fontSize: font32,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
                                               Text(
                                                   "Total Recieved Amount",
                                                   style: GoogleFonts.inter(

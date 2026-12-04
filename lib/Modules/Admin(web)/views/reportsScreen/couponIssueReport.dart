@@ -33,6 +33,8 @@ class CouponIssueReport extends StatefulWidget {
 
 class _CouponIssueReportState extends State<CouponIssueReport> {
   ReportFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -129,6 +131,7 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
     }
 
     // Keep provider state in sync
+    adminPro.couponIssueReportPageSize = rowsPerPage;
     adminPro.selectedRegionForCustomerReport = region;
     adminPro.setSelectedCouponNameReport(product);
     adminPro.setSelectedStaffTypeReport(staffType);
@@ -280,10 +283,64 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
     if (result != null) {
       setState(() {
         appliedFilters = result.hasAnyFilter ? result : null;
+        currentPage = 1;
       });
 
       _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   @override
@@ -382,7 +439,12 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                               adminPro.couponIssueReportSearchQuery,
                           width: 235,
                           onChanged: (value) {},
-                          onSubmitted: (value) => _fetchData(page: 0),
+                          onSubmitted: (value) {
+                            setState(() {
+                              currentPage = 1;
+                            });
+                            _fetchData(page: 0);
+                          },
                         ),
                         const SizedBox(width: 10),
                         ReportFilterButton(
@@ -405,7 +467,12 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                         ),
                         const SizedBox(width: 10),
                         ReportSearchButton(
-                          onTap: () => _fetchData(page: 0),
+                          onTap: () {
+                            setState(() {
+                              currentPage = 1;
+                            });
+                            _fetchData(page: 0);
+                          },
                         ),
                         const Spacer(),
                         RefreshButton(
@@ -425,7 +492,9 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                             } else {
                               appliedFilters = null;
                             }
-                            setState(() {});
+                            setState(() {
+                              currentPage = 1;
+                            });
                             await _fetchData(page: 0);
                           },
                         ),
@@ -516,16 +585,34 @@ class _CouponIssueReportState extends State<CouponIssueReport> {
                 ),
               ),
 
-              Consumer<AdminProvider>(builder: (context, va, child) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Center(
-                    child: PaginationCiWidget(
-                      onPageChanged: (page) => _fetchData(page: page),
+              Builder(
+                builder: (context) {
+                  final totalCount = adminPro.couponIssueReportDocCount;
+                  final totalPages =
+                      totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                  final currentPg = currentPage.clamp(1, totalPages);
+
+                  return Container(
+                    color: clFFFFFF,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: ReportPaginationWidget(
+                      currentPage: currentPg,
+                      totalPages: totalPages,
+                      rowsPerPage: rowsPerPage,
+                      onPageChanged: (page) {
+                        setState(() {
+                          currentPage = page;
+                        });
+                        _fetchData(page: page - 1);
+                      },
+                      onRowsPerPageTap: (details) {
+                        _showRowsPerPageMenu(context, details);
+                      },
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ],
           );
         },

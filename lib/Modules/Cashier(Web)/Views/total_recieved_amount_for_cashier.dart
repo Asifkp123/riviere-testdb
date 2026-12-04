@@ -609,6 +609,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
 
     final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
     final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
+    final double totalOnline = ((row['by online'] ?? 0) as num).toDouble();
     final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
     // ✅ Step 1: Sum all CouponBook product totals
@@ -624,10 +625,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     final double couponBookCashCovered =
     couponBookTotal <= totalCash ? couponBookTotal : totalCash;
     final double couponBookCardCovered = couponBookTotal - couponBookCashCovered;
+    final double couponBookOnlineCovered =
+    (couponBookTotal - couponBookCashCovered - couponBookCardCovered).clamp(0.0, totalOnline);
 
     // ✅ Step 3: Remaining cash/card after coupon book
     final double remainingCash = totalCash - couponBookCashCovered;
     final double remainingCard = totalCard - couponBookCardCovered;
+    final double remainingOnline = totalOnline - couponBookOnlineCovered;
 
     // ✅ NEW: Calculate total of Deposit rows to reserve from cash
     final double depositTotal = productList.fold(0.0, (sum, p) {
@@ -654,10 +658,14 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
     final double depositRemainingAfterCash = depositTotal - depositCashReserved;
     final double depositCardReserved =
     depositRemainingAfterCash <= remainingCard ? depositRemainingAfterCash : remainingCard;
+    final double depositRemainingAfterCard = depositRemainingAfterCash - depositCardReserved;
+    final double depositOnlineReserved =
+    depositRemainingAfterCard <= remainingOnline ? depositRemainingAfterCard : remainingOnline;
 
     // ✅ NEW: Remaining cash/card after deposit is reserved
     final double cashAfterDeposit = remainingCash - depositCashReserved;
     final double cardAfterDeposit = remainingCard - depositCardReserved;
+    final double onlineAfterDeposit = remainingOnline - depositOnlineReserved;
 
 
 
@@ -759,6 +767,24 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           couponColValue = 0.0;
         }
 
+        final double onlineShare = _calculateOnlineShare(
+          productList: productList,
+          productTotal: productTotal,
+          cat: cat,
+          isCouponRow: isCouponRow,
+          isCouponBookRow: isCouponBookRow,
+          isDepositRow: isDepositRow,
+          isCouponMissingRow: isCouponMissingRow,
+          hasCouponProductRows: hasCouponProductRows,
+          byCoupon: byCoupon,
+          couponBookTotal: couponBookTotal,
+          couponBookOnlineCovered: couponBookOnlineCovered,
+          depositTotal: depositTotal,
+          depositOnlineReserved: depositOnlineReserved,
+          otherProductsTotal: otherProductsTotal,
+          onlineAfterDeposit: onlineAfterDeposit,
+        );
+
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: const BoxDecoration(
@@ -774,7 +800,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(product['productName'] ?? '', flexMap['Product']!, alignLeft: true),
               _buildCell(((product['price'] ?? 0) as num).toDouble().toStringAsFixed(2), flexMap['Price']!),
               _buildCell((product['qty'] ?? 0).toString(), flexMap['Qty']!),
-              _buildCell(i == 0 ? '${((row['by online'] ?? 0) as num).toDouble().toStringAsFixed(2)} ' : '0.00', flexMap['Online']!),   // ★ NEW
+              _buildCell(onlineShare > 0 ? '${onlineShare.toStringAsFixed(2)} ' : '0.00', flexMap['Online']!),   // ★ NEW
               _buildCell(cashShare > 0 ? '${cashShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Cash']!),
               _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
               _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
@@ -786,6 +812,58 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       }),
     );
   }
+  double _calculateOnlineShare({
+    required List<Map<String, dynamic>> productList,
+    required double productTotal,
+    required String cat,
+    required bool isCouponRow,
+    required bool isCouponBookRow,
+    required bool isDepositRow,
+    required bool isCouponMissingRow,
+    required bool hasCouponProductRows,
+    required double byCoupon,
+    required double couponBookTotal,
+    required double couponBookOnlineCovered,
+    required double depositTotal,
+    required double depositOnlineReserved,
+    required double otherProductsTotal,
+    required double onlineAfterDeposit,
+  }) {
+    if (onlineAfterDeposit <= 0 && couponBookOnlineCovered <= 0 && depositOnlineReserved <= 0) {
+      return 0.0;
+    }
+    if (isCouponBookRow) {
+      return couponBookTotal > 0 ? couponBookOnlineCovered * (productTotal / couponBookTotal) : 0.0;
+    }
+    if (isDepositRow) {
+      return depositTotal > 0 ? depositOnlineReserved * (productTotal / depositTotal) : 0.0;
+    }
+    if (isCouponMissingRow || isCouponRow) {
+      return 0.0;
+    }
+    final bool isWaterRow = cat == 'water';
+    final double waterTotal = !hasCouponProductRows && byCoupon > 0
+        ? productList.fold(0.0, (s, p) {
+            if ((p['category'] ?? '').toString().toLowerCase() != 'water') return s;
+            return s +
+                ((p['price'] ?? 0) as num).toDouble() *
+                    ((p['qty'] ?? 0) as num).toDouble();
+          })
+        : 0.0;
+    final double nonWaterOtherTotal = otherProductsTotal - waterTotal;
+
+    if (!hasCouponProductRows && byCoupon > 0 && isWaterRow) {
+      final double excessOnlineForWater =
+          (onlineAfterDeposit - nonWaterOtherTotal).clamp(0.0, onlineAfterDeposit);
+      return waterTotal > 0
+          ? (excessOnlineForWater * (productTotal / waterTotal)).clamp(0.0, productTotal)
+          : 0.0;
+    }
+    return nonWaterOtherTotal > 0
+        ? (onlineAfterDeposit * (productTotal / nonWaterOtherTotal)).clamp(0.0, productTotal)
+        : 0.0;
+  }
+
   String _formatTime(dynamic timeVal) {
     if (timeVal == null) return '';
     final unwrapped = timeVal is Map ? timeVal['value'] : timeVal;
@@ -889,6 +967,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
 
       final double totalCash = ((row['by cash'] ?? 0) as num).toDouble();
       final double totalCard = ((row['by card'] ?? 0) as num).toDouble();
+      final double totalOnline = ((row['by online'] ?? 0) as num).toDouble();
       final double byCoupon = ((row['by coupon'] ?? 0) as num).toDouble();
 
       // ✅ Step 1: Sum all CouponBook product totals
@@ -904,10 +983,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       final double couponBookCashCovered =
       couponBookTotal <= totalCash ? couponBookTotal : totalCash;
       final double couponBookCardCovered = couponBookTotal - couponBookCashCovered;
+      final double couponBookOnlineCovered =
+      (couponBookTotal - couponBookCashCovered - couponBookCardCovered).clamp(0.0, totalOnline);
 
       // ✅ Step 3: Remaining cash/card after coupon book
       final double remainingCash = totalCash - couponBookCashCovered;
       final double remainingCard = totalCard - couponBookCardCovered;
+      final double remainingOnline = totalOnline - couponBookOnlineCovered;
 
       // ✅ NEW: Calculate total of Deposit rows to reserve from cash
       final double depositTotal = productList.fold(0.0, (sum, p) {
@@ -934,9 +1016,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
       final double depositRemainingAfterCash = depositTotal - depositCashReserved;
       final double depositCardReserved =
       depositRemainingAfterCash <= remainingCard ? depositRemainingAfterCash : remainingCard;
+      final double depositRemainingAfterCard = depositRemainingAfterCash - depositCardReserved;
+      final double depositOnlineReserved =
+      depositRemainingAfterCard <= remainingOnline ? depositRemainingAfterCard : remainingOnline;
       // ✅ NEW: Remaining cash/card after deposit is reserved
       final double cashAfterDeposit = remainingCash - depositCashReserved;
       final double cardAfterDeposit = remainingCard - depositCardReserved;
+      final double onlineAfterDeposit = remainingOnline - depositOnlineReserved;
       // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
 
 
@@ -1034,6 +1120,24 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           couponColValue = 0.0;
         }
 
+        final double onlineShare = _calculateOnlineShare(
+          productList: productList,
+          productTotal: productTotal,
+          cat: cat,
+          isCouponRow: isCouponRow,
+          isCouponBookRow: isCouponBookRow,
+          isDepositRow: isDepositRow,
+          isCouponMissingRow: isCouponMissingRow,
+          hasCouponProductRows: hasCouponProductRows,
+          byCoupon: byCoupon,
+          couponBookTotal: couponBookTotal,
+          couponBookOnlineCovered: couponBookOnlineCovered,
+          depositTotal: depositTotal,
+          depositOnlineReserved: depositOnlineReserved,
+          otherProductsTotal: otherProductsTotal,
+          onlineAfterDeposit: onlineAfterDeposit,
+        );
+
         final timeStr = i == 0 ? _formatTime(row['time'] ?? row['ADDED_BY_DATE']) : '';
 
         // Write row data to excel sheet
@@ -1045,7 +1149,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         sheet.getRangeByIndex(rowIndex, 6).setText((product['productName'] ?? '').toString());
         sheet.getRangeByIndex(rowIndex, 7).setNumber(((product['price'] ?? 0) as num).toDouble());
         sheet.getRangeByIndex(rowIndex, 8).setNumber(((product['qty'] ?? 0) as num).toDouble());
-        sheet.getRangeByIndex(rowIndex, 9).setNumber(i == 0 ? ((row['by online'] ?? 0) as num).toDouble() : 0.0);   // ★ NEW — Online
+        sheet.getRangeByIndex(rowIndex, 9).setNumber(onlineShare);   // ★ NEW — Online
         sheet.getRangeByIndex(rowIndex, 10).setNumber(cashShare);
         sheet.getRangeByIndex(rowIndex, 11).setNumber(cardShare);
         sheet.getRangeByIndex(rowIndex, 12).setNumber(couponColValue);
