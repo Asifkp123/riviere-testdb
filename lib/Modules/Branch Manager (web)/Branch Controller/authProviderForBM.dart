@@ -448,27 +448,34 @@ class AuthProviderForBM with ChangeNotifier {
           ? assignedRegionIds.first
           : (map["STAFF_REGION_ID"]?.toString() ?? "");
 
-      prefs.setString('userName', staffName);
-      prefs.setString('userId', staffId);
-      prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
-      prefs.setString('phoneNumber', staffPhone);
-      prefs.setString('region', staffRegion);
-      prefs.setString('regionId', staffRegionId);
-      prefs.setStringList('bmRegionNames', assignedRegionNames);
-      prefs.setStringList('bmRegionIds', assignedRegionIds);
+      await prefs.setString('userName', staffName);
+      await prefs.setString('userId', staffId);
+      await prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"] ?? "");
+      await prefs.setString('phoneNumber', phoneNumber ?? staffPhone);
+      await prefs.setString('region', staffRegion);
+      await prefs.setString('regionId', staffRegionId);
+      await prefs.setStringList('bmRegionNames', assignedRegionNames);
+      await prefs.setStringList('bmRegionIds', assignedRegionIds);
       bmRegionNames = assignedRegionNames;
       bmRegionIds = assignedRegionIds;
-      prefs.setString('job_role', staffJobRole);
-      prefs.setString('phoneNumber', phoneNumber!);
-      prefs.setString('loginType', 'BranchManager');
-      bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
+      await prefs.setString('job_role', staffJobRole);
+      await prefs.setString('loginType', 'BranchManager');
+      bmDetails = BranchManagerDetails(staffId, staffName, staffPhone, staffRegion);
       bmProvider.setAssignedRegions(assignedRegionNames, assignedRegionIds);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
-      bmProvider.fetchCurrentStockStatus();
-      bmProvider.fetchManagerSalesReport(staffRegionId,firstDate,endDate);
-      bmSale.getDashBoardCountRegionWise();
-      bmSale.fetchProductSalesAmount(regionId: staffRegionId,regionName:staffRegion,startDate: firstDate,endDate: endDate);
+      bmProvider.fetchCurrentStockStatus(
+        regionId: staffRegionId,
+        regionName: staffRegion,
+      );
+      bmProvider.fetchManagerSalesReport(staffRegionId, firstDate, endDate);
+      bmSale.getDashBoardCountRegionWise(regionId: staffRegionId);
+      bmSale.fetchProductSalesAmount(
+        regionId: staffRegionId,
+        regionName: staffRegion,
+        startDate: firstDate,
+        endDate: endDate,
+      );
       callNextReplacement(DashboardScreenForBM(regionId: staffRegionId,phoneNumber: staffPhone,regionName:staffRegion,), context);
 
     }

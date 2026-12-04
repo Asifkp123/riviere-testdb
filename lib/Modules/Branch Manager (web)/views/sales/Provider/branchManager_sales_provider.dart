@@ -3561,8 +3561,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           sum('DEPOSIT_TOTAL'),
         ).get(),
         couponBillsQuery.aggregate(
-          sum('COUPON_COUNT'),
-          sum('COUPON_LEAF_PRICE'),
+          sum('COUPON_AMOUNT'),
         ).get(),
       ]);
 
@@ -3575,9 +3574,7 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final totalSalesAmount = billAgg0.getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
       final totalLostAmount = billAgg0.getSum('LOST_AMOUNT') ?? 0.0;
       final totalDepositAmount = billAgg0.getSum('DEPOSIT_TOTAL') ?? 0.0;
-      final totalCouponCount = billAgg1.getSum('COUPON_COUNT') ?? 0.0;
-      final totalCouponPrice = billAgg1.getSum('COUPON_LEAF_PRICE') ?? 0.0;
-      final couponSaleAmount = totalCouponCount * totalCouponPrice;
+      final couponSaleAmount = billAgg1.getSum('COUPON_AMOUNT') ?? 0.0;
       final totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
       final finalTotalSales =
           totalSalesWithCoupon - totalLostAmount - totalDepositAmount;
