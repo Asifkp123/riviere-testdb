@@ -14,6 +14,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/jobRoles.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import 'save_draft_button.dart';
 
 class RaiseATicketForCustomer extends StatefulWidget {
   final String cusId;
@@ -28,13 +29,53 @@ class RaiseATicketForCustomer extends StatefulWidget {
 class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
   OverlayEntry? _snackBarOverlay;
   Timer? _snackBarTimer;
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CustomerCareWebMainProvider>().clearRaisaTicketFormData();
+      _loadDraftIfExists();
     });
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadRaiseTicketDraft(
+      widget.cusId,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final error = await provider.saveRaiseTicketDraft(widget.cusId);
+    if (!mounted) return;
+    if (error == null) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft saved successfully'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   @override
@@ -145,13 +186,34 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Text_Widget(
-                    text: "Raise a Ticket",
-                    fontSize: font12,
-                    fontweight: wt600,
-                    color: black1111,
-                  ),
+                Row(
+                  children: [
+                    const Expanded(child: SizedBox.shrink()),
+                    Text_Widget(
+                      text: "Raise a Ticket",
+                      fontSize: font12,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, provider, _) {
+                            return FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SaveDraftButton(
+                                onTap: _saveDraft,
+                                isLoading: provider.isSavingRaiseTicketDraft,
+                                height: 28,
+                                width: 82,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 sizedBoxHT10,
                 Consumer<CustomerCareWebMainProvider>(
@@ -182,6 +244,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                           TextFormField(
                             controller: value14.messageController,
                             onChanged: (_) {
+                              _hasUserEdited = true;
                               if (value14.showTicketValidationErrors) {
                                 setState(() {});
                               }
@@ -238,6 +301,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                       children: [
                         InkWell(
                           onTap: () async {
+                            _hasUserEdited = true;
                             DateTime? pickedDate = await showDatePicker(
                               context: context,
                               initialDate: DateTime.now(),
@@ -276,6 +340,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                   ),
                                   GestureDetector(
                                     onTap: () async {
+                                      _hasUserEdited = true;
                                       DateTime? pickedDate = await showDatePicker(
                                         context: context,
                                         initialDate: DateTime.now(),
@@ -427,6 +492,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                               TextFormField(
                                 controller: value10.briefForTicketsController,
                                 onChanged: (_) {
+                                  _hasUserEdited = true;
                                   if (value10.showTicketValidationErrors) {
                                     setState(() {});
                                   }
@@ -534,6 +600,10 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                   children: [
                     GestureDetector(
                       onTap: () {
+                        final provider =
+                            context.read<CustomerCareWebMainProvider>();
+                        provider.clearRaisaTicketFormData();
+                        provider.clearPhoneOrder();
                         Navigator.pop(context);
                       },
                       child: Container(
@@ -671,6 +741,7 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                                     if (!context.mounted) return;
 
                                     if (result.success) {
+                                      await value10.deleteRaiseTicketDraft(widget.cusId);
                                       Provider.of<PendingTasksProvider>(
                                               context,
                                               listen: false)

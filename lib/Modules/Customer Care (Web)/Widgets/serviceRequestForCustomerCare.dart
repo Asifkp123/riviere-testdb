@@ -19,6 +19,7 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/Ticket.dart';
 import '../utils/ComplaintForm.dart';
 import 'AssignCheckBoxForCustomer.dart';
+import 'save_draft_button.dart';
 
 class ServiceRequestForCustomerCare extends StatefulWidget {
   final String cusID, requestId;
@@ -43,26 +44,79 @@ class _ServiceRequestForCustomerCareState
 
   String serialNumber = '';
   String _initialCustomerRoute = '';
+  bool _hasUserEdited = false;
 
   @override
   void initState() {
     super.initState();
     _fetchSerialNumber();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      if (widget.requestId.isEmpty) {
-        carePro.jobrollSelectionFalse();
-        carePro.selectedAgents.clear();
-        carePro.selectedExecutive.clear();
-        carePro.selectedPhoneOrderRouteId = null;
+      if (widget.requestId.isEmpty && !widget.isReassign) {
+        carePro.clearServiceRequestFormData();
       } else if ((carePro.selectedPhoneOrderRouteId ?? '').isNotEmpty) {
         setState(() {
           _initialCustomerRoute = carePro.selectedPhoneOrderRouteId!;
         });
       }
-      carePro.fetchJobRoles();
+      await carePro.fetchJobRoles();
+      if (!mounted) return;
+      if (widget.requestId.isEmpty && !widget.isReassign) {
+        _loadDraftIfExists();
+      }
     });
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    await provider.loadServiceRequestDraft(
+      widget.cusID,
+      shouldAbort: () => !mounted || _hasUserEdited,
+    );
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final error = await provider.saveServiceRequestDraft(widget.cusID);
+    if (!mounted) return;
+    if (error == null) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft saved successfully'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    if (widget.requestId.isEmpty && !widget.isReassign) {
+      try {
+        final carePro =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        carePro.clearServiceRequestFormData();
+      } catch (e) {
+        debugPrint('Error clearing service request state: $e');
+      }
+    }
+    back(context);
   }
 
   Future<void> _fetchSerialNumber() async {
@@ -133,11 +187,37 @@ class _ServiceRequestForCustomerCareState
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(height: 5,),
-                Text_Widget(
-                  text: 'Service Request',
-                  fontSize: font16,
-                  fontweight: wt600,
-                  color: black1111,
+                Row(
+                  children: [
+                    const Expanded(child: SizedBox.shrink()),
+                    Text_Widget(
+                      text: 'Service Request',
+                      fontSize: font16,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: (requestId.isEmpty && !isReassign)
+                            ? Consumer<CustomerCareWebMainProvider>(
+                                builder: (context, provider, _) {
+                                  return FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: SaveDraftButton(
+                                      onTap: _saveDraft,
+                                      isLoading:
+                                          provider.isSavingServiceRequestDraft,
+                                      height: 28,
+                                      width: 82,
+                                    ),
+                                  );
+                                },
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ],
                 ),
                 sizedBoxHT15,
 
@@ -166,6 +246,7 @@ class _ServiceRequestForCustomerCareState
                             ),
                             TextFormField(
                               controller: value32.messageController,
+                              onChanged: (_) => _hasUserEdited = true,
                               // readOnly: true,
 
 
@@ -223,6 +304,7 @@ class _ServiceRequestForCustomerCareState
                           builder: (context, provider, child) {
                             return InkWell(
                               onTap: () async {
+                                _hasUserEdited = true;
                                 DateTime? pickedDate = await showDatePicker(
                                   context: context,
                                   initialDate: DateTime.now(),
@@ -258,6 +340,7 @@ class _ServiceRequestForCustomerCareState
                                       ),
                                       GestureDetector(
                                         onTap: () async {
+                                          _hasUserEdited = true;
                                           DateTime? pickedDate = await showDatePicker(
                                             context: context,
                                             initialDate: DateTime.now(),
@@ -337,6 +420,7 @@ class _ServiceRequestForCustomerCareState
                                       initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
                                       onChanged: (String? selectedItem) {
                                         if (selectedItem != null) {
+                                          _hasUserEdited = true;
                                           value199.complaintSelection(selectedItem);
                                         }
                                       },
@@ -475,6 +559,7 @@ class _ServiceRequestForCustomerCareState
                       ),
                       child: TextFormField(
                         controller:value12.briefTheComplaintCT,
+                        onChanged: (_) => _hasUserEdited = true,
                         keyboardType: TextInputType.name,
                         decoration: InputDecoration(
                           hintText: '',
@@ -519,6 +604,7 @@ class _ServiceRequestForCustomerCareState
                           child: Checkbox(
                             value: pro.isOutsideCooler,
                             onChanged: (bool? value) {
+                              _hasUserEdited = true;
                               pro.toggleOutsideCooler(value!);
                             },
                             shape: RoundedRectangleBorder(
@@ -531,6 +617,7 @@ class _ServiceRequestForCustomerCareState
                         ),
                         GestureDetector(
                           onTap: () {
+                            _hasUserEdited = true;
                             pro.toggleOutsideCooler(!pro.isOutsideCooler);
                           },
                           child: Text(
@@ -577,9 +664,7 @@ class _ServiceRequestForCustomerCareState
                   children: [
                     Expanded(
                       child: InkWell(
-                        onTap: () {
-                          back(context);
-                        },
+                        onTap: _clearAndClose,
                         child: Container(
                           height: 40,
                           decoration: BoxDecoration(
@@ -723,6 +808,7 @@ class _ServiceRequestForCustomerCareState
                               );
 
                               if (result.success) {
+                                await value34.deleteServiceRequestDraft(cusID);
                                 back(context); // Close the dialog on success
                               }
                             },

@@ -328,6 +328,44 @@ class MobileNumberProvider extends ChangeNotifier {
     }
   }
 
+  void restoreNumbersFromDraft(
+    List<String> numbers, {
+    Set<int> whatsAppIndexes = const {},
+    String? manualWhatsapp,
+    bool isPrimaryWhatsapp = false,
+  }) {
+    clearAll();
+    final validNumbers = numbers
+        .map((n) => n.trim())
+        .where((n) => n.isNotEmpty)
+        .take(4)
+        .toList();
+
+    _mobileNumbers
+      ..clear()
+      ..addAll(validNumbers);
+
+    mobilenumer1 = _mobileNumbers.isNotEmpty;
+    mobilenumer2 = _mobileNumbers.length >= 2;
+    mobilenumer3 = _mobileNumbers.length >= 3;
+    mobilenumer4 = _mobileNumbers.length >= 4;
+
+    for (final idx in whatsAppIndexes) {
+      if (idx >= 0 && idx < _mobileNumbers.length) {
+        _selectedWhatsAppIndexes.add(idx);
+        _lastSelectedWhatsappNumber = _mobileNumbers[idx];
+      }
+    }
+
+    if (manualWhatsapp != null && manualWhatsapp.trim().isNotEmpty) {
+      _manualWhatsappNumber = manualWhatsapp.trim();
+    }
+    _isPrimaryWhatsapp = isPrimaryWhatsapp;
+
+    _updateControllers();
+    notifyListeners();
+  }
+
   void removeMobileNumber(int index) {
     if (index >= 0 && index < _mobileNumbers.length) {
       final removed = _mobileNumbers.removeAt(index);

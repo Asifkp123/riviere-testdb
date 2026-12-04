@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:fl_country_code_picker/fl_country_code_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -599,6 +600,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedReturnProductImage = null;
     selectedNewConnectionImage = null;
     selectedOtherCallImage = null;
+    selectedTicetImage = null;
+    selectedShiftLocationImage = null;
+    selectedPhoneOrderImage = null;
+    compressedImage = null;
 
     notifyListeners();
   }
@@ -1525,6 +1530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(
           "⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
+      await deletePhoneOrderDraft(customerId);
       clearPhoneOrder();
       clearCustomerMessage();
       notifyListeners();
@@ -3505,6 +3511,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     couponSelections.clear();
     _isDoNotDisturb = 'no';
     _selectedDeliveryDate = DateTime.now();
+    _selectedDate = null;
+    enquiryFollowUpDate = null;
+    _isUrgent = false;
+    isExistingCustomer = false;
+    isSameAsMobile = false;
+    _selectedPaymentMethod = 'Cash';
+    selectedPaymentMode = null;
+    selectedPaymentTerm = null;
+    customerVatType = 'INCLUDING';
+    _selectedRoutes = null;
+    _selectedLocations = null;
+    _activeAddCustomerDraftDocId = null;
+    messageController.clear();
+    mainRoadController.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerFOCBottleCt.clear();
+    bottlePriceController.clear();
+    mobileNumberController.clear();
+    customerMobileNumbers.clear();
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    showRouteDropdown = false;
     notifyListeners(); // Notify widgets of the state change
   }
 
@@ -6847,6 +6883,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       unawaited(
         batch.commit().then((_) {
           debugPrint("Added customer with ID: $id");
+          unawaited(deleteAddCustomerDraft(
+            page: fromWhere == "New Connection"
+                ? 'NEW_CONNECTION'
+                : (selectedIndex == 1 ? 'EXISTING_CUSTOMER' : 'NEW_CUSTOMER'),
+            cusId: fromWhere == "New Connection" ? connectionAddedBy : null,
+          ));
           if (connectionAddedBy != null && connectionAddedBy.isNotEmpty) {
             pro.fetchLastThreeActivityLogs(connectionAddedBy);
           }
@@ -17551,9 +17593,12 @@ pageSize        : $pageSize
   void clearRaisaTicketFormData() {
     // Reset ticket options
     clearForm();
+    messageController.clear();
     briefForTicketsController.clear();
     selectedComplaint = "";
     selectedTicetImage = null;
+    _selectedDate = null;
+    showRouteDropdown = false;
 
     // Clear compressed image
     compressedImage = null;
@@ -17601,6 +17646,8 @@ pageSize        : $pageSize
     // Clear selected agents
     selectedAgents.clear();
     selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
     _selectedDate = null;
     showRouteDropdown = false;
 
@@ -17611,6 +17658,107 @@ pageSize        : $pageSize
     selectedComplaint = "";
 
     print("Form data cleared");
+    notifyListeners();
+  }
+
+  /// Clears Return Product and shared assignment/message/image state so
+  /// stale data never leaks into or out of the Return Product dialog.
+  void clearReturnProductFormData() {
+    clearReturnControllers();
+    messageController.clear();
+    returnProductDateNew = null;
+    selectedReturnProductImage = null;
+    compressedImage = null;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var role in fetchReturnJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    showRouteDropdown = false;
+    notifyListeners();
+  }
+
+  /// Clears Service Request and shared assignment/message/image state.
+  void clearServiceRequestFormData() {
+    messageController.clear();
+    briefTheComplaintCT.clear();
+    selectedComplaintForComplaintForm = '';
+    selectedServiceRequestDate = null;
+    if (isOutsideCooler) {
+      isOutsideCooler = false;
+    }
+    selectedServiceImage = null;
+    compressedImage = null;
+    jobrollSelectionFalse();
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    showRouteDropdown = false;
+    notifyListeners();
+  }
+
+  /// Clears Phone Order and shared assignment/message/image state.
+  void clearPhoneOrderFormData() {
+    messageController.clear();
+    _selectedDate = null;
+    if (isUrgentOrderSelected) {
+      isUrgentOrderSelected = false;
+    }
+    phoneOrderAmountController.clear();
+    phoneOrderReferenceCodeController.clear();
+    _radioSelected = 1;
+    _radioVal = 'Cash';
+    selectedPhoneOrderImage = null;
+    compressedImage = null;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var role in fetchPhoneOrderJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    showRouteDropdown = false;
+    notifyListeners();
+  }
+
+  /// Clears shared assignment/message/image state for Shift Location dialog
+  /// without wiping region/customer fields pre-populated by caller.
+  void clearShiftCustomerSharedFields() {
+    messageController.clear();
+    selectedShiftLocationImage = null;
+    compressedImage = null;
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    for (var role in fetchShiftLocationJobRolesList) {
+      role.isJobRollSelected = false;
+    }
+    selectedAgents.clear();
+    selectedExecutive.clear();
+    selectedAll = false;
+    selectSalesExecutiveAll = false;
+    selectedPhoneOrderRouteId = null;
+    selectedPhoneOrderRegionId = '';
+    selectedPhoneOrderRegionName = '';
+    showRouteDropdown = false;
     notifyListeners();
   }
 
@@ -24895,6 +25043,2229 @@ pageSize        : $pageSize
     notifyListeners();
   }
 
+  static const String _shiftCustomerDraftsCollection = 'CUSTOMER_CARE_DRAFTS';
+  static const String _emptyDraftValidationMessage =
+      'Please enter at least one field before saving draft';
+  bool isShiftDraftLoading = false;
+  bool isSavingShiftDraft = false;
+
+  String _draftDocId(String page, String cusId) => '${page}_${cusId.trim()}';
+
+  bool _hasAnyNonEmptyDraftValue(Iterable<dynamic> values) {
+    for (final value in values) {
+      if (value == null) continue;
+      if (value is String) {
+        if (value.trim().isNotEmpty) return true;
+      } else if (value is num) {
+        if (value > 0) return true;
+      } else if (value is bool) {
+        if (value) return true;
+      } else if (value is Iterable) {
+        if (_hasAnyNonEmptyDraftValue(value)) return true;
+      } else if (value is Map) {
+        if (_hasAnyNonEmptyDraftValue(value.values)) return true;
+      } else {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Compresses and encodes a draft image as a Firestore [Blob] so it fits
+  /// within document size limits and survives page reloads.
+  Future<Blob?> _encodeDraftImage(Uint8List? imageBytes) async {
+    if (imageBytes == null || imageBytes.isEmpty) return null;
+    try {
+      final compressed = await compressImage(imageBytes);
+      return Blob(compressed);
+    } catch (_) {
+      return Blob(imageBytes);
+    }
+  }
+
+  /// Decodes a draft image from a Firestore [Blob] or byte list.
+  Uint8List? _decodeDraftImage(dynamic rawImage) {
+    if (rawImage is Blob) {
+      return Uint8List.fromList(rawImage.bytes);
+    }
+    if (rawImage is List) {
+      final bytes = rawImage.whereType<int>().toList();
+      if (bytes.isNotEmpty) return Uint8List.fromList(bytes);
+    }
+    return null;
+  }
+
+  Future<bool> loadShiftCustomerDraft(
+    String cusId,
+    BuildContext context, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isShiftDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SHIFT_LOCATION', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage.isNotEmpty && draftPage != 'SHIFT_LOCATION') {
+        return false;
+      }
+
+      _applyShiftCustomerDraftData(data, context);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading shift customer draft: $e');
+      return false;
+    } finally {
+      isShiftDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyShiftCustomerDraftData(
+    Map<String, dynamic> data,
+    BuildContext context,
+  ) {
+    final mapPro = Provider.of<MapProvider>(context, listen: false);
+    final salesExPro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    if (data['isSameBuilding'] is bool) {
+      toggleSameBuilding(data['isSameBuilding'] as bool);
+    }
+
+    final regionNameVal = str('regionName').trim();
+    final regionIdVal = str('regionId').trim();
+    String activeRegion = regionName;
+    if (regionNameVal.isNotEmpty || regionIdVal.isNotEmpty) {
+      final regionIndex = regionList.indexWhere((r) =>
+          (regionNameVal.isNotEmpty && r.regionName == regionNameVal) ||
+          (regionIdVal.isNotEmpty && r.regionId == regionIdVal));
+      if (regionIndex != -1) {
+        final region = regionList[regionIndex];
+        selectRegion(regionIndex);
+        updateRegionForProductPriceChange(region.regionName);
+        toggleRegion(region.regionName, region.regionId);
+        getRoutesByRegionCCForRoute(context, region.regionName);
+        activeRegion = region.regionName;
+      }
+    }
+
+    final route = str('route').trim();
+    final routeIdVal = str('routeId').trim();
+    if (route.isNotEmpty) {
+      routeController.text = route;
+      setRoute(route, routeIdVal.isNotEmpty ? routeIdVal : routeID);
+    }
+
+    final location = str('location').trim();
+    if (location.isNotEmpty) {
+      salesExPro.enquiryCustomerLocationCt.text = location;
+      if (activeRegion.isNotEmpty) {
+        if (route.isNotEmpty) {
+          salesExPro.fetchLocation(route, activeRegion);
+        }
+        getBuildingsByRegion(activeRegion, location);
+      }
+    }
+
+    final buildingLocation = str('buildingLocation').trim();
+    final mapAddress = str('mapAddress').trim();
+    final resolvedAddress =
+        buildingLocation.isNotEmpty ? buildingLocation : mapAddress;
+    final lat = (data['latitude'] is num)
+        ? (data['latitude'] as num).toDouble()
+        : double.tryParse(str('latitude'));
+    final lng = (data['longitude'] is num)
+        ? (data['longitude'] as num).toDouble()
+        : double.tryParse(str('longitude'));
+    if (lat != null && lng != null && (lat != 0.0 || lng != 0.0)) {
+      mapPro.setLocationAndAddress(LatLng(lat, lng), resolvedAddress);
+    } else if (resolvedAddress.isNotEmpty) {
+      mapPro.setSelectedAddress(resolvedAddress);
+    }
+
+    final streetName = str('streetName');
+    if (streetName.isNotEmpty) {
+      streetNameForShiftCustomerController.text = streetName;
+    }
+
+    final landmark = str('landmark');
+    if (landmark.isNotEmpty) {
+      landmarkShiftCustomerController.text = landmark;
+    }
+
+    final buildingName = str('buildingName');
+    if (buildingName.isNotEmpty) {
+      buildingNameShiftCustomerController.text = buildingName;
+      try {
+        buildingNameAutoController.text = buildingName;
+      } catch (_) {}
+    }
+
+    final buildingNumber = str('buildingNumber');
+    if (buildingNumber.isNotEmpty) {
+      buildingNumberShiftCustomerController.text = buildingNumber;
+      try {
+        buildingNumberAutoController.text = buildingNumber;
+      } catch (_) {}
+    }
+
+    final sectionNoVal = str('sectionNo').trim();
+    if (sectionNoVal.isNotEmpty) {
+      setSectionNo(sectionNoVal);
+    }
+
+    final floorNumber = str('floorNumber');
+    if (floorNumber.isNotEmpty) {
+      floorNumberShiftCustomerController.text = floorNumber;
+    }
+
+    final roomNumber = str('roomNumber');
+    if (roomNumber.isNotEmpty) {
+      roomNumberShiftCustomerController.text = roomNumber;
+    }
+
+    final bottlesCarried = str('bottlesCarried');
+    if (bottlesCarried.isNotEmpty) {
+      bottlesCarriedShiftCustomerController.text = bottlesCarried;
+    }
+
+    final shiftingDateRaw = str('shiftingDate').trim();
+    if (shiftingDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(shiftingDateRaw);
+      if (parsedDate != null) {
+        setShiftingDate(parsedDate);
+      }
+    }
+
+    final bottlesNeeded = str('bottlesNeeded');
+    if (bottlesNeeded.isNotEmpty) {
+      bottlesNeededShiftCustomerController.text = bottlesNeeded;
+    }
+
+    final rawDeliveryDays = data['deliveryDays'];
+    if (rawDeliveryDays is List) {
+      final days = rawDeliveryDays
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      salesExPro.selectedDeliveryDays = days;
+      final deliveryDayText = str('deliveryDayText').trim();
+      salesExPro.enquiryCustomerDeliveryDayCt.text =
+          deliveryDayText.isNotEmpty ? deliveryDayText : days.join(', ');
+    }
+
+    if (data['isOrderDetailsVisible'] is bool &&
+        (data['isOrderDetailsVisible'] as bool) != isOrderDetailsVisible) {
+      toggleOrderDetailsVisible();
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in fetchShiftLocationJobRolesList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedShiftLocationImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveShiftCustomerDraft(
+    String cusId,
+    BuildContext context, {
+    required String fallbackRegion,
+    required String buildingName,
+    required String buildingNumber,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingShiftDraft) return null;
+
+    isSavingShiftDraft = true;
+    notifyListeners();
+
+    try {
+      final mapPro = Provider.of<MapProvider>(context, listen: false);
+      final salesExPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+      RegionModel? selectedRegion;
+      for (final r in regionList) {
+        if (r.isSelected) {
+          selectedRegion = r;
+          break;
+        }
+      }
+
+      JobRolls? selectedRole;
+      for (final role in fetchShiftLocationJobRolesList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'SHIFT_LOCATION',
+        'customerMessage': messageController.text,
+        'isSameBuilding': isSameBuilding,
+        'regionName': selectedRegion?.regionName ??
+            (regionName.isNotEmpty ? regionName : fallbackRegion),
+        'regionId': selectedRegion?.regionId ?? regionId,
+        'route': routeController.text.isNotEmpty
+            ? routeController.text
+            : routeNo,
+        'routeId': routeID,
+        'location': salesExPro.enquiryCustomerLocationCt.text,
+        'buildingLocation': mapPro.shiftLocationController.text,
+        'mapAddress': mapPro.address,
+        'latitude': mapPro.selectedLocation?.latitude,
+        'longitude': mapPro.selectedLocation?.longitude,
+        'streetName': streetNameForShiftCustomerController.text,
+        'landmark': landmarkShiftCustomerController.text,
+        'buildingName': buildingName,
+        'buildingNumber': buildingNumber,
+        'sectionNo': sectionNo ?? '',
+        'floorNumber': floorNumberShiftCustomerController.text,
+        'roomNumber': roomNumberShiftCustomerController.text,
+        'bottlesCarried': bottlesCarriedShiftCustomerController.text,
+        'shiftingDate': shiftingDate?.toIso8601String(),
+        'bottlesNeeded': bottlesNeededShiftCustomerController.text,
+        'deliveryDays': List<String>.from(salesExPro.selectedDeliveryDays),
+        'deliveryDayText': salesExPro.enquiryCustomerDeliveryDayCt.text,
+        'isOrderDetailsVisible': isOrderDetailsVisible,
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedPhoneOrderRouteId ?? '',
+        'image': await _encodeDraftImage(selectedShiftLocationImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasShiftContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        isSameBuilding,
+        selectedRegion?.regionName,
+        routeController.text,
+        salesExPro.enquiryCustomerLocationCt.text,
+        mapPro.shiftLocationController.text,
+        mapPro.address,
+        mapPro.selectedLocation,
+        streetNameForShiftCustomerController.text,
+        landmarkShiftCustomerController.text,
+        buildingNameShiftCustomerController.text,
+        buildingNumberShiftCustomerController.text,
+        floorNumberShiftCustomerController.text,
+        roomNumberShiftCustomerController.text,
+        bottlesCarriedShiftCustomerController.text,
+        shiftingDate,
+        bottlesNeededShiftCustomerController.text,
+        salesExPro.selectedDeliveryDays,
+        salesExPro.enquiryCustomerDeliveryDayCt.text,
+        isOrderDetailsVisible,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedShiftLocationImage,
+      ]);
+      if (!hasShiftContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SHIFT_LOCATION', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingShiftDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteShiftCustomerDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SHIFT_LOCATION', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting shift customer draft: $e');
+    }
+  }
+
+  bool isRaiseTicketDraftLoading = false;
+  bool isSavingRaiseTicketDraft = false;
+
+  Future<bool> loadRaiseTicketDraft(
+    String cusId, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isRaiseTicketDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RAISE_TICKET', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage != 'RAISE_TICKET') {
+        return false;
+      }
+
+      _applyRaiseTicketDraftData(data);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading raise ticket draft: $e');
+      return false;
+    } finally {
+      isRaiseTicketDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyRaiseTicketDraftData(Map<String, dynamic> data) {
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    final brief = str('complaintBrief');
+    if (brief.isNotEmpty) {
+      briefForTicketsController.text = brief;
+    }
+
+    final deliveryDateRaw = str('deliveryDate').trim();
+    if (deliveryDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(deliveryDateRaw);
+      if (parsedDate != null) {
+        updateDate(parsedDate);
+      }
+    }
+
+    final complaint = str('chosenComplaint').trim();
+    final complaintId = str('chosenComplaintId').trim();
+    if (complaint.isNotEmpty) {
+      updateComplaintSelection(complaint, true, complaintId);
+
+      final subOption = str('selectedSubOption').trim();
+      if (subOption.isNotEmpty) {
+        updateSubOptionSelection(subOption, complaint, true);
+      }
+
+      final detail = str('subDetailComplaint').trim();
+      if (detail.isNotEmpty) {
+        final list = _selectedSubOptionDetails[complaint] ?? <String>[];
+        _selectedSubOptionDetails[complaint] = list;
+        updateSubOptionDetailSelection(detail, list, true);
+      }
+    }
+
+    final bottleQty = (data['bottleQuantity'] is num)
+        ? (data['bottleQuantity'] as num).toInt()
+        : int.tryParse(str('bottleQuantity'));
+    if (bottleQty != null && bottleQty > 0) {
+      updateBottleQuantity(bottleQty);
+    }
+
+    final otherText = str('otherComplaintText');
+    if (otherText.isNotEmpty) {
+      otherComplaintController.text = otherText;
+      updateOtherComplaintText(otherText);
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in fetchRaiseTicketJobRolesList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedTicetImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveRaiseTicketDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingRaiseTicketDraft) return null;
+
+    isSavingRaiseTicketDraft = true;
+    notifyListeners();
+
+    try {
+      JobRolls? selectedRole;
+      for (final role in fetchRaiseTicketJobRolesList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'RAISE_TICKET',
+        'customerMessage': messageController.text,
+        'complaintBrief': briefForTicketsController.text,
+        'deliveryDate': selectedDate?.toIso8601String(),
+        'chosenComplaint': _chosenComplaint ?? '',
+        'chosenComplaintId': _mainComplaintID ?? '',
+        'selectedSubOption': _selectedSubOption ?? '',
+        'subDetailComplaint': _subDetailComplaint ?? '',
+        'bottleQuantity': _bottleQuantity,
+        'otherComplaintText': otherComplaintController.text,
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'image': await _encodeDraftImage(selectedTicetImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasRaiseTicketContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        briefForTicketsController.text,
+        selectedDate,
+        _chosenComplaint,
+        _selectedSubOption,
+        _subDetailComplaint,
+        _bottleQuantity,
+        otherComplaintController.text,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedTicetImage,
+      ]);
+      if (!hasRaiseTicketContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RAISE_TICKET', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingRaiseTicketDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteRaiseTicketDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RAISE_TICKET', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting raise ticket draft: $e');
+    }
+  }
+
+  bool isPhoneOrderDraftLoading = false;
+  bool isSavingPhoneOrderDraft = false;
+
+  Future<bool> loadPhoneOrderDraft(
+    String cusId, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isPhoneOrderDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('PHONE_ORDER', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage != 'PHONE_ORDER') {
+        return false;
+      }
+
+      _applyPhoneOrderDraftData(data);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading phone order draft: $e');
+      return false;
+    } finally {
+      isPhoneOrderDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyPhoneOrderDraftData(Map<String, dynamic> data) {
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    final deliveryDateRaw = str('deliveryDate').trim();
+    if (deliveryDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(deliveryDateRaw);
+      if (parsedDate != null) {
+        updateDate(parsedDate);
+      }
+    }
+
+    if (data['isUrgentOrderSelected'] is bool &&
+        (data['isUrgentOrderSelected'] as bool) != isUrgentOrderSelected) {
+      toggleUrgentOrder();
+    }
+
+    final rawProducts = data['products'];
+    if (rawProducts is List) {
+      for (final item in rawProducts) {
+        if (item is! Map) continue;
+        final pName = item['productName']?.toString() ?? '';
+        final pId = item['productId']?.toString() ?? '';
+        final qtyVal = (item['quantity'] is num)
+            ? (item['quantity'] as num).toDouble()
+            : double.tryParse(item['quantity']?.toString() ?? '');
+        final qtyText = item['proQuantityText']?.toString() ?? '';
+
+        final idx = selectedProductsForCC.indexWhere((p) =>
+            (pName.isNotEmpty && p.productName == pName) ||
+            (pId.isNotEmpty && p.productID == pId));
+        if (idx != -1) {
+          if (idx < selectedProducts.length && qtyText.isNotEmpty) {
+            selectedProducts[idx].proQuantity.text = qtyText;
+          }
+          if (qtyVal != null) {
+            updateQuantity(idx, qtyVal);
+          }
+        }
+      }
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in fetchPhoneOrderJobRolesList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final paymentType = str('paymentType').trim();
+    if (paymentType.isNotEmpty) {
+      const paymentMap = <String, int>{
+        'Cash': 1,
+        'Card': 2,
+        'Coupon': 3,
+        'Bank Transfer': 4,
+        'Payment Link': 5,
+      };
+      setRadioSelection(paymentMap[paymentType] ?? 1, paymentType);
+    }
+
+    final amount = str('amount');
+    if (amount.isNotEmpty) {
+      phoneOrderAmountController.text = amount;
+    }
+
+    final referenceCode = str('referenceCode');
+    if (referenceCode.isNotEmpty) {
+      phoneOrderReferenceCodeController.text = referenceCode;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedPhoneOrderImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> savePhoneOrderDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingPhoneOrderDraft) return null;
+
+    isSavingPhoneOrderDraft = true;
+    notifyListeners();
+
+    try {
+      JobRolls? selectedRole;
+      for (final role in fetchPhoneOrderJobRolesList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final productsList = <Map<String, dynamic>>[];
+      for (int i = 0; i < selectedProductsForCC.length; i++) {
+        final p = selectedProductsForCC[i];
+        productsList.add({
+          'productName': p.productName,
+          'productId': p.productID,
+          'quantity': p.quantity,
+          'proQuantityText':
+              i < selectedProducts.length ? selectedProducts[i].proQuantity.text : '',
+        });
+      }
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'PHONE_ORDER',
+        'customerMessage': messageController.text,
+        'deliveryDate': selectedDate?.toIso8601String(),
+        'isUrgentOrderSelected': isUrgentOrderSelected,
+        'products': productsList,
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'paymentType': _radioVal,
+        'amount': phoneOrderAmountController.text,
+        'referenceCode': phoneOrderReferenceCodeController.text,
+        'image': await _encodeDraftImage(selectedPhoneOrderImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasPhoneOrderProducts = List.generate(selectedProductsForCC.length, (i) {
+        final p = selectedProductsForCC[i];
+        final qtyText = i < selectedProducts.length
+            ? selectedProducts[i].proQuantity.text.trim()
+            : '';
+        return p.quantity > 0 || (qtyText.isNotEmpty && qtyText != '0');
+      }).any((hasQty) => hasQty);
+
+      final hasPhoneOrderContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        selectedDate,
+        isUrgentOrderSelected,
+        hasPhoneOrderProducts,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        _radioVal.trim() != 'Cash' ? _radioVal : '',
+        phoneOrderAmountController.text,
+        phoneOrderReferenceCodeController.text,
+        selectedPhoneOrderImage,
+      ]);
+      if (!hasPhoneOrderContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('PHONE_ORDER', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingPhoneOrderDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deletePhoneOrderDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('PHONE_ORDER', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting phone order draft: $e');
+    }
+  }
+
+  bool isServiceRequestDraftLoading = false;
+  bool isSavingServiceRequestDraft = false;
+
+  Future<bool> loadServiceRequestDraft(
+    String cusId, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isServiceRequestDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SERVICE_REQUEST', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage != 'SERVICE_REQUEST') {
+        return false;
+      }
+
+      _applyServiceRequestDraftData(data);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading service request draft: $e');
+      return false;
+    } finally {
+      isServiceRequestDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyServiceRequestDraftData(Map<String, dynamic> data) {
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    final brief = str('complaintBrief');
+    if (brief.isNotEmpty) {
+      briefTheComplaintCT.text = brief;
+    }
+
+    final serviceDateRaw = str('serviceRequestDate').trim();
+    if (serviceDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(serviceDateRaw);
+      if (parsedDate != null) {
+        updateServiceRequestDate(parsedDate);
+      }
+    }
+
+    final selectedService = str('selectedComplaint').trim();
+    if (selectedService.isNotEmpty) {
+      complaintSelection(selectedService);
+    }
+
+    if (data['isOutsideCooler'] is bool &&
+        (data['isOutsideCooler'] as bool) != isOutsideCooler) {
+      toggleOutsideCooler(data['isOutsideCooler'] as bool);
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in jobRollsList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedServiceImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveServiceRequestDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingServiceRequestDraft) return null;
+
+    isSavingServiceRequestDraft = true;
+    notifyListeners();
+
+    try {
+      JobRolls? selectedRole;
+      for (final role in jobRollsList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'SERVICE_REQUEST',
+        'customerMessage': messageController.text,
+        'complaintBrief': briefTheComplaintCT.text,
+        'serviceRequestDate': selectedServiceRequestDate?.toIso8601String(),
+        'selectedComplaint': selectedComplaintForComplaintForm,
+        'isOutsideCooler': isOutsideCooler,
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'image': await _encodeDraftImage(selectedServiceImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasServiceRequestContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        briefTheComplaintCT.text,
+        selectedServiceRequestDate,
+        selectedComplaintForComplaintForm,
+        isOutsideCooler,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedServiceImage,
+      ]);
+      if (!hasServiceRequestContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SERVICE_REQUEST', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingServiceRequestDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteServiceRequestDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('SERVICE_REQUEST', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting service request draft: $e');
+    }
+  }
+
+  bool isOtherCallDraftLoading = false;
+  bool isSavingOtherCallDraft = false;
+
+  Future<bool> loadOtherCallDraft(
+    String cusId, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isOtherCallDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('OTHER_CALL', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage != 'OTHER_CALL') {
+        return false;
+      }
+
+      _applyOtherCallDraftData(data);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading other call draft: $e');
+      return false;
+    } finally {
+      isOtherCallDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyOtherCallDraftData(Map<String, dynamic> data) {
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    final remark = str('remark');
+    if (remark.isNotEmpty) {
+      remarkForCallOtherCT.text = remark;
+    }
+
+    final deliveryDateRaw = str('deliveryDate').trim();
+    if (deliveryDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(deliveryDateRaw);
+      if (parsedDate != null) {
+        updateDate(parsedDate);
+      }
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in fetchOtherCallJobRolesList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedOtherCallImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveOtherCallDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingOtherCallDraft) return null;
+
+    isSavingOtherCallDraft = true;
+    notifyListeners();
+
+    try {
+      JobRolls? selectedRole;
+      for (final role in fetchOtherCallJobRolesList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'OTHER_CALL',
+        'customerMessage': messageController.text,
+        'remark': remarkForCallOtherCT.text,
+        'deliveryDate': selectedDate?.toIso8601String(),
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'image': await _encodeDraftImage(selectedOtherCallImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasOtherCallContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        remarkForCallOtherCT.text,
+        selectedDate,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedOtherCallImage,
+      ]);
+      if (!hasOtherCallContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('OTHER_CALL', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingOtherCallDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteOtherCallDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('OTHER_CALL', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting other call draft: $e');
+    }
+  }
+
+  bool isReturnProductDraftLoading = false;
+  bool isSavingReturnProductDraft = false;
+
+  Future<bool> loadReturnProductDraft(
+    String cusId, {
+    required bool Function() shouldAbort,
+  }) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty || shouldAbort()) return false;
+
+    isReturnProductDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RETURN_PRODUCT', trimmedId))
+          .get();
+
+      if (shouldAbort() || !doc.exists) return false;
+
+      final data = doc.data();
+      if (data == null) return false;
+
+      final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+      if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedId) {
+        return false;
+      }
+      final draftPage = data['page']?.toString().trim() ?? '';
+      if (draftPage != 'RETURN_PRODUCT') {
+        return false;
+      }
+
+      _applyReturnProductDraftData(data);
+      return true;
+    } catch (e) {
+      debugPrint('Error loading return product draft: $e');
+      return false;
+    } finally {
+      isReturnProductDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyReturnProductDraftData(Map<String, dynamic> data) {
+    String str(String key) => data[key]?.toString() ?? '';
+
+    final message = str('customerMessage');
+    if (message.isNotEmpty) {
+      messageController.text = message;
+    }
+
+    final returnDateRaw = str('returnDate').trim();
+    if (returnDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(returnDateRaw);
+      if (parsedDate != null) {
+        setReturnProductDate(parsedDate);
+      }
+    }
+
+    final fiveGallonQty = str('fiveGallonReturnQty');
+    if (fiveGallonQty.isNotEmpty) {
+      fiveGallonReturnController.text = fiveGallonQty;
+    }
+
+    final rawProductReturns = data['productReturnQuantities'];
+    if (rawProductReturns is Map) {
+      rawProductReturns.forEach((key, value) {
+        final productId = key.toString();
+        final qty = value?.toString() ?? '';
+        if (productId.isNotEmpty && qty.isNotEmpty) {
+          getProductReturnController(productId).text = qty;
+        }
+      });
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in fetchReturnJobRolesList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedReturnProductImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveReturnProductDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Cannot save draft: Customer ID is missing';
+    }
+    if (isSavingReturnProductDraft) return null;
+
+    isSavingReturnProductDraft = true;
+    notifyListeners();
+
+    try {
+      JobRolls? selectedRole;
+      for (final role in fetchReturnJobRolesList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final productQuantities = <String, String>{};
+      productReturnControllers.forEach((productId, controller) {
+        if (controller.text.isNotEmpty) {
+          productQuantities[productId] = controller.text;
+        }
+      });
+
+      final draftData = <String, dynamic>{
+        'customerId': trimmedId,
+        'page': 'RETURN_PRODUCT',
+        'customerMessage': messageController.text,
+        'returnDate': returnProductDateNew?.toIso8601String(),
+        'fiveGallonReturnQty': fiveGallonReturnController.text,
+        'productReturnQuantities': productQuantities,
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'image': await _encodeDraftImage(selectedReturnProductImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasReturnProductContent = _hasAnyNonEmptyDraftValue([
+        messageController.text,
+        returnProductDateNew,
+        fiveGallonReturnController.text,
+        productQuantities,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedReturnProductImage,
+      ]);
+      if (!hasReturnProductContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RETURN_PRODUCT', trimmedId))
+          .set(draftData);
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingReturnProductDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteReturnProductDraft(String cusId) async {
+    final trimmedId = cusId.trim();
+    if (trimmedId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(_draftDocId('RETURN_PRODUCT', trimmedId))
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting return product draft: $e');
+    }
+  }
+
+  bool isAddCustomerDraftLoading = false;
+  bool isSavingAddCustomerDraft = false;
+  String? _activeAddCustomerDraftDocId;
+
+  Future<String> _resolveStaffIdForDraft() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final staffId = (prefs.getString('id') ?? '').trim();
+      return staffId.isNotEmpty ? staffId : 'DEFAULT';
+    } catch (_) {
+      return 'DEFAULT';
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAddCustomerDraftsList({
+    required bool Function() shouldAbort,
+    String page = 'ADD_NEW_CUSTOMER',
+  }) async {
+    if (shouldAbort()) return [];
+
+    isAddCustomerDraftLoading = true;
+    notifyListeners();
+
+    try {
+      final staffId = await _resolveStaffIdForDraft();
+      final snapshot = await db
+          .collection(_shiftCustomerDraftsCollection)
+          .where('page', isEqualTo: page)
+          .get();
+
+      if (shouldAbort()) return [];
+
+      final drafts = <Map<String, dynamic>>[];
+      for (final doc in snapshot.docs) {
+        final data = Map<String, dynamic>.from(doc.data());
+        final docStaffId = (data['staffId']?.toString() ?? '').trim();
+        if (docStaffId.isNotEmpty && docStaffId != staffId) continue;
+        data['_draftDocId'] = doc.id;
+        drafts.add(data);
+      }
+
+      drafts.sort((a, b) {
+        final aTs = a['updatedAt'];
+        final bTs = b['updatedAt'];
+        final aMs = aTs is Timestamp ? aTs.millisecondsSinceEpoch : 0;
+        final bMs = bTs is Timestamp ? bTs.millisecondsSinceEpoch : 0;
+        return bMs.compareTo(aMs);
+      });
+
+      return drafts;
+    } catch (e) {
+      debugPrint('Error fetching add customer drafts list: $e');
+      return [];
+    } finally {
+      isAddCustomerDraftLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadAddCustomerDraft(
+    BuildContext context, {
+    required bool Function() shouldAbort,
+    bool applyImmediately = true,
+    String page = 'ADD_NEW_CUSTOMER',
+    String? cusId,
+  }) async {
+    if (page == 'NEW_CONNECTION') {
+      final trimmedCusId = (cusId ?? '').trim();
+      if (trimmedCusId.isEmpty || shouldAbort()) return null;
+      isAddCustomerDraftLoading = true;
+      notifyListeners();
+
+      try {
+        final docId = _draftDocId('NEW_CONNECTION', trimmedCusId);
+        final doc = await db
+            .collection(_shiftCustomerDraftsCollection)
+            .doc(docId)
+            .get();
+
+        if (shouldAbort() || !doc.exists) return null;
+        final data = doc.data();
+        if (data == null) return null;
+
+        final draftCustomerId = data['customerId']?.toString().trim() ?? '';
+        if (draftCustomerId.isNotEmpty && draftCustomerId != trimmedCusId) {
+          return null;
+        }
+
+        final draftPage = data['page']?.toString().trim() ?? '';
+        if (draftPage.isNotEmpty && draftPage != 'NEW_CONNECTION') {
+          return null;
+        }
+
+        if (applyImmediately) {
+          await _applyAddCustomerDraftData(data, context);
+        }
+        return data;
+      } catch (e) {
+        debugPrint('Error loading new connection draft: $e');
+        return null;
+      } finally {
+        isAddCustomerDraftLoading = false;
+        notifyListeners();
+      }
+    }
+
+    final drafts = await fetchAddCustomerDraftsList(shouldAbort: shouldAbort);
+    if (drafts.isEmpty || shouldAbort()) return null;
+
+    final data = drafts.first;
+    if (applyImmediately) {
+      await applyAddCustomerDraft(data, context);
+    }
+    return data;
+  }
+
+  Future<void> applyAddCustomerDraft(
+    Map<String, dynamic> data,
+    BuildContext context,
+  ) async {
+    _activeAddCustomerDraftDocId = data['_draftDocId']?.toString();
+    await _applyAddCustomerDraftData(data, context);
+  }
+
+  Future<void> _applyAddCustomerDraftData(
+    Map<String, dynamic> data,
+    BuildContext context,
+  ) async {
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+    String str(String key) => data[key]?.toString() ?? '';
+
+    if (data['selectedTabIndex'] is int) {
+      changeTab(data['selectedTabIndex'] as int);
+    }
+
+    final regionNameVal = str('regionName').trim();
+    final regionIdVal = str('regionId').trim();
+    if (regionNameVal.isNotEmpty) {
+      toggleRegion(regionNameVal, regionIdVal);
+      if (context.mounted) {
+        getRoutesByRegionCCForRoute(context, regionNameVal);
+        getRoutesByRegionCC(context, regionNameVal);
+      }
+      updateProductPricesForRegion(regionNameVal);
+      addDefaultFiveGallonBottle(regionNameVal);
+      fetchSuppliers(regionNameVal);
+      salesPro.fetchPetBottlesAndAccessories(regionNameVal);
+    }
+
+    final customerTypeVal = str('customerType').trim();
+    if (customerTypeVal.isNotEmpty) {
+      if (customerTypeNames.isEmpty) {
+        await getCustomerTypes();
+      }
+      updateCustomerType(customerTypeVal);
+    }
+
+    final routeVal = str('route').trim();
+    final routeIdVal = str('routeId').trim();
+    if (routeVal.isNotEmpty) {
+      routeController.text = routeVal;
+      _selectedRoutes = routeVal;
+      setRoute(routeVal, routeIdVal.isNotEmpty ? routeIdVal : routeID);
+    }
+
+    final locationVal = str('location').trim();
+    if (locationVal.isNotEmpty) {
+      locationController.text = locationVal;
+      _selectedLocations = locationVal;
+      if (regionNameVal.isNotEmpty) {
+        getBuildingsByRegion(regionNameVal, locationVal);
+      }
+    }
+
+    final buildingNameVal = str('buildingName').trim();
+    if (buildingNameVal.isNotEmpty) {
+      _selectedBuildingName = buildingNameVal;
+    }
+    final buildingIdVal = str('buildingId').trim();
+    if (buildingIdVal.isNotEmpty) {
+      _buildingId = buildingIdVal;
+    }
+    final sectionNoVal = str('sectionNo').trim();
+    if (sectionNoVal.isNotEmpty) {
+      _sectionNo = sectionNoVal;
+    }
+    final latVal = str('latitude').trim();
+    if (latVal.isNotEmpty) {
+      enquiryBuildingLocationLatitude = latVal;
+    }
+    final lngVal = str('longitude').trim();
+    if (lngVal.isNotEmpty) {
+      enquiryBuildingLocationLongitude = lngVal;
+    }
+
+    void setText(TextEditingController ctrl, String key) {
+      final v = str(key);
+      if (v.isNotEmpty) ctrl.text = v;
+    }
+
+    setText(customerMsgController, 'customerMessage');
+    setText(messageController, 'customerMessage');
+    setText(customerNameController, 'customerName');
+    setText(buildingNameController, 'buildingName');
+    setText(buildingNumberController, 'buildingNumber');
+    setText(customerBuildingLocation, 'buildingLocation');
+    setText(floorController, 'floorNumber');
+    setText(roomController, 'roomNumber');
+    setText(emailController, 'email');
+    setText(streetNameController, 'streetName');
+    setText(mainRoadController, 'mainRoad');
+    setText(landMarkController, 'landmark');
+    setText(noOfDispenserController, 'noOfDispenser');
+    setText(weeklyConsumptionController, 'weeklyConsumption');
+    setText(previousAmountController, 'previousAmount');
+    setText(currentSupplierController, 'currentSupplier');
+    setText(currentSupplierNewController, 'currentSupplierNew');
+    setText(enquiryCustomerCurrentSupplierIdCt, 'currentSupplierId');
+    setText(authorityNameController, 'authorityName');
+    setText(authorityNumberController, 'authorityNumber');
+    setText(designationController, 'designation');
+    setText(enquiryCustomerStaffPhoneCt, 'staffPhone');
+    setText(enquiryCustomerFOCBottleCt, 'focBottles');
+    setText(bottlePriceController, 'bottlePrice');
+    setText(trnNumberController, 'trnNumber');
+    setText(creditLimitController, 'creditLimit');
+    setText(remarkController, 'remarks');
+    setText(fiveGallonDepositController, 'fiveGallonDeposit');
+    setText(fiveGallonFacilityController, 'fiveGallonFacility');
+    setText(mobileNumberController, 'mobileNumberText');
+    setText(whatsAppNumberController, 'whatsAppNumberText');
+
+    if (data['isLandline'] is bool) {
+      toggleLandline(data['isLandline'] as bool);
+    }
+    if (data['isSameAsMobile'] is bool) {
+      isSameAsMobile = data['isSameAsMobile'] as bool;
+    }
+    final dndVal = str('isDoNotDisturb').trim();
+    if (dndVal.isNotEmpty) {
+      toggleDND(dndVal);
+    }
+    if (data['isUrgent'] is bool) {
+      toggleUrgency(data['isUrgent'] as bool);
+    }
+    if (data['isBachelor'] is bool) {
+      toggleBachelor(data['isBachelor'] as bool);
+    }
+    if (data['isExistingCustomer'] is bool) {
+      toggleExistingCustomer(data['isExistingCustomer'] as bool);
+    }
+    if (data['isPetBottleCustomer'] is bool) {
+      togglePetBottleCustomer(data['isPetBottleCustomer'] as bool);
+    }
+    if (data['isCreditCustomer'] is bool) {
+      toggleCreditCustomer(data['isCreditCustomer'] as bool);
+    }
+    final vatVal = str('customerVatType').trim();
+    if (vatVal.isNotEmpty) {
+      setCustomerVatType(vatVal);
+    }
+    final paymentMethodVal = str('selectedPaymentMethod').trim();
+    if (paymentMethodVal.isNotEmpty) {
+      toggleSetPayment(paymentMethodVal);
+    }
+    final paymentModeVal = str('selectedPaymentMode').trim();
+    if (paymentModeVal.isNotEmpty) {
+      setPaymentMode(paymentModeVal);
+    }
+    final paymentTermVal = str('selectedPaymentTerm').trim();
+    if (paymentTermVal.isNotEmpty) {
+      setPaymentTerm(paymentTermVal);
+    }
+
+    final selectedDeliveryDateRaw = str('selectedDeliveryDate').trim();
+    if (selectedDeliveryDateRaw.isNotEmpty) {
+      final parsedDeliveryDate = DateTime.tryParse(selectedDeliveryDateRaw);
+      if (parsedDeliveryDate != null) {
+        setDeliveryDate(parsedDeliveryDate);
+      }
+    }
+
+    final followUpDateRaw = str('enquiryFollowUpDate').trim();
+    if (followUpDateRaw.isNotEmpty) {
+      final parsedFollowUp = DateTime.tryParse(followUpDateRaw);
+      if (parsedFollowUp != null) {
+        enquiryFollowUpDate = parsedFollowUp;
+      }
+    }
+
+    final rawOrderedProducts = data['orderedProducts'];
+    if (rawOrderedProducts is List) {
+      selectedProductsForCC.clear();
+      for (final item in rawOrderedProducts) {
+        if (item is! Map) continue;
+        final mapItem = Map<String, dynamic>.from(item);
+        final qty = (mapItem['quantity'] is num)
+            ? (mapItem['quantity'] as num).toDouble()
+            : (double.tryParse(mapItem['quantity']?.toString() ?? '') ?? 0.0);
+        selectedProductsForCC.add(
+          SelectedProduct(
+            productID: mapItem['productID']?.toString() ?? '',
+            productName: mapItem['productName']?.toString() ?? '',
+            productCategory: mapItem['productCategory']?.toString() ?? '',
+            price: mapItem['price']?.toString() ?? '0',
+            quantity: qty,
+            productPlan: mapItem['productPlan']?.toString(),
+            couponId: mapItem['couponId']?.toString(),
+            offer: mapItem['offer']?.toString(),
+            offerPercentage: mapItem['offerPercentage']?.toString(),
+            offerPrice: mapItem['offerPrice']?.toString(),
+          ),
+        );
+      }
+    }
+
+    final rawCoupons = data['couponSelections'];
+    if (rawCoupons is List) {
+      for (final item in rawCoupons) {
+        if (item is! Map) continue;
+        final cId = item['couponId']?.toString() ?? '';
+        final cName = item['name']?.toString() ?? '';
+        final count = item['count']?.toString() ?? '';
+        final matchIdx = couponSelections.indexWhere((c) =>
+            (cId.isNotEmpty && c.coupon.couponId == cId) ||
+            (cName.isNotEmpty && c.coupon.name == cName));
+        if (matchIdx != -1 && count.isNotEmpty) {
+          couponSelections[matchIdx].countController.text = count;
+        }
+      }
+    }
+
+    final deliveryDateRaw = str('deliveryDate').trim();
+    if (deliveryDateRaw.isNotEmpty) {
+      final parsedDate = DateTime.tryParse(deliveryDateRaw);
+      if (parsedDate != null) {
+        updateDate(parsedDate);
+      }
+    }
+
+    final rawDeliveryDays = data['deliveryDays'];
+    if (rawDeliveryDays is List) {
+      final days = rawDeliveryDays
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      if (days.isNotEmpty) {
+        _selectedDeliveryDays = days;
+        customerDeliveryDayNameController.text = days.join(', ');
+      }
+    }
+
+    final rawCountryCode = data['inputCountryCode'];
+    if (rawCountryCode is Map) {
+      final cName = rawCountryCode['name']?.toString() ?? '';
+      final cCode = rawCountryCode['code']?.toString() ?? '';
+      final cDial = rawCountryCode['dialCode']?.toString() ?? '';
+      if (cName.isNotEmpty && cCode.isNotEmpty && cDial.isNotEmpty) {
+        mobPro.setInputCountryCode(
+          CountryCode(name: cName, code: cCode, dialCode: cDial),
+        );
+      }
+    }
+
+    final rawMobiles = data['mobileNumbers'];
+    final manualWa = str('manualWhatsappNumber').trim();
+    final isPrimaryWa = data['isPrimaryWhatsapp'] is bool
+        ? (data['isPrimaryWhatsapp'] as bool)
+        : false;
+    if (rawMobiles is List && rawMobiles.isNotEmpty) {
+      final mobiles = rawMobiles
+          .map((m) => m.toString().trim())
+          .where((m) => m.isNotEmpty)
+          .toList();
+      final waIndexes = <int>{};
+      final rawWa = data['whatsAppIndexes'];
+      if (rawWa is List) {
+        waIndexes.addAll(rawWa.whereType<num>().map((e) => e.toInt()));
+      }
+      if (mobiles.isNotEmpty) {
+        mobPro.restoreNumbersFromDraft(
+          mobiles,
+          whatsAppIndexes: waIndexes,
+          manualWhatsapp: manualWa,
+          isPrimaryWhatsapp: isPrimaryWa,
+        );
+        updateMobileNumbers(
+          mobPro.mobileNumbers,
+          mobPro.selectedWhatsAppIndexes,
+          manualWa.isNotEmpty ? [manualWa] : const [],
+        );
+      }
+      if (manualWa.isNotEmpty) {
+        whatsAppNumberController.text = manualWa;
+      }
+    } else if (isPrimaryWa) {
+      mobPro.setIsPrimaryWhatsapp(true);
+    }
+
+    final primaryMobile = str('mobileNumberText').trim();
+    if (primaryMobile.isNotEmpty) {
+      if (mobPro.mobileNumbers.isEmpty) {
+        mobPro.mobileController.text = primaryMobile;
+      }
+      mobileNumberController.text = primaryMobile;
+    }
+
+    final roleId = str('selectedJobRoleId').trim();
+    final roleName = str('selectedJobRoleName').trim();
+    if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      for (final role in jobRollsList) {
+        role.isJobRollSelected =
+            (roleId.isNotEmpty && role.jobRollID == roleId) ||
+                (roleId.isEmpty && role.jobRollName == roleName);
+      }
+    }
+
+    final rawAgents = data['selectedAgents'];
+    if (rawAgents is List) {
+      selectedAgents = rawAgents
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final rawExecutive = data['selectedExecutive'];
+    if (rawExecutive is List) {
+      selectedExecutive = rawExecutive
+          .whereType<Map>()
+          .map((m) => Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+
+    final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
+    if (phoneOrderRouteId.isNotEmpty) {
+      selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+
+    final restoredImage = _decodeDraftImage(data['image']);
+    if (restoredImage != null) {
+      selectedNewConnectionImage = restoredImage;
+      compressedImage = restoredImage;
+    }
+
+    notifyListeners();
+  }
+
+  Future<String?> saveAddCustomerDraft(
+    BuildContext context, {
+    required String selectedRegion,
+    required String effectiveDateText,
+    String? customerMessage,
+    String page = 'ADD_NEW_CUSTOMER',
+    String? cusId,
+  }) async {
+    if (isSavingAddCustomerDraft) return null;
+
+    final trimmedCusId = (cusId ?? '').trim();
+    if (page == 'NEW_CONNECTION' && trimmedCusId.isEmpty) {
+      return 'Customer ID is missing for draft';
+    }
+
+    isSavingAddCustomerDraft = true;
+    notifyListeners();
+
+    try {
+      final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+      final staffId = await _resolveStaffIdForDraft();
+      final docId = page == 'NEW_CONNECTION'
+          ? _draftDocId('NEW_CONNECTION', trimmedCusId)
+          : ((_activeAddCustomerDraftDocId != null &&
+                  _activeAddCustomerDraftDocId!.isNotEmpty)
+              ? _activeAddCustomerDraftDocId!
+              : _draftDocId(
+                  page,
+                  DateTime.now().millisecondsSinceEpoch.toString(),
+                ));
+      final docRef =
+          db.collection(_shiftCustomerDraftsCollection).doc(docId);
+
+      JobRolls? selectedRole;
+      for (final role in jobRollsList) {
+        if (role.isJobRollSelected) {
+          selectedRole = role;
+          break;
+        }
+      }
+
+      final resolvedMessage =
+          (customerMessage != null && customerMessage.isNotEmpty)
+              ? customerMessage
+              : (customerMsgController.text.isNotEmpty
+                  ? customerMsgController.text
+                  : messageController.text);
+
+      final draftData = <String, dynamic>{
+        'page': page,
+        if (trimmedCusId.isNotEmpty) 'customerId': trimmedCusId,
+        'staffId': staffId,
+        'selectedTabIndex': selectedIndex,
+        'regionName': selectedRegion.isNotEmpty ? selectedRegion : regionName,
+        'regionId': regionId,
+        'customerType': selectedCustomerType,
+        'customerMessage': resolvedMessage,
+        'customerName': customerNameController.text,
+        'route': routeController.text.isNotEmpty
+            ? routeController.text
+            : ((_selectedRoutes ?? '').isNotEmpty
+                ? _selectedRoutes!
+                : routeNo),
+        'routeId': routeID,
+        'location': locationController.text.isNotEmpty
+            ? locationController.text
+            : (_selectedLocations ?? ''),
+        'buildingName': buildingNameController.text.isNotEmpty
+            ? buildingNameController.text
+            : (_selectedBuildingName ?? ''),
+        'buildingId': buildingId,
+        'sectionNo': sectionNo ?? '',
+        'buildingNumber': buildingNumberController.text,
+        'buildingLocation': customerBuildingLocation.text,
+        'latitude': enquiryBuildingLocationLatitude ?? '',
+        'longitude': enquiryBuildingLocationLongitude ?? '',
+        'floorNumber': floorController.text,
+        'roomNumber': roomController.text,
+        'email': emailController.text,
+        'streetName': streetNameController.text,
+        'mainRoad': mainRoadController.text,
+        'landmark': landMarkController.text,
+        'noOfDispenser': noOfDispenserController.text,
+        'weeklyConsumption': weeklyConsumptionController.text,
+        'previousAmount': previousAmountController.text,
+        'currentSupplier': currentSupplierController.text,
+        'currentSupplierNew': currentSupplierNewController.text,
+        'currentSupplierId': enquiryCustomerCurrentSupplierIdCt.text,
+        'authorityName': authorityNameController.text,
+        'authorityNumber': authorityNumberController.text,
+        'designation': designationController.text,
+        'staffPhone': enquiryCustomerStaffPhoneCt.text,
+        'focBottles': enquiryCustomerFOCBottleCt.text,
+        'bottlePrice': bottlePriceController.text,
+        'trnNumber': trnNumberController.text,
+        'creditLimit': creditLimitController.text,
+        'effectiveDate': effectiveDateText,
+        'remarks': remarkController.text,
+        'mobileNumberText': mobPro.mobileController.text.isNotEmpty
+            ? mobPro.mobileController.text
+            : (mobPro.mobile1Controller.text.isNotEmpty
+                ? mobPro.mobile1Controller.text
+                : mobileNumberController.text),
+        'whatsAppNumberText': whatsAppNumberController.text,
+        'mobileNumbers': mobPro.mobileNumbers.isNotEmpty
+            ? List<String>.from(mobPro.mobileNumbers)
+            : List<String>.from(customerMobileNumbers),
+        'whatsAppIndexes': mobPro.selectedWhatsAppIndexes.toList(),
+        'manualWhatsappNumber': mobPro.manualWhatsappNumber ?? '',
+        'isPrimaryWhatsapp': mobPro.isPrimaryWhatsapp,
+        'inputCountryCode': {
+          'name': mobPro.inputCountryCode.name,
+          'code': mobPro.inputCountryCode.code,
+          'dialCode': mobPro.inputCountryCode.dialCode,
+        },
+        'isLandline': isLandline,
+        'isSameAsMobile': isSameAsMobile,
+        'isDoNotDisturb': isDoNotDisturb,
+        'isUrgent': isUrgent,
+        'isBachelor': isBachelor,
+        'isExistingCustomer': isExistingCustomer,
+        'isPetBottleCustomer': isPetBottleCustomer,
+        'isCreditCustomer': isCreditCustomer,
+        'customerVatType': customerVatType ?? '',
+        'selectedPaymentMethod': selectedPaymentMethod,
+        'selectedPaymentMode': selectedPaymentMode ?? '',
+        'selectedPaymentTerm': selectedPaymentTerm ?? '',
+        'selectedDeliveryDate': selectedDeliveryDate.toIso8601String(),
+        'enquiryFollowUpDate': enquiryFollowUpDate?.toIso8601String(),
+        'orderedProducts': selectedProductsForCC
+            .map((p) => {
+                  'productID': p.productID,
+                  'productName': p.productName,
+                  'productCategory': p.productCategory,
+                  'price': p.price,
+                  'quantity': p.quantity,
+                  'productPlan': p.productPlan,
+                  'couponId': p.couponId,
+                  'offer': p.offer,
+                  'offerPercentage': p.offerPercentage,
+                  'offerPrice': p.offerPrice,
+                })
+            .toList(),
+        if (couponSelections.isNotEmpty)
+          'couponSelections': couponSelections
+              .map((c) => {
+                    'couponId': c.coupon.couponId,
+                    'name': c.coupon.name,
+                    'count': c.countController.text,
+                  })
+              .toList(),
+        'selectedJobRoleId': selectedRole?.jobRollID ?? '',
+        'selectedJobRoleName': selectedRole?.jobRollName ?? '',
+        'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
+        'selectedExecutive':
+            selectedExecutive.map((a) => a.toJson()).toList(),
+        'selectedPhoneOrderRouteId': selectedRole == null
+            ? ''
+            : (selectedPhoneOrderRouteId ?? ''),
+        'deliveryDate': selectedDate?.toIso8601String(),
+        'fiveGallonDeposit': fiveGallonDepositController.text,
+        'fiveGallonFacility': fiveGallonFacilityController.text,
+        'deliveryDays': List<String>.from(selectedDeliveryDays),
+        'image': await _encodeDraftImage(selectedNewConnectionImage),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+
+      final hasCouponCount = couponSelections
+          .any((c) => c.countController.text.trim().isNotEmpty);
+      final defaultEffectiveDate =
+          DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+      final todayEffectiveDate =
+          DateFormat('dd-MM-yyyy').format(DateTime.now());
+      final trimmedEffectiveDate = effectiveDateText.trim();
+      final hasCustomEffectiveDate = trimmedEffectiveDate.isNotEmpty &&
+          trimmedEffectiveDate != defaultEffectiveDate &&
+          trimmedEffectiveDate != todayEffectiveDate;
+
+      final hasAddCustomerContent = _hasAnyNonEmptyDraftValue([
+        selectedCustomerType,
+        resolvedMessage,
+        customerNameController.text,
+        routeController.text,
+        _selectedRoutes,
+        locationController.text,
+        _selectedLocations,
+        buildingNameController.text,
+        _selectedBuildingName,
+        buildingNumberController.text,
+        customerBuildingLocation.text,
+        floorController.text,
+        roomController.text,
+        emailController.text,
+        streetNameController.text,
+        mainRoadController.text,
+        landMarkController.text,
+        noOfDispenserController.text,
+        weeklyConsumptionController.text,
+        previousAmountController.text,
+        currentSupplierController.text,
+        currentSupplierNewController.text,
+        enquiryCustomerCurrentSupplierIdCt.text,
+        authorityNameController.text,
+        authorityNumberController.text,
+        designationController.text,
+        enquiryCustomerStaffPhoneCt.text,
+        enquiryCustomerFOCBottleCt.text,
+        (double.tryParse(bottlePriceController.text.trim()) ?? 0) > 0,
+        trnNumberController.text,
+        creditLimitController.text,
+        hasCustomEffectiveDate ? trimmedEffectiveDate : '',
+        remarkController.text,
+        mobileNumberController.text,
+        mobPro.mobileController.text,
+        mobPro.mobile1Controller.text,
+        whatsAppNumberController.text,
+        mobPro.mobileNumbers,
+        mobPro.selectedWhatsAppIndexes,
+        mobPro.manualWhatsappNumber,
+        mobPro.isPrimaryWhatsapp,
+        isLandline,
+        isSameAsMobile,
+        isDoNotDisturb.trim().toLowerCase() == 'yes',
+        isUrgent,
+        isBachelor,
+        isExistingCustomer,
+        isPetBottleCustomer,
+        isCreditCustomer,
+        selectedPaymentMethod.trim() != 'Cash' ? selectedPaymentMethod : '',
+        selectedPaymentMode,
+        selectedPaymentTerm,
+        enquiryFollowUpDate,
+        selectedProductsForCC.any((p) => p.quantity > 0),
+        hasCouponCount,
+        selectedRole?.jobRollID,
+        selectedRole?.jobRollName,
+        selectedAgents,
+        selectedExecutive,
+        selectedRole == null ? '' : selectedPhoneOrderRouteId,
+        selectedDate,
+        fiveGallonDepositController.text,
+        fiveGallonFacilityController.text,
+        selectedDeliveryDays,
+        selectedNewConnectionImage,
+      ]);
+      if (!hasAddCustomerContent) {
+        return _emptyDraftValidationMessage;
+      }
+
+      await docRef.set(draftData);
+      if (page != 'NEW_CONNECTION') {
+        _activeAddCustomerDraftDocId = docRef.id;
+      }
+      return null;
+    } catch (e) {
+      return 'Failed to save draft: $e';
+    } finally {
+      isSavingAddCustomerDraft = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteAddCustomerDraft({
+    String page = 'ADD_NEW_CUSTOMER',
+    String? cusId,
+  }) async {
+    String? docId;
+    if (page == 'NEW_CONNECTION') {
+      final trimmedCusId = (cusId ?? '').trim();
+      if (trimmedCusId.isEmpty) return;
+      docId = _draftDocId('NEW_CONNECTION', trimmedCusId);
+    } else {
+      docId = _activeAddCustomerDraftDocId;
+      _activeAddCustomerDraftDocId = null;
+    }
+    if (docId == null || docId.isEmpty) return;
+
+    try {
+      await db
+          .collection(_shiftCustomerDraftsCollection)
+          .doc(docId)
+          .delete();
+    } catch (e) {
+      debugPrint('Error deleting add customer draft: $e');
+    }
+  }
+
   // bool jobRollValidation() {
   //   bool hasSelection = false;
   //   for (var role in jobRollsList) {
@@ -25112,7 +27483,7 @@ pageSize        : $pageSize
   //     accessoriesListNew.clear();
   //     petBottlesListNew.clear();
   //     fiveGallonListNew.clear();
-  //
+  //>
   //     for (var doc in snapshot.docs) {
   //       NewProduct product = NewProduct.fromFirestore(
   //           doc.data() as Map<String, dynamic>, doc.id);
@@ -25278,7 +27649,7 @@ pageSize        : $pageSize
   //
   //       print(
   //           "🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
-  //
+  //>
   //       int couponsFromCouponsCollection = 0;
   //       for (var doc in couponSnapshot.docs) {
   //         final data = doc.data() as Map<String, dynamic>;

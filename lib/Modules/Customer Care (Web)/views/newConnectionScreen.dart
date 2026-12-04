@@ -21,6 +21,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/utils/form_clipboard_helper.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
@@ -34,6 +35,7 @@ import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dar
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
+import '../Widgets/save_draft_button.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'PendingTasksForCustomerCare/editPendingTasks.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/jobRoles.dart';
@@ -46,6 +48,8 @@ class NewConnectionScreen extends StatefulWidget {
 }
 
 class _NewConnectionScreenState extends State<NewConnectionScreen> {
+  static const String _clipboardPayloadType = 'riviere_new_connection_form';
+
   // Form keys and validation
   final _formKey = GlobalKey<FormState>();
   final _customerFormData = CustomerFormData();
@@ -57,6 +61,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   bool _isVeryUrgentOrder = false;
   // int _bottleCount = 11;
   String _selectedRegion = 'Dubai';
+  bool _hasUserEdited = false;
 
   // Order date
   DateTime _orderDate = DateTime.now();
@@ -101,6 +106,96 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
       carePro.fetchJobRolesForNewConnection(),
       carePro.getSuppliers(),
     ]);
+    await _loadDraftIfExists();
+  }
+
+  Future<void> _loadDraftIfExists() async {
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final cusId = Provider.of<ActivityLogsProvider>(context, listen: false)
+        .selectedCustomerID
+        .trim();
+    final data = await carePro.loadAddCustomerDraft(
+      context,
+      shouldAbort: () => !mounted || _hasUserEdited,
+      page: 'NEW_CONNECTION',
+      cusId: cusId,
+    );
+    if (data == null || !mounted || _hasUserEdited) return;
+
+    final restoredRegion =
+        (data['regionName']?.toString().trim() ?? '').isNotEmpty
+            ? data['regionName'].toString().trim()
+            : carePro.regionName;
+
+    if (restoredRegion.isNotEmpty) {
+      setState(() {
+        _selectedRegion = restoredRegion;
+      });
+    }
+  }
+
+  Future<void> _saveDraft() async {
+    _hasUserEdited = true;
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    if (carePro.isSavingAddCustomerDraft) return;
+
+    try {
+      final cusId = Provider.of<ActivityLogsProvider>(context, listen: false)
+          .selectedCustomerID
+          .trim();
+      final error = await carePro.saveAddCustomerDraft(
+        context,
+        selectedRegion: _selectedRegion,
+        effectiveDateText: '',
+        customerMessage: carePro.messageController.text,
+        page: 'NEW_CONNECTION',
+        cusId: cusId,
+      );
+      if (!mounted) return;
+      if (error == null) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Draft saved successfully'),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save draft: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
+  void _clearAndClose() {
+    try {
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false)
+          .cleardata();
+      Provider.of<MobileNumberProvider>(context, listen: false).clearAll();
+    } catch (e) {
+      debugPrint('Error clearing new connection state: $e');
+    }
+    Navigator.pop(context);
   }
 
   bool isAltPressed = false;
@@ -540,6 +635,73 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     });
   }
 
+  Future<void> _copyFormFields(CustomerCareWebMainProvider log) {
+    return FormClipboardHelper.copyFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      readFields: () => {
+        'customerMessage': log.messageController.text,
+        'customerName': log.customerNameController.text,
+        'whatsAppNumber': log.whatsAppNumberController.text,
+        'route': log.routeController.text,
+        'location': log.locationController.text,
+        'buildingName': log.buildingNameController.text,
+        'buildingNumber': log.buildingNumberController.text,
+        'buildingLocation': log.customerBuildingLocation.text,
+        'floorNumber': log.floorController.text,
+        'roomNumber': log.roomController.text,
+        'email': log.emailController.text,
+        'streetName': log.streetNameController.text,
+        'landmark': log.landMarkController.text,
+        'noOfDispenser': log.noOfDispenserController.text,
+        'weeklyConsumption': log.weeklyConsumptionController.text,
+        'previousAmount': log.previousAmountController.text,
+        'currentSupplier': log.currentSupplierController.text,
+        'authorityName': log.authorityNameController.text,
+        'authorityNumber': log.authorityNumberController.text,
+        'designation': log.designationController.text,
+        'trnNumber': log.trnNumberController.text,
+        'creditLimit': log.creditLimitController.text,
+        'remarks': log.remarkController.text,
+      },
+    );
+  }
+
+  Future<void> _pasteFormFields(CustomerCareWebMainProvider log) {
+    return FormClipboardHelper.pasteFields(
+      context: context,
+      formType: _clipboardPayloadType,
+      fieldSetters: {
+        'customerMessage': (v) => log.messageController.text = v,
+        'customerName': (v) => log.customerNameController.text = v,
+        'whatsAppNumber': (v) => log.whatsAppNumberController.text = v,
+        'route': (v) {
+          log.routeController.text = v;
+          log.setRoute(v, log.routeID);
+        },
+        'location': (v) => log.locationController.text = v,
+        'buildingName': (v) => log.buildingNameController.text = v,
+        'buildingNumber': (v) => log.buildingNumberController.text = v,
+        'buildingLocation': (v) => log.customerBuildingLocation.text = v,
+        'floorNumber': (v) => log.floorController.text = v,
+        'roomNumber': (v) => log.roomController.text = v,
+        'email': (v) => log.emailController.text = v,
+        'streetName': (v) => log.streetNameController.text = v,
+        'landmark': (v) => log.landMarkController.text = v,
+        'noOfDispenser': (v) => log.noOfDispenserController.text = v,
+        'weeklyConsumption': (v) => log.weeklyConsumptionController.text = v,
+        'previousAmount': (v) => log.previousAmountController.text = v,
+        'currentSupplier': (v) => log.currentSupplierController.text = v,
+        'authorityName': (v) => log.authorityNameController.text = v,
+        'authorityNumber': (v) => log.authorityNumberController.text = v,
+        'designation': (v) => log.designationController.text = v,
+        'trnNumber': (v) => log.trnNumberController.text = v,
+        'creditLimit': (v) => log.creditLimitController.text = v,
+        'remarks': (v) => log.remarkController.text = v,
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     const formElementWidth = 800.0;
@@ -571,7 +733,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                 _clearFormFields(); // Alt + C to clear
                 break;
               case LogicalKeyboardKey.keyX:
-                Navigator.pop(context); // Alt + X to exit
+                _clearAndClose(); // Alt + X to exit
                 break;
               case LogicalKeyboardKey.keyR:
                 _customerFormData.customerNameFocus
@@ -606,7 +768,16 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
           }
         }
       },
-      child: Scaffold(
+      child: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.keyV, control: true): () {
+            _pasteFormFields(log);
+          },
+          const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+            _pasteFormFields(log);
+          },
+        },
+        child: Scaffold(
         // backgroundColor: const Color(0xFFF8FAFC),
         backgroundColor: const Color(0xFFF4F4F4),
         body: SafeArea(
@@ -615,6 +786,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Form(
                 key: _formKey,
+                onChanged: () {
+                  _hasUserEdited = true;
+                },
                 child: Consumer<CustomerCareWebMainProvider>(
                     builder: (context, log, child) {
                   final bool isCorporate =
@@ -664,7 +838,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
-                            onTap: () => Navigator.pop(context), // Go back
+                            onTap: _clearAndClose, // Go back
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.all(8),
@@ -691,8 +865,22 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               ),
                             ),
                           ),
+                          SaveDraftButton(
+                            onTap: _saveDraft,
+                            isLoading: log.isSavingAddCustomerDraft,
+                            height: 28,
+                            width: 82,
+                          ),
+                          const SizedBox(width: 10),
+                          CopyButton(
+                            onTap: () => _copyFormFields(log),
+                            color: blue3F9D,
+                            backgroundColor: whiteFFFF,
+                            fontSize: font10,
+                          ),
+                          const SizedBox(width: 12),
                           InkWell(
-                            onTap: () => Navigator.pop(context),
+                            onTap: _clearAndClose,
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.all(8),
@@ -1022,6 +1210,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           ),
                                           focusNode: _customerFormData.customerTypeFocusNode,
                                           options: databaseProvider.customerTypeNames,
+                                          value: databaseProvider.customerTypeNames
+                                                  .contains(databaseProvider
+                                                      .selectedCustomerType)
+                                              ? databaseProvider
+                                                  .selectedCustomerType
+                                              : null,
                                           onSelected: (String? selected) {
                                             if (selected != null) {
                                               if (selected != "Corporate Customer") {
@@ -3411,9 +3605,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                               //   ),
                                               // ),
                                               GestureDetector(
-                                                onTap: () {
-                                                  Navigator.pop(context);
-                                                },
+                                                onTap: _clearAndClose,
                                                 child: Container(
                                                   height: 48,
                                                   width: formElementWidth / 2,
@@ -3602,6 +3794,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
