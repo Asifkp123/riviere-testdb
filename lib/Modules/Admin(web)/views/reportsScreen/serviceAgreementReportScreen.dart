@@ -40,6 +40,9 @@ class _ServiceAgreementReportScreenState
   final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
       ValueNotifier<ReportFilterModel?>(null);
 
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
       (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
@@ -100,6 +103,7 @@ class _ServiceAgreementReportScreenState
             serviceAgreementType: "NEW",
             fromDate: DateTime(now.year, now.month, now.day),
             toDate: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+            pageSize: rowsPerPage,
           );
         }
       }
@@ -294,37 +298,111 @@ class _ServiceAgreementReportScreenState
           result.addedByStaffType ?? 'Staff Type');
       adminPro.updateSelectedAddedByStaffReport(result.addedByStaff ?? '');
 
-      if (adminPro.selectedServiceAgreementFilter != 'SUMMARY') {
-        await adminPro.fetchServiceAgreementsFromBigQuery(
-          customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-          customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
-          searchText: adminPro.agreementSearchController.text.trim(),
-          regionQuery: isBranchManager
-              ? effectiveRegion
-              : adminPro.selectedRegionForCustomerReport,
-          routeNumber: adminPro.selectedRouteNoForReport,
-          serviceDayQuery: adminPro.selectedServiceDayForReport,
-          staffType: adminPro.selectedStaffTypeReport,
-          salesManQuery: adminPro.selectedSalesMan,
-          addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
-          addedByStaff: adminPro.selectedAddedByStaffReport,
-          productName: custCare.selectedProductName.value?.productId,
-          fromDate: adminPro.fromCustomerReportDate,
-          toDate: adminPro.toCustomerReportDate,
-          serviceAgreementType: adminPro.selectedServiceAgreementFilter,
-        );
-      } else {
-        await adminPro.fetchServiceAgreementSummaryFromBigQuery(
-          regionQuery: isBranchManager
-              ? effectiveRegion
-              : adminPro.selectedRegionForCustomerReport,
-          addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
-          addedByStaff: adminPro.selectedAddedByStaffReport,
-          startDate: adminPro.fromCustomerReportDate,
-          endDate: adminPro.toCustomerReportDate,
-        );
+      if (mounted) {
+        setState(() {
+          currentPage = 1;
+        });
       }
+      await _fetchData(adminPro, custCare, page: 0);
     }
+  }
+
+  Future<void> _fetchData(
+    AdminProvider adminPro,
+    CustomerCareWebMainProvider custCare, {
+    int? page,
+  }) async {
+    final targetPage = page ?? (currentPage - 1);
+    if (adminPro.selectedServiceAgreementFilter != 'SUMMARY') {
+      await adminPro.fetchServiceAgreementsFromBigQuery(
+        page: targetPage,
+        pageSize: rowsPerPage,
+        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
+        searchText: adminPro.agreementSearchController.text.trim(),
+        regionQuery: isBranchManager
+            ? effectiveRegion
+            : adminPro.selectedRegionForCustomerReport,
+        routeNumber: adminPro.selectedRouteNoForReport,
+        serviceDayQuery: adminPro.selectedServiceDayForReport,
+        staffType: adminPro.selectedStaffTypeReport,
+        salesManQuery: adminPro.selectedSalesMan,
+        addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
+        addedByStaff: adminPro.selectedAddedByStaffReport,
+        productName: custCare.selectedProductName.value?.productId,
+        fromDate: adminPro.fromCustomerReportDate,
+        toDate: adminPro.toCustomerReportDate,
+        serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+      );
+    } else {
+      await adminPro.fetchServiceAgreementSummaryFromBigQuery(
+        page: targetPage,
+        pageSize: rowsPerPage,
+        regionQuery: isBranchManager
+            ? effectiveRegion
+            : adminPro.selectedRegionForCustomerReport,
+        addedByStaffType: adminPro.selectedAddedByStaffTypeReport,
+        addedByStaff: adminPro.selectedAddedByStaffReport,
+        startDate: adminPro.fromCustomerReportDate,
+        endDate: adminPro.toCustomerReportDate,
+      );
+    }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        final custCare =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        _fetchData(adminPro, custCare, page: 0);
+      }
+    });
   }
 
   @override
@@ -437,54 +515,10 @@ class _ServiceAgreementReportScreenState
                             const SizedBox(width: 10),
                             ReportSearchButton(
                               onTap: () {
-                                if (filterProvider.selectedServiceAgreementFilter != 'SUMMARY') {
-                                  filterProvider.fetchServiceAgreementsFromBigQuery(
-                                    customerTypeQuery:
-                                        filterProvider.selectedCustomerTypeForReport,
-                                    customerCategoryQuery: filterProvider
-                                        .selectedCustomerCategoryForReport,
-                                    searchText: filterProvider
-                                        .agreementSearchController.text
-                                        .trim(),
-                                    regionQuery: isBranchManager
-                                        ? effectiveRegion
-                                        : filterProvider
-                                            .selectedRegionForCustomerReport,
-                                    routeNumber:
-                                        filterProvider.selectedRouteNoForReport,
-                                    serviceDayQuery: filterProvider
-                                        .selectedServiceDayForReport,
-                                    staffType:
-                                        filterProvider.selectedStaffTypeReport,
-                                    salesManQuery:
-                                        filterProvider.selectedSalesMan,
-                                    addedByStaffType:
-                                        filterProvider.selectedAddedByStaffTypeReport,
-                                    addedByStaff:
-                                        filterProvider.selectedAddedByStaffReport,
-                                    productName: custCare
-                                        .selectedProductName.value?.productId,
-                                    fromDate:
-                                        filterProvider.fromCustomerReportDate,
-                                    toDate: filterProvider.toCustomerReportDate,
-                                    serviceAgreementType: filterProvider
-                                        .selectedServiceAgreementFilter,
-                                  );
-                                } else {
-                                  filterProvider.fetchServiceAgreementSummaryFromBigQuery(
-                                    regionQuery: isBranchManager
-                                        ? effectiveRegion
-                                        : filterProvider
-                                            .selectedRegionForCustomerReport,
-                                    addedByStaffType: filterProvider
-                                        .selectedAddedByStaffTypeReport,
-                                    addedByStaff: filterProvider
-                                        .selectedAddedByStaffReport,
-                                    startDate:
-                                        filterProvider.fromCustomerReportDate,
-                                    endDate: filterProvider.toCustomerReportDate,
-                                  );
-                                }
+                                setState(() {
+                                  currentPage = 1;
+                                });
+                                _fetchData(filterProvider, custCare, page: 0);
                               },
                             ),
                             const Spacer(),
@@ -522,9 +556,14 @@ class _ServiceAgreementReportScreenState
                                     .setSelectedAddedByStaffTypeReport('Staff Type');
                                 filterProvider.updateSelectedAddedByStaffReport('');
                                 filterProvider.agreementSearchController.clear();
+                                setState(() {
+                                  currentPage = 1;
+                                });
                                 final now = DateTime.now();
                                 if (filterProvider.selectedServiceAgreementFilter != 'SUMMARY') {
                                   filterProvider.fetchServiceAgreementsFromBigQuery(
+                                    page: 0,
+                                    pageSize: rowsPerPage,
                                     serviceAgreementType: filterProvider
                                         .selectedServiceAgreementFilter,
                                     regionQuery: defaultRegion,
@@ -534,6 +573,8 @@ class _ServiceAgreementReportScreenState
                                   );
                                 } else {
                                   filterProvider.fetchServiceAgreementSummaryFromBigQuery(
+                                    page: 0,
+                                    pageSize: rowsPerPage,
                                     regionQuery: defaultRegion,
                                     startDate: DateTime(now.year, now.month, now.day),
                                     endDate: DateTime(
@@ -594,62 +635,13 @@ class _ServiceAgreementReportScreenState
                               padding: const EdgeInsets.only(right: 8),
                               child: InkWell(
                                 onTap: () {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
                                   filterProvider
                                       .setSelectedServiceAgreementFilter(
                                           agreementType, context);
-                                  if (agreementType != 'SUMMARY') {
-                                    filterProvider
-                                        .fetchServiceAgreementsFromBigQuery(
-                                      customerTypeQuery: filterProvider
-                                          .selectedCustomerTypeForReport,
-                                      customerCategoryQuery: filterProvider
-                                          .selectedCustomerCategoryForReport,
-                                      searchText: filterProvider
-                                          .agreementSearchController.text
-                                          .trim(),
-                                      regionQuery: isBranchManager
-                                          ? effectiveRegion
-                                          : filterProvider
-                                              .selectedRegionForCustomerReport,
-                                      routeNumber: filterProvider
-                                          .selectedRouteNoForReport,
-                                      serviceDayQuery: filterProvider
-                                          .selectedServiceDayForReport,
-                                      staffType: filterProvider
-                                          .selectedStaffTypeReport,
-                                      salesManQuery: filterProvider
-                                          .selectedSalesMan,
-                                      addedByStaffType: filterProvider
-                                          .selectedAddedByStaffTypeReport,
-                                      addedByStaff: filterProvider
-                                          .selectedAddedByStaffReport,
-                                      productName: custCare
-                                          .selectedProductName.value?.productId,
-                                      fromDate: filterProvider
-                                          .fromCustomerReportDate,
-                                      toDate:
-                                          filterProvider.toCustomerReportDate,
-                                      serviceAgreementType:
-                                          filterProvider
-                                              .selectedServiceAgreementFilter,
-                                    );
-                                  } else {
-                                    filterProvider
-                                        .fetchServiceAgreementSummaryFromBigQuery(
-                                      regionQuery: isBranchManager
-                                          ? effectiveRegion
-                                          : filterProvider
-                                              .selectedRegionForCustomerReport,
-                                      addedByStaffType: filterProvider
-                                          .selectedAddedByStaffTypeReport,
-                                      addedByStaff: filterProvider
-                                          .selectedAddedByStaffReport,
-                                      startDate: filterProvider
-                                          .fromCustomerReportDate,
-                                      endDate:
-                                          filterProvider.toCustomerReportDate,
-                                    );
-                                  }
+                                  _fetchData(filterProvider, custCare, page: 0);
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
@@ -709,18 +701,39 @@ class _ServiceAgreementReportScreenState
               ),
 
               // Pagination Row
-              Container(
-                width: width,
-                color: clFFFFFF,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 10.0, bottom: 10.0),
-                  child: Center(
-                      child: paginationWidget(
-                    effectiveRegion: isBranchManager
-                        ? effectiveRegion
-                        : filterProvider.selectedRegionForCustomerReport,
-                  )),
-                ),
+              Builder(
+                builder: (context) {
+                  final isSummary =
+                      filterProvider.selectedServiceAgreementFilter ==
+                          'SUMMARY';
+                  final totalCount = isSummary
+                      ? filterProvider.serviceAgreementSummaryDocCount
+                      : filterProvider.serviceAgreementDocCount;
+                  final totalPages =
+                      totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                  final currentPg = currentPage.clamp(1, totalPages);
+
+                  return Container(
+                    width: width,
+                    color: clFFFFFF,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: ReportPaginationWidget(
+                      currentPage: currentPg,
+                      totalPages: totalPages,
+                      rowsPerPage: rowsPerPage,
+                      onPageChanged: (page) {
+                        setState(() {
+                          currentPage = page;
+                        });
+                        _fetchData(filterProvider, custCare, page: page - 1);
+                      },
+                      onRowsPerPageTap: (details) {
+                        _showRowsPerPageMenu(context, details);
+                      },
+                    ),
+                  );
+                },
               ),
             ],
           );
