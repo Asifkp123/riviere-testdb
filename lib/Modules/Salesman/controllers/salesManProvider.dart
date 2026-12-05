@@ -5225,6 +5225,7 @@ class SalesManProvider extends ChangeNotifier {
   double bankTransferAmount = 0;
   String referenceCode = '';
   String confirmedReferenceCode = '';
+  String phoneOrderNumber = '';
   String paymentLinkStatus = '';
   String bankTransferStatus = '';
   String transactionType = '';
@@ -5245,6 +5246,7 @@ class SalesManProvider extends ChangeNotifier {
       bankTransferAmount = 0;
       referenceCode = '';
       confirmedReferenceCode = '';
+      phoneOrderNumber = '';
       transactionType = '';
       _phoneOrderProductsLoading = true;
       notifyListeners();
@@ -5271,6 +5273,7 @@ class SalesManProvider extends ChangeNotifier {
                 "")
             .toString()
             .trim();
+        phoneOrderNumber = (data["ORDER_NUMBER"] ?? "").toString().trim();
         paymentLinkStatus = (data["PAYMENT_LINK_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
         bankTransferStatus = (data["BANK_TRANSFER_STATUS"] ?? data["PAYMENT_STATUS"] ?? "").toString();
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
@@ -10383,6 +10386,12 @@ class SalesManProvider extends ChangeNotifier {
 
         final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
         final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String orderNumber =
+            (existingPhoneData['ORDER_NUMBER'] ?? '').toString().trim();
+        phoneOrderNumber = orderNumber;
+        if (orderNumber.isNotEmpty) {
+          salesMap["ORDER_NUMBER"] = orderNumber;
+        }
         if (referenceCode.isEmpty) {
           referenceCode = (existingPhoneData['REFERENCE_CODE'] ??
                   existingPhoneData['REF_CODE'] ??

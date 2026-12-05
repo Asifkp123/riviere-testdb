@@ -333,7 +333,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                       padding: const EdgeInsets
                                                                           .symmetric(
                                                                         horizontal:
-                                                                            6,
+                                                                            5,
                                                                         vertical:
                                                                             1,
                                                                       ),
@@ -350,9 +350,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                         text:
                                                                             customerStatus,
                                                                         fontSize:
-                                                                            font11,
+                                                                            font10,
                                                                         fontweight:
-                                                                            wt700,
+                                                                            wt600,
                                                                         color:
                                                                             statusColor,
                                                                         maxLine:

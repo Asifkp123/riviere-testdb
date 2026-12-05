@@ -136,6 +136,7 @@ class _ConsumptionHistoryLogScreenState
                     MaterialStateProperty.all(Colors.grey[200]),
                     columns: const [
                       DataColumn(label: Text("SL. No")),
+                      DataColumn(label: Text("Order Number")),
                       DataColumn(label: Text("Date")),
                       DataColumn(label: Text("DSR Bottles")),
                       DataColumn(label: Text("Sale Count")),
@@ -154,6 +155,7 @@ class _ConsumptionHistoryLogScreenState
                         return DataRow(
                           cells: [
                             DataCell(Text((startIndex + index + 1).toString())), // SL Number
+                            DataCell(Text(item.orderNumber)),
                             DataCell(Text(DateFormat("dd-MMM-yyyy")
                                 .format(item.addedDate))),
                             DataCell(Text(item.dsrCount.toString())),

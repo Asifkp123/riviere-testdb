@@ -30954,6 +30954,7 @@ pageSize        : $pageSize
         billId: (map["BILL_ID"]?.toString()) ?? "",
         agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
         bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
+        orderNumber: (map["ORDER_NUMBER"]?.toString()) ?? "",
       );
     }).toList();
   }
@@ -31269,6 +31270,7 @@ pageSize        : $pageSize
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
             bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
+            orderNumber: (map["ORDER_NUMBER"]?.toString()) ?? "",
           ));
         }
       }
@@ -31398,6 +31400,7 @@ pageSize        : $pageSize
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
             bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
+            orderNumber: (map["ORDER_NUMBER"]?.toString()) ?? "",
           ));
         }
       }
