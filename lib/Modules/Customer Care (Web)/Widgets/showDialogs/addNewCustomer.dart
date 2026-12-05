@@ -325,6 +325,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     if (!mounted) return;
 
     if (deleted) {
+      _clearAllFieldsAfterDraftDelete(carePro);
       final screenWidth = MediaQuery.of(context).size.width;
       final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -345,6 +346,23 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         ),
       );
     }
+  }
+
+  void _clearAllFieldsAfterDraftDelete(CustomerCareWebMainProvider carePro) {
+    carePro.cleardata();
+    carePro.clearStaffAssignment();
+    carePro.clearCustomerSearchData();
+    carePro.jobrollSelectionFalse();
+    carePro.clearAllDeliveryDays();
+    _clearFormFields();
+    Provider.of<SalesExecutiveProvider>(context, listen: false)
+        .clearAllSelections();
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    mobPro.clearAll();
+    mobPro.setIsPrimaryWhatsapp(false);
+    Provider.of<ActivityLogsProvider>(context, listen: false)
+        .clearSelectedCustomer();
+    _hasUserEdited = false;
   }
 
   Future<void> _saveDraft() async {
