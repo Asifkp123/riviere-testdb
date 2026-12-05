@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:riviere/Constants/myColors.dart';
 
 /// Shared helper for copying non-empty form fields to the system clipboard as
 /// structured JSON and pasting them back on desktop (`Ctrl + V` / `Cmd + V`).
@@ -106,8 +107,8 @@ class CopyButton extends StatelessWidget {
     this.label = 'Copy',
     this.tooltip = 'Copy filled fields',
     this.icon = Icons.copy,
-    this.color = const Color(0xFF3F9DD1),
-    this.backgroundColor = Colors.white,
+    this.color = blue3F9D,
+    this.backgroundColor = whiteFFFF,
     this.borderRadius = 8,
     this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     this.fontSize = 10,
@@ -142,7 +143,7 @@ class CopyButton extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: fontSize,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: color,
                 ),
               ),
