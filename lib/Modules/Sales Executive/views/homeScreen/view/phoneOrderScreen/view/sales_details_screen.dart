@@ -20,8 +20,8 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart';
+// import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
+// import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -3980,6 +3980,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       fontweight: wt500,
                                       color: blue3F9D,
                                     ),
+                                    /*
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
@@ -4022,6 +4023,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         ),
                                       ),
                                     ),
+                                    */
                                   ],
                                 ),
                                 widget.customerData.isPetBottleCustomer == "YES"
@@ -4069,6 +4071,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                             const SizedBox(height: 8),
 
+                            /*
                             if (salesExPro
                                 .scannedSaleCouponBooks.isNotEmpty) ...[
                               Container(
@@ -4145,6 +4148,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ),
                               ),
                             ],
+                            */
 
                             // 🔹 GridView (Limited or Full)
                             widget.customerData.isPetBottleCustomer == "YES" &&
@@ -5086,6 +5090,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       },
                     ),
 
+                  /*
                   Consumer<SalesManProvider>(
                       builder: (context458, salesmanPro, child) {
                     return salesmanPro.selectedPaymentTypes.contains('Coupon')
@@ -5208,6 +5213,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           )
                         : emptySizedBox;
                   }),
+                  */
 
                   Container(
                     margin: const EdgeInsets.only(top: 16),
