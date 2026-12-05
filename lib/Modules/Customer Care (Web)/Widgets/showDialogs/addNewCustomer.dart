@@ -232,27 +232,54 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           if (routeVal.isNotEmpty) 'Route: $routeVal',
           if (updatedAtText.isNotEmpty) updatedAtText,
         ];
+        final draftDocId = data['_draftDocId']?.toString();
         return PopupMenuItem<Map<String, dynamic>>(
           value: data,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          child: Row(
             children: [
-              Text(
-                customerName.isNotEmpty ? customerName : 'Saved Draft',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: black1111,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      customerName.isNotEmpty ? customerName : 'Saved Draft',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                    Text(
+                      subtitleParts.join(' • '),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: grey5454,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                subtitleParts.join(' • '),
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: grey5454,
+              if (draftDocId != null && draftDocId.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                    size: 18,
+                  ),
+                  tooltip: 'Delete draft',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    _deleteDraft(draftDocId);
+                  },
                 ),
-              ),
+              ],
             ],
           ),
         );
@@ -277,6 +304,44 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         _effectiveDateController.text = restoredEffectiveDate;
       }
     });
+  }
+
+  Future<void> _deleteDraft(String? draftDocId) async {
+    final docId = (draftDocId ?? '').trim();
+    if (docId.isEmpty) return;
+
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final currentPage =
+        carePro.selectedIndex == 1 ? 'EXISTING_CUSTOMER' : 'NEW_CUSTOMER';
+
+    final deleted = await carePro.deleteAddCustomerDraft(
+      page: currentPage,
+      draftDocId: docId,
+    );
+    if (!mounted) return;
+
+    if (deleted) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Draft deleted'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(left: leftMargin, right: 20, bottom: 20),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to delete draft'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
   }
 
   Future<void> _saveDraft() async {

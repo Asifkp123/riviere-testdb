@@ -27255,28 +27255,37 @@ pageSize        : $pageSize
     }
   }
 
-  Future<void> deleteAddCustomerDraft({
+  Future<bool> deleteAddCustomerDraft({
     String page = 'ADD_NEW_CUSTOMER',
     String? cusId,
+    String? draftDocId,
   }) async {
     String? docId;
-    if (page == 'NEW_CONNECTION') {
+    final explicitDocId = draftDocId?.trim();
+    if (explicitDocId != null && explicitDocId.isNotEmpty) {
+      docId = explicitDocId;
+      if (_activeAddCustomerDraftDocId == docId) {
+        _activeAddCustomerDraftDocId = null;
+      }
+    } else if (page == 'NEW_CONNECTION') {
       final trimmedCusId = (cusId ?? '').trim();
-      if (trimmedCusId.isEmpty) return;
+      if (trimmedCusId.isEmpty) return false;
       docId = _draftDocId('NEW_CONNECTION', trimmedCusId);
     } else {
       docId = _activeAddCustomerDraftDocId;
       _activeAddCustomerDraftDocId = null;
     }
-    if (docId == null || docId.isEmpty) return;
+    if (docId == null || docId.isEmpty) return false;
 
     try {
       await db
           .collection(_shiftCustomerDraftsCollection)
           .doc(docId)
           .delete();
+      return true;
     } catch (e) {
       debugPrint('Error deleting add customer draft: $e');
+      return false;
     }
   }
 
