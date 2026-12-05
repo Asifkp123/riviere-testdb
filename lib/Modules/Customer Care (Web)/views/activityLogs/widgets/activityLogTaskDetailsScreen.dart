@@ -837,6 +837,7 @@ class _ActivityLogTaskDetailsScreenState
             'Task Status', statusStr.isEmpty ? 'Pending' : statusStr),
         _DetailField('Channel', _safe(task.selectedChannel)),
         _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Agent Type', _safe(task.addedAdminType)),
         _DetailField('Booking Date & Time', bookingDateTime),
         _DetailField('Effective Date', effectiveDate),
         _DetailField('Assigned To', _safe(task.assignedToDisplay)),
@@ -950,6 +951,7 @@ class _ActivityLogTaskDetailsScreenState
       task,
       items: [
         _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Agent Type', _safe(task.addedAdminType)),
         _DetailField('Booking Date & Time', bookingDateTime),
         _DetailField('Effective Date', effectiveDate),
         _DetailField(
@@ -1073,6 +1075,7 @@ class _ActivityLogTaskDetailsScreenState
           _DetailField('Required Bottles', task.requiredBottles.toString()),
         if (!_isMissing(task.issue)) _DetailField('Issue', task.issue),
         _DetailField('Booking Agent', agentDisplay),
+        _DetailField('Booking Agent Type', _safe(task.addedAdminType)),
         _DetailField('Booking Date & Time', bookingDateTime),
         _DetailField('Effective Date', effectiveDate),
         _DetailField(
@@ -1139,6 +1142,7 @@ class _ActivityLogTaskDetailsScreenState
 
     return [
       _DetailField('Booking Agent', agentDisplay),
+      _DetailField('Booking Agent Type', _safe(task.addedAdminType)),
       _DetailField('Booking Date & Time', bookingDateTime),
       if (includeEffectiveDate) _DetailField('Effective Date', effectiveDate),
       if (includeAssignedTo)
@@ -2269,7 +2273,7 @@ class _ActivityLogTaskDetailsScreenState
         task.cancelledOrderStatus.toUpperCase() == 'CANCELLED' ||
         task.customerStatus.toUpperCase() == 'CANCELLED' ||
         task.otherCallStatus.toUpperCase() == 'CANCELLED' ||
-        task.callType.toUpperCase().contains('CANCEL') ||
+        task.callType.toUpperCase().contains('CANCEL') ||       
         !_isMissing(task.cancelledByName) ||
         !_isMissing(task.cancellationReason);
   }
