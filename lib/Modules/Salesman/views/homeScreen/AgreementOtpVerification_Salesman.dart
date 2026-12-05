@@ -611,6 +611,13 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
                         salesmanPro.updateLostAdjustmentStatus(
                             agreementId: docId ?? '');
                       }
+                      if (isLostTask &&
+                          (salesmanPro.fiveGallonCancelQuantity > 0 ||
+                              salesmanPro.cancelledAccessoriesList
+                                  .any((e) => e.salesCount > 0))) {
+                        salesmanPro.notifyCancelAgreement();
+                        salesmanPro.cancelGrandTotal(customerDetailsModel);
+                      }
                       String agreementText =
                           getAgreementTextForCategory(effectiveCategory);
                       _showCustomBottomSheetAndNavigate(context, agreementText);
@@ -679,6 +686,13 @@ class AgreementOtpVerificationSalesManLostAd extends StatelessWidget {
 
     if (!isLostTask) {
       salesmanPro.updateLostAdjustmentStatus(agreementId: docId ?? '');
+    }
+    if (isLostTask &&
+        (salesmanPro.fiveGallonCancelQuantity > 0 ||
+            salesmanPro.cancelledAccessoriesList
+                .any((e) => e.salesCount > 0))) {
+      salesmanPro.notifyCancelAgreement();
+      salesmanPro.cancelGrandTotal(customerDetailsModel);
     }
     if (fromWhere == "RETURN_PRODUCT") {
       salesmanPro.setReturnProductTotal();

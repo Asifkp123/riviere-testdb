@@ -8942,8 +8942,11 @@ class SalesManProvider extends ChangeNotifier {
     // 🧾 STEP 2 — BASE TOTAL (NO VAT)
     // ---------------------------------------------
     log("5.1.18: Starting STEP 2 - BASE TOTAL (NO VAT)");
-    double cancelAgreementAmount =
-    (isCancelAgreement == "YES") ? cancelAgreementGrandTotal : 0.0;
+    double cancelAgreementAmount = (isCancelAgreement == "YES")
+        ? (selectedSaleAgreements.contains(AgreementType.lost)
+            ? -cancelAgreementTotalAmount
+            : cancelAgreementGrandTotal)
+        : 0.0;
     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
         productTotal +
         couponProductsTotal +
