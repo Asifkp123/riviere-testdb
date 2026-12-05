@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -175,11 +177,23 @@ class _ShiftCustomer_showDialogueState
   ) {
     final salesExPro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+    String selectedRegionName = provider.regionName;
+    String selectedRegionId = provider.regionId;
+    for (final region in provider.regionList) {
+      if (region.isSelected) {
+        selectedRegionName = region.regionName;
+        selectedRegionId = region.regionId;
+        break;
+      }
+    }
     return FormClipboardHelper.copyFields(
       context: context,
       formType: _clipboardPayloadType,
       readFields: () => {
         'customerMessage': provider.messageController.text,
+        'regionId': selectedRegionId,
+        'regionName': selectedRegionName,
+        'routeId': provider.routeID,
         'route': provider.routeController.text,
         'location': salesExPro.enquiryCustomerLocationCt.text,
         'buildingLocation': mapPro.shiftLocationController.text,
@@ -196,7 +210,10 @@ class _ShiftCustomer_showDialogueState
         'floorNumber': provider.floorNumberShiftCustomerController.text,
         'roomNumber': provider.roomNumberShiftCustomerController.text,
         'bottlesCarried': provider.bottlesCarriedShiftCustomerController.text,
+        'shiftingDate': provider.shiftingDate?.toIso8601String() ?? '',
         'bottlesNeeded': provider.bottlesNeededShiftCustomerController.text,
+        'deliveryDays': jsonEncode(salesExPro.selectedDeliveryDays),
+        'deliveryDayText': salesExPro.enquiryCustomerDeliveryDayCt.text,
       },
     );
   }
@@ -207,14 +224,44 @@ class _ShiftCustomer_showDialogueState
   ) {
     final salesExPro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+    String pastedRegionId = '';
+    String pastedRouteId = '';
     return FormClipboardHelper.pasteFields(
       context: context,
       formType: _clipboardPayloadType,
       fieldSetters: {
         'customerMessage': (v) => provider.messageController.text = v,
+        'regionId': (v) => pastedRegionId = v.trim(),
+        'regionName': (v) {
+          final regionVal = v.trim();
+          if (regionVal.isEmpty) return;
+          final matchedIndex = provider.regionList.indexWhere(
+            (r) =>
+                r.regionName.toLowerCase() == regionVal.toLowerCase() ||
+                (pastedRegionId.isNotEmpty && r.regionId == pastedRegionId),
+          );
+          if (matchedIndex != -1) {
+            final region = provider.regionList[matchedIndex];
+            provider.selectRegion(matchedIndex);
+            provider.updateRegionForProductPriceChange(region.regionName);
+            provider.toggleRegion(region.regionName, region.regionId);
+            provider.getRoutesByRegionCCForRoute(context, region.regionName);
+            try {
+              final selectedRoute =
+                  provider.routeNo.isNotEmpty ? provider.routeNo : '';
+              salesExPro.fetchLocation(selectedRoute, region.regionName);
+            } catch (_) {}
+          } else {
+            provider.toggleRegion(regionVal, pastedRegionId);
+          }
+        },
+        'routeId': (v) => pastedRouteId = v.trim(),
         'route': (v) {
           provider.routeController.text = v;
-          provider.setRoute(v, provider.routeID);
+          provider.setRoute(
+            v,
+            pastedRouteId.isNotEmpty ? pastedRouteId : provider.routeID,
+          );
         },
         'location': (v) {
           salesExPro.enquiryCustomerLocationCt.text = v;
@@ -251,8 +298,36 @@ class _ShiftCustomer_showDialogueState
             provider.roomNumberShiftCustomerController.text = v,
         'bottlesCarried': (v) =>
             provider.bottlesCarriedShiftCustomerController.text = v,
+        'shiftingDate': (v) {
+          final parsedDate = DateTime.tryParse(v.trim());
+          if (parsedDate != null) {
+            provider.setShiftingDate(parsedDate);
+          }
+        },
         'bottlesNeeded': (v) =>
             provider.bottlesNeededShiftCustomerController.text = v,
+        'deliveryDays': (v) {
+          try {
+            final decoded = jsonDecode(v);
+            if (decoded is List) {
+              final days = decoded
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+              if (days.isNotEmpty) {
+                salesExPro.selectedDeliveryDays = days;
+                salesExPro.enquiryCustomerDeliveryDayCt.text = days.join(', ');
+                salesExPro.notifyListeners();
+              }
+            }
+          } catch (_) {}
+        },
+        'deliveryDayText': (v) {
+          if (salesExPro.selectedDeliveryDays.isEmpty && v.trim().isNotEmpty) {
+            salesExPro.enquiryCustomerDeliveryDayCt.text = v.trim();
+            salesExPro.notifyListeners();
+          }
+        },
       },
     );
   }

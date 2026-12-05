@@ -1106,6 +1106,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleList[index].salesCount = 0;
     petBottleList[index].focCount = 0;
     petBottleList[index].focController.text = '0';
+    petBottleList[index].price =
+        petBottleList[index].fetchedPrice ?? petBottleList[index].price;
+    petBottleList[index].priceController.text =
+        petBottleList[index].price.toString();
+    discountedPetBottleList
+        .removeWhere((e) => e.productId == petBottleList[index].productId);
     notifyListeners();
   }
 
@@ -7090,12 +7096,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     hasFetchedLocations = false;
     hasFetchedBuildings = false;
     phoneExistsMap.clear();
+    discountedPetBottleList.clear();
     for (var product in petBottleList) {
       product.isSelected = false;
       product.salesCount = 0;
       product.focCount = 0;
       product.focController.text = "0";
       product.productSaleQuantity.clear();
+      product.price = product.fetchedPrice ?? product.price;
+      product.priceController.text = product.price.toString();
     }
 
     isBachelor = false;
@@ -7218,12 +7227,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     isOneTimeCustomer = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
+    discountedPetBottleList.clear();
     for (var product in petBottleList) {
       product.isSelected = false;
       product.salesCount = 0;
       product.focCount = 0;
       product.focController.text = "0";
       product.productSaleQuantity.clear();
+      product.price = product.fetchedPrice ?? product.price;
+      product.priceController.text = product.price.toString();
     }
 
     isBachelor = false;

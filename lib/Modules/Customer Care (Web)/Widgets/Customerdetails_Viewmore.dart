@@ -1798,7 +1798,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           String text = "\nCustomer Code : ${dataMap['id']}"
                               "\nName : ${dataMap['name']}"
                               "\nNumber : ${phoneNumbers.join(', ')}"
-                              "\nLocation : $finalLocation"
+                              "\nLocation : $loc"
                               "\nBuilding : ${dataMap['bldgName']}"
                               "\nBuilding Number : ${dataMap['bldgNum']}"
                               "\nFloor  : ${dataMap['floor']}"

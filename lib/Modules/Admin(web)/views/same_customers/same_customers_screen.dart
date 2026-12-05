@@ -34,12 +34,15 @@ class SameCustomersScreen extends StatefulWidget {
 
 class _SameCustomersScreenState extends State<SameCustomersScreen> {
   AdminFilterModel? _appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.enquiryPageSize = rowsPerPage;
       adminPro.fetchSameCustomersPage(isInitial: true);
     });
   }
@@ -54,9 +57,16 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
         adminWebPro.toEnquiryDate != null;
   }
 
-  void _fetchData(AdminProvider adminPro, AdminWebProvider adminWebPro) {
+  void _fetchData(
+    AdminProvider adminPro,
+    AdminWebProvider adminWebPro, {
+    int? page,
+    bool isInitial = true,
+  }) {
+    adminPro.enquiryPageSize = rowsPerPage;
     adminPro.fetchSameCustomersPage(
-      isInitial: true,
+      isInitial: isInitial,
+      page: page ?? currentPage,
       enquiryByQuery: adminWebPro.selectedEnquiryBy,
       executiveQuery: adminWebPro.selectedExecutive,
       toDate: adminWebPro.toEnquiryDate,
@@ -70,6 +80,62 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
           ? adminPro.routeNumberController.text
           : null,
     );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        final adminWebPro =
+            Provider.of<AdminWebProvider>(context, listen: false);
+        _fetchData(adminPro, adminWebPro, page: 1, isInitial: true);
+      }
+    });
   }
 
   Future<void> _openFilterDialog(
@@ -144,6 +210,8 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
           onReset: () {
             setState(() {
               _appliedFilters = null;
+              currentPage = 1;
+              rowsPerPage = 50;
             });
             adminPro.sameCusRefresh(adminWebPro);
           },
@@ -154,6 +222,7 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
     if (result != null) {
       setState(() {
         _appliedFilters = result;
+        currentPage = 1;
       });
 
       adminPro.setSelectedCity(result.region ?? 'All');
@@ -207,7 +276,12 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                               controller: adminPro.searchSameCustomerController,
                               width: 250,
                               hintText: 'Search here',
-                              onSubmitted: (_) => _fetchData(adminPro, adminWebPro),
+                              onSubmitted: (_) {
+                                setState(() {
+                                  currentPage = 1;
+                                });
+                                _fetchData(adminPro, adminWebPro);
+                              },
                             ),
                             const SizedBox(width: 10),
                             ReportFilterButton(
@@ -216,7 +290,12 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                             ),
                             const SizedBox(width: 10),
                             ReportSearchButton(
-                              onTap: () => _fetchData(adminPro, adminWebPro),
+                              onTap: () {
+                                setState(() {
+                                  currentPage = 1;
+                                });
+                                _fetchData(adminPro, adminWebPro);
+                              },
                             ),
                             const Spacer(),
                             ReportActionButton(
@@ -225,6 +304,8 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                               onTap: () {
                                 setState(() {
                                   _appliedFilters = null;
+                                  currentPage = 1;
+                                  rowsPerPage = 50;
                                 });
                                 adminPro.sameCusRefresh(adminWebPro);
                               },
@@ -256,30 +337,48 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                           appliedFilters: _appliedFilters,
                         ),
                         const SizedBox(height: 12),
-                        buildStatusTabs(adminPro, adminWebPro),
+                        buildStatusTabs(
+                          adminPro,
+                          adminWebPro,
+                          onStatusChanged: () {
+                            setState(() {
+                              currentPage = 1;
+                            });
+                          },
+                        ),
                         const SizedBox(height: 12),
                         Expanded(
                           child: buildCustomersList(context, adminPro),
                         ),
                         const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Consumer<AdminProvider>(
-                            builder: (context, va, child) {
-                              return Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: va.isLoadingEnquiries
-                                    ? const SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: CircularProgressIndicator(
-                                          color: blue0DED,
-                                        ),
-                                      )
-                                    : const PaginationSameCustomerDetailsWidget(),
-                              );
-                            },
-                          ),
+                        Builder(
+                          builder: (context) {
+                            final totalCount = adminPro.enquiryDocCount;
+                            final totalPages = totalCount == 0
+                                ? 1
+                                : (totalCount / rowsPerPage).ceil();
+                            final currentPg = currentPage.clamp(1, totalPages);
+
+                            return ReportPaginationWidget(
+                              currentPage: currentPg,
+                              totalPages: totalPages,
+                              rowsPerPage: rowsPerPage,
+                              onPageChanged: (page) {
+                                setState(() {
+                                  currentPage = page;
+                                });
+                                _fetchData(
+                                  adminPro,
+                                  adminWebPro,
+                                  page: page,
+                                  isInitial: false,
+                                );
+                              },
+                              onRowsPerPageTap: (details) {
+                                _showRowsPerPageMenu(context, details);
+                              },
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -729,29 +828,40 @@ Future<void> showConfirmationDialog({
   );
 }
 
-Widget buildStatusTabs(AdminProvider p,AdminWebProvider wp) {
+Widget buildStatusTabs(
+  AdminProvider p,
+  AdminWebProvider wp, {
+  VoidCallback? onStatusChanged,
+}) {
   return Row(
     children: [
       _statusChip("All", p.pendingCount,
-        p.selectedSameCustomerStatus == 'ALL', () {
-          p.selectSameCustomerStatus('ALL',wp);
-        }),
+          p.selectedSameCustomerStatus == 'ALL', () {
+        onStatusChanged?.call();
+        p.selectSameCustomerStatus('ALL', wp);
+      }),
       _statusChip("Pending", p.pendingCount,
           p.selectedSameCustomerStatus == 'REQUESTED', () {
-        p.selectSameCustomerStatus('REQUESTED',wp);
+        onStatusChanged?.call();
+        p.selectSameCustomerStatus('REQUESTED', wp);
       }),
-
       _statusChip(
         "Approved",
         p.approvedCount,
         p.selectedSameCustomerStatus == 'APPROVED',
-        () => p.selectSameCustomerStatus('APPROVED',wp),
+        () {
+          onStatusChanged?.call();
+          p.selectSameCustomerStatus('APPROVED', wp);
+        },
       ),
       _statusChip(
         "Rejected",
         p.rejectedCount,
         p.selectedSameCustomerStatus == 'REJECTED',
-        () => p.selectSameCustomerStatus('REJECTED',wp),
+        () {
+          onStatusChanged?.call();
+          p.selectSameCustomerStatus('REJECTED', wp);
+        },
       ),
     ],
   );

@@ -6090,14 +6090,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         children: [
                                           Text_Widget(
                                             text:
-                                                'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
+                                                'Five Gallon - Deposit (${salesmanPro.cancelledDepositFiveGallon})',
                                             fontSize: font13,
                                             fontweight: wt400,
                                             color: Colors.black,
                                           ),
                                           Text_Widget(
                                             text:
-                                                '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                                '${salesmanPro.cancelledDepositFiveGallon * widget.customerData.fiveGallonBottle.depositPrice} AED',
                                             fontSize: font13,
                                             fontweight: wt400,
                                             color: Colors.black,
@@ -6115,7 +6115,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           children: [
                                             Text_Widget(
                                               text:
-                                                  'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
+                                                  'Five Gallon - Facility (${salesmanPro.cancelledFacilityFiveGallon})',
                                               fontSize: font13,
                                               fontweight: wt400,
                                               color: Colors.black,
@@ -7651,14 +7651,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               children: [
                                 Text_Widget(
                                   text:
-                                  'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
+                                  'Five Gallon - Deposit (${salesmanPro.cancelledDepositFiveGallon})',
                                   fontSize: font13,
                                   fontweight: wt400,
                                   color: Colors.black,
                                 ),
                                 Text_Widget(
                                   text:
-                                  '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                  '${salesmanPro.cancelledDepositFiveGallon * widget.customerData.fiveGallonBottle.depositPrice} AED',
                                   fontSize: font13,
                                   fontweight: wt400,
                                   color: Colors.black,
@@ -7676,7 +7676,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 children: [
                                   Text_Widget(
                                     text:
-                                    'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
+                                    'Five Gallon - Facility (${salesmanPro.cancelledFacilityFiveGallon})',
                                     fontSize: font13,
                                     fontweight: wt400,
                                     color: Colors.black,
@@ -7715,7 +7715,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         Expanded(
                                           child: Text_Widget(
                                             text:
-                                            '${item.productName} - Facility(${item.quantity})',
+                                            '${item.productName} - Facility(${item.salesCount})',
                                             fontSize: font13,
                                           ),
                                         ),
@@ -8042,6 +8042,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         widget.fromWhere,
         widget.phoneOrderId,
         widget.fromShiftLocation,
+        callType: widget.ticketData?.callType,
         ticketData: widget.ticketData,
         newfrom: widget.newfrom,
         selectedDate: widget.selectedDate,
