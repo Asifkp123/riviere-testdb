@@ -1595,6 +1595,19 @@ class _LostAdjustmentState extends State<LostAdjustment> {
                             final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                             final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
                             final authPro = Provider.of<AuthProviderForSalesMan>(context, listen: false);
+                            if (salesmanPro.cancelRemarkController.text.trim().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _selectedRemark == 'other'
+                                        ? "Please enter Remarks"
+                                        : "Please select Remarks",
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
                             print("canceldfoc"+salesmanPro.cancelledFocBottles.toString());
 
                             String pOrderId = "";
