@@ -5087,9 +5087,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
         if (fromWhere == "EDIT" &&
-            (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-                callType.trim().toUpperCase() == "NEW CUSTOMER" ||
-                callType.trim().toUpperCase() == "NEW_CONNECTION") &&
+            callType.trim().toUpperCase() == "EXISTING CUSTOMER" &&
             logId.isNotEmpty &&
             logId != "ENQUIRY") {
           print(
