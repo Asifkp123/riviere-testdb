@@ -1,10 +1,14 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'fleet_manager_profile_card.dart';
+
+const String localFleetManagerVersion = "1";
 
 /// Sidebar for Fleet Manager web portal.
 class FleetManagerSidebar extends StatelessWidget {
@@ -52,7 +56,53 @@ class FleetManagerSidebar extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
+
+          // App Version
+          FutureBuilder<DataSnapshot>(
+            future: FirebaseDatabase.instance
+                .ref()
+                .child("0")
+                .child("FLEET_MANAGER_VERSION")
+                .get(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done &&
+                  snapshot.hasData &&
+                  snapshot.data!.value != null) {
+                final serverVersion = snapshot.data!.value.toString();
+
+                if (serverVersion != localFleetManagerVersion) {
+                  return PulsingUpdateBadge(
+                    currentVersion: localFleetManagerVersion,
+                    latestVersion: serverVersion,
+                  );
+                }
+              }
+
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: blueF3FF.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: blue3F9D.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Text_Widget(
+                  text: "Version: $localFleetManagerVersion",
+                  fontSize: font9,
+                  fontweight: wt700,
+                  color: blue3F9D,
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
 
           // Profile Card
           const FleetManagerProfileCard(),
