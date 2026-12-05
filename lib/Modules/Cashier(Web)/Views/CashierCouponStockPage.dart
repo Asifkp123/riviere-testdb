@@ -247,37 +247,37 @@ class CashierCouponStockPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    sizedBoxWT20,
-                    Expanded(
-                      flex: 1,
-                      child: InkWell(
-                        onTap: () {
-                          callNext(
-                            InvalidCouponLogsScreen(
-                              initialRegionId: regionId,
-                            ),
-                            context,
-                          );
-                        },
-                        child: Container(
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE11D48),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Center(
-                            child: Text(
-                              'Invalid Logs',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // sizedBoxWT20,
+                    // Expanded(
+                    //   flex: 1,
+                    //   child: InkWell(
+                    //     onTap: () {
+                    //       callNext(
+                    //         InvalidCouponLogsScreen(
+                    //           initialRegionId: regionId,
+                    //         ),
+                    //         context,
+                    //       );
+                    //     },
+                    //     child: Container(
+                    //       height: 45,
+                    //       decoration: BoxDecoration(
+                    //         color: const Color(0xFFE11D48),
+                    //         borderRadius: BorderRadius.circular(8),
+                    //       ),
+                    //       child: const Center(
+                    //         child: Text(
+                    //           'Invalid Logs',
+                    //           style: TextStyle(
+                    //             color: Colors.white,
+                    //             fontSize: 16,
+                    //             fontWeight: FontWeight.w600,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
 

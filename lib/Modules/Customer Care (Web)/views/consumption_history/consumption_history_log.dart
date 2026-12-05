@@ -656,6 +656,10 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                         child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
+                                        width: width / 8,
+                                        child: Text("Order Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
                                         width: width / 7,
                                         child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
@@ -734,13 +738,14 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 12.5), // SL.No
-                                              1: FixedColumnWidth(width / 6), // Product
-                                              2: FixedColumnWidth(width / 8), // Quantity
-                                              3 : FixedColumnWidth(width / 7.6), // Payment Type
-                                              4 : FixedColumnWidth(width / 8), // Amount
-                                              5 : FixedColumnWidth(width / 8), // Total Amount
-                                              6 : FixedColumnWidth(width / 8), // Date
-                                              7 : FixedColumnWidth(width / 8), // Time
+                                              1: FixedColumnWidth(width / 8), // Order Number
+                                              2: FixedColumnWidth(width / 6), // Product
+                                              3: FixedColumnWidth(width / 8), // Quantity
+                                              4 : FixedColumnWidth(width / 7.6), // Payment Type
+                                              5 : FixedColumnWidth(width / 8), // Amount
+                                              6 : FixedColumnWidth(width / 8), // Total Amount
+                                              7 : FixedColumnWidth(width / 8), // Date
+                                              8 : FixedColumnWidth(width / 8), // Time
 
                                               },
                                             children: List.generate(tValue.filterConsumptionList.length, (index) {
@@ -911,6 +916,18 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                                       height: rowHeight,
                                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                       child: Text("    ${startIndex + index + 1}", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                                    ),
+                                                  ),
+                                                  /// Order Number Column
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: rowHeight,
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                      child: Text(
+                                                        activity.orderNumber.isNotEmpty ? activity.orderNumber : "—",
+                                                        style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+                                                      ),
                                                     ),
                                                   ),
                                                   /// Products Column

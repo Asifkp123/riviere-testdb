@@ -27,6 +27,7 @@ class ConsumptionModel {
   final bool isCancelledDsr;
   final String cancelledReason;
   final String cancelledStaff;
+  final String orderNumber;
 
   ConsumptionModel({
     required this.billId,
@@ -48,6 +49,7 @@ class ConsumptionModel {
     this.isCancelledDsr = false,
     this.cancelledReason = '',
     this.cancelledStaff = '',
+    this.orderNumber = '',
   });
 
   @override
