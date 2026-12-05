@@ -4242,28 +4242,55 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (addedType != "Continue") {
           if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
               loginJobRole.trim().toLowerCase() != "sales manager") {
-            if (existingEnquiryData == null ||
-                existingEnquiryData["ADDED_BY_ID"] == null ||
-                existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+            if (isFromTask &&
+                existingEnquiryData != null &&
+                existingEnquiryData["ADDED_BY_ID"] != null &&
+                existingEnquiryData["ADDED_BY_ID"].toString().isNotEmpty &&
+                existingEnquiryData["ADDED_BY_ID"].toString() != loginUserId) {
+              // Preserve original Customer Care creator details before assigning ADDED_BY_* to the staff member
+              enquiryMap["CUSTOMER_CARE_ADDED_BY_ID"] =
+                  existingEnquiryData["CUSTOMER_CARE_ADDED_BY_ID"] ??
+                      existingEnquiryData["ADDED_BY_ID"] ??
+                      "";
+              enquiryMap["CUSTOMER_CARE_ADDED_BY_NAME"] =
+                  existingEnquiryData["CUSTOMER_CARE_ADDED_BY_NAME"] ??
+                      existingEnquiryData["ADDED_BY_NAME"] ??
+                      "";
+              enquiryMap["CUSTOMER_CARE_ADDED_BY_PHONE"] =
+                  existingEnquiryData["CUSTOMER_CARE_ADDED_BY_PHONE"] ??
+                      existingEnquiryData["ADDED_BY_PHONE"] ??
+                      "";
+              enquiryMap["CUSTOMER_CARE_ADDED_ADMIN_TYPE"] =
+                  existingEnquiryData["CUSTOMER_CARE_ADDED_ADMIN_TYPE"] ??
+                      existingEnquiryData["ADDED_ADMIN_TYPE"] ??
+                      "";
               enquiryMap["ADDED_BY_ID"] = loginUserId;
-            } else {
-              enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
-            }
-            if (existingEnquiryData == null ||
-                existingEnquiryData["ADDED_BY_NAME"] == null ||
-                existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
               enquiryMap["ADDED_BY_NAME"] = loginUserName;
-            } else {
-              enquiryMap["ADDED_BY_NAME"] =
-                  existingEnquiryData["ADDED_BY_NAME"];
-            }
-            if (existingEnquiryData == null ||
-                existingEnquiryData["ADDED_BY_PHONE"] == null ||
-                existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
               enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
             } else {
-              enquiryMap["ADDED_BY_PHONE"] =
-                  existingEnquiryData["ADDED_BY_PHONE"];
+              if (existingEnquiryData == null ||
+                  existingEnquiryData["ADDED_BY_ID"] == null ||
+                  existingEnquiryData["ADDED_BY_ID"].toString().isEmpty) {
+                enquiryMap["ADDED_BY_ID"] = loginUserId;
+              } else {
+                enquiryMap["ADDED_BY_ID"] = existingEnquiryData["ADDED_BY_ID"];
+              }
+              if (existingEnquiryData == null ||
+                  existingEnquiryData["ADDED_BY_NAME"] == null ||
+                  existingEnquiryData["ADDED_BY_NAME"].toString().isEmpty) {
+                enquiryMap["ADDED_BY_NAME"] = loginUserName;
+              } else {
+                enquiryMap["ADDED_BY_NAME"] =
+                    existingEnquiryData["ADDED_BY_NAME"];
+              }
+              if (existingEnquiryData == null ||
+                  existingEnquiryData["ADDED_BY_PHONE"] == null ||
+                  existingEnquiryData["ADDED_BY_PHONE"].toString().isEmpty) {
+                enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber;
+              } else {
+                enquiryMap["ADDED_BY_PHONE"] =
+                    existingEnquiryData["ADDED_BY_PHONE"];
+              }
             }
           } else {
             if (existingEnquiryData != null) {
@@ -5061,7 +5088,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
         if (fromWhere == "EDIT" &&
             (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-                callType.trim().toUpperCase() == "NEW CUSTOMER") &&
+                callType.trim().toUpperCase() == "NEW CUSTOMER" ||
+                callType.trim().toUpperCase() == "NEW_CONNECTION") &&
             logId.isNotEmpty &&
             logId != "ENQUIRY") {
           print(

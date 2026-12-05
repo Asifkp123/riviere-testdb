@@ -6250,6 +6250,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? [];
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
+        map['ENQUIRY_STATUS'] = 'SAVED';
+        map['ENQUIRY_DATE'] = DateTime.now();
+        map['ENQUIRY_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
             ? '-'
             : currentSupplierController.text.trim();
@@ -6297,7 +6300,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
         batch.set(
-          db.collection("CUSTOMERS").doc(id),
+          db.collection("ENQUIRIES").doc(id),
           {
             ...map,
             "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
@@ -7232,6 +7235,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
+        map['ENQUIRY_STATUS'] = 'SAVED';
+        map['ENQUIRY_DATE'] = DateTime.now();
+        map['ENQUIRY_ID'] = id;
 
         WriteBatch batch = db.batch();
         batch.set(
@@ -7242,8 +7248,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
         batch.set(
-          db.collection("CUSTOMERS").doc(id),
+          db.collection("ENQUIRIES").doc(id),
           {
+            ...map,
             "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
           },
           SetOptions(merge: true),
@@ -25320,6 +25327,14 @@ pageSize        : $pageSize
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
     }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
+    }
 
     final restoredImage = _decodeDraftImage(data['image']);
     if (restoredImage != null) {
@@ -25592,6 +25607,14 @@ pageSize        : $pageSize
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
     }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
+    }
 
     final restoredImage = _decodeDraftImage(data['image']);
     if (restoredImage != null) {
@@ -25641,6 +25664,14 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedTicetImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -25812,6 +25843,14 @@ pageSize        : $pageSize
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
     }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
+    }
 
     final paymentType = str('paymentType').trim();
     if (paymentType.isNotEmpty) {
@@ -25890,6 +25929,14 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'paymentType': _radioVal,
         'amount': phoneOrderAmountController.text,
         'referenceCode': phoneOrderReferenceCodeController.text,
@@ -25984,7 +26031,7 @@ pageSize        : $pageSize
         return false;
       }
 
-      _applyServiceRequestDraftData(data);
+      await _applyServiceRequestDraftData(data);
       return true;
     } catch (e) {
       debugPrint('Error loading service request draft: $e');
@@ -25995,7 +26042,7 @@ pageSize        : $pageSize
     }
   }
 
-  void _applyServiceRequestDraftData(Map<String, dynamic> data) {
+  Future<void> _applyServiceRequestDraftData(Map<String, dynamic> data) async {
     String str(String key) => data[key]?.toString() ?? '';
 
     final message = str('customerMessage');
@@ -26029,10 +26076,14 @@ pageSize        : $pageSize
     final roleId = str('selectedJobRoleId').trim();
     final roleName = str('selectedJobRoleName').trim();
     if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      if (jobRollsList.isEmpty) {
+        await fetchJobRolesForNewConnection();
+      }
       for (final role in jobRollsList) {
         role.isJobRollSelected =
             (roleId.isNotEmpty && role.jobRollID == roleId) ||
-                (roleId.isEmpty && role.jobRollName == roleName);
+                (roleName.isNotEmpty &&
+                    role.jobRollName.toLowerCase() == roleName.toLowerCase());
       }
     }
 
@@ -26055,6 +26106,14 @@ pageSize        : $pageSize
     final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
     }
 
     final restoredImage = _decodeDraftImage(data['image']);
@@ -26101,6 +26160,14 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedServiceImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26244,6 +26311,14 @@ pageSize        : $pageSize
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
     }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
+    }
 
     final restoredImage = _decodeDraftImage(data['image']);
     if (restoredImage != null) {
@@ -26287,6 +26362,14 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedOtherCallImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26439,6 +26522,14 @@ pageSize        : $pageSize
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
     }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
+    }
 
     final restoredImage = _decodeDraftImage(data['image']);
     if (restoredImage != null) {
@@ -26490,6 +26581,14 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedReturnProductImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26672,6 +26771,11 @@ pageSize        : $pageSize
 
     if (data['selectedTabIndex'] is int) {
       changeTab(data['selectedTabIndex'] as int);
+    }
+    if (data['selectedActionIndex'] is int) {
+      setSelectedActionIndex(data['selectedActionIndex'] as int);
+    } else if (data['selectedActionIndex'] is num) {
+      setSelectedActionIndex((data['selectedActionIndex'] as num).toInt());
     }
 
     final regionNameVal = str('regionName').trim();
@@ -26890,6 +26994,12 @@ pageSize        : $pageSize
         customerDeliveryDayNameController.text = days.join(', ');
       }
     }
+    if (_selectedDeliveryDays.isEmpty) {
+      final serviceDayText = str('serviceDayText').trim();
+      if (serviceDayText.isNotEmpty) {
+        customerDeliveryDayNameController.text = serviceDayText;
+      }
+    }
 
     final rawCountryCode = data['inputCountryCode'];
     if (rawCountryCode is Map) {
@@ -26898,6 +27008,17 @@ pageSize        : $pageSize
       final cDial = rawCountryCode['dialCode']?.toString() ?? '';
       if (cName.isNotEmpty && cCode.isNotEmpty && cDial.isNotEmpty) {
         mobPro.setInputCountryCode(
+          CountryCode(name: cName, code: cCode, dialCode: cDial),
+        );
+      }
+    }
+    final rawWaCountryCode = data['whatsappCountryCode'];
+    if (rawWaCountryCode is Map) {
+      final cName = rawWaCountryCode['name']?.toString() ?? '';
+      final cCode = rawWaCountryCode['code']?.toString() ?? '';
+      final cDial = rawWaCountryCode['dialCode']?.toString() ?? '';
+      if (cName.isNotEmpty && cCode.isNotEmpty && cDial.isNotEmpty) {
+        mobPro.setWhatsappCountryCode(
           CountryCode(name: cName, code: cCode, dialCode: cDial),
         );
       }
@@ -26949,10 +27070,14 @@ pageSize        : $pageSize
     final roleId = str('selectedJobRoleId').trim();
     final roleName = str('selectedJobRoleName').trim();
     if (roleId.isNotEmpty || roleName.isNotEmpty) {
+      if (jobRollsList.isEmpty) {
+        await fetchJobRolesForNewConnection();
+      }
       for (final role in jobRollsList) {
         role.isJobRollSelected =
             (roleId.isNotEmpty && role.jobRollID == roleId) ||
-                (roleId.isEmpty && role.jobRollName == roleName);
+                (roleName.isNotEmpty &&
+                    role.jobRollName.toLowerCase() == roleName.toLowerCase());
       }
     }
 
@@ -26975,6 +27100,14 @@ pageSize        : $pageSize
     final phoneOrderRouteId = str('selectedPhoneOrderRouteId').trim();
     if (phoneOrderRouteId.isNotEmpty) {
       selectedPhoneOrderRouteId = phoneOrderRouteId;
+    }
+    final phoneOrderRegionId = str('selectedPhoneOrderRegionId').trim();
+    if (phoneOrderRegionId.isNotEmpty) {
+      selectedPhoneOrderRegionId = phoneOrderRegionId;
+    }
+    final phoneOrderRegionName = str('selectedPhoneOrderRegionName').trim();
+    if (phoneOrderRegionName.isNotEmpty) {
+      selectedPhoneOrderRegionName = phoneOrderRegionName;
     }
 
     final restoredImage = _decodeDraftImage(data['image']);
@@ -27039,6 +27172,7 @@ pageSize        : $pageSize
         if (trimmedCusId.isNotEmpty) 'customerId': trimmedCusId,
         'staffId': staffId,
         'selectedTabIndex': selectedIndex,
+        'selectedActionIndex': selectedActionIndex,
         'regionName': selectedRegion.isNotEmpty ? selectedRegion : regionName,
         'regionId': regionId,
         'customerType': selectedCustomerType,
@@ -27101,6 +27235,11 @@ pageSize        : $pageSize
           'code': mobPro.inputCountryCode.code,
           'dialCode': mobPro.inputCountryCode.dialCode,
         },
+        'whatsappCountryCode': {
+          'name': mobPro.whatsappCountryCode.name,
+          'code': mobPro.whatsappCountryCode.code,
+          'dialCode': mobPro.whatsappCountryCode.dialCode,
+        },
         'isLandline': isLandline,
         'isSameAsMobile': isSameAsMobile,
         'isDoNotDisturb': isDoNotDisturb,
@@ -27145,10 +27284,19 @@ pageSize        : $pageSize
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        'selectedPhoneOrderRegionId':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        'selectedPhoneOrderRegionName':
+            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'deliveryDate': selectedDate?.toIso8601String(),
         'fiveGallonDeposit': fiveGallonDepositController.text,
         'fiveGallonFacility': fiveGallonFacilityController.text,
         'deliveryDays': List<String>.from(selectedDeliveryDays),
+        'serviceDayText': customerDeliveryDayNameController.text,
         'image': await _encodeDraftImage(selectedNewConnectionImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -27165,6 +27313,8 @@ pageSize        : $pageSize
           trimmedEffectiveDate != todayEffectiveDate;
 
       final hasAddCustomerContent = _hasAnyNonEmptyDraftValue([
+        selectedRegion.isNotEmpty ? selectedRegion : regionName,
+        selectedActionIndex != 0,
         selectedCustomerType,
         resolvedMessage,
         customerNameController.text,
@@ -27229,6 +27379,7 @@ pageSize        : $pageSize
         fiveGallonDepositController.text,
         fiveGallonFacilityController.text,
         selectedDeliveryDays,
+        customerDeliveryDayNameController.text,
         selectedNewConnectionImage,
       ]);
       if (!hasAddCustomerContent) {
@@ -27248,28 +27399,37 @@ pageSize        : $pageSize
     }
   }
 
-  Future<void> deleteAddCustomerDraft({
+  Future<bool> deleteAddCustomerDraft({
     String page = 'ADD_NEW_CUSTOMER',
     String? cusId,
+    String? draftDocId,
   }) async {
     String? docId;
-    if (page == 'NEW_CONNECTION') {
+    final explicitDocId = draftDocId?.trim();
+    if (explicitDocId != null && explicitDocId.isNotEmpty) {
+      docId = explicitDocId;
+      if (_activeAddCustomerDraftDocId == docId) {
+        _activeAddCustomerDraftDocId = null;
+      }
+    } else if (page == 'NEW_CONNECTION') {
       final trimmedCusId = (cusId ?? '').trim();
-      if (trimmedCusId.isEmpty) return;
+      if (trimmedCusId.isEmpty) return false;
       docId = _draftDocId('NEW_CONNECTION', trimmedCusId);
     } else {
       docId = _activeAddCustomerDraftDocId;
       _activeAddCustomerDraftDocId = null;
     }
-    if (docId == null || docId.isEmpty) return;
+    if (docId == null || docId.isEmpty) return false;
 
     try {
       await db
           .collection(_shiftCustomerDraftsCollection)
           .doc(docId)
           .delete();
+      return true;
     } catch (e) {
       debugPrint('Error deleting add customer draft: $e');
+      return false;
     }
   }
 

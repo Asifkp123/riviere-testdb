@@ -805,6 +805,13 @@ class _ActivityLogTaskDetailsScreenState
     if (normalizedType == 'OTHERCALL') {
       return _buildOtherCallOverviewCard(task);
     }
+    if (normalizedType == 'NEW_CUSTOMER' ||
+        normalizedType == 'EXISTING_CUSTOMER') {
+      return _buildOverviewSectionLayout(
+        task,
+        items: _buildCommonOverviewItems(task),
+      );
+    }
 
     final statusStr = ActivityLogTaskCard.getStatusText(task).trim();
     final statusUpper = statusStr.toUpperCase();
@@ -1808,8 +1815,45 @@ class _ActivityLogTaskDetailsScreenState
       children: [
         _DetailGrid(
           items: [
-            _DetailField('Customer Status', _safe(task.customerStatus)),
+            _DetailField(
+              'Region',
+              _firstValid([task.newRegion, task.customerRegion]),
+            ),
+            _DetailField(
+              'Route',
+              _firstValid([task.newRoute, task.customerRoute]),
+            ),
+            _DetailField(
+              'Customer Name',
+              _firstValid([task.newCustomerName, task.customerName]),
+            ),
+            _DetailField('Phone Number', _safe(task.customerMainPhoneNumber)),
+            _DetailField('WhatsApp Number', _safe(task.customerWhatsapp)),
+            _DetailField(
+              'Customer Category',
+              _firstValid([task.newCustomerCategory, task.customerCategory]),
+            ),
+            _DetailField('Location', _safe(task.location)),
+            _DetailField(
+              'Building Name',
+              _firstValid([task.newBuildingName, task.customerBuildingName]),
+            ),
+            _DetailField('Building Number', _safe(task.buildingNumber)),
+            _DetailField('Floor', _safe(task.customerFloorNo)),
+            _DetailField('Room', _safe(task.customerRoomNo)),
+            _DetailField(
+                'Building Map Location', _safe(task.buildingLocation)),
+            _DetailField(
+              'Service Day',
+              task.deliveryDay.isNotEmpty
+                  ? _formatDayList(task.deliveryDay)
+                  : '-',
+            ),
+            _DetailField('Email', _safe(task.email)),
+            _DetailField('Street', _safe(task.streetName)),
+            _DetailField('Landmark', _safe(task.landMark)),
             _DetailField('Required Bottles', task.requiredBottles.toString()),
+            _DetailField('Customer Status', _safe(task.customerStatus)),
             _DetailField('Weekly Consumption', _safe(task.weeklyConsumption)),
             _DetailField(
               'Current Amount',
@@ -1837,7 +1881,7 @@ class _ActivityLogTaskDetailsScreenState
           const SizedBox(height: 16),
           const Divider(height: 1, thickness: 0.4),
           const SizedBox(height: 16),
-          _buildProductsTable('Ordered Products', orderedProducts),
+          _buildProductsTable('Order Details', orderedProducts),
         ],
         if (task.photo != null && task.photo!.isNotEmpty) ...[
           const SizedBox(height: 16),

@@ -7562,7 +7562,7 @@ class SalesManProvider extends ChangeNotifier {
         Query<Map<String, dynamic>> serviceQuery = db
             .collection('SERVICE_REQUEST')
             .where('REQUEST_STATUS',
-                whereIn: ['PENDING', 'SERVICED', 'RESCHEDULED'])
+                whereIn: ['PENDING', 'RESCHEDULED'])
             .where('DATE', isEqualTo: todayStr);
 
         if (routeNumber.isNotEmpty) {

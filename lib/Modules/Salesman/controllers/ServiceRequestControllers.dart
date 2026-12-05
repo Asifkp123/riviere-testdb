@@ -2950,7 +2950,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
       final querySnapshot = await db
           .collection('SERVICE_REQUEST')
-          .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED', 'RESCHEDULED'])
+          .where('REQUEST_STATUS', whereIn: ['PENDING', 'RESCHEDULED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .where('DATE', isEqualTo: todayDate)
@@ -3350,17 +3350,38 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final endOfDay = startOfDay.add(const Duration(days: 1));
 
       final db = FirebaseFirestore.instance;
-      final querySnapshot = await db
-          .collection('SERVICE_REQUEST')
-          .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
-          .where("RETURNED_TIME", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("RETURNED_TIME", isLessThan: Timestamp.fromDate(endOfDay))
-          .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      final results = await Future.wait([
+        db
+            .collection('SERVICE_REQUEST')
+            .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
+            .where("RETURNED_TIME",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("RETURNED_TIME", isLessThan: Timestamp.fromDate(endOfDay))
+            .get(),
+        db
+            .collection('SERVICE_REQUEST')
+            .where('ROUTE_NUMBER', isEqualTo: servicetechoute)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('REQUEST_STATUS', isEqualTo: 'SERVICED')
+            .where("STATUS_DATE",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where("STATUS_DATE", isLessThan: Timestamp.fromDate(endOfDay))
+            .get(),
+      ]);
+      final seenIds = <String>{};
+      final allDocs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+      for (final snap in results) {
+        session.trackRead('SERVICE_REQUEST', 'query', snap.size);
+        for (final doc in snap.docs) {
+          if (seenIds.add(doc.id)) {
+            allDocs.add(doc);
+          }
+        }
+      }
 
-      _approvedserviceRequests = querySnapshot.docs
+      _approvedserviceRequests = allDocs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
       _approvedserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
@@ -3592,7 +3613,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "REQUEST_STATUS": status,
         "SERVICE_REMARKS": remarks,
         "UPDATED_AT": Timestamp.now(),
+        if (status == "SERVICED") "STATUS_DATE": FieldValue.serverTimestamp(),
       });
+      if (status == "SERVICED") {
+        _pendingserviceRequests
+            .removeWhere((r) => r.serviceRequestId == serviceRequestId);
+        _pendingServiceRequestsCount = _pendingserviceRequests.length;
+        notifyListeners();
+      }
           session.trackUpdate('SERVICE_REQUEST', 'doc');
       Navigator.pop(context); // Close loading dialog
       ScaffoldMessenger.of(context).showSnackBar(
