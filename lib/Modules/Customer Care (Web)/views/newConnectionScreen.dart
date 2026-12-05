@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_country_code_picker/fl_country_code_picker.dart';
@@ -636,68 +638,312 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   }
 
   Future<void> _copyFormFields(CustomerCareWebMainProvider log) {
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    final regionName =
+        _selectedRegion.isNotEmpty ? _selectedRegion : log.regionName;
+    final primaryMobile = mobPro.mobileNumbers.isNotEmpty
+        ? mobPro.mobileNumbers.first
+        : (mobPro.mobileController.text.trim().isNotEmpty
+            ? mobPro.mobileController.text.trim()
+            : log.mobileNumberController.text.trim());
+    final whatsappText = log.whatsAppNumberController.text.trim();
+
     return FormClipboardHelper.copyFields(
       context: context,
       formType: _clipboardPayloadType,
       readFields: () => {
+        'regionId': log.regionId,
+        'regionName': regionName,
+        'customerType': log.selectedCustomerType,
         'customerMessage': log.messageController.text,
         'customerName': log.customerNameController.text,
-        'whatsAppNumber': log.whatsAppNumberController.text,
+        'whatsAppNumber': whatsappText,
+        'mobileNumberText': primaryMobile,
+        'contactDetails': jsonEncode({
+          'mobileNumbers': mobPro.mobileNumbers,
+          'mobileNumberText': primaryMobile,
+          'whatsAppIndexes': mobPro.selectedWhatsAppIndexes.toList(),
+          'whatsAppNumberText': whatsappText,
+          'isPrimaryWhatsapp': mobPro.isPrimaryWhatsapp,
+          'isSameAsMobile': log.isSameAsMobile,
+          'isLandline': log.isLandline,
+          'inputCountryCode': {
+            'name': mobPro.inputCountryCode.name,
+            'code': mobPro.inputCountryCode.code,
+            'dialCode': mobPro.inputCountryCode.dialCode,
+          },
+          'whatsappCountryCode': {
+            'name': mobPro.whatsappCountryCode.name,
+            'code': mobPro.whatsappCountryCode.code,
+            'dialCode': mobPro.whatsappCountryCode.dialCode,
+          },
+        }),
+        'routeId': log.routeID,
         'route': log.routeController.text,
         'location': log.locationController.text,
         'buildingName': log.buildingNameController.text,
         'buildingNumber': log.buildingNumberController.text,
+        'sectionNo': log.sectionNo ?? '',
         'buildingLocation': log.customerBuildingLocation.text,
+        'latitude': log.enquiryBuildingLocationLatitude ?? '',
+        'longitude': log.enquiryBuildingLocationLongitude ?? '',
         'floorNumber': log.floorController.text,
         'roomNumber': log.roomController.text,
         'email': log.emailController.text,
         'streetName': log.streetNameController.text,
+        'mainRoad': log.mainRoadController.text,
         'landmark': log.landMarkController.text,
         'noOfDispenser': log.noOfDispenserController.text,
         'weeklyConsumption': log.weeklyConsumptionController.text,
         'previousAmount': log.previousAmountController.text,
         'currentSupplier': log.currentSupplierController.text,
+        'currentSupplierNew': log.currentSupplierNewController.text,
+        'currentSupplierId': log.enquiryCustomerCurrentSupplierIdCt.text,
         'authorityName': log.authorityNameController.text,
         'authorityNumber': log.authorityNumberController.text,
         'designation': log.designationController.text,
+        'staffPhone': log.enquiryCustomerStaffPhoneCt.text,
+        'focBottles': log.enquiryCustomerFOCBottleCt.text,
+        'bottlePrice': log.bottlePriceController.text,
+        'fiveGallonDeposit': log.fiveGallonDepositController.text,
+        'fiveGallonFacility': log.fiveGallonFacilityController.text,
         'trnNumber': log.trnNumberController.text,
         'creditLimit': log.creditLimitController.text,
         'remarks': log.remarkController.text,
+        'deliveryDays': jsonEncode(log.selectedDeliveryDays),
+        'serviceDayText': log.customerDeliveryDayNameController.text,
+        'isDoNotDisturb': log.isDoNotDisturb,
+        'isUrgent': log.isUrgent.toString(),
+        'isBachelor': log.isBachelor.toString(),
+        'isExistingCustomer': log.isExistingCustomer.toString(),
+        'isPetBottleCustomer': log.isPetBottleCustomer.toString(),
+        'isCreditCustomer': log.isCreditCustomer.toString(),
+        'customerVatType': log.customerVatType ?? '',
+        'selectedPaymentMethod': log.selectedPaymentMethod,
+        'selectedPaymentMode': log.selectedPaymentMode ?? '',
+        'selectedPaymentTerm': log.selectedPaymentTerm ?? '',
+        'selectedDeliveryDate':
+            log.selectedDeliveryDate.toIso8601String(),
+        'enquiryFollowUpDate': log.enquiryFollowUpDate?.toIso8601String() ?? '',
+        'deliveryDate': log.selectedDate?.toIso8601String() ?? '',
       },
     );
   }
 
   Future<void> _pasteFormFields(CustomerCareWebMainProvider log) {
+    final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+    final salesPro =
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    String pastedRegionId = '';
+    String pastedRouteId = '';
+
     return FormClipboardHelper.pasteFields(
       context: context,
       formType: _clipboardPayloadType,
       fieldSetters: {
-        'customerMessage': (v) => log.messageController.text = v,
+        'regionId': (v) => pastedRegionId = v.trim(),
+        'regionName': (v) {
+          final regionVal = v.trim();
+          if (regionVal.isEmpty) return;
+          String resolvedId = pastedRegionId;
+          if (resolvedId.isEmpty) {
+            for (final region in log.regionList) {
+              if (region.regionName.toLowerCase() == regionVal.toLowerCase()) {
+                resolvedId = region.regionId;
+                break;
+              }
+            }
+          }
+          log.toggleRegion(regionVal, resolvedId);
+          if (mounted) {
+            setState(() {
+              _selectedRegion = regionVal;
+            });
+          }
+          log.getRoutesByRegionCCForRoute(context, regionVal);
+          log.getRoutesByRegionCC(context, regionVal);
+          log.getLocationByRegionCC(context, regionVal);
+          log.updateProductPricesForRegion(regionVal);
+          log.addDefaultFiveGallonBottle(regionVal);
+          log.fetchSuppliers(regionVal);
+          salesPro.fetchPetBottlesAndAccessories(regionVal);
+        },
+        'customerType': (v) {
+          if (log.customerTypeNames.isEmpty) {
+            log.getCustomerTypes().then((_) => log.updateCustomerType(v));
+          } else {
+            log.updateCustomerType(v);
+          }
+        },
+        'customerMessage': (v) {
+          log.messageController.text = v;
+          log.customerMsgController.text = v;
+        },
         'customerName': (v) => log.customerNameController.text = v,
         'whatsAppNumber': (v) => log.whatsAppNumberController.text = v,
+        'contactDetails': (v) {
+          try {
+            final decoded = jsonDecode(v);
+            if (decoded is! Map) return;
+            final rawInputCode = decoded['inputCountryCode'];
+            if (rawInputCode is Map) {
+              final cName = rawInputCode['name']?.toString() ?? '';
+              final cCode = rawInputCode['code']?.toString() ?? '';
+              final cDial = rawInputCode['dialCode']?.toString() ?? '';
+              if (cName.isNotEmpty && cCode.isNotEmpty && cDial.isNotEmpty) {
+                mobPro.setInputCountryCode(
+                  CountryCode(name: cName, code: cCode, dialCode: cDial),
+                );
+              }
+            }
+            final rawWaCode = decoded['whatsappCountryCode'];
+            if (rawWaCode is Map) {
+              final cName = rawWaCode['name']?.toString() ?? '';
+              final cCode = rawWaCode['code']?.toString() ?? '';
+              final cDial = rawWaCode['dialCode']?.toString() ?? '';
+              if (cName.isNotEmpty && cCode.isNotEmpty && cDial.isNotEmpty) {
+                mobPro.setWhatsappCountryCode(
+                  CountryCode(name: cName, code: cCode, dialCode: cDial),
+                );
+              }
+            }
+            if (decoded['isLandline'] is bool) {
+              log.toggleLandline(decoded['isLandline'] as bool);
+            }
+            if (decoded['isSameAsMobile'] is bool) {
+              log.isSameAsMobile = decoded['isSameAsMobile'] as bool;
+            }
+            final rawMobiles = decoded['mobileNumbers'];
+            final mobiles = rawMobiles is List
+                ? rawMobiles
+                    .map((e) => e.toString().trim())
+                    .where((e) => e.isNotEmpty)
+                    .toList()
+                : <String>[];
+            final waIndexes = <int>{};
+            final rawWaIndexes = decoded['whatsAppIndexes'];
+            if (rawWaIndexes is List) {
+              waIndexes.addAll(rawWaIndexes.whereType<num>().map((e) => e.toInt()));
+            }
+            final manualWa =
+                (decoded['whatsAppNumberText']?.toString() ?? '').trim();
+            final isPrimaryWa = decoded['isPrimaryWhatsapp'] is bool
+                ? decoded['isPrimaryWhatsapp'] as bool
+                : false;
+            final mobileText =
+                (decoded['mobileNumberText']?.toString() ?? '').trim();
+
+            if (mobiles.isNotEmpty) {
+              mobPro.restoreNumbersFromDraft(
+                mobiles,
+                whatsAppIndexes: waIndexes,
+                manualWhatsapp: manualWa,
+                isPrimaryWhatsapp: isPrimaryWa,
+              );
+              log.updateMobileNumbers(
+                mobPro.mobileNumbers,
+                mobPro.selectedWhatsAppIndexes,
+                manualWa.isNotEmpty ? [manualWa] : const [],
+              );
+            } else {
+              if (mobileText.isNotEmpty) {
+                mobPro.mobileController.text = mobileText;
+                log.mobileNumberController.text = mobileText;
+              }
+              if (isPrimaryWa) {
+                mobPro.setIsPrimaryWhatsapp(true);
+              }
+            }
+            if (manualWa.isNotEmpty) {
+              log.whatsAppNumberController.text = manualWa;
+              mobPro.setManualWhatsApp(manualWa);
+            }
+          } catch (_) {}
+        },
+        'routeId': (v) => pastedRouteId = v.trim(),
         'route': (v) {
           log.routeController.text = v;
-          log.setRoute(v, log.routeID);
+          log.setRoute(v, pastedRouteId.isNotEmpty ? pastedRouteId : log.routeID);
         },
-        'location': (v) => log.locationController.text = v,
+        'location': (v) {
+          log.locationController.text = v;
+          final regionVal =
+              _selectedRegion.isNotEmpty ? _selectedRegion : log.regionName;
+          if (regionVal.isNotEmpty) {
+            log.getBuildingsByRegion(regionVal, v);
+          }
+        },
         'buildingName': (v) => log.buildingNameController.text = v,
         'buildingNumber': (v) => log.buildingNumberController.text = v,
+        'sectionNo': (v) => log.setSectionNo(v),
         'buildingLocation': (v) => log.customerBuildingLocation.text = v,
+        'latitude': (v) => log.enquiryBuildingLocationLatitude = v,
+        'longitude': (v) => log.enquiryBuildingLocationLongitude = v,
         'floorNumber': (v) => log.floorController.text = v,
         'roomNumber': (v) => log.roomController.text = v,
         'email': (v) => log.emailController.text = v,
         'streetName': (v) => log.streetNameController.text = v,
+        'mainRoad': (v) => log.mainRoadController.text = v,
         'landmark': (v) => log.landMarkController.text = v,
         'noOfDispenser': (v) => log.noOfDispenserController.text = v,
         'weeklyConsumption': (v) => log.weeklyConsumptionController.text = v,
         'previousAmount': (v) => log.previousAmountController.text = v,
         'currentSupplier': (v) => log.currentSupplierController.text = v,
+        'currentSupplierNew': (v) => log.currentSupplierNewController.text = v,
+        'currentSupplierId': (v) =>
+            log.enquiryCustomerCurrentSupplierIdCt.text = v,
         'authorityName': (v) => log.authorityNameController.text = v,
         'authorityNumber': (v) => log.authorityNumberController.text = v,
         'designation': (v) => log.designationController.text = v,
+        'staffPhone': (v) => log.enquiryCustomerStaffPhoneCt.text = v,
+        'focBottles': (v) => log.enquiryCustomerFOCBottleCt.text = v,
+        'bottlePrice': (v) => log.bottlePriceController.text = v,
+        'fiveGallonDeposit': (v) => log.fiveGallonDepositController.text = v,
+        'fiveGallonFacility': (v) => log.fiveGallonFacilityController.text = v,
         'trnNumber': (v) => log.trnNumberController.text = v,
         'creditLimit': (v) => log.creditLimitController.text = v,
         'remarks': (v) => log.remarkController.text = v,
+        'deliveryDays': (v) {
+          try {
+            final decoded = jsonDecode(v);
+            if (decoded is List) {
+              final days = decoded
+                  .map((e) => e.toString().trim())
+                  .where((e) => e.isNotEmpty)
+                  .toList();
+              if (days.isNotEmpty) {
+                log.addAllDeliveryDays(days);
+              }
+            }
+          } catch (_) {}
+        },
+        'serviceDayText': (v) {
+          if (log.selectedDeliveryDays.isEmpty && v.trim().isNotEmpty) {
+            log.customerDeliveryDayNameController.text = v.trim();
+          }
+        },
+        'isDoNotDisturb': (v) => log.toggleDND(v),
+        'isUrgent': (v) => log.toggleUrgency(v == 'true'),
+        'isBachelor': (v) => log.toggleBachelor(v == 'true'),
+        'isExistingCustomer': (v) => log.toggleExistingCustomer(v == 'true'),
+        'isPetBottleCustomer': (v) => log.togglePetBottleCustomer(v == 'true'),
+        'isCreditCustomer': (v) => log.toggleCreditCustomer(v == 'true'),
+        'customerVatType': (v) => log.setCustomerVatType(v),
+        'selectedPaymentMethod': (v) => log.toggleSetPayment(v),
+        'selectedPaymentMode': (v) => log.setPaymentMode(v),
+        'selectedPaymentTerm': (v) => log.setPaymentTerm(v),
+        'selectedDeliveryDate': (v) {
+          final parsed = DateTime.tryParse(v);
+          if (parsed != null) log.setDeliveryDate(parsed);
+        },
+        'enquiryFollowUpDate': (v) {
+          final parsed = DateTime.tryParse(v);
+          if (parsed != null) log.enquiryFollowUpDate = parsed;
+        },
+        'deliveryDate': (v) {
+          final parsed = DateTime.tryParse(v);
+          if (parsed != null) log.updateDate(parsed);
+        },
       },
     );
   }
