@@ -6250,6 +6250,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_SERVICE_DAY"] = customerData["DELIVERY_DAY"] ?? [];
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
+        map['ENQUIRY_STATUS'] = 'SAVED';
+        map['ENQUIRY_DATE'] = DateTime.now();
+        map['ENQUIRY_ID'] = id;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
             ? '-'
             : currentSupplierController.text.trim();
@@ -6297,7 +6300,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
         batch.set(
-          db.collection("CUSTOMERS").doc(id),
+          db.collection("ENQUIRIES").doc(id),
           {
             ...map,
             "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
@@ -7232,6 +7235,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
         map['CALL_TYPE_STATUS'] = 'PENDING';
         map['DOC_ID'] = id;
+        map['ENQUIRY_STATUS'] = 'SAVED';
+        map['ENQUIRY_DATE'] = DateTime.now();
+        map['ENQUIRY_ID'] = id;
 
         WriteBatch batch = db.batch();
         batch.set(
@@ -7242,8 +7248,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           SetOptions(merge: true),
         );
         batch.set(
-          db.collection("CUSTOMERS").doc(id),
+          db.collection("ENQUIRIES").doc(id),
           {
+            ...map,
             "CONNECTION_IDS": FieldValue.arrayUnion([connectionAddedBy])
           },
           SetOptions(merge: true),

@@ -155,6 +155,7 @@ import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dar
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+// import 'customer_payment_issue_portal.dart';
 import 'utils/performance_monitor.dart';
 import 'utils/firebase_perf_helpers.dart';
 import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fleet_manager.dart';
@@ -773,6 +774,13 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
             // home: LoginScreen(),
+            // home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
+            // home: LoginScreen(),
+            home: SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
+            // home: LoopScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),

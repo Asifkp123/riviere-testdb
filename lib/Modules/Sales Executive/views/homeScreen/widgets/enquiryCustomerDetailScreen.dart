@@ -820,14 +820,16 @@ class _EnquiryCustomerDetailsScreenState
                                         children: [
                                           Flexible(
                                             child: Text_Widget(
-                                                text: widget.customerData.customerPhone,
+                                                text: widget
+                                                    .customerData.customerPhone,
                                                 fontSize: font14),
                                           ),
                                           const SizedBox(width: 6),
                                           InkWell(
                                             onTap: () {
                                               Clipboard.setData(ClipboardData(
-                                                  text: widget.customerData.customerPhone));
+                                                  text: widget.customerData
+                                                      .customerPhone));
                                               Fluttertoast.showToast(
                                                 msg: "Phone Number copied",
                                                 toastLength: Toast.LENGTH_SHORT,

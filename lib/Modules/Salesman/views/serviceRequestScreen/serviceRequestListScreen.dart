@@ -808,37 +808,16 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           Provider.of<SalesExecutiveProvider>(
                                               context,
                                               listen: false);
-
-                                      showLoaderDialog(context);
+                                      MainProvider mainPro =
+                                          Provider.of<MainProvider>(context,
+                                              listen: false);
+                                      provider.clearPickUpControllers();
+                                      mainPro.toggleDismiss();
                                       provider.setTaskAcknowledgmentStatus(
                                           myTicketModelSm.acknowledgmentStatus);
-                                      provider.clearCalenderController();
-                                      provider.setHomeRouteForEnquiryRoute();
-                                      provider.clearAddEnquiryControllers();
-                                      provider.fetchCouponRegionWise(region);
-                                      provider.fetchSuppliers();
-
-                                      // provider.fetchPetBottlesAndAccessories(region);
-                                      provider.fetchPetBottlesAndAccessories(
-                                          region);
-                                      provider.fetchLocation(
-                                          provider.homeSelectedRoute, region);
-                                      provider.fetchBuildings(region,
-                                          provider.homeSelectedRoute, '',
-                                          fromLoc: true);
-
-                                      // provider.updateIndex('Residence Customer');
-                                      // provider.setSelectedCategory('Residence Customer');
-                                      provider.fetchEditEnquiryData(
-                                          myTicketModelSm.docId);
-                                      provider.fetchWaterPriceByRegion();
-
-                                      final prefs =
-                                          await SharedPreferences.getInstance();
-                                      String jobRole =
-                                          prefs.getString('job_role') ?? '';
+                                      showLoaderDialog(context);
                                       provider
-                                          .getCustomerDetailsFromCustomers(
+                                          .getCustomerDetailsFromEnquiries(
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
                                         Navigator.pop(context);
@@ -847,36 +826,34 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               _updateCustomerDetailsWithTicket(
                                                   customerDetailsModel,
                                                   myTicketModelSm);
-                                          provider.initializeControllers(
-                                              updatedCustomerData);
-
+                                          provider
+                                              .setFollowupNotRequired(false);
+                                          provider.fetchFocRequestStatus(
+                                              updatedCustomerData.customerId);
+                                          provider
+                                              .fetchCouponRegionWise(region);
+                                          provider
+                                              .fetchPetBottlesAndAccessories(
+                                                  region);
                                           callNext(
-                                            EnquiryButtonTabScreen(
-                                              callType:
-                                                  myTicketModelSm.callType,
-                                              userId: userId,
-                                              userName: userName,
-                                              userPhone: userPhone,
-                                              customerPhone: updatedCustomerData
-                                                  .customerPhone,
-                                              region: region,
-                                              regionId: regionId,
-                                              fromWhere: 'NEW_CONNECTION',
-                                              enquiryId: updatedCustomerData
-                                                  .customerId,
-                                              userJobRole: 'Sales Executive',
-                                              taskId: myTicketModelSm.docId,
-                                              isFromTask: true,
-                                              isFromCustReq: false,
-                                              customerId: updatedCustomerData
-                                                  .customerId,
-                                              logId: myTicketModelSm.docId,
-                                              acknowledgmentStatus:
-                                                  myTicketModelSm
-                                                      .acknowledgmentStatus,
-                                            ),
-                                            context,
-                                          );
+                                              EnquiryCustomerDetailsScreen(
+                                                callType:
+                                                    myTicketModelSm.callType,
+                                                customerData:
+                                                    updatedCustomerData,
+                                                userId: addedById,
+                                                userName: addedbyName,
+                                                userPhone: addedbyPhone,
+                                                region: region,
+                                                regionId: regionId,
+                                                fromWhere: 'UPDATE',
+                                                fromTasks: 'YES',
+                                                taskId: myTicketModelSm.docId,
+                                                acknowledgmentStatus:
+                                                    myTicketModelSm
+                                                        .acknowledgmentStatus,
+                                              ),
+                                              context);
                                         } else {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(const SnackBar(
