@@ -752,7 +752,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home: DashboardScreenForBM(),
@@ -764,14 +764,14 @@ class _MyAppState extends State<MyApp> {
             //  home: const SplashScreen(),/// CUSTOMER CARE
             // home: const SplashScreenForCustomerCareManager(),
             // home: SplashScreenForServiceTechnician(),
-            // home: SplashScreenForCashier(),
+            // home: SplashScreenForCashier(),fcazzzxzzz
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
-            home: const SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
@@ -784,7 +784,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: const SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home: const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
