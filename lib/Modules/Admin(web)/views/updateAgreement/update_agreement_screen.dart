@@ -272,20 +272,20 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
                             tooltip: 'Export Excel',
                             onTap: () => _onExportExcel(adminPro),
                           ),
-                        const SizedBox(width: 10),
-                        PrimaryButton_Widget(
-                          text: 'Update Agreement',
-                          fontSize: 14,
-                          fontweight: wt500,
-                          height: 40,
-                          onPressed: () {
-                            adminPro.getAllProducts();
-                            callNext(
-                              const UpdateAgreementsListingScreen(),
-                              context,
-                            );
-                          },
-                        ),
+                        // const SizedBox(width: 10),
+                        // PrimaryButton_Widget(
+                        //   text: 'Update Agreement',
+                        //   fontSize: 14,
+                        //   fontweight: wt500,
+                        //   height: 40,
+                        //   onPressed: () {
+                        //     adminPro.getAllProducts();
+                        //     callNext(
+                        //       const UpdateAgreementsListingScreen(),
+                        //       context,
+                        //     );
+                        //   },
+                        // ),
                       ],
                     ),
                     AdminAppliedFiltersWidget(

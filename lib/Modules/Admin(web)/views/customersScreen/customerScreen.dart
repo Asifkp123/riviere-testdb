@@ -1,9 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
@@ -12,6 +14,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_f
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import '../updateAgreement/view/admin_service_agreement_subscreen.dart';
 import 'customer_edit_detail_screen.dart';
 
 class CustomerScreen extends StatefulWidget {
@@ -690,54 +693,134 @@ class _CustomerScreenState extends State<CustomerScreen> {
                       Column(
                         children: [
                           Consumer<AdminProvider>(builder: (context, value10, child) {
-                            if (!value10.canEdit('customers')) return const SizedBox.shrink();
-                            return InkWell(
-                                onTap: () async {
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                  final latestCustomer = await value10.getLatestCustomerDetails(customer.customerId, customer);
-                                  if (context.mounted) {
-                                    await value10.initCustomerEdit(latestCustomer);
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                      callNext(
-                                          CustomerEditDetailScreen(
-                                            customer: latestCustomer,
+                            return Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (value10.canEdit('customers')) ...[
+                                  InkWell(
+                                      onTap: () async {
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (context) => const Center(
+                                            child: CircularProgressIndicator(),
                                           ),
-                                          context);
-                                    }
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: blue8ED0,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Image.asset('assets/web/icons/editbutton.png',
-                                          width: 16, height: 16, color: clFFFFFF),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Edit',
-                                        style: GoogleFonts.poppins(
-                                          color: clFFFFFF,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
+                                        );
+                                        final latestCustomer = await value10.getLatestCustomerDetails(customer.customerId, customer);
+                                        if (context.mounted) {
+                                          await value10.initCustomerEdit(latestCustomer);
+                                          if (context.mounted) {
+                                            Navigator.pop(context);
+                                            callNext(
+                                                CustomerEditDetailScreen(
+                                                  customer: latestCustomer,
+                                                ),
+                                                context);
+                                          }
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: blue8ED0,
+                                          borderRadius: BorderRadius.circular(6),
                                         ),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Image.asset('assets/web/icons/editbutton.png',
+                                                width: 16, height: 16, color: clFFFFFF),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Edit',
+                                              style: GoogleFonts.poppins(
+                                                color: clFFFFFF,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      )),
+                                  const SizedBox(width: 10),
+                                ],
+                                InkWell(
+                                  onTap: () async {
+                                    if (value10.accessoriesList.isEmpty &&
+                                        value10.petBottlesList.isEmpty) {
+                                      value10.getAllProducts();
+                                    }
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (context) => const Center(
+                                        child: CircularProgressIndicator(color: blue3F9D),
                                       ),
-                                    ],
+                                    );
+                                    try {
+                                      final doc = await FirebaseFirestore.instance
+                                          .collection('CUSTOMERS')
+                                          .doc(customer.customerId)
+                                          .get();
+                                      if (!context.mounted) return;
+                                      Navigator.pop(context); // hide loading
+
+                                      if (doc.exists && doc.data() != null) {
+                                        CustomerDetailsModel customerDetails =
+                                            CustomerDetailsModel.fromMap(doc.data()!, customer.customerId);
+                                        // print(customerDetails.couponDetails as List<CouponDetailModel>);
+                                        // print(customerDetails.customerId);
+                                        // print("customerDetails");
+                                        callNext(AdminServiceAgreementSubscreen(
+                                          customerData: customerDetails,
+                                          fromWhere: "Admin",
+                                          phoneOrderId: "",
+                                          fromShiftLocation: "",
+                                        ), context);
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Customer not found in Firestore')),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      if (context.mounted) Navigator.pop(context);
+                                      if (context.mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Error fetching customer: $e')),
+                                        );
+                                      }
+                                    }
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: blue8ED0,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset('assets/web/icons/editbutton.png',
+                                            width: 16, height: 16, color: clFFFFFF),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Update Agreement',
+                                          style: GoogleFonts.poppins(
+                                            color: clFFFFFF,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ));
+                                ),
+                              ],
+                            );
                           }),
                           const SizedBox(height: 10),
                           Container(
