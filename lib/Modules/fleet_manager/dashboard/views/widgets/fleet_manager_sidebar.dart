@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -5,6 +6,8 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'fleet_manager_profile_card.dart';
+
+const String localFleetManagerVersion = "1";
 
 /// Sidebar for Fleet Manager web portal.
 class FleetManagerSidebar extends StatelessWidget {
@@ -25,7 +28,7 @@ class FleetManagerSidebar extends StatelessWidget {
       width: width,
       height: double.infinity,
       color: whiteFFFF,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -73,6 +76,48 @@ class FleetManagerSidebar extends StatelessWidget {
           ),
 
           const Spacer(),
+          const Divider(
+            height: 16,
+            thickness: 1,
+            color: Color(0xFFE5E7EB),
+          ),
+
+          // App Version
+          Center(
+            child: FutureBuilder<DataSnapshot>(
+              future: FirebaseDatabase.instance
+                  .ref()
+                  .child("0")
+                  .child("FLEET_MANAGER_VERSION")
+                  .get(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    snapshot.hasData &&
+                    snapshot.data!.value != null) {
+                  final serverVersion = snapshot.data!.value.toString();
+
+                  if (serverVersion != localFleetManagerVersion) {
+                    return Text(
+                      "Version: $localFleetManagerVersion\n(Please Refresh to $serverVersion!)",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: font10,
+                        fontWeight: wt600,
+                        color: Colors.red[700],
+                      ),
+                    );
+                  }
+                }
+
+                return Text_Widget(
+                  text: "Version: $localFleetManagerVersion",
+                  fontSize: font11,
+                  fontweight: wt500,
+                  color: const Color(0xFF9CA3AF),
+                );
+              },
+            ),
+          ),
         ],
       ),
     );

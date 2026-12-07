@@ -2050,6 +2050,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
       ),
       child: Row(
         children: [
+          /*
           // Serialized option: Unlocked & fully interactive
           Expanded(
             child: InkWell(
@@ -2099,6 +2100,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
             ),
           ),
           const SizedBox(width: 8),
+          */
           // Bulk Quantity option: Active by default
           Expanded(
             child: InkWell(

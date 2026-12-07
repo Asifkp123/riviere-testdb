@@ -409,6 +409,7 @@ class _ExpandableCouponInventoryCardState
                   ),
                 ),
 
+                /*
                 const SizedBox(width: 4),
 
                 // Expand / Collapse Serialized Range Toggle Button
@@ -464,6 +465,7 @@ class _ExpandableCouponInventoryCardState
                     ),
                   ),
                 ),
+                */
               ],
             ),
           ),

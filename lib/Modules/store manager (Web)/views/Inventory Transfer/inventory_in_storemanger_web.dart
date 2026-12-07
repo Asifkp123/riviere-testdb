@@ -509,6 +509,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           text: 'Coupons',
                           fontSize: font14,
                           fontweight: FontWeight.w400),
+                      /*
                       Consumer<StoreManagerWebProvider>(
                         builder: (context, prov, _) {
                           if (prov.regionCoupons.isEmpty) {
@@ -565,6 +566,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           );
                         },
                       ),
+                      */
                     ],
                   ),
                   sizedBoxHT5,
