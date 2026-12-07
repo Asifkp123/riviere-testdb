@@ -915,6 +915,8 @@ class ServiceRequestScreen extends StatefulWidget {
 
 class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
   AdminFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   @override
   void initState() {
@@ -922,6 +924,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dbProvider = Provider.of<AdminProvider>(context, listen: false);
       final adminController = Provider.of<AdminWebProvider>(context, listen: false);
+      dbProvider.serviceRequestReportPageSize = rowsPerPage;
       if (dbProvider.selectedServiceRequestStatus == null) {
         dbProvider.setSelectedServiceRequestStatus('Pending');
       } else {
@@ -935,6 +938,12 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
     AdminProvider dbProvider,
     AdminWebProvider adminController,
   ) {
+    if (mounted) {
+      setState(() {
+        currentPage = 1;
+      });
+    }
+    dbProvider.serviceRequestReportPageSize = rowsPerPage;
     dbProvider.fetchInitialServiceRequestReport(
       queryText: dbProvider.serviceRequestReportSearchQuery.text,
       statusQuery: dbProvider.selectedServiceRequestStatus,
@@ -953,11 +962,69 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
   void _onRefresh(AdminProvider dbProvider, AdminWebProvider adminController) {
     setState(() {
       appliedFilters = null;
+      currentPage = 1;
     });
+    dbProvider.serviceRequestReportPageSize = rowsPerPage;
     dbProvider.clearServiceRequestFilters();
     adminController.fromEnquiryDate = null;
     adminController.toEnquiryDate = null;
     dbProvider.setSelectedServiceRequestStatus('Pending');
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final dbProvider = Provider.of<AdminProvider>(context, listen: false);
+        final adminController =
+            Provider.of<AdminWebProvider>(context, listen: false);
+        _triggerFetch(dbProvider, adminController);
+      }
+    });
   }
 
   Future<void> _openFilterDialog(
@@ -1159,20 +1226,33 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                 child: buildCustomersList(context, adminPro),
               ),
               const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Consumer<AdminProvider>(builder: (context, va, child) {
+              Builder(
+                builder: (context) {
+                  final totalCount = adminPro.serviceRequestReportDocCount;
+                  final totalPages =
+                      totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                  final currentPg = currentPage.clamp(1, totalPages);
+
                   return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: va.isLoadingServiceRequestReport
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(color: blue0DED),
-                          )
-                        : const PaginationServiceRequestWidget(),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: ReportPaginationWidget(
+                      currentPage: currentPg,
+                      totalPages: totalPages,
+                      rowsPerPage: rowsPerPage,
+                      onPageChanged: (page) {
+                        setState(() {
+                          currentPage = page;
+                        });
+                        adminPro.serviceRequestReportPageSize = rowsPerPage;
+                        adminPro.fetchServiceRequestReportAtPage(page - 1);
+                      },
+                      onRowsPerPageTap: (details) {
+                        _showRowsPerPageMenu(context, details);
+                      },
+                    ),
                   );
-                }),
+                },
               ),
             ],
           );
@@ -1267,7 +1347,15 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
             appliedFilters: appliedFilters,
           ),
           const SizedBox(height: 14),
-          buildStatusTabs(adminPro, adminController),
+          buildStatusTabs(
+            adminPro,
+            adminController,
+            onStatusChanged: () {
+              setState(() {
+                currentPage = 1;
+              });
+            },
+          ),
         ],
       ),
     );
@@ -2080,7 +2168,11 @@ Future<void> showRejectReasonDialog({
 // ─────────────────────────────────────────────
 //  STATUS TABS
 // ─────────────────────────────────────────────
-Widget buildStatusTabs(AdminProvider p, AdminWebProvider adminController) {
+Widget buildStatusTabs(
+  AdminProvider p,
+  AdminWebProvider adminController, {
+  VoidCallback? onStatusChanged,
+}) {
   return Row(
     children: [
       _statusChip(
@@ -2089,6 +2181,7 @@ Widget buildStatusTabs(AdminProvider p, AdminWebProvider adminController) {
         p.selectedServiceRequestStatus == 'Pending',
         () {
           debugPrint('🔖 [Status Tab] → "Pending"');
+          onStatusChanged?.call();
           p.setSelectedServiceRequestStatus('Pending');
         },
       ),
@@ -2098,6 +2191,7 @@ Widget buildStatusTabs(AdminProvider p, AdminWebProvider adminController) {
         p.selectedServiceRequestStatus == 'Approved',
         () {
           debugPrint('🔖 [Status Tab] → "Approved"');
+          onStatusChanged?.call();
           p.setSelectedServiceRequestStatus('Approved');
         },
       ),
@@ -2107,6 +2201,7 @@ Widget buildStatusTabs(AdminProvider p, AdminWebProvider adminController) {
         p.selectedServiceRequestStatus == 'Rejected',
         () {
           debugPrint('🔖 [Status Tab] → "Rejected"');
+          onStatusChanged?.call();
           p.setSelectedServiceRequestStatus('Rejected');
         },
       ),
