@@ -828,9 +828,13 @@ class _CompletedSalesDetailsScreenState
                                                       fontSize: font14,
                                                     ),
                                                     Text_Widget(
-                                                      text: "${summary.customerPrice * waterByOtherPayment} AED",
+                                                      text: "${(summary.customerPrice * waterByOtherPayment).toStringAsFixed(2)} AED",
                                                       fontSize: font14,
                                                     ),
+                                                    // Text_Widget(
+                                                    //   text: "${summary.customerPrice * waterByOtherPayment} AED",
+                                                    //   fontSize: font14,
+                                                    // ),
                                                   ],
                                                 ),
                                               ),
@@ -848,9 +852,14 @@ class _CompletedSalesDetailsScreenState
                                                   'Water (${summary.filledfivegallonbottle ?? 0})',
                                               fontSize: font14,
                                             ),
+                                            // Text_Widget(
+                                            //   text:
+                                            //       "${summary.customerPrice * summary.filledfivegallonbottle} AED",
+                                            //   fontSize: font14,
+                                            // ),
                                             Text_Widget(
                                               text:
-                                                  "${summary.customerPrice * summary.filledfivegallonbottle} AED",
+                                              "${(summary.customerPrice * summary.filledfivegallonbottle).toStringAsFixed(2)} AED",
                                               fontSize: font14,
                                             ),
                                           ],

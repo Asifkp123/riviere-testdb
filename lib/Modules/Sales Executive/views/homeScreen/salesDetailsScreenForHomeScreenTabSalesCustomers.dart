@@ -1992,9 +1992,15 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                     'Water ($totalCount Item)',
                                                 fontSize: font14,
                                               ),
+                                              // Text_Widget(
+                                              //   text:
+                                              //       "${(widget.customerData.customerPrice * (deposit + facility)) - (provider.noOfCouponsInBills * widget.customerData.customerPrice)} AED",
+                                              //   // "${provider.waterPrice*(deposit+facility)} AED",
+                                              //   fontSize: font14,
+                                              // ),
                                               Text_Widget(
                                                 text:
-                                                    "${(widget.customerData.customerPrice * (deposit + facility)) - (provider.noOfCouponsInBills * widget.customerData.customerPrice)} AED",
+                                                "${((widget.customerData.customerPrice * (deposit + facility)) - (provider.noOfCouponsInBills * widget.customerData.customerPrice)).toStringAsFixed(2)} AED",
                                                 // "${provider.waterPrice*(deposit+facility)} AED",
                                                 fontSize: font14,
                                               ),

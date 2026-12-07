@@ -2927,9 +2927,14 @@ class _CustomerSalesDetailsScreenState
                                         text: 'Water ($totalCount)',
                                         fontSize: font14,
                                       ),
+                                      // Text_Widget(
+                                      //   text:
+                                      //       "${(widget.customerData.customerPrice * (provider.facilityQuantity + provider.depositQuantity)) - (couponCount * (widget.customerData.customerPrice))} AED",
+                                      //   fontSize: font14,
+                                      // ),
                                       Text_Widget(
                                         text:
-                                            "${(widget.customerData.customerPrice * (provider.facilityQuantity + provider.depositQuantity)) - (couponCount * (widget.customerData.customerPrice))} AED",
+                                        "${((widget.customerData.customerPrice * (provider.facilityQuantity + provider.depositQuantity)) - (couponCount * (widget.customerData.customerPrice))).toStringAsFixed(2)} AED",
                                         fontSize: font14,
                                       ),
                                     ],
