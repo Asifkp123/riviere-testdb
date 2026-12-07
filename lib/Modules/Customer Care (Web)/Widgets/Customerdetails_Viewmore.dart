@@ -1924,12 +1924,12 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(18)),
+                      color: redDD100.withOpacity(0.1), borderRadius: BorderRadius.circular(18)),
                   child: Text_Widget(
                       text: displayCode,
-                      fontSize: font10,
-                      color: blue3F9D,
-                      fontweight: wt600),
+                      fontSize: font16,
+                      color: redDD100,
+                      fontweight: wt800),
                 ),
                 sizedBoxWT5,
                 buildCopyIcon(textToCopy: displayCode, context: context),

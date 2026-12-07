@@ -5951,6 +5951,112 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  /// BigQuery-backed variant of [fetchProductSalesReportForSm] for SalesOverview.
+  Future<void> fetchProductSalesReportForSmBigQuery({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+    String routeNumber = '',
+  }) async {
+    _productWiseSalesReportRegionId = regionId;
+    _productWiseSalesReportRegionName = regionName;
+
+    productReportIsLoadingForSm = true;
+    productReportPetBottlesForSm.clear();
+    productReportAccessoriesForSm.clear();
+    productReportCoupons.clear();
+    others.clear();
+    fiveGallonBottleCountForSm = 0;
+    focBottlesCountForSm = 0;
+    mFocBottlesCountForSm = 0;
+    totalPriceAmount = 0;
+    notifyListeners();
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchProductSalesReportForSmBigQuery',
+    );
+    try {
+      final url = Uri.parse(
+        "$backendUrl/api/sales-manager/product-sales-report-bigquery"
+        "?regionId=${Uri.encodeComponent(regionId)}"
+        "&regionName=${Uri.encodeComponent(regionName)}"
+        "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&routeNumber=${Uri.encodeComponent(routeNumber)}"
+        "&executiveId=${Uri.encodeComponent(selectedNewEnquiryExecutiveIdForProductWiseSalesReport)}",
+      );
+
+      final response = await http.get(url);
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to load product sales report: ${response.statusCode}');
+      }
+      final body = jsonDecode(response.body);
+      if (body['success'] != true || body['data'] == null) {
+        throw Exception(
+            body['message'] ?? 'Failed to load product sales report');
+      }
+
+      final data = body['data'] as Map<String, dynamic>;
+
+      fiveGallonPriceForSm = _safeDouble(data['fiveGallonPriceForSm']);
+      focBottlesCountForSm = _safeIntConversion(data['focBottlesCountForSm']);
+      mFocBottlesCountForSm = _safeIntConversion(data['mFocBottlesCountForSm']);
+      fiveGallonBottleCountForSm =
+          _safeIntConversion(data['fiveGallonBottleCountForSm']);
+      totalPriceAmount = _safeDouble(data['totalPriceAmount']);
+
+      List<ProductDetail> parseProductDetails(dynamic list) {
+        if (list is! List) return [];
+        return list.whereType<Map<String, dynamic>>().map((item) {
+          return ProductDetail(
+            productId: (item['productId'] ?? '').toString(),
+            productName: (item['productName'] ?? '').toString(),
+            imageUrl: (item['imageUrl'] ?? '').toString(),
+            count: _safeIntConversion(item['count']),
+            productTotal: _safeDouble(item['productTotal']),
+          );
+        }).toList();
+      }
+
+      List<CouponDetailsModelNew> parseCouponDetails(dynamic list) {
+        if (list is! List) return [];
+        return list.whereType<Map<String, dynamic>>().map((item) {
+          return CouponDetailsModelNew(
+            productId: (item['productId'] ?? '').toString(),
+            productName: (item['productName'] ?? '').toString(),
+            imageUrl: (item['imageUrl'] ?? '').toString(),
+            count: _safeIntConversion(item['count']),
+            productTotal: _safeDouble(item['productTotal']),
+          );
+        }).toList();
+      }
+
+      productReportPetBottlesForSm
+        ..clear()
+        ..addAll(parseProductDetails(data['productReportPetBottlesForSm']));
+      productReportAccessoriesForSm
+        ..clear()
+        ..addAll(parseProductDetails(data['productReportAccessoriesForSm']));
+      others
+        ..clear()
+        ..addAll(parseProductDetails(data['others']));
+      productReportCoupons
+        ..clear()
+        ..addAll(parseCouponDetails(data['productReportCoupons']));
+
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    } catch (e, stack) {
+      debugPrint('fetchProductSalesReportForSmBigQuery error: $e\n$stack');
+      productReportIsLoadingForSm = false;
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
   Future<void> fetchProductSalesReportForSmAllData({
     required String regionId,
     required String regionName,
@@ -6939,6 +7045,62 @@ class SalesManagerMainProvider with ChangeNotifier {
   ) async {
     totalProductSales = 0;
     totalProductSales = await fetchTotalProductSalesAmount(
+      regionId: regionId,
+      regionName: regionName,
+      startDate: startDate,
+      endDate: endDate,
+    );
+    notifyListeners();
+  }
+
+  /// BigQuery-backed variant of [fetchTotalProductSalesAmount] for SalesOverview.
+  Future<double> fetchTotalProductSalesAmountBigQuery({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTotalProductSalesAmountBigQuery',
+    );
+    try {
+      final url = Uri.parse(
+        "$backendUrl/api/sales-manager/total-product-sales-amount-bigquery"
+        "?regionId=${Uri.encodeComponent(regionId)}"
+        "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+      );
+
+      final response = await http.get(url);
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to load total product sales: ${response.statusCode}');
+      }
+      final body = jsonDecode(response.body);
+      if (body['success'] != true || body['data'] == null) {
+        throw Exception(
+            body['message'] ?? 'Failed to load total product sales');
+      }
+
+      final data = body['data'] as Map<String, dynamic>;
+      return _safeDouble(data['totalSalesAmount']);
+    } catch (e) {
+      debugPrint('fetchTotalProductSalesAmountBigQuery error: $e');
+      return 0.0;
+    } finally {
+      session.end();
+    }
+  }
+
+  /// BigQuery-backed variant of [finalTotalProductSales] for SalesOverview.
+  Future<void> finalTotalProductSalesBigQuery(
+    String regionId,
+    String regionName,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    totalProductSales = 0;
+    totalProductSales = await fetchTotalProductSalesAmountBigQuery(
       regionId: regionId,
       regionName: regionName,
       startDate: startDate,
