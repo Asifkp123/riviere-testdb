@@ -27,16 +27,125 @@ class TableDataForSalesByCardForHeadCashier extends StatelessWidget {
         Expanded(
           child: Consumer<HeadCashierMainProvider>(
               builder: (context34,cashierPro,child) {
-                return cashierPro.customersByPaymentTypeList.isNotEmpty?ListView.separated(
-                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                final mergedList = _mergeDuplicateCancelLostRows(
+                    cashierPro.customersByPaymentTypeList);
+                return mergedList.isNotEmpty?ListView.separated(
+                  itemCount: mergedList.length,
                   separatorBuilder: (_, __) => Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                  itemBuilder: (context, index) => _buildPaymentRow(mergedList[index],index),
                 ):Center(child: Text("No data found"));
               }
           ),
         ),
       ],
     );
+  }
+
+  List<Map<String, dynamic>> _mergeDuplicateCancelLostRows(
+      List<Map<String, dynamic>> list) {
+    final List<Map<String, dynamic>> mergedList = [];
+    final Map<String, int> anyRowIndexById = {};
+    final Map<String, int> serviceRowIndexById = {};
+
+    double toDouble(dynamic val) {
+      if (val is num) return val.toDouble();
+      return double.tryParse(val?.toString() ?? '') ?? 0.0;
+    }
+
+    String resolveCustKey(Map<String, dynamic> item) {
+      String custId = (item['customer id'] ?? '').toString().trim();
+      if (custId.isEmpty) {
+        custId = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '')
+            .toString()
+            .trim();
+      }
+      if (custId.isEmpty) {
+        final name = (item['customer name'] ?? '').toString().trim();
+        final phone = (item['customer phone'] ?? '').toString().trim();
+        if (name.isNotEmpty || phone.isNotEmpty) {
+          custId = '${name}_$phone';
+        }
+      }
+      return custId;
+    }
+
+    void mergeInto(int targetIdx, Map<String, dynamic> source) {
+      final Map<String, dynamic> existing =
+          Map<String, dynamic>.from(mergedList[targetIdx]);
+      final List<Map<String, dynamic>> existingProducts =
+          List<Map<String, dynamic>>.from(existing['products'] ?? []);
+      final List<Map<String, dynamic>> newProducts =
+          List<Map<String, dynamic>>.from(source['products'] ?? []);
+
+      for (final np in newProducts) {
+        final bool alreadyExists = existingProducts.any((ep) =>
+            (ep['productName'] ?? '') == (np['productName'] ?? '') &&
+            toDouble(ep['price']) == toDouble(np['price']) &&
+            toDouble(ep['qty']) == toDouble(np['qty']));
+        if (!alreadyExists) {
+          existingProducts.add(np);
+        }
+      }
+
+      existing['products'] = existingProducts;
+      final double oldAmt = toDouble(existing['totalAmount']);
+      final double newAmt = toDouble(source['totalAmount']);
+      if (newAmt > oldAmt) {
+        existing['totalAmount'] = newAmt;
+      }
+      if ((existing['billId'] ?? '').toString().trim().isEmpty &&
+          (source['billId'] ?? '').toString().trim().isNotEmpty) {
+        existing['billId'] = source['billId'];
+      }
+      mergedList[targetIdx] = existing;
+    }
+
+    for (final item in list) {
+      final String billId = (item['billId'] ?? '').toString().trim();
+      final List products =
+          (item['products'] is List) ? item['products'] : const [];
+      final bool hasCancelOrLostProduct = products.any((p) {
+        if (p is! Map) return false;
+        final ag = (p['agreementType'] ?? p['AGREEMENT_TYPE'] ?? '')
+            .toString()
+            .trim()
+            .toUpperCase();
+        final name =
+            (p['productName'] ?? p['NAME'] ?? '').toString().toLowerCase();
+        return ag == 'CANCEL' ||
+            ag == 'LOST' ||
+            name.contains('(cancel)') ||
+            name.contains('(lost)');
+      });
+      final bool isServiceRow = hasCancelOrLostProduct;
+      final String custId = resolveCustKey(item);
+
+      if (custId.isEmpty) {
+        mergedList.add(item);
+        continue;
+      }
+
+      if (!isServiceRow) {
+        if (serviceRowIndexById.containsKey(custId)) {
+          mergeInto(serviceRowIndexById[custId]!, item);
+          serviceRowIndexById.remove(custId);
+        } else {
+          anyRowIndexById[custId] = mergedList.length;
+          mergedList.add(Map<String, dynamic>.from(item));
+        }
+        continue;
+      }
+
+      if (anyRowIndexById.containsKey(custId)) {
+        mergeInto(anyRowIndexById[custId]!, item);
+      } else {
+        final int idx = mergedList.length;
+        anyRowIndexById[custId] = idx;
+        serviceRowIndexById[custId] = idx;
+        mergedList.add(Map<String, dynamic>.from(item));
+      }
+    }
+    return mergedList;
   }
 
   Widget _buildTableHeader() {

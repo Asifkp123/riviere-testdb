@@ -642,7 +642,9 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
-                final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
+                final merged = _mergeDuplicateCancelLostRows(
+                  cashierPro.customersByPaymentTypeList);
+              final filtered = cashierPro.getFilteredSalesByCardList(merged);
                 final count = cashierPro.selectedSalesByCardType == 'All'
                     ? '${cashierPro.totalCountByCard}'
                     : '${filtered.length}';
@@ -815,7 +817,9 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
             : Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
+              final merged = _mergeDuplicateCancelLostRows(
+                  cashierPro.customersByPaymentTypeList);
+              final filtered = cashierPro.getFilteredSalesByCardList(merged);
               return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
@@ -839,6 +843,98 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
         ),
       ],
     );
+  }
+
+  List<Map<String, dynamic>> _mergeDuplicateCancelLostRows(
+      List<Map<String, dynamic>> list) {
+    final List<Map<String, dynamic>> mergedList = [];
+    final Map<String, int> anyRowIndexById = {};
+    final Map<String, int> serviceRowIndexById = {};
+
+    double toDouble(dynamic val) {
+      if (val is num) return val.toDouble();
+      return double.tryParse(val?.toString() ?? '') ?? 0.0;
+    }
+
+    String resolveCustKey(Map<String, dynamic> item) {
+      String custId = (item['customer id'] ?? '').toString().trim();
+      if (custId.isEmpty) {
+        custId = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '')
+            .toString()
+            .trim();
+      }
+      if (custId.isEmpty) {
+        final name = (item['customer name'] ?? '').toString().trim();
+        final phone = (item['customer phone'] ?? '').toString().trim();
+        if (name.isNotEmpty || phone.isNotEmpty) {
+          custId = '${name}_$phone';
+        }
+      }
+      return custId;
+    }
+
+    void mergeInto(int targetIdx, Map<String, dynamic> source) {
+      final Map<String, dynamic> existing =
+          Map<String, dynamic>.from(mergedList[targetIdx]);
+      final List<Map<String, dynamic>> existingProducts =
+          List<Map<String, dynamic>>.from(existing['products'] ?? []);
+      final List<Map<String, dynamic>> newProducts =
+          List<Map<String, dynamic>>.from(source['products'] ?? []);
+
+      for (final np in newProducts) {
+        final bool alreadyExists = existingProducts.any((ep) =>
+            (ep['productName'] ?? '') == (np['productName'] ?? '') &&
+            toDouble(ep['price']) == toDouble(np['price']) &&
+            toDouble(ep['qty']) == toDouble(np['qty']));
+        if (!alreadyExists) {
+          existingProducts.add(np);
+        }
+      }
+
+      existing['products'] = existingProducts;
+      final double oldAmt = toDouble(existing['totalAmount']);
+      final double newAmt = toDouble(source['totalAmount']);
+      if (newAmt > oldAmt) {
+        existing['totalAmount'] = newAmt;
+      }
+      if ((existing['billId'] ?? '').toString().trim().isEmpty &&
+          (source['billId'] ?? '').toString().trim().isNotEmpty) {
+        existing['billId'] = source['billId'];
+      }
+      mergedList[targetIdx] = existing;
+    }
+
+    for (final item in list) {
+      final String billId = (item['billId'] ?? '').toString().trim();
+      final bool isServiceRow = billId.isEmpty;
+      final String custId = resolveCustKey(item);
+
+      if (custId.isEmpty) {
+        mergedList.add(item);
+        continue;
+      }
+
+      if (!isServiceRow) {
+        if (serviceRowIndexById.containsKey(custId)) {
+          mergeInto(serviceRowIndexById[custId]!, item);
+          serviceRowIndexById.remove(custId);
+        } else {
+          anyRowIndexById[custId] = mergedList.length;
+          mergedList.add(Map<String, dynamic>.from(item));
+        }
+        continue;
+      }
+
+      if (anyRowIndexById.containsKey(custId)) {
+        mergeInto(anyRowIndexById[custId]!, item);
+      } else {
+        final int idx = mergedList.length;
+        anyRowIndexById[custId] = idx;
+        serviceRowIndexById[custId] = idx;
+        mergedList.add(Map<String, dynamic>.from(item));
+      }
+    }
+    return mergedList;
   }
 
   Widget _buildTableHeader() {
@@ -1530,7 +1626,9 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
             ? Expanded(
           child: Consumer<HeadCashierMainProvider>(
             builder: (context34, cashierPro, child) {
-              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              final merged = _mergeDuplicateCancelLostRows(
+                  cashierPro.customersByPaymentTypeList);
+              final filtered = getFilteredList(merged);
               return filtered.isNotEmpty          // ★ FIXED
                   ? ListView.builder(
                 itemCount: filtered.length,       // ★ FIXED
@@ -1571,7 +1669,9 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
         Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              final merged = _mergeDuplicateCancelLostRows(
+                  cashierPro.customersByPaymentTypeList);
+              final filtered = getFilteredList(merged);
               return filtered.isNotEmpty          // ★ FIXED
                   ? ListView.builder(
                 itemCount: filtered.length,       // ★ FIXED
@@ -1588,6 +1688,98 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
         ),
       ],
     );
+  }
+
+  List<Map<String, dynamic>> _mergeDuplicateCancelLostRows(
+      List<Map<String, dynamic>> list) {
+    final List<Map<String, dynamic>> mergedList = [];
+    final Map<String, int> anyRowIndexById = {};
+    final Map<String, int> serviceRowIndexById = {};
+
+    double toDouble(dynamic val) {
+      if (val is num) return val.toDouble();
+      return double.tryParse(val?.toString() ?? '') ?? 0.0;
+    }
+
+    String resolveCustKey(Map<String, dynamic> item) {
+      String custId = (item['customer id'] ?? '').toString().trim();
+      if (custId.isEmpty) {
+        custId = (item['customer code'] ?? item['CUSTOMER_CODE'] ?? '')
+            .toString()
+            .trim();
+      }
+      if (custId.isEmpty) {
+        final name = (item['customer name'] ?? '').toString().trim();
+        final phone = (item['customer phone'] ?? '').toString().trim();
+        if (name.isNotEmpty || phone.isNotEmpty) {
+          custId = '${name}_$phone';
+        }
+      }
+      return custId;
+    }
+
+    void mergeInto(int targetIdx, Map<String, dynamic> source) {
+      final Map<String, dynamic> existing =
+          Map<String, dynamic>.from(mergedList[targetIdx]);
+      final List<Map<String, dynamic>> existingProducts =
+          List<Map<String, dynamic>>.from(existing['products'] ?? []);
+      final List<Map<String, dynamic>> newProducts =
+          List<Map<String, dynamic>>.from(source['products'] ?? []);
+
+      for (final np in newProducts) {
+        final bool alreadyExists = existingProducts.any((ep) =>
+            (ep['productName'] ?? '') == (np['productName'] ?? '') &&
+            toDouble(ep['price']) == toDouble(np['price']) &&
+            toDouble(ep['qty']) == toDouble(np['qty']));
+        if (!alreadyExists) {
+          existingProducts.add(np);
+        }
+      }
+
+      existing['products'] = existingProducts;
+      final double oldAmt = toDouble(existing['totalAmount']);
+      final double newAmt = toDouble(source['totalAmount']);
+      if (newAmt > oldAmt) {
+        existing['totalAmount'] = newAmt;
+      }
+      if ((existing['billId'] ?? '').toString().trim().isEmpty &&
+          (source['billId'] ?? '').toString().trim().isNotEmpty) {
+        existing['billId'] = source['billId'];
+      }
+      mergedList[targetIdx] = existing;
+    }
+
+    for (final item in list) {
+      final String billId = (item['billId'] ?? '').toString().trim();
+      final bool isServiceRow = billId.isEmpty;
+      final String custId = resolveCustKey(item);
+
+      if (custId.isEmpty) {
+        mergedList.add(item);
+        continue;
+      }
+
+      if (!isServiceRow) {
+        if (serviceRowIndexById.containsKey(custId)) {
+          mergeInto(serviceRowIndexById[custId]!, item);
+          serviceRowIndexById.remove(custId);
+        } else {
+          anyRowIndexById[custId] = mergedList.length;
+          mergedList.add(Map<String, dynamic>.from(item));
+        }
+        continue;
+      }
+
+      if (anyRowIndexById.containsKey(custId)) {
+        mergeInto(anyRowIndexById[custId]!, item);
+      } else {
+        final int idx = mergedList.length;
+        anyRowIndexById[custId] = idx;
+        serviceRowIndexById[custId] = idx;
+        mergedList.add(Map<String, dynamic>.from(item));
+      }
+    }
+    return mergedList;
   }
 
   Widget _buildTableHeader() {
