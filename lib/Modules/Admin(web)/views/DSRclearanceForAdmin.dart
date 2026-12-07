@@ -22,6 +22,18 @@ class Dsrclearanceforadmin extends StatefulWidget {
 
 class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
   AdminFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Provider.of<AdminProvider>(context, listen: false).dsrClearancePageSize =
+          rowsPerPage;
+    });
+  }
 
   // ─── Helper: _hasActiveFilters ───
   bool _hasActiveFilters(AdminProvider admin) {
@@ -41,8 +53,10 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
   void _onRefresh(AdminProvider admin) async {
     setState(() {
       appliedFilters = null;
+      currentPage = 1;
     });
     admin.clearDsrClearanceFilters();
+    admin.dsrClearancePageSize = rowsPerPage;
     await admin.fetchInitialDsrClearance(
       queryText: admin.dsrClearanceSearchQuery.text,
       regionQuery: admin.selectedRegionForDSR == "All"
@@ -57,6 +71,12 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
 
   // ─── Helper: _performSearch ───
   void _performSearch(AdminProvider admin) async {
+    if (mounted) {
+      setState(() {
+        currentPage = 1;
+      });
+    }
+    admin.dsrClearancePageSize = rowsPerPage;
     await admin.fetchInitialDsrClearance(
       queryText: admin.dsrClearanceSearchQuery.text,
       regionQuery: admin.selectedRegionForDSR == "All"
@@ -67,6 +87,60 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
       toDate: admin.toDate,
       route: admin.selectedRouteNoForDsr,
     );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final admin = Provider.of<AdminProvider>(context, listen: false);
+        _performSearch(admin);
+      }
+    });
   }
 
   // ─── Helper: _openFilterDialog ───
@@ -169,6 +243,7 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
       if (!mounted) return;
       setState(() {
         appliedFilters = result.hasAnyFilter ? result : null;
+        currentPage = 1;
       });
 
       final selectedRegName =
@@ -207,6 +282,7 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
         admin.toDate = null;
       }
 
+      admin.dsrClearancePageSize = rowsPerPage;
       await admin.fetchInitialDsrClearance(
         queryText: admin.dsrClearanceSearchQuery.text,
         regionQuery: admin.selectedRegionForDSR == "All"
@@ -472,20 +548,45 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
                   ),
                 ),
               ),
-              Consumer<AdminProvider>(builder: (context, va, child) {
-                return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: va.isLoadingDsrClearance
-                        ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: blue0DED,
-                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                      ),
-                    )
-                        : PaginationCustomerWidgetForDsr());
-              }),
+              Builder(
+                builder: (context) {
+                  final totalCount = adminController.dsrClearanceDocCount;
+                  final totalPages =
+                      totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                  final currentPg = currentPage.clamp(1, totalPages);
+
+                  return Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: ReportPaginationWidget(
+                      currentPage: currentPg,
+                      totalPages: totalPages,
+                      rowsPerPage: rowsPerPage,
+                      onPageChanged: (page) {
+                        setState(() {
+                          currentPage = page;
+                        });
+                        adminController.dsrClearancePageSize = rowsPerPage;
+                        adminController.fetchDsrClearanceAtPage(
+                          page - 1,
+                          queryText:
+                              adminController.dsrClearanceSearchQuery.text,
+                          regionQuery:
+                              adminController.selectedRegionForDSR == "All"
+                                  ? null
+                                  : adminController.selectedRegionForDSR,
+                          statusQuery: adminController.selectedDsrStatus,
+                          fromDate: adminController.fromDate,
+                          toDate: adminController.toDate,
+                        );
+                      },
+                      onRowsPerPageTap: (details) {
+                        _showRowsPerPageMenu(context, details);
+                      },
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
