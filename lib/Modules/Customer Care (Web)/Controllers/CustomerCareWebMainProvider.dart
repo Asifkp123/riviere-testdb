@@ -15323,6 +15323,7 @@ pageSize        : $pageSize
       "consumption history": {
         "headers": [
           "Sl. No",
+          "Order Number",
           "Product",
           "Quantity",
           "Sale Type",
@@ -15333,6 +15334,7 @@ pageSize        : $pageSize
         ],
         "fieldMapping": {
           "Sl. No": "sl",
+          "Order Number": "orderNumber",
           "Product": "product",
           "Quantity": "quantity",
           "Sale Type": "saleType",
@@ -16108,6 +16110,8 @@ pageSize        : $pageSize
     switch (fieldName) {
       case 'sl':
         return model.saledCount; // or index+1 if you want serial number
+      case 'orderNumber':
+        return model.orderNumber.isNotEmpty ? model.orderNumber : "—";
       case 'quantity':
         return model.filledFiveGallonCount;
       case 'payment type':
