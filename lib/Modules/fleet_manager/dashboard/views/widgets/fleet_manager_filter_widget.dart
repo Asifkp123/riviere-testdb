@@ -565,8 +565,9 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
         onTap: widget.isExporting ? null : widget.onExportExcel,
         borderRadius: BorderRadius.circular(8),
         child: Container(
+          width: 36,
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(8),
@@ -575,37 +576,25 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
               width: 1,
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              widget.isExporting
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF107569),
-                      ),
-                    )
-                  : Image.asset(
-                      "assets/icons/excel.png",
-                      width: 16,
-                      height: 16,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.table_view_outlined,
-                        size: 16,
-                        color: Color(0xFF107569),
-                      ),
-                    ),
-              const SizedBox(width: 6),
-              Text_Widget(
-                text: widget.isExporting ? "Exporting..." : "Export to Excel",
-                fontSize: font12,
-                fontweight: wt500,
-                color: black1111,
-              ),
-            ],
-          ),
+          child: widget.isExporting
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Color(0xFF107569),
+                  ),
+                )
+              : Image.asset(
+                  "assets/icons/excel.png",
+                  width: 18,
+                  height: 18,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.table_view_outlined,
+                    size: 18,
+                    color: Color(0xFF107569),
+                  ),
+                ),
         ),
       ),
     );

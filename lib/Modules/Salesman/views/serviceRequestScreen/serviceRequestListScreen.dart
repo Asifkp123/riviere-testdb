@@ -576,8 +576,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               context,
                                               listen: false);
                                       MainProvider mainPro =
-                                          Provider.of<MainProvider>(context,
-                                              listen: false);
+                                      Provider.of<MainProvider>(context,
+                                          listen: false);
                                       provider.clearPickUpControllers();
                                       mainPro.toggleDismiss();
                                       provider.setTaskAcknowledgmentStatus(
