@@ -33,19 +33,14 @@ class _ChecklistItemWidgetState extends State<ChecklistItemWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = widget.isSelected
-        ? const Color(0xFFEBF4FC)
-        : _isHovered
-            ? const Color(0xFFF3F8FE)
-            : whiteFFFF;
+    final backgroundColor =
+        _isHovered ? const Color(0xFFF3F8FE) : whiteFFFF;
 
-    final borderColor = widget.isSelected
-        ? (_isHovered ? const Color(0xFF93C5FD) : const Color(0xFFBFDBFE))
-        : (_isHovered ? const Color(0xFF93C5FD) : const Color(0xFFF3F4F6));
+    final borderColor =
+        _isHovered ? const Color(0xFF93C5FD) : const Color(0xFFF3F4F6);
 
-    final chevronColor = widget.isSelected
-        ? const Color(0xFF0077D7)
-        : (_isHovered ? const Color(0xFF0077D7) : const Color(0xFFD1D5DB));
+    final chevronColor =
+        _isHovered ? const Color(0xFF0077D7) : const Color(0xFFD1D5DB);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
