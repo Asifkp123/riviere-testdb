@@ -784,7 +784,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            home: const SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home: const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
@@ -805,7 +805,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockSalesReportPage(),
             // home: const DayRouteSalesPage(),
             // home: const ConsumptionAddingPortalView(),
-            //  home: SplashScreenFleetManager(),
+             home: SplashScreenFleetManager(),
           );
         });
   }
