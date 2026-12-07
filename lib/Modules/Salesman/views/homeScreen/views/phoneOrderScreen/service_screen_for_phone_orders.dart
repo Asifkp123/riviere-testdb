@@ -593,7 +593,7 @@ class IssueCard extends StatelessWidget {
     final remarksController = TextEditingController();
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
@@ -632,7 +632,7 @@ class IssueCard extends StatelessWidget {
                           text: 'Cancel',
                           fontSize: font14,
                           onPressed: () {
-                            Navigator.pop(context);
+                            Navigator.pop(dialogContext);
                           },
                           width: width / 3,
                         ),
@@ -644,11 +644,17 @@ class IssueCard extends StatelessWidget {
                             child: PrimaryButton_Widget(
                               text: 'Serviced',
                               fontSize: font14,
-                              onPressed: () {
-                                value1.updateServiceRequestStatus(context, reqId, "SERVICED", remarksController.text);
-                                finish(context);
-
-                                // callNext(const PhoneOrderScreen(), context);
+                              onPressed: () async {
+                                await value1.updateServiceRequestStatus(
+                                  dialogContext,
+                                  reqId,
+                                  "SERVICED",
+                                  remarksController.text,
+                                );
+                                if (!dialogContext.mounted) return;
+                                Navigator.pop(dialogContext);
+                                if (!context.mounted) return;
+                                Navigator.pop(context);
                               },
                               width: width / 3,
                             ),
@@ -671,7 +677,7 @@ class IssueCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
@@ -754,7 +760,7 @@ class IssueCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,

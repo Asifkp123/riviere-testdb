@@ -757,7 +757,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSE(),
             // home: DashboardScreenForBM(),
             // home: SplashScreenForSalesManager(),
-            // home: const SplashScreenForDriver(),e
+            // home: const SplashScreenForDrixver(),e
             // home: const StockCalculationLogsMonitoringScreen(regionId: '1739871736669000'),
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
@@ -771,7 +771,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),

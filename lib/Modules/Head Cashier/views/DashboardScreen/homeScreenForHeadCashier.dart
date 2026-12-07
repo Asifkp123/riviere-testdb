@@ -65,7 +65,7 @@ import '../Cashiers/widgets/salesByCouponScreen.dart'
 import '../profile/hc_profile_screen.dart';
 import '../LoginScreen/loginScreenForHC.dart';
 
-const String localHeadCashierVersion = "5";
+const String localHeadCashierVersion = "6";
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;

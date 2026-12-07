@@ -36,6 +36,7 @@ class Editnotificationscreen extends StatelessWidget {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      adminProvider.ensureMasterListsLoaded();
       adminProvider.setSelectedNotificationRoutes(notificationRoutesName);
       adminProvider.setSelectedNotificationRegions(notificationRegionName);
       adminProvider.setAllJobRoles(notificationJobRole);
