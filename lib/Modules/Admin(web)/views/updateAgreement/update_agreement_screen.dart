@@ -31,6 +31,18 @@ class UpdateAgreementScreen extends StatefulWidget {
 
 class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
   AdminFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Provider.of<AdminProvider>(context, listen: false)
+          .updatedCustomersPageSize = rowsPerPage;
+    });
+  }
 
   // ─── Helper: _hasActiveFilters ───
   bool _hasActiveFilters(AdminProvider adminPro) {
@@ -47,12 +59,20 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
   void _onRefresh(AdminProvider adminPro) {
     setState(() {
       appliedFilters = null;
+      currentPage = 1;
     });
+    adminPro.updatedCustomersPageSize = rowsPerPage;
     adminPro.refreshUpdatedCustomerReport();
   }
 
   // ─── Helper: _performSearch ───
   void _performSearch(AdminProvider adminPro) {
+    if (mounted) {
+      setState(() {
+        currentPage = 1;
+      });
+    }
+    adminPro.updatedCustomersPageSize = rowsPerPage;
     adminPro.fetchInitialUpdatedCustomersReport(
       queryText: adminPro.searchUpdatedCustomerController.text,
       regionQuery: adminPro.selectedCityForUpdate != "All"
@@ -66,6 +86,60 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
               ? adminPro.selectedCustomerTypeForUpdate
               : null,
     );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+        details.globalPosition.dx,
+        details.globalPosition.dy - 180,
+        0,
+        0,
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [25, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((selected) {
+      if (selected != null && selected != rowsPerPage) {
+        setState(() {
+          rowsPerPage = selected;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        _performSearch(adminPro);
+      }
+    });
   }
 
   // ─── Helper: _onExportExcel ───
@@ -154,6 +228,7 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
       if (!mounted) return;
       setState(() {
         appliedFilters = result.hasAnyFilter ? result : null;
+        currentPage = 1;
       });
 
       final selectedReg = (result.region != null && result.region != 'All')
@@ -172,6 +247,7 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
       adminPro.setSelectedRouteForUpdate(selectedRoute);
       adminPro.setSelectedCustomerTypeForUpdate(selectedCustType);
 
+      adminPro.updatedCustomersPageSize = rowsPerPage;
       adminPro.fetchInitialUpdatedCustomersReport(
         queryText: adminPro.searchUpdatedCustomerController.text,
         regionQuery: selectedReg == 'All' ? null : selectedReg,
@@ -300,21 +376,37 @@ class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
                 child: buildList(context, adminPro),
               ),
               const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Consumer<AdminProvider>(builder: (context, va, child) {
-                  return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: va.isLoadingUpdatedCustomers
-                          ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                        ),
-                      )
-                          : const PaginationUpdatedCustomerWidget());
-                }),
+              Builder(
+                builder: (context) {
+                  final totalCount = adminPro.updatedCustomersDocCount;
+                  final totalPages =
+                      totalCount == 0 ? 1 : (totalCount / rowsPerPage).ceil();
+                  final currentPg = currentPage.clamp(1, totalPages);
+
+                  return ReportPaginationWidget(
+                    currentPage: currentPg,
+                    totalPages: totalPages,
+                    rowsPerPage: rowsPerPage,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                      adminPro.updatedCustomersPageSize = rowsPerPage;
+                      adminPro.fetchUpdatedCustomersDetailsAtPage(
+                        page - 1,
+                        routeNumber: adminPro.selectedRouteNoForUpdate,
+                        regionQuery: adminPro.selectedCityForUpdate,
+                        customerTypeQuery:
+                            adminPro.selectedCustomerTypeForUpdate,
+                        queryText:
+                            adminPro.searchUpdatedCustomerController.text,
+                      );
+                    },
+                    onRowsPerPageTap: (details) {
+                      _showRowsPerPageMenu(context, details);
+                    },
+                  );
+                },
               ),
             ],
           );
