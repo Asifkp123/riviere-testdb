@@ -7736,6 +7736,7 @@ class SalesManProvider extends ChangeNotifier {
         p.focCount = 0;
         p.focController.text = '0';
         p.plans = "";
+        _resetProductPriceToDefault(p);
       }
     }
 
@@ -8531,6 +8532,7 @@ class SalesManProvider extends ChangeNotifier {
       log("Reach Line No 5.1.38: Clearing petBottlesWithTissueList item");
       element.isSelected = false;
       element.salesCount = 0;
+      _resetProductPriceToDefault(element);
     }
     log("Reach Line No 5.1.39: petBottlesWithTissueList loop completed");
     for (var element in couponsDataList) {
@@ -8542,10 +8544,21 @@ class SalesManProvider extends ChangeNotifier {
     log("Reach Line No 5.1.42: notifyListeners called");
   }
 
+  /// Resets product price and editor controller back to its fetched regional price.
+  void _resetProductPriceToDefault(ProductModel product) {
+    final defaultPrice = product.fetchedPrice;
+    if (defaultPrice != null && defaultPrice > 0) {
+      product.price = defaultPrice;
+      product.editedPrice = defaultPrice;
+      product.priceController.text = defaultPrice.toString();
+    }
+  }
+
   clearProducts() {
     for (var element in petBottlesWithTissueList) {
       element.isSelected = false;
       element.salesCount = 0;
+      _resetProductPriceToDefault(element);
     }
     notifyListeners();
   }

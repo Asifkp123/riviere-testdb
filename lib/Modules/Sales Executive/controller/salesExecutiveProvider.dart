@@ -4239,6 +4239,15 @@ class SalesExecutiveProvider with ChangeNotifier {
             DateTime.now().millisecondsSinceEpoch;
         double currentPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+        if (existingEnquiryData == null ||
+            existingEnquiryData["ENQUIRY_STATUS"] == null ||
+            existingEnquiryData["ENQUIRY_STATUS"].toString().trim().isEmpty) {
+          enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
+        }
+        if (existingEnquiryData == null ||
+            existingEnquiryData["ENQUIRY_DATE"] == null) {
+          enquiryMap["ENQUIRY_DATE"] = now;
+        }
         if (addedType != "Continue") {
           if (loginJobRole.trim().toLowerCase() != "salesmanager" &&
               loginJobRole.trim().toLowerCase() != "sales manager") {
@@ -5086,15 +5095,21 @@ class SalesExecutiveProvider with ChangeNotifier {
             print("Error removing task from SalesManProvider list: $e");
           }
         }
+        final normalizedCallType = callType.trim().toUpperCase();
+        final isNewCustomerOrConnection =
+            normalizedCallType == "NEW CUSTOMER" ||
+                normalizedCallType == "NEW_CONNECTION";
         if (fromWhere == "EDIT" &&
-            (callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-                callType.trim().toUpperCase() == "NEW CUSTOMER" ||
-                callType.trim().toUpperCase() == "NEW_CONNECTION") &&
+            (normalizedCallType == "EXISTING CUSTOMER" ||
+                isNewCustomerOrConnection) &&
             logId.isNotEmpty &&
             logId != "ENQUIRY") {
           print(
-              "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId");
-          await addOtherCallCompletedStatus(logId);
+              "🔍 [DEBUG] Triggering addOtherCallCompletedStatus for logId: $logId (markAcknowledged: $isNewCustomerOrConnection)");
+          await addOtherCallCompletedStatus(
+            logId,
+            markAcknowledged: isNewCustomerOrConnection,
+          );
           try {
             final salesManProvider =
                 Provider.of<SalesManProvider>(context, listen: false);
@@ -9207,7 +9222,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addOtherCallCompletedStatus(String taskId) async {
+  Future<void> addOtherCallCompletedStatus(
+    String taskId, {
+    bool markAcknowledged = false,
+  }) async {
     print(
         "🔍 [DEBUG] Entering addOtherCallCompletedStatus for taskId: $taskId");
     try {
@@ -9244,6 +9262,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         "CALL_TYPE_STATUS": "COMPLETED",
         "JOINED_DATE": Timestamp.fromDate(DateTime.now()),
         "CUSTOMER_JOINED_DATE": Timestamp.fromDate(DateTime.now()),
+        if (markAcknowledged) ...{
+          "ACKNOWLEDGMENT_STATUS": "ACCEPTED",
+          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+          "ACKNOWLEDGED_BY": userName,
+          "ACKNOWLEDGED_BY_ID": userId,
+        },
       };
 
       if (existingData == null ||

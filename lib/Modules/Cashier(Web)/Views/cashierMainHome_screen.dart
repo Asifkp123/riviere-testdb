@@ -30,7 +30,7 @@ import 'LoginScreen/loginScreenForCashier.dart';
 import 'cashier_homescreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
-import 'invalidCouponLogsScreen.dart';
+// import 'invalidCouponLogsScreen.dart';
 import 'profile/cashier_profile_screen.dart';
 import 'notifications.dart';
 
@@ -603,6 +603,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      /*
                       const SizedBox(width: 40),
                       InkWell(
                         onTap: () {
@@ -646,6 +647,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      */
                     ],
                   ),
                   const SizedBox(

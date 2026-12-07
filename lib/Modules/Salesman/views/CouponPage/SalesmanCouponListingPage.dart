@@ -19,8 +19,8 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
+// import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
 import 'SalesmanCouponReportPage.dart';
 
 class SalesmanCouponListingPage extends StatefulWidget {
@@ -70,6 +70,7 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                           _handleCategorySelection(category, context),
                     ),
                   ),
+                  /*
                   const SizedBox(width: 6),
                   Expanded(
                     flex: 2,
@@ -124,6 +125,7 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                       ),
                     ),
                   ),
+                  */
                   const SizedBox(width: 6),
                   Expanded(
                     flex: 2,

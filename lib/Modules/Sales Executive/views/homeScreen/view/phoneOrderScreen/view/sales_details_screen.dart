@@ -20,8 +20,8 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart';
+// import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
+// import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -3980,6 +3980,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       fontweight: wt500,
                                       color: blue3F9D,
                                     ),
+                                    /*
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
@@ -4022,6 +4023,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         ),
                                       ),
                                     ),
+                                    */
                                   ],
                                 ),
                                 widget.customerData.isPetBottleCustomer == "YES"
@@ -4069,6 +4071,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                             const SizedBox(height: 8),
 
+                            /*
                             if (salesExPro
                                 .scannedSaleCouponBooks.isNotEmpty) ...[
                               Container(
@@ -4145,6 +4148,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ),
                               ),
                             ],
+                            */
 
                             // 🔹 GridView (Limited or Full)
                             widget.customerData.isPetBottleCustomer == "YES" &&
@@ -5086,6 +5090,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       },
                     ),
 
+                  /*
                   Consumer<SalesManProvider>(
                       builder: (context458, salesmanPro, child) {
                     return salesmanPro.selectedPaymentTypes.contains('Coupon')
@@ -5208,6 +5213,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           )
                         : emptySizedBox;
                   }),
+                  */
 
                   Container(
                     margin: const EdgeInsets.only(top: 16),
@@ -6090,14 +6096,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         children: [
                                           Text_Widget(
                                             text:
-                                                'Five Gallon - Deposit (${salesmanPro.cancelledDepositFiveGallon})',
+                                                'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
                                             fontSize: font13,
                                             fontweight: wt400,
                                             color: Colors.black,
                                           ),
                                           Text_Widget(
                                             text:
-                                                '${salesmanPro.cancelledDepositFiveGallon * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                                '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
                                             fontSize: font13,
                                             fontweight: wt400,
                                             color: Colors.black,
@@ -6115,7 +6121,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           children: [
                                             Text_Widget(
                                               text:
-                                                  'Five Gallon - Facility (${salesmanPro.cancelledFacilityFiveGallon})',
+                                                  'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
                                               fontSize: font13,
                                               fontweight: wt400,
                                               color: Colors.black,
@@ -7651,14 +7657,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               children: [
                                 Text_Widget(
                                   text:
-                                  'Five Gallon - Deposit (${salesmanPro.cancelledDepositFiveGallon})',
+                                  'Five Gallon - Deposit (${widget.customerData.fiveGallonBottle.deposit})',
                                   fontSize: font13,
                                   fontweight: wt400,
                                   color: Colors.black,
                                 ),
                                 Text_Widget(
                                   text:
-                                  '${salesmanPro.cancelledDepositFiveGallon * widget.customerData.fiveGallonBottle.depositPrice} AED',
+                                  '${widget.customerData.fiveGallonBottle.deposit * widget.customerData.fiveGallonBottle.depositPrice} AED',
                                   fontSize: font13,
                                   fontweight: wt400,
                                   color: Colors.black,
@@ -7676,7 +7682,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 children: [
                                   Text_Widget(
                                     text:
-                                    'Five Gallon - Facility (${salesmanPro.cancelledFacilityFiveGallon})',
+                                    'Five Gallon - Facility (${widget.customerData.fiveGallonBottle.facility})',
                                     fontSize: font13,
                                     fontweight: wt400,
                                     color: Colors.black,
@@ -7715,7 +7721,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         Expanded(
                                           child: Text_Widget(
                                             text:
-                                            '${item.productName} - Facility(${item.salesCount})',
+                                            '${item.productName} - Facility(${item.quantity})',
                                             fontSize: font13,
                                           ),
                                         ),
@@ -8042,7 +8048,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         widget.fromWhere,
         widget.phoneOrderId,
         widget.fromShiftLocation,
-        callType: widget.ticketData?.callType,
         ticketData: widget.ticketData,
         newfrom: widget.newfrom,
         selectedDate: widget.selectedDate,
@@ -8078,16 +8083,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
     final String customerTypeForBill = getCustomerTypeForBill(widget.customerData);
     final String confirmedRefCode = salesmanPro.confirmedReferenceCode.trim();
-    final String orderNumberForBill = widget.fromWhere == "PHONE_ORDER"
-        ? salesmanPro.phoneOrderNumber.trim()
-        : '';
     FirebaseFirestore.instance
         .collection('BILLS')
         .doc("${billRoute}_$key")
         .set({
           'CUSTOMER_TYPE': customerTypeForBill,
           if (confirmedRefCode.isNotEmpty) 'CONFIRMED_REFERENCE_CODE': confirmedRefCode,
-          if (orderNumberForBill.isNotEmpty) 'ORDER_NUMBER': orderNumberForBill,
         }, SetOptions(merge: true))
         .catchError((e) {
       print("DEBUG: Error updating CUSTOMER_TYPE in BILLS: $e");
@@ -8142,7 +8143,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
           'REFERENCE_CODE': refCode,
           'CUSTOMER_TYPE': customerTypeForBill,
           if (confirmedRefCode.isNotEmpty) 'CONFIRMED_REFERENCE_CODE': confirmedRefCode,
-          if (orderNumberForBill.isNotEmpty) 'ORDER_NUMBER': orderNumberForBill,
         };
 
         if (isPaymentLink) {
