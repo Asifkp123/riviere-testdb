@@ -3520,6 +3520,130 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
+  /// BigQuery-backed variant of [fetchTodayDeliveriesCount] for SalesOverview.
+  Future<void> fetchTodayDeliveriesCountBigQuery(
+    String regionId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTodayDeliveriesCountBigQuery',
+    );
+    try {
+      log("fetching today deliveries count SM from BigQuery backend...");
+
+      totalCustomersCount = 0;
+      completedCustomersCount = 0;
+      cancelledCustomersCount = 0;
+      withdrewCustomersCount = 0;
+      unavailableCustomersCount = 0;
+      totalBottlesCount = 0;
+      totalCompletedBottlesCount = 0;
+      totalCancelledBottlesCount = 0;
+      totalWithdrewBottlesCount = 0;
+      totalUnavailableBottlesCount = 0;
+      totalPendingBottlesCount = 0;
+      totalPhoneOrders = 0;
+      completedPhoneOrders = 0;
+      cancelledPhoneOrders = 0;
+      smCurrentPercent = 0;
+      totalPetBottles = 0;
+      totalBuildings = 0;
+      totalDeliveredBuilding = 0;
+      totalPendingBuilding = 0;
+      totalCancelledBuildings = 0;
+
+      buildingOverView = [];
+      totalProgressItems = [];
+      cancelledProgressItems = [];
+      deliveredProgressItems = [];
+      pendingProgressItems = [];
+
+      final url = Uri.parse(
+        "$backendUrl/api/today-delivery-overview-bigquery"
+        "?regionId=${Uri.encodeComponent(regionId)}"
+        "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+      );
+
+      final response = await http.get(url);
+
+      if (response.statusCode != 200) {
+        throw Exception("Failed to load dashboard data");
+      }
+
+      final body = jsonDecode(response.body);
+
+      if (body['success'] != true) {
+        throw Exception(body['message'] ?? "Something went wrong");
+      }
+
+      final data = body['data'];
+
+      totalCustomersCount = (data['totalCustomersCount'] ?? 0);
+      completedCustomersCount = (data['completedCustomersCount'] ?? 0);
+      cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0);
+      withdrewCustomersCount = (data['withdrewCustomersCount'] ?? 0);
+      unavailableCustomersCount = (data['unavailableCustomersCount'] ?? 0);
+
+      totalBottlesCount = (data['totalBottlesCount'] ?? 0).toDouble();
+      totalCompletedBottlesCount =
+          (data['totalCompletedBottlesCount'] ?? 0).toDouble();
+      totalCancelledBottlesCount =
+          (data['totalCancelledBottlesCount'] ?? 0).toDouble();
+      totalWithdrewBottlesCount =
+          (data['totalWithdrewBottlesCount'] ?? 0).toDouble();
+      totalUnavailableBottlesCount =
+          (data['totalUnavailableBottlesCount'] ?? 0).toDouble();
+      totalPendingBottlesCount =
+          (data['totalPendingBottlesCount'] ?? 0).toDouble();
+
+      totalPhoneOrders = (data['totalPhoneOrders'] ?? 0);
+      completedPhoneOrders = (data['completedPhoneOrders'] ?? 0);
+      cancelledPhoneOrders = (data['cancelledPhoneOrders'] ?? 0);
+
+      smCurrentPercent = (data['smCurrentPercent'] ?? 0).toDouble();
+
+      totalPetBottles = (data['totalProgressItems']?[3] ?? 0);
+
+      final buildingData = data['buildingOverView'] ?? {};
+      buildingOverView = [
+        ChartData(
+          delivered: buildingData['delivered'] ?? 0,
+          pending: buildingData['pending'] ?? 0,
+          cancelled: buildingData['cancelled'] ?? 0,
+        ),
+      ];
+
+      totalBuildings = data['totalBuildings'] ??
+          buildingData['total'] ??
+          ((buildingData['delivered'] ?? 0) +
+              (buildingData['pending'] ?? 0) +
+              (buildingData['cancelled'] ?? 0));
+      totalDeliveredBuilding =
+          data['totalDeliveredBuilding'] ?? buildingData['delivered'] ?? 0;
+      totalPendingBuilding =
+          data['totalPendingBuilding'] ?? buildingData['pending'] ?? 0;
+      totalCancelledBuildings =
+          data['totalCancelledBuildings'] ?? buildingData['cancelled'] ?? 0;
+
+      totalProgressItems = List<int>.from(data['totalProgressItems'] ?? []);
+      cancelledProgressItems =
+          List<int>.from(data['cancelledProgressItems'] ?? []);
+      deliveredProgressItems =
+          List<int>.from(data['deliveredProgressItems'] ?? []);
+      pendingProgressItems = List<int>.from(data['pendingProgressItems'] ?? []);
+
+      notifyListeners();
+
+      print("Sales Manager dashboard loaded successfully from BigQuery backend");
+    } catch (e) {
+      print("Sales Manager Dashboard BigQuery API Error: $e");
+    } finally {
+      session.end();
+    }
+  }
+
   // Future<void> fetchTodayDeliveriesCount(
   //   String regionId,
   //   DateTime startDate,
@@ -5258,6 +5382,61 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     } catch (e, st) {
       print('Error fetching tab counts: $e\n$st');
+    } finally {
+      session.end();
+    }
+  }
+
+  /// BigQuery-backed variant of [fetchAllTabsCount] for SalesOverview.
+  Future<void> fetchAllTabsCountBigQuery(
+    String loginid,
+    String regionId,
+    DateTime firstDate,
+    DateTime endDate,
+  ) async {
+    taskCount = 0;
+    newEnquiryCount = 0;
+    discountPriceCount = 0;
+    cancelledDRSCount = 0;
+    missingExcessCount = 0;
+    focRequestCount = 0;
+    dSRClearenceRequestCount = 0;
+    serviceAgreementCount = 0;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllTabsCountBigQuery',
+    );
+    try {
+      final url = Uri.parse(
+        "$backendUrl/api/sales-manager/all-tabs-count-bigquery"
+        "?loginid=${Uri.encodeComponent(loginid)}"
+        "&regionId=${Uri.encodeComponent(regionId)}"
+        "&startDate=${Uri.encodeComponent(firstDate.toIso8601String())}"
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+      );
+
+      final response = await http.get(url);
+      if (response.statusCode != 200) {
+        throw Exception("Failed to load tab counts: ${response.statusCode}");
+      }
+      final body = jsonDecode(response.body);
+      if (body['success'] != true || body['data'] == null) {
+        throw Exception(body['message'] ?? "Failed to load tab counts");
+      }
+
+      final data = body['data'] as Map<String, dynamic>;
+      taskCount = (data['taskCount'] ?? 0).toInt();
+      cancelledDRSCount = (data['cancelledDRSCount'] ?? 0).toInt();
+      missingExcessCount = (data['missingExcessCount'] ?? 0).toInt();
+      focRequestCount = (data['focRequestCount'] ?? 0).toInt();
+      newEnquiryCount = (data['newEnquiryCount'] ?? 0).toInt();
+      dSRClearenceRequestCount = (data['dSRClearenceRequestCount'] ?? 0).toInt();
+      serviceAgreementCount = (data['serviceAgreementCount'] ?? 0).toInt();
+      discountPriceCount = (data['discountPriceCount'] ?? 0).toInt();
+
+      notifyListeners();
+    } catch (e, st) {
+      print('Error fetching tab counts from BigQuery: $e\n$st');
     } finally {
       session.end();
     }

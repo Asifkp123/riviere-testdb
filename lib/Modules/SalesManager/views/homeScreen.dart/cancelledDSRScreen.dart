@@ -1060,17 +1060,17 @@ class SalesOverview extends StatelessWidget {
                               DateTime(date.year, date.month, date.day);
                           final last = first.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
-                          await homePro.fetchTodayDeliveriesCount(
+                          await homePro.fetchTodayDeliveriesCountBigQuery(
                               addedRegion, first, last);
-                          await homePro.fetchAllTabsCount(
+                          await homePro.fetchAllTabsCountBigQuery(
                               addedById, addedRegion, first, last);
                           // managerPro.productWiseSalesTotalAmount(regionId, first, last);
-                          managerPro.fetchProductSalesReportForSm(
+                          managerPro.fetchProductSalesReportForSmBigQuery(
                               regionId: addedRegion,
                               regionName: addedRegion,
                               startDate: first,
                               endDate: last);
-                          managerPro.finalTotalProductSales(
+                          managerPro.finalTotalProductSalesBigQuery(
                               addedRegion, addedRegion, first, last);
                           // 3. Close the overlay
                           if (context.mounted) Navigator.of(context).pop();

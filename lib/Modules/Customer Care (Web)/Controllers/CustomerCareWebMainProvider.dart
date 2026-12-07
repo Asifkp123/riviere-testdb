@@ -15323,6 +15323,7 @@ pageSize        : $pageSize
       "consumption history": {
         "headers": [
           "Sl. No",
+          "Order Number",
           "Product",
           "Quantity",
           "Sale Type",
@@ -15333,6 +15334,7 @@ pageSize        : $pageSize
         ],
         "fieldMapping": {
           "Sl. No": "sl",
+          "Order Number": "orderNumber",
           "Product": "product",
           "Quantity": "quantity",
           "Sale Type": "saleType",
@@ -16108,6 +16110,8 @@ pageSize        : $pageSize
     switch (fieldName) {
       case 'sl':
         return model.saledCount; // or index+1 if you want serial number
+      case 'orderNumber':
+        return model.orderNumber.isNotEmpty ? model.orderNumber : "—";
       case 'quantity':
         return model.filledFiveGallonCount;
       case 'payment type':
@@ -16125,7 +16129,6 @@ pageSize        : $pageSize
         return model.customerPrice;
       case 'dsr count':
         return model.dsrCount;
-
       default:
         return "";
     }
@@ -16241,7 +16244,7 @@ pageSize        : $pageSize
     try {
       // Check if document exists in Firestore
       DocumentSnapshot docSnapshot =
-          await db.collection("MARK VACATION").doc(key).get();
+      await db.collection("MARK VACATION").doc(key).get();
       session.trackRead('MARK VACATION', 'get', docSnapshot.exists ? 1 : 0);
 
       if (!docSnapshot.exists) {
@@ -16299,7 +16302,7 @@ pageSize        : $pageSize
 
     // Split the assigned roles string by comma and trim whitespace
     final List<String> assignedRoles =
-        assignedTo.split(',').map((role) => role.trim()).toList();
+    assignedTo.split(',').map((role) => role.trim()).toList();
 
     // Update each role's selection status
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -16408,7 +16411,7 @@ pageSize        : $pageSize
   }) async {
     setEditTicketLoading(true);
     PendingTasksProvider pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
 
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -16420,7 +16423,7 @@ pageSize        : $pageSize
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
 
       final selectedJobRoll = jobRollsList.firstWhere(
-        (role) => role.isJobRollSelected,
+            (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
@@ -16458,15 +16461,15 @@ pageSize        : $pageSize
 
       Map<String, dynamic> updatedData = {
         'ORDER_NUMBER':
-            (oldDocData['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
+        (oldDocData['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
         'ASSIGNED_EXECUTIVE_STAFF_ID':
-            selectedJobRoll.jobRollName == 'Sales Executive'
-                ? selectedExecutive.map((a) => a.agentID).toList()
-                : [],
+        selectedJobRoll.jobRollName == 'Sales Executive'
+            ? selectedExecutive.map((a) => a.agentID).toList()
+            : [],
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
-                : selectedExecutive.map((a) => a.agentID).toList(),
+            : selectedExecutive.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
@@ -16530,9 +16533,9 @@ pageSize        : $pageSize
 
         // Update in-memory state of pending tasks so it disappears immediately
         pendingTasksProvider.pendingTaskList.removeWhere((item) =>
-            item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
+        item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
         pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
-            item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
+        item.id == id || item.id == rootTicketId || item.ticketId == id || item.ticketId == rootTicketId);
         pendingTasksProvider.clearPendingTasksCache();
         pendingTasksProvider.notifyListeners();
 
@@ -17082,7 +17085,7 @@ pageSize        : $pageSize
 
     try {
       vacationNextDeliveryDate =
-          nextDeliveryDate != null ? dateFormat.parse(nextDeliveryDate) : null;
+      nextDeliveryDate != null ? dateFormat.parse(nextDeliveryDate) : null;
     } catch (e) {
       print('Error parsing nextDeliveryDate: $e');
       vacationNextDeliveryDate = null;
@@ -17244,20 +17247,20 @@ pageSize        : $pageSize
   }
 
   Future<bool> markCustomerVacation(
-    String customerId, {
-    String? remark,
-    String? customerMessage,
-    String? selectedRole,
-    String? selectedJobRollID,
-    String? docId,
-    required BuildContext context,
-  }) async {
+      String customerId, {
+        String? remark,
+        String? customerMessage,
+        String? selectedRole,
+        String? selectedJobRollID,
+        String? docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     if (vacationFromDate == null
-        // ||
-        // vacationToDate == null
-        // || vacationNextDeliveryDate == null
-        ) {
+    // ||
+    // vacationToDate == null
+    // || vacationNextDeliveryDate == null
+    ) {
       debugPrint('Vacation dates not set');
       return false;
     }
@@ -17302,7 +17305,7 @@ pageSize        : $pageSize
         return false;
       }
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -17399,9 +17402,9 @@ pageSize        : $pageSize
         print("here2222222");
 
         PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
+        Provider.of<PendingTasksProvider>(context, listen: false);
         PendingTaskProviderNew pendingTaskNew =
-            Provider.of<PendingTaskProviderNew>(context, listen: false);
+        Provider.of<PendingTaskProviderNew>(context, listen: false);
         pendingTaskPro.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
@@ -17422,10 +17425,10 @@ pageSize        : $pageSize
   }
 
   Future<bool> editCustomerVacation(
-    String customerId, {
-    required String docId,
-    required BuildContext context,
-  }) async {
+      String customerId, {
+        required String docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     print(docId);
     print(customerId);
@@ -17458,7 +17461,7 @@ pageSize        : $pageSize
             _normalizeCalendarDateForUtc(vacationFromDate!)!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
       });
@@ -17466,13 +17469,13 @@ pageSize        : $pageSize
       // Create updated ticket data for logs
       final ticketData = {
         'ORDER_NUMBER':
-            (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
+        (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('VC')),
         'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(vacationFromDate),
         'VACATION_FROM': Timestamp.fromDate(
             _normalizeCalendarDateForUtc(vacationFromDate!)!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
         'EDITED_AT': FieldValue.serverTimestamp(),
@@ -17533,7 +17536,7 @@ pageSize        : $pageSize
       }
 
       var customerData =
-          customerSnapshot.docs.first.data() as Map<String, dynamic>;
+      customerSnapshot.docs.first.data() as Map<String, dynamic>;
 
       if (customerData["CUSTOMER_STATUS"] == "VACATION" &&
           ((customerData['VACATION_TO'] as Timestamp)
@@ -17825,7 +17828,7 @@ pageSize        : $pageSize
             selectedActivityLogsPhoneOrderImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage =
-                await compressImage(selectedActivityLogsPhoneOrderImage!);
+            await compressImage(selectedActivityLogsPhoneOrderImage!);
             updateTransactionStatus(docID, compressedImage, index, context);
           }
 
@@ -17840,11 +17843,11 @@ pageSize        : $pageSize
   }
 
   Future<void> updateTransactionStatus(
-    String logId,
-    Uint8List? compressedImage,
-    int index,
-    BuildContext context,
-  ) async {
+      String logId,
+      Uint8List? compressedImage,
+      int index,
+      BuildContext context,
+      ) async {
     print(logId);
     print("logId");
     try {
@@ -17855,7 +17858,7 @@ pageSize        : $pageSize
       };
 
       final pendingTasksDocRef =
-          db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
+      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
       final careLogsDocRef = db.collection('CUSTOMER_CARE_LOGS').doc(logId);
       final customerLogsDocRef = db.collection('CUSTOMER_LOGS').doc(logId);
 
@@ -17882,13 +17885,13 @@ pageSize        : $pageSize
         final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
         print(index.toString() + "assssaaswqwqwqaaaaaa");
         print(pro.ThreeitemfilteractivityLogsList[index]
-                .phoneOrderTransactionStatus +
+            .phoneOrderTransactionStatus +
             "paalaallalala");
 
         pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus =
-            "PAID";
+        "PAID";
         print(pro.ThreeitemfilteractivityLogsList[index]
-                .phoneOrderTransactionStatus +
+            .phoneOrderTransactionStatus +
             "asasdwwdwdxwdwdwdw");
 
         pro.notifyListeners(); // Notify ActivityLogsProvider listeners
@@ -17905,7 +17908,7 @@ pageSize        : $pageSize
   }) async {
     try {
       final storageRef =
-          FirebaseStorage.instance.ref().child('$folder/$docId.jpg');
+      FirebaseStorage.instance.ref().child('$folder/$docId.jpg');
 
       UploadTask uploadTask = storageRef.putData(
         imageBytes,
@@ -17923,7 +17926,7 @@ pageSize        : $pageSize
   }
 
   TextEditingController customerMessageForTicketsController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
 
   Uint8List? imageBytes;
@@ -17959,17 +17962,17 @@ pageSize        : $pageSize
 
   /// Add Customer Complaint - Similar to SalesManProvider
   Future<void> addCustomerComplaint(
-    String userId,
-    String userName,
-    String selectedComplaints,
-    String bottleType,
-    int bottleCount,
-    String mainSubIssue,
-    String complaintDetails,
-    String fiveGallonId, {
-    Map<String, dynamic>? additionalData,
-    Map<String, dynamic>? customerDataSalesMan,
-  }) async {
+      String userId,
+      String userName,
+      String selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String mainSubIssue,
+      String complaintDetails,
+      String fiveGallonId, {
+        Map<String, dynamic>? additionalData,
+        Map<String, dynamic>? customerDataSalesMan,
+      }) async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
@@ -17985,7 +17988,7 @@ pageSize        : $pageSize
     debugPrint('Staff ID: $staffId, Role: $staffRole');
 
     final isBottleRelated =
-        ['Replacement', 'Quality'].contains(selectedComplaints);
+    ['Replacement', 'Quality'].contains(selectedComplaints);
 
     if ((bottleType == "Water Quality") && (bottleCount > 0)) {
       bottleType = 'Five Gallon Bottle';
@@ -17997,7 +18000,7 @@ pageSize        : $pageSize
     Map<String, dynamic>? customerData = customerDataSalesMan;
     if (customerData == null) {
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(userId).get();
+      await db.collection("CUSTOMERS").doc(userId).get();
       if (customerDoc.exists && customerDoc.data() != null) {
         customerData = customerDoc.data() as Map<String, dynamic>;
       }
@@ -18010,10 +18013,10 @@ pageSize        : $pageSize
       String customerRegionId =
           customerDataSalesMan?['REGION_ID'] ?? customerData['REGION_ID'] ?? '';
       String customerRoute = (customerDataSalesMan?['ROUTE_NUMBER'] ??
-              customerDataSalesMan?['ROUTE'] ??
-              customerData['ROUTE_NUMBER'] ??
-              customerData['ROUTE'] ??
-              '')
+          customerDataSalesMan?['ROUTE'] ??
+          customerData['ROUTE_NUMBER'] ??
+          customerData['ROUTE'] ??
+          '')
           .toString();
 
       Map<String, dynamic> complaintData = {
@@ -18096,9 +18099,9 @@ pageSize        : $pageSize
         'FORWARDED_BY_NAME': staffName,
         'MAIN_ISSUE': bottleType,
         'SUB_ISSUE':
-            (additionalData != null && additionalData.values.isNotEmpty)
-                ? additionalData.values.first.toString()
-                : '',
+        (additionalData != null && additionalData.values.isNotEmpty)
+            ? additionalData.values.first.toString()
+            : '',
         'CREATED_AT': getUAETimestamp(),
         'EFFECTIVE_DATE': getUAETimestamp(),
         'CALL_TYPE': "TICKET",
@@ -18123,9 +18126,9 @@ pageSize        : $pageSize
 
   Future<TicketResult> addTicketToFirestore(
       {required String customerId,
-      String? complaintBrief,
-      String? customerMessage,
-      required BuildContext context}) async {
+        String? complaintBrief,
+        String? customerMessage,
+        required BuildContext context}) async {
     Stopwatch sw = Stopwatch()..start();
     debugPrint('⏱️ [addTicketToFirestore] START (customerId: $customerId)');
 
@@ -18135,7 +18138,7 @@ pageSize        : $pageSize
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = fetchRaiseTicketJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -18148,7 +18151,7 @@ pageSize        : $pageSize
     try {
       // Parallelize customer details & prefs fetching
       final customerDocFuture =
-          db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+      db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
       final prefsFuture = SharedPreferences.getInstance();
 
       final customerDoc = await customerDocFuture;
@@ -18158,7 +18161,7 @@ pageSize        : $pageSize
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       final prefs = await prefsFuture;
       String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -18230,13 +18233,13 @@ pageSize        : $pageSize
         'ASSIGNED_ROUTE': selectedRole == 'Sales Manager'
             ? ''
             : (selectedRole == 'Route'
-                ? (selectedPhoneOrderRouteId != null &&
-                        selectedPhoneOrderRouteId!.isNotEmpty
-                    ? selectedPhoneOrderRouteId!
-                    : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                        .toString())
-                : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                    .toString()),
+            ? (selectedPhoneOrderRouteId != null &&
+            selectedPhoneOrderRouteId!.isNotEmpty
+            ? selectedPhoneOrderRouteId!
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+            .toString())
+            : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+            .toString()),
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': getUAETimestamp(),
@@ -18331,12 +18334,12 @@ pageSize        : $pageSize
 
           String assignedRouteStr = selectedRole == 'Route'
               ? (selectedPhoneOrderRouteId != null &&
-                      selectedPhoneOrderRouteId!.isNotEmpty
-                  ? selectedPhoneOrderRouteId!
-                  : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                      .toString())
+              selectedPhoneOrderRouteId!.isNotEmpty
+              ? selectedPhoneOrderRouteId!
               : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                  .toString();
+              .toString())
+              : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
+              .toString();
 
           http.post(
             Uri.parse(notificationEndpoint),
@@ -18406,7 +18409,7 @@ pageSize        : $pageSize
     otherCallLoading();
 
     final selectedJobRoll = fetchOtherCallJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -18431,7 +18434,7 @@ pageSize        : $pageSize
         }
         if (!oldDoc.exists) {
           oldDoc =
-              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
         }
         if (!oldDoc.exists && key != rootDocId) {
           oldDoc = await db
@@ -18468,7 +18471,7 @@ pageSize        : $pageSize
 
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -18477,7 +18480,7 @@ pageSize        : $pageSize
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -18553,7 +18556,7 @@ pageSize        : $pageSize
         'EFFECTIVE_DATE': _normalizeCalendarDateForUtc(selectedDate) ??
             (isEditing
                 ? (oldDocData?['EFFECTIVE_DATE'] ??
-                    _normalizeCalendarDateForUtc(getUAEDateTime()))
+                _normalizeCalendarDateForUtc(getUAEDateTime()))
                 : _normalizeCalendarDateForUtc(getUAEDateTime())),
         'NOTIFICATION_SENT': isDateScheduledForToday(selectedDate),
         'DELIVERY_DATE_MILLIES': _normalizeCalendarDateForUtc(selectedDate) ??
@@ -18579,11 +18582,11 @@ pageSize        : $pageSize
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
         ticketData['ASSIGNED_ROUTE'] = (selectedRole == "Route" &&
-                routeNumber != null &&
-                routeNumber.isNotEmpty)
+            routeNumber != null &&
+            routeNumber.isNotEmpty)
             ? routeNumber
             : (customerData['ROUTE_NUMBER'] ?? customerData['ROUTE'] ?? '')
-                .toString();
+            .toString();
       }
 
       // Handle image upload to Firebase Storage
@@ -18594,8 +18597,8 @@ pageSize        : $pageSize
       if (effectivelyReassign) {
         final String newLogId = "${rootDocId}_${DateTime.now().millisecondsSinceEpoch}";
         final String origOrderNumber = (oldDocData?['ORDER_NUMBER'] ??
-                ticketData['ORDER_NUMBER'] ??
-                generateShortOrderNumber('OT'))
+            ticketData['ORDER_NUMBER'] ??
+            generateShortOrderNumber('OT'))
             .toString();
 
         ticketData['ACTIVE_LOG_ID'] = newLogId;
@@ -18660,11 +18663,11 @@ pageSize        : $pageSize
 
         try {
           final pendingTasksProvider =
-              Provider.of<PendingTasksProvider>(context, listen: false);
+          Provider.of<PendingTasksProvider>(context, listen: false);
           pendingTasksProvider.pendingTaskList.removeWhere((item) =>
-              item.id == key || item.id == rootDocId || item.id == newLogId);
+          item.id == key || item.id == rootDocId || item.id == newLogId);
           pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
-              item.id == key || item.id == rootDocId || item.id == newLogId);
+          item.id == key || item.id == rootDocId || item.id == newLogId);
           pendingTasksProvider.clearPendingTasksCache();
           pendingTasksProvider.notifyListeners();
         } catch (e) {
@@ -18686,7 +18689,7 @@ pageSize        : $pageSize
           // When editing, check if role changed
           if (selectedRole != 'Customer Care') {
             final pendingDoc =
-                await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 
             if (pendingDoc.exists) {
               final pendingData = pendingDoc.data() ?? <String, dynamic>{};
@@ -18707,7 +18710,7 @@ pageSize        : $pageSize
             }
           } else {
             final existingLogsDoc =
-                await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
+            await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
 
             if (existingLogsDoc.exists) {
               final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
@@ -18772,8 +18775,8 @@ pageSize        : $pageSize
             "targetRole": selectedRole == 'Sales Executive'
                 ? 'Sales Executive'
                 : (selectedRole == 'Sales Manager'
-                    ? 'Sales Manager'
-                    : 'Driver/Salesman'),
+                ? 'Sales Manager'
+                : 'Driver/Salesman'),
             "selectedStaffIds": targetStaffIds,
             "assignedByName": forwardedByName,
             "notificationTitle": "New Ticket Raised",
@@ -18811,9 +18814,9 @@ pageSize        : $pageSize
         print("🔄 Refreshing pending tasks after edit");
         try {
           PendingTasksProvider pendingTaskPro =
-              Provider.of<PendingTasksProvider>(context, listen: false);
+          Provider.of<PendingTasksProvider>(context, listen: false);
           PendingTaskProviderNew pendingTaskNew =
-              Provider.of<PendingTaskProviderNew>(context, listen: false);
+          Provider.of<PendingTaskProviderNew>(context, listen: false);
           await pendingTaskPro.fetchInitalPendingTasks(
               pendingTaskNew.selectedCategory, context);
           await pendingTaskPro.fetchAllPendingOtherCallCount();
@@ -18877,7 +18880,7 @@ pageSize        : $pageSize
   void toggleRole(int index) {
     if (index >= 0 && index < jobRollsList.length) {
       jobRollsList[index].isJobRollSelected =
-          !jobRollsList[index].isJobRollSelected;
+      !jobRollsList[index].isJobRollSelected;
       notifyListeners();
     }
   }
@@ -18892,7 +18895,7 @@ pageSize        : $pageSize
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
@@ -18910,7 +18913,7 @@ pageSize        : $pageSize
 
   TextEditingController briefTheComplaintCT = TextEditingController();
   TextEditingController customerMessageForServiceRequestCT =
-      TextEditingController();
+  TextEditingController();
   String selectedComplaintForComplaintForm = '';
 
   void complaintSelection(String complaint) {
@@ -18929,7 +18932,7 @@ pageSize        : $pageSize
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -18953,7 +18956,7 @@ pageSize        : $pageSize
       print("targetCusId: $targetCusId");
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(targetCusId).get();
+      await db.collection("CUSTOMERS").doc(targetCusId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -18961,7 +18964,7 @@ pageSize        : $pageSize
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -18995,9 +18998,9 @@ pageSize        : $pageSize
       String assignedRoute = selectedRole == 'Sales Manager'
           ? ''
           : ((selectedPhoneOrderRouteId != null &&
-                  selectedPhoneOrderRouteId!.isNotEmpty)
-              ? selectedPhoneOrderRouteId!
-              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
+          selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -19090,8 +19093,8 @@ pageSize        : $pageSize
 
       for (var doc in sparePartsSnapshot.docs) {
         Map<String, dynamic> productData =
-            Map.from(doc.data() as Map<String, dynamic>)
-              ..remove("PRODUCT_PRICE");
+        Map.from(doc.data() as Map<String, dynamic>)
+          ..remove("PRODUCT_PRICE");
 
         await db
             .collection("SERVICE_REQUEST")
@@ -19240,9 +19243,9 @@ pageSize        : $pageSize
       String assignedRoute = selectedRole == 'Sales Manager'
           ? ''
           : ((selectedPhoneOrderRouteId != null &&
-                  selectedPhoneOrderRouteId!.isNotEmpty)
-              ? selectedPhoneOrderRouteId!
-              : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
+          selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ?? ''));
 
       if (selectedRole == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -19441,9 +19444,9 @@ pageSize        : $pageSize
       }
 
       final assignedRoute =
-          (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
-              .toString()
-              .trim();
+      (data['ASSIGNED_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '')
+          .toString()
+          .trim();
       if (assignedRoute.isNotEmpty && assignedRoute != '-') {
         selectedPhoneOrderRouteId = assignedRoute;
       }
@@ -19493,24 +19496,24 @@ pageSize        : $pageSize
     notifyListeners();
 
     final pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
     final pendingTasksProviderNew =
-        Provider.of<PendingTaskProviderNew>(context, listen: false);
+    Provider.of<PendingTaskProviderNew>(context, listen: false);
     Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
-      (role) => role.isJobRollSelected,
+          (role) => role.isJobRollSelected,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
 
     try {
       DocumentSnapshot doc =
-          await db.collection("SERVICE_REQUEST").doc(requestId).get();
+      await db.collection("SERVICE_REQUEST").doc(requestId).get();
       Map<String, dynamic>? oldDocData = doc.data() as Map<String, dynamic>?;
 
       final String rootServiceRequestId = (oldDocData?['SERVICE_REQUEST_ID'] ??
-              (requestId.contains('_') ? requestId.split('_').first : requestId))
+          (requestId.contains('_') ? requestId.split('_').first : requestId))
           .toString();
 
       if (!doc.exists && rootServiceRequestId != requestId) {
@@ -19583,24 +19586,24 @@ pageSize        : $pageSize
       Map<String, dynamic> customerData = {};
       if (targetCusId.isNotEmpty) {
         DocumentSnapshot customerDoc =
-            await db.collection("CUSTOMERS").doc(targetCusId).get();
+        await db.collection("CUSTOMERS").doc(targetCusId).get();
         if (customerDoc.exists) {
           customerData = customerDoc.data() as Map<String, dynamic>;
         }
       }
 
       String customerCode = (customerData['CUSTOMER_CODE'] ??
-              customerData['CUSTOMER_CODE_LEGACY'] ??
-              oldDocData?['CUSTOMER_CODE'] ??
-              '')
+          customerData['CUSTOMER_CODE_LEGACY'] ??
+          oldDocData?['CUSTOMER_CODE'] ??
+          '')
           .toString();
       String customerName = (customerData['CUSTOMER_NAME'] ??
-              oldDocData?['CUSTOMER_NAME'] ??
-              '')
+          oldDocData?['CUSTOMER_NAME'] ??
+          '')
           .toString();
       String customerPhone = (customerData['CUSTOMER_PHONE'] ??
-              oldDocData?['CUSTOMER_PHONE'] ??
-              '')
+          oldDocData?['CUSTOMER_PHONE'] ??
+          '')
           .toString();
 
       Set<String> prefixes = {};
@@ -19627,12 +19630,12 @@ pageSize        : $pageSize
       String assignedRoute = selectedJobRoll.jobRollName == 'Sales Manager'
           ? ''
           : ((selectedPhoneOrderRouteId != null &&
-                  selectedPhoneOrderRouteId!.isNotEmpty)
-              ? selectedPhoneOrderRouteId!
-              : (customerData['ROUTE_NUMBER']?.toString() ??
-                  oldDocData?['ROUTE_NUMBER']?.toString() ??
-                  oldDocData?['ASSIGNED_ROUTE']?.toString() ??
-                  ''));
+          selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ??
+          oldDocData?['ROUTE_NUMBER']?.toString() ??
+          oldDocData?['ASSIGNED_ROUTE']?.toString() ??
+          ''));
 
       if (selectedJobRoll.jobRollName == 'Sales Manager') {
         assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
@@ -19653,7 +19656,7 @@ pageSize        : $pageSize
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       final ticketData = <String, Object?>{
         'ORDER_NUMBER':
-            (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SR')),
+        (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SR')),
         'CUSTOMER_ID': targetCusId,
         'CUSTOMER_CODE': customerCode,
         'SEARCHABLE_FIELD': prefixes.toList(),
@@ -19678,8 +19681,8 @@ pageSize        : $pageSize
         'SERIAL_NUMBER': serialNumber.isNotEmpty
             ? serialNumber
             : (oldDocData?['SERIAL_NUMBER'] ??
-                customerData['SERIAL_NUMBER'] ??
-                '-'),
+            customerData['SERIAL_NUMBER'] ??
+            '-'),
       };
 
       // Add image if it exists (either existing or newly uploaded)
@@ -19746,12 +19749,12 @@ pageSize        : $pageSize
 
         // Update in-memory state of pending tasks so it disappears immediately
         pendingTasksProvider.pendingTaskList.removeWhere((item) =>
-            item.id == requestId ||
+        item.id == requestId ||
             item.id == rootServiceRequestId ||
             item.serviceRequestId == rootServiceRequestId ||
             item.id == newLogId);
         pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
-            item.id == requestId ||
+        item.id == requestId ||
             item.id == rootServiceRequestId ||
             item.serviceRequestId == rootServiceRequestId ||
             item.id == newLogId);
@@ -19810,7 +19813,7 @@ pageSize        : $pageSize
         // Same designation - update both pending tasks and logs
         // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
         final existingLogsDoc =
-            await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+        await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
 
         print(
             "🔍 Checking CUSTOMER_CARE_LOGS document: exists=${existingLogsDoc.exists}");
@@ -19846,12 +19849,12 @@ pageSize        : $pageSize
 
       if (selectedJobRoll.jobRollName != 'Customer Care') {
         pendingTasksProvider.pendingTaskList.removeWhere((item) =>
-            item.id == requestId ||
+        item.id == requestId ||
             item.id == rootServiceRequestId ||
             item.serviceRequestId == rootServiceRequestId ||
             item.serviceRequestId == requestId);
         pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
-            item.id == requestId ||
+        item.id == requestId ||
             item.id == rootServiceRequestId ||
             item.serviceRequestId == rootServiceRequestId ||
             item.serviceRequestId == requestId);
@@ -19861,7 +19864,7 @@ pageSize        : $pageSize
 
       // Debug: Verify what was written to CUSTOMER_CARE_LOGS
       final verifyDoc =
-          await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
       if (verifyDoc.exists) {
         print("✅ CUSTOMER_CARE_LOGS updated successfully:");
         print(verifyDoc.data());
@@ -20227,7 +20230,7 @@ pageSize        : $pageSize
           }
         }
         print('Fetched ${fetchShiftLocationJobRolesList.map(
-          (e) => e.jobRollName,
+              (e) => e.jobRollName,
         )} job roles');
       } else {
         print('No job roles found in Firestore');
@@ -20370,7 +20373,7 @@ pageSize        : $pageSize
       final snapshot = await FirebaseFirestore.instance
           .collection('PRODUCTS')
           .where('PRODUCT_CATEGORY_NAME',
-              isEqualTo: 'Five Gallon Filled Damage Bottle')
+          isEqualTo: 'Five Gallon Filled Damage Bottle')
           .get();
       complaintReasonProducts = snapshot.docs
           .map((doc) => ComplaintProductModel.fromMap(doc.data()))
@@ -20510,7 +20513,7 @@ pageSize        : $pageSize
         _selectedStatusForFilterActiveCustomer != 'Selected Status') {
       filtered = filtered
           .where((customer) =>
-              customer.status == _selectedStatusForFilterActiveCustomer)
+      customer.status == _selectedStatusForFilterActiveCustomer)
           .toList();
     }
 
@@ -20519,8 +20522,8 @@ pageSize        : $pageSize
       final query = _searchQuery!.toLowerCase();
       filtered = filtered
           .where((customer) =>
-              customer.customerName.toLowerCase().contains(query) ||
-              customer.customerId.toLowerCase().contains(query))
+      customer.customerName.toLowerCase().contains(query) ||
+          customer.customerId.toLowerCase().contains(query))
           .toList();
     }
 
@@ -20541,7 +20544,7 @@ pageSize        : $pageSize
 
       var snapshot = await db
           .collection("CUSTOMERS") //.collection("customers_test")
-          // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+      // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get();
 
       _allCustomers.clear();
@@ -20606,7 +20609,7 @@ pageSize        : $pageSize
             currentWeeklyConsumption: current_weekly_consumption,
             // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
             bottlePrice:
-                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers: dispenser_count,
             landMark: data['LAND_MARK'] ?? '',
             remark: data['REMARKS'] ?? '',
@@ -20614,7 +20617,7 @@ pageSize        : $pageSize
             isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
             doNotDisturb: data['DND_STATUS'] == 'YES',
             addedDate:
-                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
             buildingLocation: data['BUILDING_LOCATION'] ?? '',
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
@@ -20792,7 +20795,7 @@ pageSize        : $pageSize
             streetName: customer.streetName ?? '',
             mainRoad: customer.mainRoad ?? '',
             mobileNumbers:
-                customer.customerPhone != null ? [customer.customerPhone!] : [],
+            customer.customerPhone != null ? [customer.customerPhone!] : [],
             whatsappNumber: customer.custWhatsppNumber != null
                 ? [customer.custWhatsppNumber!]
                 : [],
@@ -20803,7 +20806,7 @@ pageSize        : $pageSize
             email: customer.email ?? '',
             currentSupplier: '',
             weeklyConsumption:
-                int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
             currentWeeklyConsumption: 0,
             bottlePrice: customer.customer_price ?? 0.0,
             numberOfDispensers: 0,
@@ -20921,7 +20924,7 @@ pageSize        : $pageSize
 
         final startIndex = pageIndex * customerPageSize;
         final endIndex =
-            (startIndex + customerPageSize).clamp(0, results.length);
+        (startIndex + customerPageSize).clamp(0, results.length);
         final pageResults = results.sublist(startIndex, endIndex);
 
         for (int i = 0; i < pageResults.length; i++) {
@@ -20938,7 +20941,7 @@ pageSize        : $pageSize
             streetName: customer.streetName ?? '',
             mainRoad: customer.mainRoad ?? '',
             mobileNumbers:
-                customer.customerPhone != null ? [customer.customerPhone!] : [],
+            customer.customerPhone != null ? [customer.customerPhone!] : [],
             whatsappNumber: customer.custWhatsppNumber != null
                 ? [customer.custWhatsppNumber!]
                 : [],
@@ -20949,7 +20952,7 @@ pageSize        : $pageSize
             email: customer.email ?? '',
             currentSupplier: '',
             weeklyConsumption:
-                int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
             currentWeeklyConsumption: 0,
             bottlePrice: customer.customer_price ?? 0.0,
             numberOfDispensers: 0,
@@ -21036,7 +21039,7 @@ pageSize        : $pageSize
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
         isActiveCustomerFilterBool = true;
       }
 
@@ -21393,7 +21396,7 @@ pageSize        : $pageSize
 
       // Remove any existing status condition from baseQuery
       firestore.Query countBaseQuery =
-          db.collection('CUSTOMERS').where("REGION_ID", isEqualTo: regionID);
+      db.collection('CUSTOMERS').where("REGION_ID", isEqualTo: regionID);
 
       int activeCount = 0;
       int inactiveCount = 0;
@@ -21542,7 +21545,7 @@ pageSize        : $pageSize
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
         isActiveCustomerFilterBool = true;
       }
 
@@ -21576,15 +21579,15 @@ pageSize        : $pageSize
             pageIndex >= (customerDocCount / effectivePageSize).ceil())) return;
 
     final String effectiveStatus = (from != 'BRANCH_MANAGER' &&
-            from != 'GENERAL_MANAGER' &&
-            from != 'ADMIN' &&
-            from.isNotEmpty)
+        from != 'GENERAL_MANAGER' &&
+        from != 'ADMIN' &&
+        from.isNotEmpty)
         ? from
         : ((_selectedStatusForFilterActiveCustomer != null &&
-                _selectedStatusForFilterActiveCustomer != 'Selected Status' &&
-                _selectedStatusForFilterActiveCustomer!.isNotEmpty)
-            ? _selectedStatusForFilterActiveCustomer!
-            : 'ACTIVE');
+        _selectedStatusForFilterActiveCustomer != 'Selected Status' &&
+        _selectedStatusForFilterActiveCustomer!.isNotEmpty)
+        ? _selectedStatusForFilterActiveCustomer!
+        : 'ACTIVE');
 
     await fetchCustomersBigQueryBranchWise(
       page: pageIndex,
@@ -21603,15 +21606,15 @@ pageSize        : $pageSize
             pageIndex >= (customerDocCount / effectivePageSize).ceil())) return;
 
     final String effectiveStatus = (from != 'BRANCH_MANAGER' &&
-            from != 'GENERAL_MANAGER' &&
-            from != 'ADMIN' &&
-            from.isNotEmpty)
+        from != 'GENERAL_MANAGER' &&
+        from != 'ADMIN' &&
+        from.isNotEmpty)
         ? from
         : ((_selectedStatusForFilterActiveCustomer != null &&
-                _selectedStatusForFilterActiveCustomer != 'Selected Status' &&
-                _selectedStatusForFilterActiveCustomer!.isNotEmpty)
-            ? _selectedStatusForFilterActiveCustomer!
-            : 'ACTIVE');
+        _selectedStatusForFilterActiveCustomer != 'Selected Status' &&
+        _selectedStatusForFilterActiveCustomer!.isNotEmpty)
+        ? _selectedStatusForFilterActiveCustomer!
+        : 'ACTIVE');
 
     await fetchCustomersBigQueryBranchWise(
       page: pageIndex,
@@ -21736,7 +21739,7 @@ pageSize        : $pageSize
 
       // ðŸ”¹ Pagination query
       firestore.Query queryPaginated = baseQuery
-          // .where('STATUS', isEqualTo: selectedStatus)
+      // .where('STATUS', isEqualTo: selectedStatus)
           .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(customerLastDocument!)
           .limit(customerPageSize);
@@ -21953,7 +21956,7 @@ pageSize        : $pageSize
         countBaseQuery = countBaseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
       }
 
       // // Now count separately for each status
@@ -22124,7 +22127,7 @@ pageSize        : $pageSize
           currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
           weeklyConsumption: _toIntSafe(data['WEEKLY_CONSUMPTION']),
           currentWeeklyConsumption:
-              _toIntSafe(data['CURRENT_WEEKLY_CONSUMPTION']),
+          _toIntSafe(data['CURRENT_WEEKLY_CONSUMPTION']),
           bottlePrice: _toDoubleSafe(data['BOTTLE_PRICE']),
           numberOfDispensers: _toIntSafe(data['NUMBER_OF_DISPENSER']),
           landMark: data['LAND_MARK']?.toString() ?? '',
@@ -22222,15 +22225,15 @@ pageSize        : $pageSize
         final data = doc.data();
 
         final customerName =
-            (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
         final customerId =
-            (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
         final phone =
-            (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
         final buildingName =
-            (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
+        (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
         final mainRoad =
-            (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
+        (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
         final whatsapp = (data['CUSTOMER_WHATSAP'] ?? '').toLowerCase().trim();
         final streetName = (data['STREET_NAME_LOWERCASE'] ?? '')
             .toString()
@@ -22238,9 +22241,9 @@ pageSize        : $pageSize
             .trim();
         final region = (data['REGION'] ?? '').toString().toLowerCase().trim();
         final location =
-            (data['LOCATION'] ?? '').toString().toLowerCase().trim();
+        (data['LOCATION'] ?? '').toString().toLowerCase().trim();
         final email =
-            (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+        (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
 
         print(
             "reached tillllllllllllllllllll here $updatedCount  : $customerId");
@@ -22345,9 +22348,9 @@ pageSize        : $pageSize
 
   Future<void> refreshBmViewCustomers(String from,
       {String? regionId,
-      String? regionName,
-      bool resetFilters = false,
-      BuildContext? context}) async {
+        String? regionName,
+        bool resetFilters = false,
+        BuildContext? context}) async {
     if (resetFilters) {
       clearCustomerFiltersBM();
     }
@@ -22512,7 +22515,7 @@ pageSize        : $pageSize
 
   Future<void> getRegionsForAdmin() async {
     db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           regionModelList.clear();
           for (var element in value.docs) {
@@ -22522,7 +22525,7 @@ pageSize        : $pageSize
           }
           if (selectedRegionForFilterCustomer != null &&
               regionModelList.any((region) =>
-                  region.regionId == selectedRegionForFilterCustomer)) {
+              region.regionId == selectedRegionForFilterCustomer)) {
             selectedRegionId = selectedRegionForFilterCustomer;
           }
         }
@@ -23031,24 +23034,24 @@ pageSize        : $pageSize
   }
 
   final TextEditingController streetNameForShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController landmarkShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController buildingNameShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController buildingNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController buildingNameAutoController = TextEditingController();
 
   TextEditingController buildingNumberAutoController = TextEditingController();
   final TextEditingController floorNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController roomNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController bottlesCarriedShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController bottlesNeededShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   String? shiftingDateError;
 
   void setShiftingDateError(String? value) {
@@ -23058,7 +23061,7 @@ pageSize        : $pageSize
 
   String? jobRollValidationShiftLocations() {
     bool isSelected =
-        fetchShiftLocationJobRolesList.any((role) => role.isJobRollSelected);
+    fetchShiftLocationJobRolesList.any((role) => role.isJobRollSelected);
     if (!isSelected) {
       return "Please select a job role";
     }
@@ -23283,11 +23286,11 @@ pageSize        : $pageSize
 //   }
 
   Future<void> updateCustomerRoutes(
-    String customerId,
-    String newRoute,
-    String newRegion, {
-    Map<String, dynamic>? existingData,
-  }) async {
+      String customerId,
+      String newRoute,
+      String newRegion, {
+        Map<String, dynamic>? existingData,
+      }) async {
     final custRef = db.collection('CUSTOMERS').doc(customerId);
 
     // Build a clean List<Map<String,dynamic>>
@@ -23331,18 +23334,18 @@ pageSize        : $pageSize
   }
 
   Future<TicketResult> addShiftLocation(
-    String customerId,
-    BuildContext context,
-    String routeId,
-  ) async {
+      String customerId,
+      BuildContext context,
+      String routeId,
+      ) async {
     isShiftLocationLoading = true;
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
     final salesExPro =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected,
+          (role) => role.isJobRollSelected,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -23351,17 +23354,17 @@ pageSize        : $pageSize
 
     // Get customer snapshot and find route ID in parallel
     final customerFuture =
-        db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+    db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
     final routeFromController = routeController.text.trim();
     final routeFromNo = routeNo.trim();
     final candidateRouteNo = routeFromController.isNotEmpty
         ? routeFromController
         : (routeFromNo.isNotEmpty
-            ? routeFromNo
-            : (routeId.trim().isNotEmpty
-                ? routeId.trim()
-                : (selectedPhoneOrderRouteId?.trim() ?? "")));
+        ? routeFromNo
+        : (routeId.trim().isNotEmpty
+        ? routeId.trim()
+        : (selectedPhoneOrderRouteId?.trim() ?? "")));
 
     Future<String> routeIdFuture;
     if (candidateRouteNo.isNotEmpty) {
@@ -23405,20 +23408,20 @@ pageSize        : $pageSize
     String resolvedRouteNo = candidateRouteNo;
     if (resolvedRouteNo.isEmpty) {
       resolvedRouteNo = (customerData['ROUTE_NUMBER'] ??
-              customerData['ROUTE'] ??
-              '')
+          customerData['ROUTE'] ??
+          '')
           .toString()
           .trim();
     }
 
     if (routeIdValue.isEmpty && resolvedRouteNo.isNotEmpty) {
       final existingRoute = (customerData['ROUTE_NUMBER'] ??
-              customerData['ROUTE'] ??
-              '')
+          customerData['ROUTE'] ??
+          '')
           .toString()
           .trim();
       final existingRouteId =
-          (customerData['ROUTE_ID'] ?? '').toString().trim();
+      (customerData['ROUTE_ID'] ?? '').toString().trim();
       if (resolvedRouteNo == existingRoute && existingRouteId.isNotEmpty) {
         routeIdValue = existingRouteId;
       } else {
@@ -23509,25 +23512,25 @@ pageSize        : $pageSize
       'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Route'
           ? []
           : (selectedAgents.isNotEmpty
-              ? selectedAgents.map((a) => a.agentID).toList()
-              : selectedExecutive.map((a) => a.agentID).toList()),
+          ? selectedAgents.map((a) => a.agentID).toList()
+          : selectedExecutive.map((a) => a.agentID).toList()),
       'ASSIGNED_STAFF_ID': selectedRole == 'Route'
           ? []
           : (selectedAgents.isNotEmpty
-              ? selectedAgents.map((a) => a.agentID).toList()
-              : selectedExecutive.map((a) => a.agentID).toList()),
+          ? selectedAgents.map((a) => a.agentID).toList()
+          : selectedExecutive.map((a) => a.agentID).toList()),
       "ASSIGNED_EXECUTIVE_STAFF_NAME": selectedRole == 'Route'
           ? []
           : (selectedAgents.isNotEmpty
-              ? selectedAgents.map((a) => a.agentName).toList()
-              : selectedExecutive.map((a) => a.agentName).toList()),
+          ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList()),
       "ASSIGNED_STAFF_NAME": selectedRole == 'Route'
           ? []
           : (selectedAgents.isNotEmpty
-              ? selectedAgents.map((a) => a.agentName).toList()
-              : selectedExecutive.map((a) => a.agentName).toList()),
+          ? selectedAgents.map((a) => a.agentName).toList()
+          : selectedExecutive.map((a) => a.agentName).toList()),
       'ASSIGNED_ROUTE':
-          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+      selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
       'ADDED_BY_DATE': getUAETimestamp(),
       'ADDED_DATE': getUAETimestamp(),
       'CREATED_AT': getUAETimestamp(),
@@ -23607,7 +23610,7 @@ pageSize        : $pageSize
     ticketData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
     if (selectedShiftedRegion.isNotEmpty) {
       final selectedRegionObj = regionList.firstWhere(
-        (r) => r.regionName == selectedShiftedRegion,
+            (r) => r.regionName == selectedShiftedRegion,
         orElse: () => RegionModel("", "", false),
       );
       ticketData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
@@ -23691,9 +23694,9 @@ pageSize        : $pageSize
         }
 
         final String targetRouteNo =
-            (routeNo != null && routeNo!.trim().isNotEmpty)
-                ? routeNo!.trim()
-                : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
+        (routeNo != null && routeNo!.trim().isNotEmpty)
+            ? routeNo!.trim()
+            : (ticketData['SHIFTED_ROUTE']?.toString() ?? '');
 
         await http.post(
           Uri.parse(notificationEndpoint),
@@ -23937,13 +23940,13 @@ pageSize        : $pageSize
   // }
 
   Future<TicketResult> editShiftLocation(
-    String customerId,
-    String callType,
-    String docId,
-    context,
-    String routeId, {
-    bool isReassign = false,
-  }) async {
+      String customerId,
+      String callType,
+      String docId,
+      context,
+      String routeId, {
+        bool isReassign = false,
+      }) async {
     print("=========================================================");
     print("=== [DEBUG START] editShiftLocation ===");
     print(
@@ -23952,11 +23955,11 @@ pageSize        : $pageSize
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
     final salesExPro =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     try {
       PendingTasksProvider pendingTaskPro =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
       print("[DEBUG] Fetching SharedPreferences...");
       final prefs = await SharedPreferences.getInstance();
@@ -23965,13 +23968,13 @@ pageSize        : $pageSize
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String rawAdminType = (prefs.getString('Designation') ?? '').trim();
       String adminType =
-          rawAdminType.isNotEmpty ? rawAdminType : 'Customer Care';
+      rawAdminType.isNotEmpty ? rawAdminType : 'Customer Care';
       print(
           "[DEBUG] Prefs -> Name: $forwardedByName, ID: $forwardedById, Designation ID: $designationID, AdminType: $adminType");
 
       print("[DEBUG] Evaluating Selected Job Roll...");
       final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected == true,
+            (role) => role.isJobRollSelected == true,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
       );
@@ -23984,7 +23987,7 @@ pageSize        : $pageSize
       print("[DEBUG] Evaluating Selected Region...");
       String selectedShiftedRegion = regionsList
           .firstWhere((region) => region.isSelected,
-              orElse: () => RegionModel("", "", false))
+          orElse: () => RegionModel("", "", false))
           .regionName;
       print("[DEBUG] Selected Shifted Region Name: '$selectedShiftedRegion'");
 
@@ -23993,12 +23996,12 @@ pageSize        : $pageSize
       print("[DEBUG] STEP 1: Fetching documents in parallel...");
       final customerFuture = db.collection("CUSTOMERS").doc(customerId).get();
       final pendingDocFuture =
-          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
       final logsDocFuture =
-          db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
 
       final results =
-          await Future.wait([customerFuture, pendingDocFuture, logsDocFuture]);
+      await Future.wait([customerFuture, pendingDocFuture, logsDocFuture]);
       final customerDoc = results[0] as DocumentSnapshot;
       final pendingDocSnap = results[1] as DocumentSnapshot;
       final logsDocSnap = results[2] as DocumentSnapshot;
@@ -24013,12 +24016,12 @@ pageSize        : $pageSize
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
       print(
           "[DEBUG] Customer Data fetched successfully. Name: ${customerData['CUSTOMER_NAME']}");
 
       DocumentSnapshot oldDoc =
-          pendingDocSnap.exists ? pendingDocSnap : logsDocSnap;
+      pendingDocSnap.exists ? pendingDocSnap : logsDocSnap;
       Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
 
       // ✅ updatedData with CUSTOMER_MESSAGE fix
@@ -24030,23 +24033,23 @@ pageSize        : $pageSize
         'ASSIGNED_EXECUTIVE_STAFF_ID': selectedRole == 'Route'
             ? []
             : (selectedAgents.isNotEmpty
-                ? selectedAgents.map((a) => a.agentID).toList()
-                : selectedExecutive.map((a) => a.agentID).toList()),
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList()),
         'ASSIGNED_STAFF_ID': selectedRole == 'Route'
             ? []
             : (selectedAgents.isNotEmpty
-                ? selectedAgents.map((a) => a.agentID).toList()
-                : selectedExecutive.map((a) => a.agentID).toList()),
+            ? selectedAgents.map((a) => a.agentID).toList()
+            : selectedExecutive.map((a) => a.agentID).toList()),
         'ASSIGNED_EXECUTIVE_STAFF_NAME': selectedRole == 'Route'
             ? []
             : (selectedAgents.isNotEmpty
-                ? selectedAgents.map((a) => a.agentName).toList()
-                : selectedExecutive.map((a) => a.agentName).toList()),
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList()),
         'ASSIGNED_STAFF_NAME': selectedRole == 'Route'
             ? []
             : (selectedAgents.isNotEmpty
-                ? selectedAgents.map((a) => a.agentName).toList()
-                : selectedExecutive.map((a) => a.agentName).toList()),
+            ? selectedAgents.map((a) => a.agentName).toList()
+            : selectedExecutive.map((a) => a.agentName).toList()),
         'CUSTOMER_MESSAGE': messageController.text.trim(), // ✅ message save
       };
 
@@ -24080,7 +24083,7 @@ pageSize        : $pageSize
       updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.isNotEmpty) {
         final selectedRegionObj = regionList.firstWhere(
-          (r) => r.regionName == selectedShiftedRegion,
+              (r) => r.regionName == selectedShiftedRegion,
           orElse: () => RegionModel("", "", false),
         );
         updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
@@ -24092,7 +24095,7 @@ pageSize        : $pageSize
 
       updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
       updatedData['ASSIGNED_ROUTE'] =
-          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
+      selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
 
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -24160,7 +24163,7 @@ pageSize        : $pageSize
         'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
         'CUSTOMER_ADDED_BY_ID': customerData['ADDED_BY_ID'] ?? '',
         'ORDER_NUMBER':
-            oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SL'),
+        oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('SL'),
         'CUSTOMER_ID': customerId,
         'ADDED_ADMIN_TYPE': adminType,
         'ADDED_BY_NAME': forwardedByName,
@@ -24325,7 +24328,7 @@ pageSize        : $pageSize
           mapPro.selectedLocation!.latitude != 0.0 &&
           mapPro.selectedLocation!.longitude != 0.0) {
         updatedData['SHIFTING_LOCATION'] =
-            '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
+        '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
       if (mapPro.selectedLocation != null &&
@@ -24344,7 +24347,7 @@ pageSize        : $pageSize
       }
 
       final salesExPro =
-          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      Provider.of<SalesExecutiveProvider>(context, listen: false);
       updatedData['SHIFTED_LOCATION'] =
           salesExPro.enquiryCustomerLocationCt.text.trim();
 
@@ -24372,12 +24375,12 @@ pageSize        : $pageSize
       // SHIFTED_REGION and SHIFTED_REGION_ID from selected region
       final selectedShiftedRegion = regionList
           .firstWhere((r) => r.isSelected,
-              orElse: () => RegionModel("", "", false))
+          orElse: () => RegionModel("", "", false))
           .regionName;
       updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.trim().isNotEmpty) {
         final selectedRegionObj = regionList.firstWhere(
-          (r) => r.regionName == selectedShiftedRegion,
+              (r) => r.regionName == selectedShiftedRegion,
           orElse: () => RegionModel("", "", false),
         );
         updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
@@ -24392,7 +24395,7 @@ pageSize        : $pageSize
       final routeFromNo = routeNo.trim();
       // Use controller first (user's selection), fallback to routeNo
       final selectedRoute =
-          routeFromController.isNotEmpty ? routeFromController : routeFromNo;
+      routeFromController.isNotEmpty ? routeFromController : routeFromNo;
 
       debugPrint(
           "🔵 Route Debug - routeController: '$routeFromController', routeNo: '$routeFromNo', selected: '$selectedRoute'");
@@ -24454,7 +24457,7 @@ pageSize        : $pageSize
       // Auto-register location under route and region if not already registered
       try {
         final salesExPro =
-            Provider.of<SalesExecutiveProvider>(context, listen: false);
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
         final locationName = salesExPro.enquiryCustomerLocationCt.text.trim();
         if (locationName.isNotEmpty &&
             selectedRoute.isNotEmpty &&
@@ -24540,7 +24543,7 @@ pageSize        : $pageSize
 
       // Also update PENDING_TASKS if it exists there, so salesman sees the updates
       final pendingRef =
-          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
       await pendingRef.set(updatedData, SetOptions(merge: true));
 
       // Also update CUSTOMER_LOGS so customer care activities stay in sync
@@ -24704,10 +24707,10 @@ pageSize        : $pageSize
     if (context != null) {
       try {
         final salesExPro =
-            Provider.of<SalesExecutiveProvider>(context, listen: false);
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
         if (item.shiftingDelivery != null) {
           salesExPro.selectedDeliveryDays =
-              List<String>.from(item.shiftingDelivery!);
+          List<String>.from(item.shiftingDelivery!);
           salesExPro.enquiryCustomerDeliveryDayCt.text =
               salesExPro.selectedDeliveryDays.join(", ");
         } else {
@@ -24732,7 +24735,7 @@ pageSize        : $pageSize
         }
 
         final mapPro =
-            Provider.of<MapProvider>(context, listen: false);
+        Provider.of<MapProvider>(context, listen: false);
         _restoreMapLocationForEdit(item, mapPro);
       } catch (e) {
         print("Error updating shifted location in provider: $e");
@@ -24862,7 +24865,7 @@ pageSize        : $pageSize
         print("✅ Extracting map location from URL for edit: $targetUrl");
       } else {
         final coordMatch =
-            RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress);
+        RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress);
         if (coordMatch != null) {
           final parsedLat = double.tryParse(coordMatch.group(1)!);
           final parsedLng = double.tryParse(coordMatch.group(2)!);
@@ -24892,7 +24895,7 @@ pageSize        : $pageSize
           customerDetails['REGION']?.toString() ?? '';
       if (customerRegionName.isNotEmpty) {
         final int regionIndex =
-            regionList.indexWhere((r) => r.regionName == customerRegionName);
+        regionList.indexWhere((r) => r.regionName == customerRegionName);
         if (regionIndex != -1) {
           final region = regionList[regionIndex];
           selectRegion(regionIndex);
@@ -24948,7 +24951,7 @@ pageSize        : $pageSize
       final String profileLocation =
           customerDetails['LOCATION']?.toString() ?? '';
       final salesExPro =
-          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      Provider.of<SalesExecutiveProvider>(context, listen: false);
       if (profileLocation.isNotEmpty) {
         salesExPro.enquiryCustomerLocationCt.text = profileLocation;
 
@@ -24965,7 +24968,7 @@ pageSize        : $pageSize
       if (rawDeliveryDay != null) {
         if (rawDeliveryDay is List) {
           salesExPro.selectedDeliveryDays =
-              List<String>.from(rawDeliveryDay.map((e) => e.toString()));
+          List<String>.from(rawDeliveryDay.map((e) => e.toString()));
         } else if (rawDeliveryDay is String &&
             rawDeliveryDay.trim().isNotEmpty) {
           salesExPro.selectedDeliveryDays = [rawDeliveryDay.trim()];
@@ -24984,7 +24987,7 @@ pageSize        : $pageSize
     if (context != null) {
       try {
         final salesExPro =
-            Provider.of<SalesExecutiveProvider>(context, listen: false);
+        Provider.of<SalesExecutiveProvider>(context, listen: false);
         salesExPro.enquiryCustomerLocationCt.clear();
         salesExPro.selectedDeliveryDays = [];
         salesExPro.enquiryCustomerDeliveryDayCt.clear();
@@ -25110,10 +25113,10 @@ pageSize        : $pageSize
   }
 
   Future<bool> loadShiftCustomerDraft(
-    String cusId,
-    BuildContext context, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId,
+      BuildContext context, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -25152,12 +25155,12 @@ pageSize        : $pageSize
   }
 
   void _applyShiftCustomerDraftData(
-    Map<String, dynamic> data,
-    BuildContext context,
-  ) {
+      Map<String, dynamic> data,
+      BuildContext context,
+      ) {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
     final salesExPro =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     String str(String key) => data[key]?.toString() ?? '';
 
@@ -25175,7 +25178,7 @@ pageSize        : $pageSize
     String activeRegion = regionName;
     if (regionNameVal.isNotEmpty || regionIdVal.isNotEmpty) {
       final regionIndex = regionList.indexWhere((r) =>
-          (regionNameVal.isNotEmpty && r.regionName == regionNameVal) ||
+      (regionNameVal.isNotEmpty && r.regionName == regionNameVal) ||
           (regionIdVal.isNotEmpty && r.regionId == regionIdVal));
       if (regionIndex != -1) {
         final region = regionList[regionIndex];
@@ -25208,7 +25211,7 @@ pageSize        : $pageSize
     final buildingLocation = str('buildingLocation').trim();
     final mapAddress = str('mapAddress').trim();
     final resolvedAddress =
-        buildingLocation.isNotEmpty ? buildingLocation : mapAddress;
+    buildingLocation.isNotEmpty ? buildingLocation : mapAddress;
     final lat = (data['latitude'] is num)
         ? (data['latitude'] as num).toDouble()
         : double.tryParse(str('latitude'));
@@ -25289,7 +25292,7 @@ pageSize        : $pageSize
       salesExPro.selectedDeliveryDays = days;
       final deliveryDayText = str('deliveryDayText').trim();
       salesExPro.enquiryCustomerDeliveryDayCt.text =
-          deliveryDayText.isNotEmpty ? deliveryDayText : days.join(', ');
+      deliveryDayText.isNotEmpty ? deliveryDayText : days.join(', ');
     }
 
     if (data['isOrderDetailsVisible'] is bool &&
@@ -25346,12 +25349,12 @@ pageSize        : $pageSize
   }
 
   Future<String?> saveShiftCustomerDraft(
-    String cusId,
-    BuildContext context, {
-    required String fallbackRegion,
-    required String buildingName,
-    required String buildingNumber,
-  }) async {
+      String cusId,
+      BuildContext context, {
+        required String fallbackRegion,
+        required String buildingName,
+        required String buildingNumber,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty) {
       return 'Cannot save draft: Customer ID is missing';
@@ -25364,7 +25367,7 @@ pageSize        : $pageSize
     try {
       final mapPro = Provider.of<MapProvider>(context, listen: false);
       final salesExPro =
-          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      Provider.of<SalesExecutiveProvider>(context, listen: false);
 
       RegionModel? selectedRegion;
       for (final r in regionList) {
@@ -25416,7 +25419,7 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedPhoneOrderRouteId ?? '',
         'image': await _encodeDraftImage(selectedShiftLocationImage),
         'updatedAt': FieldValue.serverTimestamp(),
@@ -25485,9 +25488,9 @@ pageSize        : $pageSize
   bool isSavingRaiseTicketDraft = false;
 
   Future<bool> loadRaiseTicketDraft(
-    String cusId, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -25660,18 +25663,18 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedTicetImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -25727,9 +25730,9 @@ pageSize        : $pageSize
   bool isSavingPhoneOrderDraft = false;
 
   Future<bool> loadPhoneOrderDraft(
-    String cusId, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -25800,7 +25803,7 @@ pageSize        : $pageSize
         final qtyText = item['proQuantityText']?.toString() ?? '';
 
         final idx = selectedProductsForCC.indexWhere((p) =>
-            (pName.isNotEmpty && p.productName == pName) ||
+        (pName.isNotEmpty && p.productName == pName) ||
             (pId.isNotEmpty && p.productID == pId));
         if (idx != -1) {
           if (idx < selectedProducts.length && qtyText.isNotEmpty) {
@@ -25910,7 +25913,7 @@ pageSize        : $pageSize
           'productId': p.productID,
           'quantity': p.quantity,
           'proQuantityText':
-              i < selectedProducts.length ? selectedProducts[i].proQuantity.text : '',
+          i < selectedProducts.length ? selectedProducts[i].proQuantity.text : '',
         });
       }
 
@@ -25925,18 +25928,18 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'paymentType': _radioVal,
         'amount': phoneOrderAmountController.text,
         'referenceCode': phoneOrderReferenceCodeController.text,
@@ -26002,9 +26005,9 @@ pageSize        : $pageSize
   bool isSavingServiceRequestDraft = false;
 
   Future<bool> loadServiceRequestDraft(
-    String cusId, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -26156,18 +26159,18 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedServiceImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26220,9 +26223,9 @@ pageSize        : $pageSize
   bool isSavingOtherCallDraft = false;
 
   Future<bool> loadOtherCallDraft(
-    String cusId, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -26358,18 +26361,18 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedOtherCallImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26420,9 +26423,9 @@ pageSize        : $pageSize
   bool isSavingReturnProductDraft = false;
 
   Future<bool> loadReturnProductDraft(
-    String cusId, {
-    required bool Function() shouldAbort,
-  }) async {
+      String cusId, {
+        required bool Function() shouldAbort,
+      }) async {
     final trimmedId = cusId.trim();
     if (trimmedId.isEmpty || shouldAbort()) return false;
 
@@ -26577,18 +26580,18 @@ pageSize        : $pageSize
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'image': await _encodeDraftImage(selectedReturnProductImage),
         'updatedAt': FieldValue.serverTimestamp(),
       };
@@ -26696,12 +26699,12 @@ pageSize        : $pageSize
   }
 
   Future<Map<String, dynamic>?> loadAddCustomerDraft(
-    BuildContext context, {
-    required bool Function() shouldAbort,
-    bool applyImmediately = true,
-    String page = 'ADD_NEW_CUSTOMER',
-    String? cusId,
-  }) async {
+      BuildContext context, {
+        required bool Function() shouldAbort,
+        bool applyImmediately = true,
+        String page = 'ADD_NEW_CUSTOMER',
+        String? cusId,
+      }) async {
     if (page == 'NEW_CONNECTION') {
       final trimmedCusId = (cusId ?? '').trim();
       if (trimmedCusId.isEmpty || shouldAbort()) return null;
@@ -26753,17 +26756,17 @@ pageSize        : $pageSize
   }
 
   Future<void> applyAddCustomerDraft(
-    Map<String, dynamic> data,
-    BuildContext context,
-  ) async {
+      Map<String, dynamic> data,
+      BuildContext context,
+      ) async {
     _activeAddCustomerDraftDocId = data['_draftDocId']?.toString();
     await _applyAddCustomerDraftData(data, context);
   }
 
   Future<void> _applyAddCustomerDraftData(
-    Map<String, dynamic> data,
-    BuildContext context,
-  ) async {
+      Map<String, dynamic> data,
+      BuildContext context,
+      ) async {
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
@@ -26967,7 +26970,7 @@ pageSize        : $pageSize
         final cName = item['name']?.toString() ?? '';
         final count = item['count']?.toString() ?? '';
         final matchIdx = couponSelections.indexWhere((c) =>
-            (cId.isNotEmpty && c.coupon.couponId == cId) ||
+        (cId.isNotEmpty && c.coupon.couponId == cId) ||
             (cName.isNotEmpty && c.coupon.name == cName));
         if (matchIdx != -1 && count.isNotEmpty) {
           couponSelections[matchIdx].countController.text = count;
@@ -27120,13 +27123,13 @@ pageSize        : $pageSize
   }
 
   Future<String?> saveAddCustomerDraft(
-    BuildContext context, {
-    required String selectedRegion,
-    required String effectiveDateText,
-    String? customerMessage,
-    String page = 'ADD_NEW_CUSTOMER',
-    String? cusId,
-  }) async {
+      BuildContext context, {
+        required String selectedRegion,
+        required String effectiveDateText,
+        String? customerMessage,
+        String page = 'ADD_NEW_CUSTOMER',
+        String? cusId,
+      }) async {
     if (isSavingAddCustomerDraft) return null;
 
     final trimmedCusId = (cusId ?? '').trim();
@@ -27143,14 +27146,14 @@ pageSize        : $pageSize
       final docId = page == 'NEW_CONNECTION'
           ? _draftDocId('NEW_CONNECTION', trimmedCusId)
           : ((_activeAddCustomerDraftDocId != null &&
-                  _activeAddCustomerDraftDocId!.isNotEmpty)
-              ? _activeAddCustomerDraftDocId!
-              : _draftDocId(
-                  page,
-                  DateTime.now().millisecondsSinceEpoch.toString(),
-                ));
+          _activeAddCustomerDraftDocId!.isNotEmpty)
+          ? _activeAddCustomerDraftDocId!
+          : _draftDocId(
+        page,
+        DateTime.now().millisecondsSinceEpoch.toString(),
+      ));
       final docRef =
-          db.collection(_shiftCustomerDraftsCollection).doc(docId);
+      db.collection(_shiftCustomerDraftsCollection).doc(docId);
 
       JobRolls? selectedRole;
       for (final role in jobRollsList) {
@@ -27161,11 +27164,11 @@ pageSize        : $pageSize
       }
 
       final resolvedMessage =
-          (customerMessage != null && customerMessage.isNotEmpty)
-              ? customerMessage
-              : (customerMsgController.text.isNotEmpty
-                  ? customerMsgController.text
-                  : messageController.text);
+      (customerMessage != null && customerMessage.isNotEmpty)
+          ? customerMessage
+          : (customerMsgController.text.isNotEmpty
+          ? customerMsgController.text
+          : messageController.text);
 
       final draftData = <String, dynamic>{
         'page': page,
@@ -27181,8 +27184,8 @@ pageSize        : $pageSize
         'route': routeController.text.isNotEmpty
             ? routeController.text
             : ((_selectedRoutes ?? '').isNotEmpty
-                ? _selectedRoutes!
-                : routeNo),
+            ? _selectedRoutes!
+            : routeNo),
         'routeId': routeID,
         'location': locationController.text.isNotEmpty
             ? locationController.text
@@ -27221,8 +27224,8 @@ pageSize        : $pageSize
         'mobileNumberText': mobPro.mobileController.text.isNotEmpty
             ? mobPro.mobileController.text
             : (mobPro.mobile1Controller.text.isNotEmpty
-                ? mobPro.mobile1Controller.text
-                : mobileNumberController.text),
+            ? mobPro.mobile1Controller.text
+            : mobileNumberController.text),
         'whatsAppNumberText': whatsAppNumberController.text,
         'mobileNumbers': mobPro.mobileNumbers.isNotEmpty
             ? List<String>.from(mobPro.mobileNumbers)
@@ -27256,42 +27259,42 @@ pageSize        : $pageSize
         'enquiryFollowUpDate': enquiryFollowUpDate?.toIso8601String(),
         'orderedProducts': selectedProductsForCC
             .map((p) => {
-                  'productID': p.productID,
-                  'productName': p.productName,
-                  'productCategory': p.productCategory,
-                  'price': p.price,
-                  'quantity': p.quantity,
-                  'productPlan': p.productPlan,
-                  'couponId': p.couponId,
-                  'offer': p.offer,
-                  'offerPercentage': p.offerPercentage,
-                  'offerPrice': p.offerPrice,
-                })
+          'productID': p.productID,
+          'productName': p.productName,
+          'productCategory': p.productCategory,
+          'price': p.price,
+          'quantity': p.quantity,
+          'productPlan': p.productPlan,
+          'couponId': p.couponId,
+          'offer': p.offer,
+          'offerPercentage': p.offerPercentage,
+          'offerPrice': p.offerPrice,
+        })
             .toList(),
         if (couponSelections.isNotEmpty)
           'couponSelections': couponSelections
               .map((c) => {
-                    'couponId': c.coupon.couponId,
-                    'name': c.coupon.name,
-                    'count': c.countController.text,
-                  })
+            'couponId': c.coupon.couponId,
+            'name': c.coupon.name,
+            'count': c.countController.text,
+          })
               .toList(),
         'selectedJobRoleId': selectedRole?.jobRollID ?? '',
         'selectedJobRoleName': selectedRole?.jobRollName ?? '',
         'selectedAgents': selectedAgents.map((a) => a.toJson()).toList(),
         'selectedExecutive':
-            selectedExecutive.map((a) => a.toJson()).toList(),
+        selectedExecutive.map((a) => a.toJson()).toList(),
         'selectedPhoneOrderRouteId': selectedRole == null
             ? ''
             : (selectedPhoneOrderRouteId ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'selectedPhoneOrderRegionId':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionId ?? ''),
         'selectedPhoneOrderRegionName':
-            selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
+        selectedRole == null ? '' : (selectedPhoneOrderRegionName ?? ''),
         'deliveryDate': selectedDate?.toIso8601String(),
         'fiveGallonDeposit': fiveGallonDepositController.text,
         'fiveGallonFacility': fiveGallonFacilityController.text,
@@ -27304,9 +27307,9 @@ pageSize        : $pageSize
       final hasCouponCount = couponSelections
           .any((c) => c.countController.text.trim().isNotEmpty);
       final defaultEffectiveDate =
-          DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
+      DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
       final todayEffectiveDate =
-          DateFormat('dd-MM-yyyy').format(DateTime.now());
+      DateFormat('dd-MM-yyyy').format(DateTime.now());
       final trimmedEffectiveDate = effectiveDateText.trim();
       final hasCustomEffectiveDate = trimmedEffectiveDate.isNotEmpty &&
           trimmedEffectiveDate != defaultEffectiveDate &&
@@ -27446,7 +27449,7 @@ pageSize        : $pageSize
 
   String? jobRollValidation(
       {required List<Callbackmodel> selectedAgents,
-      List<JobRolls>? rolesList}) {
+        List<JobRolls>? rolesList}) {
     print(selectedAgents);
     print("selectedAgents");
 
@@ -27488,7 +27491,7 @@ pageSize        : $pageSize
     required String? selectedRouteId,
   }) {
     final selectedRole = rolesList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
         isJobRollSelected: false,
         jobRollID: "",
@@ -27560,7 +27563,7 @@ pageSize        : $pageSize
         // Assuming the DSR bottles are stored in a field named "REQUIRED_BOTTLES"
         // Adjust the field name based on your Firestore schema
         var customerData =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         // dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
         dsrBottle = customerData['DSR_BOTTLES']?.toString() ?? "0";
       } else {
@@ -27590,7 +27593,7 @@ pageSize        : $pageSize
   final roomNumberSplitAccountController = TextEditingController();
   final currentlySharingWithSplitAccountController = TextEditingController();
   final currentWeeklyConsumptionSplitAccountController =
-      TextEditingController();
+  TextEditingController();
   final weeklyConsumptionSplitAccountController = TextEditingController();
   final bottlePriceSplitAccountController = TextEditingController();
   final numberOfDispensersSplitAccountController = TextEditingController();
@@ -28097,38 +28100,38 @@ pageSize        : $pageSize
             if (!_isEditingPhoneOrder) {
               // Deduplicate any existing five gallon bottles if multiple were present
               final firstBottleIdx = selectedProductsForCC.indexWhere(
-                (p) =>
-                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    (p) =>
+                p.productCategory.toLowerCase() == 'five gallon bottle' ||
                     p.productName.toLowerCase() == 'filled five gallon bottle',
               );
               if (firstBottleIdx >= 0) {
                 final keepBottle = selectedProductsForCC[firstBottleIdx];
                 selectedProductsForCC.removeWhere(
-                  (p) =>
-                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
-                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      (p) =>
+                  (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle') &&
                       !identical(p, keepBottle),
                 );
               }
 
               final firstSelectedIdx = selectedProducts.indexWhere(
-                (p) =>
-                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    (p) =>
+                p.productCategory.toLowerCase() == 'five gallon bottle' ||
                     p.productName.toLowerCase() == 'filled five gallon bottle',
               );
               if (firstSelectedIdx >= 0) {
                 final keepSel = selectedProducts[firstSelectedIdx];
                 selectedProducts.removeWhere(
-                  (p) =>
-                      (p.productCategory.toLowerCase() == 'five gallon bottle' ||
-                          p.productName.toLowerCase() == 'filled five gallon bottle') &&
+                      (p) =>
+                  (p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                      p.productName.toLowerCase() == 'filled five gallon bottle') &&
                       !identical(p, keepSel),
                 );
               }
 
               int existingIndex = selectedProductsForCC.indexWhere(
-                (p) =>
-                    p.productCategory.toLowerCase() == 'five gallon bottle' ||
+                    (p) =>
+                p.productCategory.toLowerCase() == 'five gallon bottle' ||
                     p.productName.toLowerCase() == 'filled five gallon bottle',
               );
 
@@ -28144,11 +28147,11 @@ pageSize        : $pageSize
                   offerPercentage: null,
                 );
                 updatedProduct.proQuantity.text =
-                    existing.proQuantity.text.isNotEmpty
-                        ? existing.proQuantity.text
-                        : (existing.quantity > 0
-                            ? "${existing.quantity.toInt()}"
-                            : "1");
+                existing.proQuantity.text.isNotEmpty
+                    ? existing.proQuantity.text
+                    : (existing.quantity > 0
+                    ? "${existing.quantity.toInt()}"
+                    : "1");
                 selectedProductsForCC[existingIndex] = updatedProduct;
               } else {
                 final selectedProduct = SelectedProduct(
@@ -28182,8 +28185,8 @@ pageSize        : $pageSize
       if (!_isEditingPhoneOrder) {
         // Remove specific items if not in edit mode
         selectedProductsForCC.removeWhere(
-          (p) =>
-              p.productName.trim().toLowerCase() == 'empty five gallon bottle',
+              (p) =>
+          p.productName.trim().toLowerCase() == 'empty five gallon bottle',
         );
       }
 
@@ -28247,7 +28250,7 @@ pageSize        : $pageSize
     for (int i = 0; i < selectedProductsForCC.length; i++) {
       // Force update the controller text to match the quantity (don't check if empty)
       final correctQuantity =
-          selectedProductsForCC[i].quantity.toStringAsFixed(0);
+      selectedProductsForCC[i].quantity.toStringAsFixed(0);
       selectedProductsForCC[i].proQuantity.text = correctQuantity;
       print(
           "âœ… FORCE SET Product ${i}: ${selectedProductsForCC[i].productName}, Quantity: ${selectedProductsForCC[i].quantity}, Controller text NOW: '${selectedProductsForCC[i].proQuantity.text}'");
@@ -28306,22 +28309,22 @@ pageSize        : $pageSize
     }
 
     messageController.text = item.customerMessage ?? "";
-    
+
     String pType = (item.paymentType ?? '').toString().trim().toUpperCase();
     if (pType == 'BANK TRANSFER' || pType == 'BANK_TRANSFER' || pType == 'BANK') {
       _radioVal = 'Bank Transfer';
       _radioSelected = 4;
       phoneOrderReferenceCodeController.text = item.referenceCode;
       phoneOrderAmountController.text =
-          item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '';
+      item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '';
     } else if (pType == 'PAYMENT LINK' || pType == 'PAYMENT_LINK' || pType == 'LINK') {
       _radioVal = 'Payment Link';
       _radioSelected = 5;
       phoneOrderReferenceCodeController.text = item.referenceCode;
       phoneOrderAmountController.text =
-          item.paymentLinkAmount != 0
-              ? item.paymentLinkAmount.toString()
-              : (item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '');
+      item.paymentLinkAmount != 0
+          ? item.paymentLinkAmount.toString()
+          : (item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '');
     } else if (pType == 'CASH') {
       _radioVal = 'Cash';
       _radioSelected = 1;
@@ -28802,7 +28805,7 @@ pageSize        : $pageSize
           agentsList.addAll(_cachedAgentsList!);
         } else {
           agentsList.addAll(_cachedAgentsList!.where((agent) =>
-              agent.agentName.toLowerCase().contains(cleanQuery) ||
+          agent.agentName.toLowerCase().contains(cleanQuery) ||
               agent.agentPhone.toLowerCase().contains(cleanQuery)));
         }
       }
@@ -29088,7 +29091,7 @@ pageSize        : $pageSize
               .collection('STAFF_DETAILS')
               .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .where('STAFF_ROUTE_LOWERCASE',
-                  arrayContains: routeNO.toLowerCase().trim())
+              arrayContains: routeNO.toLowerCase().trim())
               .get();
           session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
         } catch (e) {
@@ -29135,7 +29138,7 @@ pageSize        : $pageSize
               agentName: data['STAFF_NAME'] ?? '',
               agentID: agentId,
               agentPhone:
-                  data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+              data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
               staffRegion: eRegion,
               staffRegionId: eRegionId,
             ),
@@ -29153,11 +29156,11 @@ pageSize        : $pageSize
         if (data['STAFF_REGION'] is List) {
           final list = data['STAFF_REGION'] as List;
           return list.any(
-              (e) => e.toString().trim().toLowerCase() == targetRegion);
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
         } else if (data['STAFF_REGION_ID'] is List) {
           final list = data['STAFF_REGION_ID'] as List;
           return list.any(
-              (e) => e.toString().trim().toLowerCase() == targetRegion);
+                  (e) => e.toString().trim().toLowerCase() == targetRegion);
         } else {
           return (staffRegion == targetRegion ||
               staffRegionId == targetRegion ||
@@ -29184,12 +29187,12 @@ pageSize        : $pageSize
         QuerySnapshot allExecsSnapshot = await db
             .collection('STAFF_DETAILS')
             .where('STAFF_JOB_ROLE', whereIn: [
-              'Sales Executive',
-              'Sales executive',
-              'sales executive',
-              'Salesman',
-              'Sales Man'
-            ])
+          'Sales Executive',
+          'Sales executive',
+          'sales executive',
+          'Salesman',
+          'Sales Man'
+        ])
             .get();
         session.trackRead('STAFF_DETAILS', 'get', allExecsSnapshot.docs.length);
 
@@ -29281,12 +29284,12 @@ pageSize        : $pageSize
         querySnapshot = await db
             .collection('STAFF_DETAILS')
             .where('STAFF_JOB_ROLE', whereIn: [
-              'Sales Executive',
-              'Sales executive',
-              'sales executive',
-              'Salesman',
-              'Sales Man'
-            ])
+          'Sales Executive',
+          'Sales executive',
+          'sales executive',
+          'Salesman',
+          'Sales Man'
+        ])
             .get();
       } catch (e) {
         print("whereIn query failed, falling back to single role: $e");
@@ -29329,7 +29332,7 @@ pageSize        : $pageSize
             agentName: data['STAFF_NAME'] ?? '',
             agentID: doc.id,
             agentPhone:
-                data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
+            data['STAFF_PHONE_NUMBER'] ?? data['STAFF_PHONE'] ?? '',
             staffRegion: eRegion,
             staffRegionId: eRegionId,
           );
@@ -29351,11 +29354,11 @@ pageSize        : $pageSize
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
                 regionMatches = list.any((e) =>
-                    e.toString().trim().toLowerCase() == targetRegionName);
+                e.toString().trim().toLowerCase() == targetRegionName);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION_ID'] as List;
                 regionMatches = list.any((e) =>
-                    e.toString().trim().toLowerCase() == targetRegionName);
+                e.toString().trim().toLowerCase() == targetRegionName);
               } else {
                 regionMatches = (staffRegion == targetRegionName ||
                     staffRegionId == targetRegionName ||
@@ -29370,11 +29373,11 @@ pageSize        : $pageSize
               if (data['STAFF_REGION'] is List) {
                 final list = data['STAFF_REGION'] as List;
                 regionMatches = list.any(
-                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
+                        (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else if (data['STAFF_REGION_ID'] is List) {
                 final list = data['STAFF_REGION'] as List;
                 regionMatches = list.any(
-                    (e) => e.toString().trim().toLowerCase() == targetRegionId);
+                        (e) => e.toString().trim().toLowerCase() == targetRegionId);
               } else {
                 regionMatches = (staffRegion == targetRegionId ||
                     staffRegionId == targetRegionId ||
@@ -29431,7 +29434,7 @@ pageSize        : $pageSize
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
         print(salesExecutive);
         print("salesExecutive");
@@ -29470,14 +29473,14 @@ pageSize        : $pageSize
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
         String fName = (data['FIRST_NAME'] ?? '').toString().trim();
         String sName = (data['STAFF_NAME'] ?? '').toString().trim();
         salesmanFirstName =
-            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
+        fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
         salesmanName =
-            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
+        fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
         salesmanPhone = data['STAFF_PHONE_NUMBER'] ?? '-';
         notifyListeners();
       }
@@ -29508,7 +29511,7 @@ pageSize        : $pageSize
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -29517,17 +29520,17 @@ pageSize        : $pageSize
       }
 
       CustomerCareWebMainProvider pro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       final activityLogsPro =
-          Provider.of<ActivityLogsProvider>(context, listen: false);
+      Provider.of<ActivityLogsProvider>(context, listen: false);
 
       String message = pro.messageController.text.trim();
       String message1 = pro.tempCustomerMessageController.text.trim();
       print("wsadasdasdasdasdds");
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -29691,7 +29694,7 @@ pageSize        : $pageSize
 
     for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
       fetchShiftLocationJobRolesList[i].isJobRollSelected =
-          (i == selectedIndex);
+      (i == selectedIndex);
     }
     selectedAgents.clear();
     selectedExecutive.clear();
@@ -29811,11 +29814,11 @@ pageSize        : $pageSize
   String? get selectedStatusFilter => _selectedStatusFilter;
 
   List<String> get availableStatuses => [
-        'Status',
-        'Pending',
-        'Completed',
-        'Attending',
-      ]; // Optional: dynamic statuses
+    'Status',
+    'Pending',
+    'Completed',
+    'Attending',
+  ]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
     selectedCancelledStatusName.value = status;
@@ -29828,9 +29831,9 @@ pageSize        : $pageSize
   String? get selectedCancelledFilter => _selectedCancelledFilter;
 
   List<String> get availableCancelledStatuses => [
-        'Cancelled',
-        'Rescheduled',
-      ]; // Optional: dynamic statuses
+    'Cancelled',
+    'Rescheduled',
+  ]; // Optional: dynamic statuses
   void setCancelledFilter(String? status) {
     _selectedCancelledFilter = status;
     print(_selectedCancelledFilter.toString() + "filter cancelled status");
@@ -30017,9 +30020,9 @@ pageSize        : $pageSize
   bool get isBottleCountRequired =>
       (_selectedSubOption == '5 Gallon Bottle' &&
           _chosenComplaint != 'Quality') ||
-      (_chosenComplaint == 'Quality' &&
-          (_selectedSubOption == 'Water Quality' ||
-              _selectedSubOption == 'Bottle Quality'));
+          (_chosenComplaint == 'Quality' &&
+              (_selectedSubOption == 'Water Quality' ||
+                  _selectedSubOption == 'Bottle Quality'));
 
   String? get complaintCategoryError {
     if (!_showTicketValidationErrors) return null;
@@ -30112,7 +30115,7 @@ pageSize        : $pageSize
   }) {
     // Find the main complaint type
     final selectedType = complaintTypes.firstWhere(
-      (type) => type.name == mainIssue,
+          (type) => type.name == mainIssue,
       orElse: () => ComplaintType(
         name: mainIssue,
         subOptions: [],
@@ -30146,7 +30149,7 @@ pageSize        : $pageSize
 
     // Split the assigned roles string by comma and trim whitespace
     final List<String> assignedRoles =
-        assignedTo.split(',').map((role) => role.trim()).toList();
+    assignedTo.split(',').map((role) => role.trim()).toList();
 
     // Update each role's selection status
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -30172,7 +30175,7 @@ pageSize        : $pageSize
       // If not found, try CUSTOMER_CARE_PENDING_TASKS
       if (!doc.exists) {
         doc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
       }
 
       // If still not found, try CUSTOMER_CARE_LOGS
@@ -30290,7 +30293,7 @@ pageSize        : $pageSize
           if (length > 0) {
             selectedExecutive = List.generate(
               length,
-              (i) => Callbackmodel(
+                  (i) => Callbackmodel(
                 agentID: assignedIds[i]?.toString() ?? '',
                 agentName: assignedNames[i]?.toString() ?? '',
                 agentPhone: '',
@@ -30299,10 +30302,10 @@ pageSize        : $pageSize
           } else if (assignedNames.isNotEmpty) {
             selectedExecutive = assignedNames
                 .map((name) => Callbackmodel(
-                      agentID: '',
-                      agentName: name?.toString() ?? '',
-                      agentPhone: '',
-                    ))
+              agentID: '',
+              agentName: name?.toString() ?? '',
+              agentPhone: '',
+            ))
                 .toList();
           }
         }
@@ -30335,7 +30338,7 @@ pageSize        : $pageSize
           if (length > 0) {
             selectedAgents = List.generate(
               length,
-              (i) => Callbackmodel(
+                  (i) => Callbackmodel(
                 agentID: assignedIds[i]?.toString() ?? '',
                 agentName: assignedNames[i]?.toString() ?? '',
                 agentPhone: '',
@@ -30344,10 +30347,10 @@ pageSize        : $pageSize
           } else if (assignedNames.isNotEmpty) {
             selectedAgents = assignedNames
                 .map((name) => Callbackmodel(
-                      agentID: '',
-                      agentName: name?.toString() ?? '',
-                      agentPhone: '',
-                    ))
+              agentID: '',
+              agentName: name?.toString() ?? '',
+              agentPhone: '',
+            ))
                 .toList();
           }
         }
@@ -30500,9 +30503,9 @@ pageSize        : $pageSize
 
     // Set selected job role based on assignedTo from activity
     final String targetRole =
-        activity.assignedTo.isNotEmpty ? activity.assignedTo : 'Route';
+    activity.assignedTo.isNotEmpty ? activity.assignedTo : 'Route';
     final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
-      (role) => role.jobRollName.toLowerCase() == targetRole.toLowerCase(),
+          (role) => role.jobRollName.toLowerCase() == targetRole.toLowerCase(),
       orElse: () =>
           JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
     );
@@ -30585,7 +30588,7 @@ pageSize        : $pageSize
 
   bool get hasNextPage =>
       _lastConsumptionDoc != null &&
-      consumptionList.length == consumptionPageSize;
+          consumptionList.length == consumptionPageSize;
   bool get hasPreviousPage =>
       _firstConsumptionDoc != null && consumptionCurrentPageIndex > 0;
 
@@ -30598,10 +30601,10 @@ pageSize        : $pageSize
   }
 
   Future<firestore.Query<Map<String, dynamic>>> _buildConsumptionBaseQuery(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     print(customerId);
     print("customerIdcustomerId");
     var query = db
@@ -30625,11 +30628,11 @@ pageSize        : $pageSize
 
   /// Initial page fetch
   Future<void> fetchInitialConsumptionHistory(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-    bool isInitial = false,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+        bool isInitial = false,
+      }) async {
     DateTime? initialDate = fromDate;
     DateTime? endDate = toDate;
     if (isInitial) {
@@ -30679,7 +30682,7 @@ pageSize        : $pageSize
           filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
         } else {
           bool isCoupon = couponsListNewForPhoneOrder
-                  .any((c) => c.documentId == productId) ||
+              .any((c) => c.documentId == productId) ||
               couponsListNew.any((c) => c.productId == productId);
           if (isCoupon) {
             filterValue = productName;
@@ -30778,10 +30781,10 @@ pageSize        : $pageSize
 
   /// Next page fetch
   Future<void> fetchNextConsumptionPage(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_lastConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -30816,7 +30819,7 @@ pageSize        : $pageSize
           filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
         } else {
           bool isCoupon = couponsListNewForPhoneOrder
-                  .any((c) => c.documentId == productId) ||
+              .any((c) => c.documentId == productId) ||
               couponsListNew.any((c) => c.productId == productId);
           if (isCoupon) {
             filterValue = productName;
@@ -30890,10 +30893,10 @@ pageSize        : $pageSize
 
   /// Previous page fetch
   Future<void> fetchPreviousConsumptionPage(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_firstConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -30928,7 +30931,7 @@ pageSize        : $pageSize
           filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
         } else {
           bool isCoupon = couponsListNewForPhoneOrder
-                  .any((c) => c.documentId == productId) ||
+              .any((c) => c.documentId == productId) ||
               couponsListNew.any((c) => c.productId == productId);
           if (isCoupon) {
             filterValue = productName;
@@ -31057,7 +31060,7 @@ pageSize        : $pageSize
       List<SelectedProduct> selectedProductsForCC = [];
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap =
-            Map<String, dynamic>.from(map["PRODUCTS"]);
+        Map<String, dynamic>.from(map["PRODUCTS"]);
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(
@@ -31070,7 +31073,7 @@ pageSize        : $pageSize
       List<CouponData> couponDataList = [];
       if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
         Map<String, dynamic> couponMap =
-            Map<String, dynamic>.from(map["COUPON_DATA"]);
+        Map<String, dynamic>.from(map["COUPON_DATA"]);
         couponMap.forEach((couponId, couponDataMap) {
           couponDataList.add(
             CouponData.fromMap(
@@ -31084,7 +31087,7 @@ pageSize        : $pageSize
       if (map["FIVE_GALLON_BOTTLE"] != null &&
           map["FIVE_GALLON_BOTTLE"] is Map) {
         fiveGallonBottleMap =
-            Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+        Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
         print("FIVE_GALLON_BOTTLE map found: $fiveGallonBottleMap");
       }
 
@@ -31106,7 +31109,7 @@ pageSize        : $pageSize
         saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
         productModel: selectedProductsForCC,
         filledFiveGallonCount:
-            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+        (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
@@ -31121,11 +31124,11 @@ pageSize        : $pageSize
 
   /// Jump to a specific page index
   Future<void> goToConsumptionPage(
-    String customerId,
-    int pageIndex, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId,
+      int pageIndex, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (pageIndex < 0) return;
 
     isLoadingConsumption = true;
@@ -31160,7 +31163,7 @@ pageSize        : $pageSize
           filterValue = 'FILLED_FIVE_GALLON_BOTTLE';
         } else {
           bool isCoupon = couponsListNewForPhoneOrder
-                  .any((c) => c.documentId == productId) ||
+              .any((c) => c.documentId == productId) ||
               couponsListNew.any((c) => c.productId == productId);
           if (isCoupon) {
             filterValue = productName;
@@ -31179,7 +31182,7 @@ pageSize        : $pageSize
       // Calculate how many docs to skip
       int itemsToSkip = pageIndex * consumptionPageSize;
       firestore.Query<Map<String, dynamic>> queries =
-          query.limit(consumptionPageSize);
+      query.limit(consumptionPageSize);
 
       if (itemsToSkip > 0) {
         final skippedDocs = await query.limit(itemsToSkip).get();
@@ -31357,7 +31360,7 @@ pageSize        : $pageSize
             try {
               // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
               DateTime parsedTime =
-                  (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              (map['ADDED_BY_DATE'] as Timestamp).toDate();
               formattedTime = DateFormat('hh:mm a').format(parsedTime);
             } catch (e) {
               formattedTime = '-';
@@ -31383,7 +31386,7 @@ pageSize        : $pageSize
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
             Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(
@@ -31396,7 +31399,7 @@ pageSize        : $pageSize
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
-                Map<String, dynamic>.from(map["COUPON_DATA"]);
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
             couponMap.forEach((couponId, couponDataMap) {
               couponDataList.add(
                 CouponData.fromMap(
@@ -31423,7 +31426,7 @@ pageSize        : $pageSize
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
             productModel: selectedProductsForCC,
             filledFiveGallonCount:
-                (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
@@ -31487,7 +31490,7 @@ pageSize        : $pageSize
             try {
               // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
               DateTime parsedTime =
-                  (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              (map['ADDED_BY_DATE'] as Timestamp).toDate();
               formattedTime = DateFormat('hh:mm a').format(parsedTime);
             } catch (e) {
               formattedTime = '-';
@@ -31513,7 +31516,7 @@ pageSize        : $pageSize
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
             Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(
@@ -31526,7 +31529,7 @@ pageSize        : $pageSize
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
-                Map<String, dynamic>.from(map["COUPON_DATA"]);
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
             couponMap.forEach((couponId, couponDataMap) {
               couponDataList.add(
                 CouponData.fromMap(
@@ -31553,7 +31556,7 @@ pageSize        : $pageSize
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
             productModel: selectedProductsForCC,
             filledFiveGallonCount:
-                (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
@@ -31597,7 +31600,7 @@ pageSize        : $pageSize
             }
 
             String formattedDate =
-                DateFormat('dd-MM-yyyy').format(cancelledDate);
+            DateFormat('dd-MM-yyyy').format(cancelledDate);
             String formattedTime = DateFormat('hh:mm a').format(cancelledDate);
 
             consumption3List.add(ConsumptionModel(
@@ -31696,10 +31699,10 @@ pageSize        : $pageSize
   }
 
   Future<void> fetchCancelledOrdersReport(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     isLoadingCancelledOrdersReport = true;
     paginatedCancelledOrdersReportList.clear();
     _cancelledOrderPageFirstDocs.clear();
@@ -32619,7 +32622,7 @@ pageSize        : $pageSize
 
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     final salesProvider =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     // 🔹 Reset provider lists and controllers to prevent stale data
     customerNameController.clear();
@@ -32739,18 +32742,18 @@ pageSize        : $pageSize
       _selectedDeliveryDays = data["DELIVERY_DAY"] is List
           ? List<String>.from(data["DELIVERY_DAY"])
           : (data["DELIVERY_DAY"] != null
-              ? [data["DELIVERY_DAY"].toString()]
-              : []);
+          ? [data["DELIVERY_DAY"].toString()]
+          : []);
       customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
       landMarkController.text = data["LAND_MARK"] ?? "";
       currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
       messageController.text = data["CUSTOMER_MESSAGE"] ?? "";
       mobileNumberController.text =
-          fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
       mobPro.mobileController.text =
-          fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
       whatsAppNumberController.text =
-          fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
+      fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
 
       emailController.text = data["EMAIL_ID"] ?? "";
       customerfocController.text = data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
@@ -32787,7 +32790,7 @@ pageSize        : $pageSize
           final length = ids.length < names.length ? ids.length : names.length;
           selectedAgents = List.generate(
             length,
-            (i) => Callbackmodel(
+                (i) => Callbackmodel(
               agentID: ids[i]?.toString() ?? '',
               agentName: names[i]?.toString() ?? '',
               agentPhone: '',
@@ -32806,7 +32809,7 @@ pageSize        : $pageSize
           final length = ids.length < names.length ? ids.length : names.length;
           selectedExecutive = List.generate(
             length,
-            (i) => Callbackmodel(
+                (i) => Callbackmodel(
               agentID: ids[i]?.toString() ?? '',
               agentName: names[i]?.toString() ?? '',
               agentPhone: '',
@@ -32861,7 +32864,7 @@ pageSize        : $pageSize
 
         if (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0) {
           final depositPrice =
-              double.parse(bottleMap["DEPOSIT_PRICE"].toString());
+          double.parse(bottleMap["DEPOSIT_PRICE"].toString());
           bottlePriceController.text =
               (depositPrice / _bottleCountNewForm).toStringAsFixed(2);
         } else {
@@ -32869,8 +32872,8 @@ pageSize        : $pageSize
         }
         final totalCount = bottleMap["TOTAL_COUNT"] ?? 0;
         fiveGallonDepositController.text = (totalCount -
-                _bottleCountNewForm.toDouble() -
-                (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+            _bottleCountNewForm.toDouble() -
+            (double.tryParse(fiveGallonFacilityController.text) ?? 0))
             .toString();
       }
 
@@ -32900,7 +32903,7 @@ pageSize        : $pageSize
       // 🔹 Merge ORDERED_PRODUCTS and PRODUCTS
       // -------------------------------
       final productsMap =
-          Map<String, dynamic>.from(data["PRODUCTS"] ?? <String, dynamic>{});
+      Map<String, dynamic>.from(data["PRODUCTS"] ?? <String, dynamic>{});
 
       for (var product in selectedProductsForCC) {
         if (product.productID == null) continue;
@@ -32959,7 +32962,7 @@ pageSize        : $pageSize
             final normalizedKey = key.trim().toLowerCase();
             normalizedProductsMap[normalizedKey] = valMap;
             final nameKey =
-                (valMap['NAME']?.toString() ?? key).trim().toLowerCase();
+            (valMap['NAME']?.toString() ?? key).trim().toLowerCase();
             normalizedProductsMap[nameKey] = valMap;
           }
         });
@@ -32976,7 +32979,7 @@ pageSize        : $pageSize
             final qty =
                 int.tryParse(matchedVal['QUANTITY']?.toString() ?? '0') ?? 0;
             final plan =
-                (matchedVal['PLAN']?.toString() ?? 'sale').trim().toLowerCase();
+            (matchedVal['PLAN']?.toString() ?? 'sale').trim().toLowerCase();
 
             if (plan == 'sale') {
               saleQty = qty;
@@ -33251,9 +33254,9 @@ pageSize        : $pageSize
 
   ///
   List<Object> convertProductsMapToListAndSetQuantity(
-    Map<String, dynamic>? productsMap,
-    List<ExistingProductModel> accessoriesListNew,
-  ) {
+      Map<String, dynamic>? productsMap,
+      List<ExistingProductModel> accessoriesListNew,
+      ) {
     List<NewProduct> productList = [];
 
     if (productsMap == null) return [];
@@ -33274,8 +33277,8 @@ pageSize        : $pageSize
         }
 
         final match = accessoriesListNew.firstWhere(
-          (accessory) =>
-              accessory.productName.trim().toLowerCase() == keyNameTrimmed,
+              (accessory) =>
+          accessory.productName.trim().toLowerCase() == keyNameTrimmed,
           orElse: () => ExistingProductModel(
             '',
             '',
@@ -33316,7 +33319,7 @@ pageSize        : $pageSize
 // Function to assign fixed values to existingAccessoriesList
   void assignFixedAccessories(BuildContext context, String region) {
     final salesProvider =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     // Define fixed accessories list
     final fixedAccessories = [
@@ -33403,7 +33406,7 @@ pageSize        : $pageSize
   async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
     print("✅ Data fetched successfully");
 
     try {
@@ -33418,14 +33421,14 @@ pageSize        : $pageSize
       }
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
-              (role) => role.isJobRollSelected,
-              orElse: () => JobRolls(
-                  isJobRollSelected: false,
-                  jobRollID: '',
-                  jobRollName: 'No Role'),
-            )
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
+      )
           : JobRolls(
-              isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
@@ -33571,9 +33574,9 @@ pageSize        : $pageSize
           .get();
       final existingData = existingDoc.data() ?? {};
       final existingOrderedProducts =
-          Map<String, dynamic>.from(existingData["ORDERED_PRODUCTS"] ?? {});
+      Map<String, dynamic>.from(existingData["ORDERED_PRODUCTS"] ?? {});
       final existingProducts =
-          Map<String, dynamic>.from(existingData["PRODUCTS"] ?? {});
+      Map<String, dynamic>.from(existingData["PRODUCTS"] ?? {});
 
       Map<String, dynamic> productsMap = {};
       Map<String, dynamic> orderedProductsMap = {};
@@ -33653,12 +33656,12 @@ pageSize        : $pageSize
           ? 'NC'
           : (from == "Existing" ? 'EC' : 'NN');
       final String orderNumber = (oldDocData['ORDER_NUMBER'] != null &&
-              oldDocData['ORDER_NUMBER'].toString().isNotEmpty)
+          oldDocData['ORDER_NUMBER'].toString().isNotEmpty)
           ? oldDocData['ORDER_NUMBER'].toString()
           : (existingData['ORDER_NUMBER'] != null &&
-                  existingData['ORDER_NUMBER'].toString().isNotEmpty)
-              ? existingData['ORDER_NUMBER'].toString()
-              : generateShortOrderNumber(fallbackPrefix);
+          existingData['ORDER_NUMBER'].toString().isNotEmpty)
+          ? existingData['ORDER_NUMBER'].toString()
+          : generateShortOrderNumber(fallbackPrefix);
 
       if (orderNumber.isNotEmpty) {
         combinedMap['ORDER_NUMBER'] = orderNumber;
@@ -33757,11 +33760,11 @@ pageSize        : $pageSize
 
         // Remove from pending tasks in-memory and clear cache
         pendingTaskPro.pendingTaskList.removeWhere((item) =>
-            item.id == documentId ||
+        item.id == documentId ||
             item.id == rootDocId ||
             item.id == newLogId);
         pendingTaskPro.filterpendingTaskList.removeWhere((item) =>
-            item.id == documentId ||
+        item.id == documentId ||
             item.id == rootDocId ||
             item.id == newLogId);
         pendingTaskPro.clearPendingTasksCache();
@@ -33813,7 +33816,7 @@ pageSize        : $pageSize
       }
 
       PendingTaskProviderNew pendingTaskNew =
-          Provider.of<PendingTaskProviderNew>(context, listen: false);
+      Provider.of<PendingTaskProviderNew>(context, listen: false);
       pendingTaskPro.fetchInitalPendingTasks(
           pendingTaskNew.selectedCategory, context);
 
@@ -34010,9 +34013,9 @@ pageSize        : $pageSize
   ///
   /// tickets raised status change
   Future<void> updateCustomerCareTicketStatus(
-    String docId,
-    String newStatus, // Pass the ID of the user making the change
-  ) async {
+      String docId,
+      String newStatus, // Pass the ID of the user making the change
+      ) async {
     final prefs = await SharedPreferences.getInstance();
     String calledByID = prefs.getString('id') ?? 'Unknown';
     String calledBYName = prefs.getString('user_name') ?? 'Unknown';
@@ -34086,7 +34089,7 @@ pageSize        : $pageSize
   }
 
   TextEditingController customerDeliveryDayNameController =
-      TextEditingController();
+  TextEditingController();
 
   // day selection drop down........
 
@@ -34230,7 +34233,7 @@ pageSize        : $pageSize
     }
     if (toDate != null) {
       final endOfDay =
-          DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
       q = q.where("EFFECTIVE_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
@@ -34257,7 +34260,7 @@ pageSize        : $pageSize
         selectedActivityRoute.value!.isNotEmpty &&
         selectedActivityRoute.value != "Select Route") {
       final routeField =
-          callType == "SHIFT_LOCATION" ? "SHIFTED_ROUTE" : "ROUTE_NUMBER";
+      callType == "SHIFT_LOCATION" ? "SHIFTED_ROUTE" : "ROUTE_NUMBER";
       q = q.where(routeField, isEqualTo: selectedActivityRoute.value);
     }
 
@@ -34309,25 +34312,25 @@ pageSize        : $pageSize
     // Reset all variables
     allActivities_ResolvedCount = allActivities_PendingCount =
         allActivities_RequestedCount = allActivities_RescheduledCount =
-            allActivities_ActiveCount = allActivities_CancelledCount =
-                allActivities_VacationCount = allActivities_TotalPhoneOrderCount =
-                    allActivities_TotalReturnProductCount = allActivities_TotalNewConnectionCount =
-                        ticketRaised_ResolvedCount = ticketRaised_PendingCount =
-                            ticketRaised_RequestedCount = phoneOrders_DeliveredCount =
-                                phoneOrders_PendingCount = phoneOrders_CancelledCount =
-                                    phoneOrders_RecheduledCount = locationShifted_VerifiedCount = locationShifted_PendingCount = newCustomer_ActiveCount = newCustomer_PendingCount = serviceRequest_ResolvedCount = serviceRequest_PendingCount = returnProduct_CompletedCount = returnProduct_PendingCount = returnProduct_AllCount = newConnection_CompletedCount = newConnection_PendingCount = newConnection_AllCount = other_CompletedCount = other_PendingCount = vacationCount = 0;
+        allActivities_ActiveCount = allActivities_CancelledCount =
+        allActivities_VacationCount = allActivities_TotalPhoneOrderCount =
+        allActivities_TotalReturnProductCount = allActivities_TotalNewConnectionCount =
+        ticketRaised_ResolvedCount = ticketRaised_PendingCount =
+        ticketRaised_RequestedCount = phoneOrders_DeliveredCount =
+        phoneOrders_PendingCount = phoneOrders_CancelledCount =
+        phoneOrders_RecheduledCount = locationShifted_VerifiedCount = locationShifted_PendingCount = newCustomer_ActiveCount = newCustomer_PendingCount = serviceRequest_ResolvedCount = serviceRequest_PendingCount = returnProduct_CompletedCount = returnProduct_PendingCount = returnProduct_AllCount = newConnection_CompletedCount = newConnection_PendingCount = newConnection_AllCount = other_CompletedCount = other_PendingCount = vacationCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     // Helper shorthand
     Future<AggregateQuerySnapshot> count(
-            String ct, String? field, String? value) =>
+        String ct, String? field, String? value) =>
         _buildFilteredCountQuery(
-                collection: collection,
-                callType: ct,
-                statusField: field,
-                statusValue: value)
+            collection: collection,
+            callType: ct,
+            statusField: field,
+            statusValue: value)
             .count()
             .get();
 
@@ -34425,10 +34428,10 @@ pageSize        : $pageSize
 
     allActivities_RequestedCount = ticketRaised_RequestedCount;
     final rescheduledCountSnap = await _buildFilteredCountQuery(
-            collection: collection,
-            callType: "ALL",
-            statusField: "CALLED_STATUS",
-            statusValue: "Rescheduled")
+        collection: collection,
+        callType: "ALL",
+        statusField: "CALLED_STATUS",
+        statusValue: "Rescheduled")
         .count()
         .get();
     allActivities_RescheduledCount = rescheduledCountSnap.count ?? 0;
@@ -34450,7 +34453,7 @@ pageSize        : $pageSize
     ticketRaised_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
@@ -34486,7 +34489,7 @@ pageSize        : $pageSize
     phoneOrders_RecheduledCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34523,7 +34526,7 @@ pageSize        : $pageSize
     locationShifted_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34549,7 +34552,7 @@ pageSize        : $pageSize
     newCustomer_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34577,7 +34580,7 @@ pageSize        : $pageSize
     serviceRequest_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34604,7 +34607,7 @@ pageSize        : $pageSize
     returnProduct_AllCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34635,7 +34638,7 @@ pageSize        : $pageSize
     newConnection_AllCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34662,7 +34665,7 @@ pageSize        : $pageSize
     other_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -34687,12 +34690,12 @@ pageSize        : $pageSize
     print("cliledd");
     vacationCount = 0;
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-          // .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+      // .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
           .count()
           .get(),
     ]);
@@ -34723,7 +34726,7 @@ pageSize        : $pageSize
         for (var doc in query.docs) {
           final data = doc.data() as Map<String, dynamic>;
           final regions =
-              List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+          List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
           if (trimmedRegion.isNotEmpty &&
               !regions.any((r) => r.trim() == trimmedRegion)) {
             continue;
@@ -34733,8 +34736,8 @@ pageSize        : $pageSize
               title: data["NOTIFICATION_TITLE"] ?? "",
               description: data["NOTIFICATION_DESCRIPTION"] ?? "",
               dateTime:
-                  (data["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
-                      DateTime.now()));
+              (data["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
+                  DateTime.now()));
         }
       }
       list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
@@ -34816,14 +34819,14 @@ pageSize        : $pageSize
   }
 
   Future<bool> submitReturnRequest(
-    String customerId,
-    String routeId,
-    String routeNo, {
-    required Map<String, dynamic> returnData,
-    String? docId,
-    required BuildContext context,
-    bool isReassign = false,
-  }) async {
+      String customerId,
+      String routeId,
+      String routeNo, {
+        required Map<String, dynamic> returnData,
+        String? docId,
+        required BuildContext context,
+        bool isReassign = false,
+      }) async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -34839,19 +34842,19 @@ pageSize        : $pageSize
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       PendingTaskProviderNew pendingTaskNew =
-          Provider.of<PendingTaskProviderNew>(context, listen: false);
+      Provider.of<PendingTaskProviderNew>(context, listen: false);
       PendingTasksProvider pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
       final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
+            (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
 
       // Fetch customer data — needed to build ticketData, must stay awaited
       final customerRef =
-          FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
+      FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
       DocumentSnapshot customerDoc = await customerRef.get();
       if (!customerDoc.exists) {
         debugPrint('Customer $customerId not found');

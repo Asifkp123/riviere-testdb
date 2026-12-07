@@ -2936,6 +2936,33 @@ l# 📖 Firestore Optimizations: Complete Changelog & Reversal Guide
 
 ---
 
+### 46. `SalesOverview` BigQuery Migration & Parity Fixes (`cancelledDSRScreen.dart`, `home_screen.dart`, `salesmanager_Home_Screen_Controller.dart`, `salesManagerMainProvider.dart`, `rivierabackend/src/sales_manager/salesOverviewBigQuery.js`, `rivierabackend/src/today_delivery_overview_bigquery.js`)
+
+* **Files**:
+  - `C:\Users\hp\StudioProjects\riviereNode\rivierabackend\src\sales_manager\salesOverviewBigQuery.js` (new)
+  - `C:\Users\hp\StudioProjects\riviereNode\rivierabackend\src\today_delivery_overview_bigquery.js`
+  - `C:\Users\hp\StudioProjects\riviereNode\rivierabackend\src\index.js`
+  - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
+  - `lib/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart` (`SalesOverview`)
+  - `lib/Modules/SalesManager/views/homeScreen.dart/home_screen.dart`
+* **What was changed**:
+  - Added Node.js BigQuery controller `salesOverviewBigQuery.js` with `fetchAllTabsCountBigQuery`, `fetchProductSalesReportForSmBigQuery`, and `fetchTotalProductSalesAmountBigQuery`, and registered routes `/api/sales-manager/all-tabs-count-bigquery`, `/api/sales-manager/product-sales-report-bigquery`, and `/api/sales-manager/total-product-sales-amount-bigquery` in `rivierabackend/src/index.js`.
+  - Fixed `today_delivery_overview_bigquery.js` parity mismatches against `today_delivery_overview.js`:
+    1. Extracted `FILLED_FIVE_GALLON_BOTTLE`, `DSR_BOTTLES`, `FOC_BOTTLES`, and `M_FOC_BOTTLES` from `raw_data` without `COALESCE(..., 0)` so nullish fallback (`FILLED_FIVE_GALLON_BOTTLE ?? DSR_BOTTLES ?? 0` and `DSR_BOTTLES ?? FILLED_FIVE_GALLON_BOTTLE ?? 0`) matches Firestore.
+    2. Filtered `BILLS` directly on `raw_data`'s `$.ADDED_BY_DATE` (Timestamp `_seconds`/`.seconds` or String) instead of `bills_search_live`'s `ADDED_BY_DATE_MILLIS` / `ADDED_DATE` fallback columns, widened `bill_date` pruning to `±2 DAY`, and deduplicated `bills_search_live` by `document_id`.
+    3. Matched `REGION_ID` strictly (removing `OR REGION = @resolvedRegionName`) to match Firestore `.where("REGION_ID", "==", regionId)`.
+    4. Extracted camelCase/snake_case variants for `isPhoneOrderDoc` and `isShiftedCustomerOrSale` in SQL.
+    5. Removed the 3-day `timestamp` cutoff on `PHONE_ORDERS_raw_changelog` and matched `$.ADDED_DATE` directly.
+    6. Removed the 60-second `overviewCache` early return so live delivery counts match Firestore immediately.
+  - Added `fetchTodayDeliveriesCountBigQuery` and `fetchAllTabsCountBigQuery` in `SalesManagerHomeScreenProvider`, and `fetchProductSalesReportForSmBigQuery`, `fetchTotalProductSalesAmountBigQuery`, and `finalTotalProductSalesBigQuery` in `SalesManagerMainProvider`, and wired `SalesOverview` (`cancelledDSRScreen.dart`) and `home_screen.dart` to them.
+* **How to Revert**:
+  - In `cancelledDSRScreen.dart` (`SalesOverview`), switch `fetchTodayDeliveriesCountBigQuery`, `fetchAllTabsCountBigQuery`, `fetchProductSalesReportForSmBigQuery`, and `finalTotalProductSalesBigQuery` back to `fetchTodayDeliveriesCount`, `fetchAllTabsCount`, `fetchProductSalesReportForSm`, and `finalTotalProductSales`.
+  - In `home_screen.dart`, switch `smHomePro.fetchTodayDeliveriesCountBigQuery` back to `smHomePro.fetchTodayDeliveriesCount`.
+  - Revert `rivierabackend/src/today_delivery_overview_bigquery.js` via `git checkout -- src/today_delivery_overview_bigquery.js` if needed, and optionally remove the added `*BigQuery` methods in the two Dart providers, the 3 routes in `rivierabackend/src/index.js`, and `rivierabackend/src/sales_manager/salesOverviewBigQuery.js`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

@@ -150,7 +150,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, seconds: 59, minutes: 59));
 
-                          await smHomePro.fetchTodayDeliveriesCount(
+                          await smHomePro.fetchTodayDeliveriesCountBigQuery(
                               regionId, firstDate, endDate);
 
                           if (context.mounted) Navigator.of(context).pop();
