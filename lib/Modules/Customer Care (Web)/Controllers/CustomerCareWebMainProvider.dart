@@ -31062,13 +31062,51 @@ pageSize        : $pageSize
 
       // Handle TIME
       String formattedTime = "-";
-      if (map["ADDED_BY_DATE"] != null && map['ADDED_BY_DATE'] is Timestamp) {
-        try {
-          // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
-          DateTime parsedTime = (map['ADDED_BY_DATE'] as Timestamp).toDate();
-          formattedTime = DateFormat('hh:mm a').format(parsedTime);
-        } catch (e) {
-          formattedTime = '-';
+      if (map["ADDED_BY_DATE"] != null) {
+        if (map['ADDED_BY_DATE'] is Timestamp) {
+          try {
+            // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+            DateTime parsedTime = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+            formattedTime = DateFormat('hh:mm a').format(parsedTime);
+          } catch (e) {
+            formattedTime = '-';
+          }
+        } else if (map['ADDED_BY_DATE'] is String) {
+          try {
+            final String rawDate = map['ADDED_BY_DATE'].toString().trim();
+            if (rawDate.contains(':')) {
+              DateTime parsedTime = DateTime.parse(rawDate);
+              formattedTime = DateFormat('hh:mm a').format(parsedTime);
+            }
+          } catch (e) {
+            formattedTime = '-';
+          }
+        }
+      }
+      if (formattedTime == '-') {
+        if (map['DELIVERY_DATE'] is Timestamp) {
+          try {
+            formattedTime = DateFormat('hh:mm a')
+                .format((map['DELIVERY_DATE'] as Timestamp).toDate());
+          } catch (_) {}
+        } else if (map['DELIVERY_TIME'] is String) {
+          try {
+            final String raw = map['DELIVERY_TIME'].toString().trim();
+            if (raw.contains(':')) {
+              final parsed = DateTime.tryParse(raw);
+              if (parsed != null) {
+                formattedTime = DateFormat('hh:mm a').format(parsed);
+              }
+            }
+          } catch (_) {}
+        } else if (map['TIME'] is String &&
+            map['TIME'].toString().trim().isNotEmpty) {
+          try {
+            final String raw = map['TIME'].toString().trim();
+            final parsed = DateTime.tryParse("2000-01-01 $raw");
+            formattedTime =
+                parsed != null ? DateFormat('hh:mm a').format(parsed) : raw;
+          } catch (_) {}
         }
       }
 
