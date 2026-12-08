@@ -12343,6 +12343,16 @@ class CashierProvider with ChangeNotifier {
 
       if (!isValidService) continue;
 
+      final List<dynamic> servicePaymentTypes = data["PAYMENT_TYPE"] is List
+          ? List<dynamic>.from(data["PAYMENT_TYPE"])
+          : [];
+      final bool isCancelAllowed = agreementType == "CANCEL" &&
+          fromWhere != "LOST" &&
+          fromWhere != "ONLINE" &&
+          (fromWhere != "CARD" ||
+              (data["CARD"] ?? 0) > 0 ||
+              servicePaymentTypes.contains("CARD"));
+
       List<Map<String, dynamic>> productsList = [];
 
       // ---------------- FOC ----------------
@@ -12406,9 +12416,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" &&
-            fromWhere != "LOST" &&
-            fromWhere != "ONLINE") {
+        if (isCancelAllowed) {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -12495,9 +12503,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" &&
-          fromWhere != "LOST" &&
-          fromWhere != "ONLINE") {
+      if (isCancelAllowed) {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",
@@ -13079,6 +13085,16 @@ class CashierProvider with ChangeNotifier {
 
       if (!isValidService) continue;
 
+      final List<dynamic> servicePaymentTypes = data["PAYMENT_TYPE"] is List
+          ? List<dynamic>.from(data["PAYMENT_TYPE"])
+          : [];
+      final bool isCancelAllowed = agreementType == "CANCEL" &&
+          fromWhere != "LOST" &&
+          fromWhere != "ONLINE" &&
+          (fromWhere != "CARD" ||
+              (data["CARD"] ?? 0) > 0 ||
+              servicePaymentTypes.contains("CARD"));
+
       List<Map<String, dynamic>> productsList = [];
 
       // ---------------- FOC ----------------
@@ -13142,9 +13158,7 @@ class CashierProvider with ChangeNotifier {
         }
 
         // CANCEL CASE
-        if (agreementType == "CANCEL" &&
-            fromWhere != "LOST" &&
-            fromWhere != "ONLINE") {
+        if (isCancelAllowed) {
           print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
@@ -13231,9 +13245,7 @@ class CashierProvider with ChangeNotifier {
         }
       });
 
-      if (agreementType == "CANCEL" &&
-          fromWhere != "LOST" &&
-          fromWhere != "ONLINE") {
+      if (isCancelAllowed) {
         print("eeeeeeeeeeeeeee");
         customersByPaymentTypeList.add({
           'customer name': data["CUSTOMER_NAME"] ?? "",

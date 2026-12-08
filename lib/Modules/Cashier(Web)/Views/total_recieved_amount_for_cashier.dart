@@ -72,7 +72,9 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                           onTap: () {
                             List<Map<String, dynamic>> dataList = [];
                             if (fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == "GM") {
-                              dataList = Provider.of<FinanaceManagerMainProvider>(context, listen: false).customersByCashReceivedList;
+                              dataList = _mergeDuplicateCancelLostRows(
+                                Provider.of<FinanaceManagerMainProvider>(context, listen: false).customersByCashReceivedList,
+                              );
                             } else {
                               final cashierPro = Provider.of<CashierProvider>(context, listen: false);
                               dataList = [
@@ -380,11 +382,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         Expanded(
           child: Consumer<FinanaceManagerMainProvider>(
               builder: (context34,cashierPro,child) {
-                return cashierPro.customersByCashReceivedList.isNotEmpty?
+                final mergedList = _mergeDuplicateCancelLostRows(
+                    cashierPro.customersByCashReceivedList);
+                return mergedList.isNotEmpty?
                 ListView.separated(
-                  itemCount: cashierPro.customersByCashReceivedList.length,
+                  itemCount: mergedList.length,
                   separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
-                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByCashReceivedList[index],index),
+                  itemBuilder: (context, index) => _buildPaymentRow(mergedList[index],index),
                 ):Container(
                   height: height/2,
                   alignment:Alignment.center,
