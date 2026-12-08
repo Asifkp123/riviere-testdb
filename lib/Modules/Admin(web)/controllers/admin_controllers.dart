@@ -154,6 +154,23 @@ class AdminProvider with ChangeNotifier {
     // _loadBackgroundData();
   }
 
+  /// Ensures regions, job roles, and routes are loaded on demand when a screen needs them.
+  Future<void> ensureMasterListsLoaded() async {
+    final List<Future<void>> tasks = [];
+    if (regionModelList.isEmpty) {
+      tasks.add(fetchRegions());
+    }
+    if (jobRollModelList.isEmpty) {
+      tasks.add(getJobRollForAdmin());
+    }
+    if (routeDetailsList.isEmpty) {
+      tasks.add(getRouteDetails());
+    }
+    if (tasks.isNotEmpty) {
+      await Future.wait(tasks);
+    }
+  }
+
   /// Call this method before any fetch operation to check if user is logged out
   bool shouldAbortFetch() {
     return _isLoggedOut;
@@ -55914,6 +55931,7 @@ $st
     String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
+    bool isProductReport = false,
   }) async {
     if (isDownlodeCunsumptionExcel) return;
     isDownlodeCunsumptionExcel = true;
@@ -55930,6 +55948,9 @@ $st
       }
       if (exactMatch) {
         queryParams['exactMatch'] = 'true';
+      }
+      if (isProductReport) {
+        queryParams['isProductReport'] = 'true';
       }
 
       if (fromDate != null && toDate != null) {
@@ -56068,8 +56089,9 @@ $st
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
-        final fileName =
-            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final fileName = isProductReport
+            ? "product_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx"
+            : "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         if (kIsWeb) {
           final blob = html.Blob(

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/head_cashier_region_selection.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/staff_job_role_dropdown.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -12,9 +13,25 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 
-class AddStaffPage extends StatelessWidget {
-  AddStaffPage({super.key});
+class AddStaffPage extends StatefulWidget {
+  const AddStaffPage({super.key});
+
+  @override
+  State<AddStaffPage> createState() => _AddStaffPageState();
+}
+
+class _AddStaffPageState extends State<AddStaffPage> {
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      adminProvider.ensureMasterListsLoaded();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,54 +214,18 @@ class AddStaffPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminProvider>(
-                                      builder: (context1, value, child) {
-                                        return Consumer<AdminProvider>(
-                                          builder: (context, categoryProvider,
-                                              child) {
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton<String>(
-                                                dropdownColor: Colors.white,
-                                                value: categoryProvider
-                                                    .selectedJobRole
-                                                    .isNotEmpty
-                                                    ? categoryProvider
-                                                    .selectedJobRole
-                                                    : null,
-                                                hint: const Text(
-                                                    "Select JobRole",
-                                                    style: TextStyle(
-                                                        color: Colors.black)),
-                                                items: value.jobRollModelList
-                                                    .map((region) {
-                                                  return DropdownMenuItem<
-                                                      String>(
-                                                    value: region.jobRollTitle,
-                                                    child: Text(
-                                                        region.jobRollTitle,
-                                                        style: const TextStyle(
-                                                            fontSize: 16,
-                                                            color:
-                                                            Colors.black)),
-                                                  );
-                                                }).toList(),
-                                                onChanged: categoryProvider
-                                                    .jobRoleEditable
-                                                    ? (value) {
-                                                  categoryProvider
-                                                      .updateJobRole(
-                                                      value!);
-                                                }
-                                                    : null,
-                                                icon: const Icon(
-                                                    Icons
-                                                        .keyboard_arrow_down_outlined,
-                                                    color: Colors.black),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      },
+                                    child: StaffJobRoleDropdown(
+                                      icon: const Icon(
+                                        Icons.keyboard_arrow_down_outlined,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: staffValue.jobRoleEditable
+                                          ? (value) {
+                                              if (value != null) {
+                                                staffValue.updateJobRole(value);
+                                              }
+                                            }
+                                          : null,
                                     ),
                                   ),
                                 ],

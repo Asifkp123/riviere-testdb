@@ -17,6 +17,10 @@ class CreateNotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<AdminProvider>(context, listen: false)
+          .ensureMasterListsLoaded();
+    });
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Center(

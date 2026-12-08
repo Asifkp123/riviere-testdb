@@ -31,6 +31,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   ReportFilterModel? appliedFilters;
   bool isIndividualMode = false;
+  bool isProductReportMode = false;
 
   int currentPage = 1;
   int rowsPerPage = 50;
@@ -428,6 +429,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       purchaseEndDate: purchaseEndDate,
       isIndividual: isIndividualMode,
       exactMatch: isIndividualMode,
+      isProductReport: isProductReportMode,
     );
     if (adminPro.exportErrorMessage != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -554,6 +556,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 onTap: () {
                                   setState(() {
                                     isIndividualMode = !isIndividualMode;
+                                    if (isIndividualMode) {
+                                      isProductReportMode = false;
+                                    }
                                     currentPage = 1;
                                     if (isIndividualMode) {
                                       appliedFilters = null;
@@ -615,6 +620,79 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                               : const Color(0xFF3150A8),
                                         ),
                                       ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(width: 10),
+                              // PRODUCT REPORT TOGGLE BUTTON
+                              InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () {
+                                  final wasIndividual = isIndividualMode;
+                                  setState(() {
+                                    isProductReportMode = !isProductReportMode;
+                                    if (isProductReportMode &&
+                                        isIndividualMode) {
+                                      isIndividualMode = false;
+                                      appliedFilters = _getTodayDefaultFilter();
+                                      final defaultRegion = isBranchManager
+                                          ? (widget.branchRegion ??
+                                              (adminPro.bmRegionNames.isNotEmpty
+                                                  ? adminPro.bmRegionNames.first
+                                                  : null))
+                                          : null;
+                                      if (defaultRegion != null) {
+                                        appliedFilters = appliedFilters?.copyWith(
+                                            region: defaultRegion);
+                                      }
+                                      currentPage = 1;
+                                    }
+                                  });
+                                  if (wasIndividual && !isIndividualMode) {
+                                    _fetchData(page: 0);
+                                  }
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  height: 36,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: isProductReportMode
+                                        ? const Color(0xFF3150A8)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: const Color(0xFF3150A8),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isProductReportMode
+                                            ? Icons.inventory_2
+                                            : Icons.inventory_2_outlined,
+                                        size: 16,
+                                        color: isProductReportMode
+                                            ? Colors.white
+                                            : const Color(0xFF3150A8),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Product Report',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isProductReportMode
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                          color: isProductReportMode
+                                              ? Colors.white
+                                              : const Color(0xFF3150A8),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -631,6 +709,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                       : null;
                                   setState(() {
                                     isIndividualMode = false;
+                                    isProductReportMode = false;
                                     appliedFilters = _getTodayDefaultFilter();
                                     if (defaultRegion != null) {
                                       appliedFilters = appliedFilters?.copyWith(
@@ -797,8 +876,13 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Room Number',
       'Products',
       'Quantity',
-      'MFOC',
-      'FOC',
+      if (isProductReportMode) ...[
+        'Price',
+        'VAT',
+      ] else ...[
+        'MFOC',
+        'FOC',
+      ],
     ];
 
     final List<double> colWidths = [
@@ -826,8 +910,13 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       110, // Room Number
       220, // Products
       140, // Quantity
-      100, // MFOC
-      100, // FOC
+      if (isProductReportMode) ...[
+        100, // Price
+        140, // VAT
+      ] else ...[
+        100, // MFOC
+        100, // FOC
+      ],
     ];
 
     final double totalWidth =
@@ -1024,16 +1113,27 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 _buildProductsColumn(model, tableTextStyle)),
                             _buildCell(colWidths[23], 23,
                                 _buildQuantityColumn(model, tableTextStyle)),
-                            _buildCell(
-                                colWidths[24],
-                                24,
-                                Text(model.mFocBottles.toString(),
-                                    style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[25],
-                                25,
-                                Text(model.focBottles.toString(),
-                                    style: tableTextStyle)),
+                            if (isProductReportMode) ...[
+                              _buildCell(
+                                  colWidths[24],
+                                  24,
+                                  _buildPriceColumn(model, tableTextStyle)),
+                              _buildCell(
+                                  colWidths[25],
+                                  25,
+                                  _buildVatColumn(model, tableTextStyle)),
+                            ] else ...[
+                              _buildCell(
+                                  colWidths[24],
+                                  24,
+                                  Text(model.mFocBottles.toString(),
+                                      style: tableTextStyle)),
+                              _buildCell(
+                                  colWidths[25],
+                                  25,
+                                  Text(model.focBottles.toString(),
+                                      style: tableTextStyle)),
+                            ],
                           ],
                         ),
                       ),
@@ -1136,6 +1236,88 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
         ...model.coupons.expand((c) => [
               Text(c.quantity.toString(),
                   style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+      ],
+    );
+  }
+
+  String _formatPrice(double price) {
+    if (price == price.truncateToDouble()) {
+      return price.toInt().toString();
+    }
+    return price.toStringAsFixed(2);
+  }
+
+  Widget _buildPriceColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (model.filledFiveGallonBottle > 0) ...[
+          Text(_formatPrice(model.customerPrice),
+              style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.focBottles > 0) ...[
+          Text('0', style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text('0', style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        ...model.products.where((p) => p.foc == 0).expand((p) => [
+              Text(_formatPrice(p.unitPrice),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+              Text(_formatPrice(p.unitPrice),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+        ...model.coupons.expand((c) => [
+              Text(c.price.toString(),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+      ],
+    );
+  }
+
+  Widget _buildVatColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (model.filledFiveGallonBottle > 0) ...[
+          Text(model.taxCategory.isNotEmpty ? model.taxCategory : '-',
+              style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.focBottles > 0) ...[
+          Text('-', style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text('-', style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        ...model.products.where((p) => p.foc == 0).expand((p) => [
+              Text(p.vatCategory.isNotEmpty ? p.vatCategory : '-',
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+              Text(p.vatCategory.isNotEmpty ? p.vatCategory : '-',
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
+        ...model.coupons.expand((c) => [
+              Text('-', style: tableTextStyle.copyWith(height: 1.2)),
               const SizedBox(height: 4),
             ]),
       ],
