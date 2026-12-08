@@ -27,6 +27,12 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
       moduleName: 'FleetManager',
       screenName: 'Fleet Manager Login Screen',
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<AuthProviderFleetManager>(context, listen: false)
+            .fixedOtpChecking();
+      }
+    });
   }
 
   @override
@@ -299,11 +305,6 @@ class _LoginScreenFleetManagerState extends State<LoginScreenFleetManager> {
       separatorBuilder: (index) => SizedBox(width: pinSpacing),
       onCompleted: (pin) {
         authProvider.login(context);
-      },
-      onChanged: (pin) {
-        if (pin.length == 6) {
-          authProvider.login(context);
-        }
       },
     );
   }
