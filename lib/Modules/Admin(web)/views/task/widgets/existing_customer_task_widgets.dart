@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_copy_helper.dart';
 import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 
@@ -713,7 +714,14 @@ class ExistingCustomerCardItem extends StatelessWidget {
     }
   }
 
-  Widget _buildCardMetaItem(IconData icon, String value, {Color? iconColor}) {
+  Widget _buildCardMetaItem(
+    IconData icon,
+    String value, {
+    Color? iconColor,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -727,6 +735,15 @@ class ExistingCustomerCardItem extends StatelessWidget {
             fontSize: 12,
           ),
         ),
+        if (showCopy && canCopyTaskValue(value)) ...[
+          const SizedBox(width: 4),
+          buildTaskCopyIcon(
+            context: context,
+            textToCopy: value,
+            copyMessage: copyMessage,
+            iconSize: 13,
+          ),
+        ],
       ],
     );
   }
@@ -882,6 +899,7 @@ class ExistingCustomerCardItem extends StatelessWidget {
 
 
     final isRejected = task.acknowledgmentStatus.trim().toUpperCase() == 'REJECTED';
+    final phoneNumber = resolveActivityPhoneNumber(task);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -979,7 +997,23 @@ class ExistingCustomerCardItem extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildCardMetaItem(Icons.badge_outlined, customerId),
+                    _buildCardMetaItem(
+                      Icons.badge_outlined,
+                      customerId,
+                      showCopy: true,
+                      copyMessage: 'Customer Code copied',
+                      context: context,
+                    ),
+                    if (phoneNumber != '-') ...[
+                      const SizedBox(width: 12),
+                      _buildCardMetaItem(
+                        Icons.phone_outlined,
+                        phoneNumber,
+                        showCopy: true,
+                        copyMessage: 'Phone Number copied',
+                        context: context,
+                      ),
+                    ],
                     const SizedBox(width: 12),
                     _buildCardMetaItem(Icons.alt_route, route),
                     const SizedBox(width: 12),
@@ -1567,6 +1601,9 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
                     ? activity.customerCodeOrIdLabel
                     : 'Customer ID',
                 customerId,
+                showCopy: true,
+                copyMessage: 'Customer Code copied',
+                context: context,
               ),
             ),
           ],
@@ -1576,7 +1613,15 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         // Row 2: Mobile Number, Floor, Room, Location, Assigned Staff
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
+            Expanded(
+              child: _buildDetailItem(
+                'Mobile Number',
+                mobileNumber,
+                showCopy: true,
+                copyMessage: 'Phone Number copied',
+                context: context,
+              ),
+            ),
             Expanded(child: _buildDetailItem('Floor', floorNumber)),
             Expanded(child: _buildDetailItem('Room', roomNumber)),
             Expanded(child: _buildDetailItem('Location', location)),
@@ -1716,8 +1761,16 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildDetailItem(String label, dynamic value,
-      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
+  Widget _buildDetailItem(
+    String label,
+    dynamic value, {
+    bool isClickable = false,
+    bool isRed = false,
+    Color? valueColor,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -1742,6 +1795,8 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
       textColor = const Color(0xff3F9DD1);
     }
 
+    final canCopy = showCopy && canCopyTaskValue(displayValue);
+
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -1756,16 +1811,44 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            displayValue,
-            style: GoogleFonts.poppins(
-              color: textColor,
-              fontWeight: FontWeight.w500,
-              fontSize: 13,
-              decoration:
-                  isClickable ? TextDecoration.underline : TextDecoration.none,
+          if (canCopy)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    displayValue,
+                    style: GoogleFonts.poppins(
+                      color: textColor,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      decoration: isClickable
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                buildTaskCopyIcon(
+                  context: context,
+                  textToCopy: displayValue,
+                  copyMessage: copyMessage ?? '$label copied',
+                  iconSize: 15,
+                ),
+              ],
+            )
+          else
+            Text(
+              displayValue,
+              style: GoogleFonts.poppins(
+                color: textColor,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+                decoration:
+                    isClickable ? TextDecoration.underline : TextDecoration.none,
+              ),
             ),
-          ),
         ],
       ),
     );
