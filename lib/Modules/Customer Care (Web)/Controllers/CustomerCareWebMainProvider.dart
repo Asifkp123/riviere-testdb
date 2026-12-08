@@ -86,6 +86,12 @@ class MockDocumentSnapshot implements DocumentSnapshot {
   SnapshotMetadata get metadata => throw UnimplementedError();
 }
 
+enum ClearDraftResult {
+  deleted,
+  noDraftFound,
+  error,
+}
+
 class CustomerCareWebMainProvider with ChangeNotifier {
   DateTime getUAEDateTime() {
     final now = DateTime.now().toUtc();
@@ -25096,8 +25102,47 @@ pageSize        : $pageSize
       'Please enter at least one field before saving draft';
   bool isShiftDraftLoading = false;
   bool isSavingShiftDraft = false;
+  bool isClearingCustomerCareDraft = false;
 
   String _draftDocId(String page, String cusId) => '${page}_${cusId.trim()}';
+
+  /// Deletes only the saved Firestore draft for [page] and [cusId] if it exists.
+  Future<ClearDraftResult> clearCustomerCareDraft({
+    required String page,
+    required String cusId,
+  }) async {
+    final trimmedPage = page.trim();
+    final trimmedId = cusId.trim();
+    if (trimmedPage.isEmpty || trimmedId.isEmpty) {
+      return ClearDraftResult.noDraftFound;
+    }
+    if (isClearingCustomerCareDraft) {
+      return ClearDraftResult.error;
+    }
+
+    isClearingCustomerCareDraft = true;
+    notifyListeners();
+
+    try {
+      final docId = _draftDocId(trimmedPage, trimmedId);
+      final docRef = db.collection(_shiftCustomerDraftsCollection).doc(docId);
+      final snapshot = await docRef.get();
+      if (!snapshot.exists) {
+        return ClearDraftResult.noDraftFound;
+      }
+      await docRef.delete();
+      if (_activeAddCustomerDraftDocId == docId) {
+        _activeAddCustomerDraftDocId = null;
+      }
+      return ClearDraftResult.deleted;
+    } catch (e) {
+      debugPrint('Error clearing $trimmedPage draft for $trimmedId: $e');
+      return ClearDraftResult.error;
+    } finally {
+      isClearingCustomerCareDraft = false;
+      notifyListeners();
+    }
+  }
 
   bool _hasAnyNonEmptyDraftValue(Iterable<dynamic> values) {
     for (final value in values) {

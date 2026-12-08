@@ -38,6 +38,7 @@ import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
 import '../Widgets/save_draft_button.dart';
+import '../Widgets/clear_draft_button.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'PendingTasksForCustomerCare/editPendingTasks.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/jobRoles.dart';
@@ -186,6 +187,60 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
           duration: const Duration(seconds: 3),
         ),
       );
+    }
+  }
+
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final carePro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final cusId = Provider.of<ActivityLogsProvider>(context, listen: false)
+        .selectedCustomerID
+        .trim();
+    final result = await carePro.clearCustomerCareDraft(
+      page: 'NEW_CONNECTION',
+      cusId: cusId,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        carePro.cleardata();
+        carePro.clearStaffAssignment();
+        carePro.clearCustomerSearchData();
+        carePro.jobrollSelectionFalse();
+        carePro.clearAllDeliveryDays();
+        _clearFormFields();
+        Provider.of<SalesExecutiveProvider>(context, listen: false)
+            .clearAllSelections();
+        final mobPro =
+            Provider.of<MobileNumberProvider>(context, listen: false);
+        mobPro.clearAll();
+        mobPro.setIsPrimaryWhatsapp(false);
+        setState(() {
+          _hasUserEdited = false;
+        });
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Draft cleared successfully',
+          backgroundColor: Colors.green,
+        );
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Failed to clear draft',
+          backgroundColor: Colors.red,
+          durationSeconds: 3,
+        );
+        break;
     }
   }
 
@@ -1111,6 +1166,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                               ),
                             ),
                           ),
+                          ClearDraftButton(
+                            onTap: _clearDraft,
+                            isLoading: log.isClearingCustomerCareDraft,
+                            height: 28,
+                            width: 96,
+                          ),
+                          const SizedBox(width: 8),
                           SaveDraftButton(
                             onTap: _saveDraft,
                             isLoading: log.isSavingAddCustomerDraft,

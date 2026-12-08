@@ -10,6 +10,7 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../modalClass/jobRoles.dart';
 import 'AssignCheckBoxForCustomer.dart';
 import 'save_draft_button.dart';
+import 'clear_draft_button.dart';
 
 class OtherCallForCustomerCare extends StatefulWidget {
   final String cusId, route, routeId;
@@ -82,6 +83,47 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
     }
   }
 
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final result = await provider.clearCustomerCareDraft(
+      page: 'OTHER_CALL',
+      cusId: widget.cusId,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        provider.clearCallOtherFormData();
+        provider.clearCustomerMessage();
+        setState(() {
+          _hasUserEdited = false;
+        });
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Draft cleared successfully',
+          backgroundColor: Colors.green,
+        );
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Failed to clear draft',
+          backgroundColor: Colors.red,
+          durationSeconds: 3,
+        );
+        break;
+    }
+  }
+
   void _clearAndClose() {
     if (widget.docId == null && !widget.isReassign) {
       try {
@@ -137,11 +179,24 @@ class _OtherCallForCustomerCareState extends State<OtherCallForCustomerCare> {
                             builder: (context, provider, _) {
                               return FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: SaveDraftButton(
-                                  onTap: _saveDraft,
-                                  isLoading: provider.isSavingOtherCallDraft,
-                                  height: 28,
-                                  width: 82,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ClearDraftButton(
+                                      onTap: _clearDraft,
+                                      isLoading:
+                                          provider.isClearingCustomerCareDraft,
+                                      height: 28,
+                                      width: 96,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    SaveDraftButton(
+                                      onTap: _saveDraft,
+                                      isLoading: provider.isSavingOtherCallDraft,
+                                      height: 28,
+                                      width: 82,
+                                    ),
+                                  ],
                                 ),
                               );
                             },
