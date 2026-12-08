@@ -188,9 +188,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String salesmanName,
       String key,
       CustomerDetailsModel customerModel) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addServiceRequestSalesman',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addServiceRequestSalesman',
+    );
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -309,7 +309,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
-        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ?? customerData['BUILDING_NO'] ?? '',
+        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ??
+            customerData['BUILDING_NO'] ??
+            '',
         "ADDED_ADMIN_TYPE": 'SALESMAN',
         "ADDED_ADMIN_NAME": salesmanName,
         "ADDED_ADMIN_ID": userId,
@@ -448,10 +450,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String salesmanName,
       String key,
-      CustomerDetailsModel customerModel)
-  async {
-    final session = FirestoreLogger.I.startSession(
-        functionName: "addServiceRequestSalesmanOutSideCooler");
+      CustomerDetailsModel customerModel) async {
+    final session = FirestoreLogger.I
+        .startSession(functionName: "addServiceRequestSalesmanOutSideCooler");
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -570,7 +571,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
-        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ?? customerData['BUILDING_NO'] ?? '',
+        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ??
+            customerData['BUILDING_NO'] ??
+            '',
         "ADDED_ADMIN_TYPE": 'SALESMAN',
         "ADDED_ADMIN_NAME": salesmanName,
         "ADDED_ADMIN_ID": userId,
@@ -597,7 +600,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection("SPARE_PARTS")
             .doc(productId)
             .set(filteredProductData);
-            session.trackWrite('SERVICE_REQUEST', 'subcollection', 1);
+        session.trackWrite('SERVICE_REQUEST', 'subcollection', 1);
 
         print("Spare part added: $productId");
       }
@@ -608,8 +611,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
       });
       session.trackUpdate('CUSTOMERS', 'doc', 1);
-
-
 
       print("sadkjanskdjnaklsd");
 
@@ -665,8 +666,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String key,
       CustomerDetailsModel customerModel) async {
-    final session = FirestoreLogger.I.startSession(
-        functionName: "addServiceRequestCustomer");
+    final session = FirestoreLogger.I
+        .startSession(functionName: "addServiceRequestCustomer");
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -763,7 +764,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
         "FLOOR": customerData['FLOOR'] ?? '',
         "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
-        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ?? customerData['BUILDING_NO'] ?? '',
+        "BUILDING_NUMBER": customerData['BUILDING_NUMBER'] ??
+            customerData['BUILDING_NO'] ??
+            '',
         "ADDED_ADMIN_TYPE": 'CUSTOMER',
         "ADDED_ADMIN_NAME": customerName,
         "ADDED_ADMIN_ID": userId,
@@ -864,8 +867,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
   Future<void> updateAcknowledgmentStatus(
       String requestId, String status, BuildContext context,
       {String? remarks}) async {
-    final session = FirestoreLogger.I.startSession(
-        functionName: "updateAcknowledgmentStatus");
+    final session = FirestoreLogger.I
+        .startSession(functionName: "updateAcknowledgmentStatus");
     try {
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('userId') ?? "";
@@ -1032,15 +1035,15 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       print("Error updating acknowledgment status: $e");
-    }finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> requestServiceRequestStatus(
       String requestId, BuildContext context) async {
-      final session = FirestoreLogger.I.startSession(
-        functionName: "requestServiceRequestStatus");
+    final session = FirestoreLogger.I
+        .startSession(functionName: "requestServiceRequestStatus");
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "ACKNOWLEDGMENT_STATUS": 'REQUESTED',
@@ -1379,12 +1382,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
       var baseQuery = FirebaseFirestore.instance
           .collection('SERVICE_REQUEST')
           .where("REQUEST_STATUS", whereIn: [
-        'IN_PROGRESS',
-        'SERVICE_PENDING',
-        'POSTPONED',
-        'SERVICED',
-        'RETURNED_FROM_STORE'
-      ]).where('REGION_ID', isEqualTo: regionId).limit(100);
+            'IN_PROGRESS',
+            'SERVICE_PENDING',
+            'POSTPONED',
+            'SERVICED',
+            'RETURNED_FROM_STORE'
+          ])
+          .where('REGION_ID', isEqualTo: regionId)
+          .limit(100);
 
       // Subscribe to all requests in real-time and calculate pending/serviced counts in Dart client-side
       _totalSubscription = baseQuery.snapshots().listen((snapshot) {
@@ -1394,7 +1399,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data();
           final status = data['REQUEST_STATUS'] ?? '';
-          if (['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED'].contains(status)) {
+          if (['PICKED_UP', 'IN_PROGRESS', 'SERVICE_PENDING', 'POSTPONED']
+              .contains(status)) {
             pending++;
           } else if (['SERVICED', 'RETURNED_FROM_STORE'].contains(status)) {
             serviced++;
@@ -1406,7 +1412,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
         totalServiceProductsCount = snapshot.size;
 
         notifyListeners();
-        debugPrint('Counts updated -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
+        debugPrint(
+            'Counts updated -> Pending: $totalPendingCount, Serviced: $totalServicedCount, Total: $totalServiceProductsCount');
       }, onError: (e) {
         debugPrint('Error in consolidated count stream: $e');
       });
@@ -1447,7 +1454,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .collection('ROUTES')
         .where('REGION_NAME', isEqualTo: region.trim())
         .get();
-        session.trackRead('ROUTES', 'query', snapshot.docs.length);
+    session.trackRead('ROUTES', 'query', snapshot.docs.length);
 
     final routes = <String>{};
     for (final doc in snapshot.docs) {
@@ -1507,7 +1514,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where("SERIAL_NUMBER", isEqualTo: serialNumber)
         .limit(1) // optimization, we only need first match
         .get();
-        session.trackRead('SERIAL_NUMBER', 'query', querySnapshot.docs.length);
+    session.trackRead('SERIAL_NUMBER', 'query', querySnapshot.docs.length);
 
     if (querySnapshot.docs.isNotEmpty) {
       final docId = querySnapshot.docs.first.id;
@@ -1611,7 +1618,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (refName.isEmpty) {
       refName = (customerData["ADDED_BY_NAME"] ?? "").toString().trim();
     }
-    String refStaffType = (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+    String refStaffType =
+        (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
     if (refStaffType.isEmpty) {
       refStaffType = (customerData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
     }
@@ -1723,13 +1731,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (customerData.containsKey("PRODUCTS")) {
       serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
     }
-    String returnRefName = (customerData["REFERAL_BY_NAME"] ?? "").toString().trim();
+    String returnRefName =
+        (customerData["REFERAL_BY_NAME"] ?? "").toString().trim();
     if (returnRefName.isEmpty) {
       returnRefName = (customerData["ADDED_BY_NAME"] ?? "").toString().trim();
     }
-    String returnRefStaffType = (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
+    String returnRefStaffType =
+        (customerData["REFERAL_BY_STAFF_TYPE"] ?? "").toString().trim();
     if (returnRefStaffType.isEmpty) {
-      returnRefStaffType = (customerData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
+      returnRefStaffType =
+          (customerData["ADDED_ADMIN_TYPE"] ?? "").toString().trim();
     }
     serviceAgreementMap["REFERAL_BY_NAME"] = returnRefName;
     serviceAgreementMap["REFERAL_BY_STAFF_TYPE"] = returnRefStaffType;
@@ -1827,7 +1838,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _pendingServiceRequestsCount = _pendingserviceRequests.length;
 
     notifyListeners();
-        session.end();
+    session.end();
   }
 
   Future<void> inProgressRequest(
@@ -1920,7 +1931,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .doc(sparePartId)
           .collection("SPARE_SALE")
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', spareSaleSnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', spareSaleSnapshot.size);
 
       print("   SPARE_SALE docs found: ${spareSaleSnapshot.docs.length}");
 
@@ -1991,7 +2002,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .collection('SERVICE_REQUEST')
           .doc(requestId)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', 1);
+      session.trackRead('SERVICE_REQUEST', 'query', 1);
 
       final spareStatus = doc.data()?['SPARE_STATUS'] ?? '';
       print("Fetched Status from DB: $spareStatus");
@@ -2017,8 +2028,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     } catch (e) {
       print("❌ Error: $e");
       return '';
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -2026,9 +2036,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
   Future<void> requestForSpareParts(String requestId, DateTime eta,
       List<MapEntry<techProductModel, int>> selectedSpareParts,
       {String serviceAmount = '', String amountDescription = ''}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'requestForSpareParts',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'requestForSpareParts',
+    );
     print("🚀 START: requestForSpareParts | ID: $requestId");
 
     final prefs = await SharedPreferences.getInstance();
@@ -2037,7 +2047,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     final existingDoc =
         await db.collection('SERVICE_REQUEST').doc(requestId).get();
-        session.trackRead('SERVICE_REQUEST', 'query', 1);
+    session.trackRead('SERVICE_REQUEST', 'query', 1);
     final existingList =
         existingDoc.data()?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
@@ -2051,11 +2061,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         }
     };
 
-
     final processedPreserved = existingList.map((e) {
       final item = Map<String, dynamic>.from(e as Map);
       final pid = (item['PRODUCT_ID'] ?? '').toString();
-
 
       if (selectedMap.containsKey(pid)) {
         final oldQty = item['REQUESTED_QUANTITY'] as int? ?? 0;
@@ -2092,28 +2100,26 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     final finalList = [...processedPreserved, ...newParts];
 
+    final effectiveAmount = serviceAmount.trim().isNotEmpty
+        ? serviceAmount.trim()
+        : serviceAmountController.text.trim();
+    final effectiveDesc = amountDescription.trim().isNotEmpty
+        ? amountDescription.trim()
+        : serviceDescriptionController.text.trim();
 
-        final effectiveAmount = serviceAmount.trim().isNotEmpty
-            ? serviceAmount.trim()
-            : serviceAmountController.text.trim();
-        final effectiveDesc = amountDescription.trim().isNotEmpty
-            ? amountDescription.trim()
-            : serviceDescriptionController.text.trim();
+    final hasPending =
+        finalList.any((item) => item['SPARE_STATUS'] == 'Pending') ||
+            effectiveAmount.isNotEmpty;
 
-
-        final hasPending =
-            finalList.any((item) => item['SPARE_STATUS'] == 'Pending') ||
-                effectiveAmount.isNotEmpty;
-
-        await db.collection('SERVICE_REQUEST').doc(requestId).set({
-          'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
-          'SPARE_REQUESTED_BY': userName,
-          'SPARE_REQUESTED_BY_ID': userId,
-          'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
-          'SPARE_PARTS_LIST': finalList,
-          if (effectiveAmount.isNotEmpty) 'SERVICE_AMOUNT': effectiveAmount,
-          if (effectiveDesc.isNotEmpty) 'AMOUNT_DESCRIPTION': effectiveDesc,
-        }, SetOptions(merge: true));
+    await db.collection('SERVICE_REQUEST').doc(requestId).set({
+      'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
+      'SPARE_REQUESTED_BY': userName,
+      'SPARE_REQUESTED_BY_ID': userId,
+      'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
+      'SPARE_PARTS_LIST': finalList,
+      if (effectiveAmount.isNotEmpty) 'SERVICE_AMOUNT': effectiveAmount,
+      if (effectiveDesc.isNotEmpty) 'AMOUNT_DESCRIPTION': effectiveDesc,
+    }, SetOptions(merge: true));
     session.trackWrite('SERVICE_REQUEST', 'doc', 1);
 
     print(
@@ -2121,9 +2127,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     _isSparePartsRequested = true;
     notifyListeners();
-        session.end();
+    session.end();
   }
-
 
   Future<void> awaitApprovalRequest(String requestId) async {
     final session = FirestoreLogger.I.startSession(
@@ -2147,7 +2152,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .doc(requestId)
         .collection("SPARE_PARTS")
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', sparePartsSnapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', sparePartsSnapshot.size);
 
     final List<Map<String, dynamic>> usedSpareParts = [];
 
@@ -2285,7 +2290,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     if (description.trim().isNotEmpty) {
       updateData['AMOUNT_DESCRIPTION'] = description.trim();
     }
-    await db.collection('SERVICE_REQUEST').doc(requestId).set(updateData, SetOptions(merge: true));
+    await db
+        .collection('SERVICE_REQUEST')
+        .doc(requestId)
+        .set(updateData, SetOptions(merge: true));
     session.trackUpdate('SERVICE_REQUEST', 'doc', 1);
     final querySnapshot = await db
         .collection("SERIAL_NUMBER")
@@ -2308,7 +2316,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .doc(requestId)
         .collection("SPARE_PARTS")
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', sparePartsSnapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', sparePartsSnapshot.size);
 
     final List<Map<String, dynamic>> usedSpareParts = [];
 
@@ -2323,7 +2331,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .doc(sparePartId)
           .collection("SPARE_SALE")
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', spareSaleSnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', spareSaleSnapshot.size);
 
       int totalQty = 0;
       for (final spareSaleDoc in spareSaleSnapshot.docs) {
@@ -2376,7 +2384,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where("SERIAL_NUMBER", isEqualTo: serialNo)
         .limit(1) // optimization: only need one
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
     if (querySnapshot.docs.isNotEmpty) {
       final docId = querySnapshot.docs.first.id;
@@ -2389,7 +2397,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
     final serviceRequestDoc =
         await db.collection('SERVICE_REQUEST').doc(requestId).get();
-        session.trackRead('SERVICE_REQUEST', 'query', 1);
+    session.trackRead('SERVICE_REQUEST', 'query', 1);
 
     if (serviceRequestDoc.exists) {
       final serviceData = serviceRequestDoc.data() as Map<String, dynamic>;
@@ -2525,7 +2533,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where("SERIAL_NUMBER", isEqualTo: serialNumber)
         .limit(1)
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
     if (querySnapshot.docs.isNotEmpty) {
       final docId = querySnapshot.docs.first.id;
@@ -2613,7 +2621,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('TYPE', isEqualTo: 'WAREHOUSE')
           .limit(1)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', stockQuery.size);
+      session.trackRead('SERVICE_REQUEST', 'query', stockQuery.size);
 
       if (stockQuery.docs.isNotEmpty) {
         final stockDocId = stockQuery.docs.first.id;
@@ -2634,7 +2642,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get();
-            session.trackRead('SERVICE_REQUEST', 'query', damageBillsSnapshot.size);
+        session.trackRead('SERVICE_REQUEST', 'query', damageBillsSnapshot.size);
         print("Today's DAMAGE bills count: ${damageBillsSnapshot.docs.length}");
 
         final Map<String, int> damageProducts = {};
@@ -2670,7 +2678,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
                 .collection('PRODUCTS')
                 .where('PRODUCT_ID', isEqualTo: damagedProductId)
                 .get();
-                session.trackRead('SERVICE_REQUEST', 'query', productQuery.size);
+            session.trackRead('SERVICE_REQUEST', 'query', productQuery.size);
 
             if (productQuery.docs.isNotEmpty) {
               final productDoc = productQuery.docs.first;
@@ -2857,9 +2865,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchAllServiceRequests(String regionId, String status,
       String category, DateTime startDate, DateTime endDate) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchAllServiceRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllServiceRequests',
+    );
     try {
       print(
           "Fetching service requests for region: $regionId, status: $status, category: $category, startDate: $startDate, endDate: $endDate");
@@ -2935,8 +2943,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchPendingServiceRequests(
-      String servicetechroute, String regionId, {DateTime? filterDate})
-  async {
+      String servicetechroute, String regionId,
+      {DateTime? filterDate}) async {
     print("${servicetechroute} ddddddddddkhvjjhvhgvh");
     final DateTime targetDate = filterDate ?? DateTime.now();
     final String todayDate = DateFormat('yyyy-MM-dd').format(targetDate);
@@ -2955,7 +2963,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .where('DATE', isEqualTo: todayDate)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _pendingserviceRequests = querySnapshot.docs
           .where((doc) {
@@ -2964,7 +2972,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
           })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
+      _pendingserviceRequests
+          .sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       // filterServiceRequests();
       _isLoading = false;
@@ -2985,7 +2994,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchRescheduledServiceRequests(
-      String servicetechroute, String regionId, {DateTime? filterDate}) async {
+      String servicetechroute, String regionId,
+      {DateTime? filterDate}) async {
     print("Fetching rescheduled service requests for route $servicetechroute");
     final DateTime targetDate = filterDate ?? DateTime.now();
     final String targetDateStr = DateFormat('yyyy-MM-dd').format(targetDate);
@@ -3004,7 +3014,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
           .where('DATE', isEqualTo: targetDateStr)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _pendingserviceRequests = querySnapshot.docs
           .where((doc) {
@@ -3013,11 +3023,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
           })
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-      _pendingserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
+      _pendingserviceRequests
+          .sort((a, b) => a.createdDate.compareTo(b.createdDate));
       _pendingServiceRequestsCount = _pendingserviceRequests.length;
       _isLoading = false;
       notifyListeners();
-      print("Fetched ${_pendingserviceRequests.length} rescheduled service requests for date $targetDateStr");
+      print(
+          "Fetched ${_pendingserviceRequests.length} rescheduled service requests for date $targetDateStr");
     } catch (e) {
       print('Error fetching rescheduled service requests: $e');
       _pendingServiceRequestsCount = 0;
@@ -3043,9 +3055,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchServicedRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServicedRequests',
+    );
     print(servicetechroute + "ddddddddddjhjhjhj");
     try {
       _isLoading = true;
@@ -3059,7 +3071,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: servicetechroute)
           .where('REQUEST_STATUS', isEqualTo: 'RETURNED_FROM_STORE')
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _serviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -3090,7 +3102,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-            session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+        session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
@@ -3135,8 +3147,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -3157,7 +3168,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE', isEqualTo: servicetechroute)
           .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _returnedRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -3187,7 +3198,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-            session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+        session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
@@ -3232,17 +3243,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> fetchReturnedFacilityServiceRequests(
       String servicetechroute) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchReturnedFacilityServiceRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchReturnedFacilityServiceRequests',
+    );
     try {
       _isLoading = true;
       _error = null;
@@ -3254,7 +3264,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE', isEqualTo: servicetechroute)
           .where('REQUEST_STATUS', isEqualTo: 'RETURNED FROM STORE')
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _returnedfacilityRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -3285,7 +3295,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-            session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+        session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
@@ -3330,17 +3340,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> fetchApprovedServiceRequests(
       String servicetechoute, String regionId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchApprovedServiceRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchApprovedServiceRequests',
+    );
     try {
       _isLoading = true;
       _error = null;
@@ -3384,7 +3393,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _approvedserviceRequests = allDocs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
           .toList();
-      _approvedserviceRequests.sort((a, b) => a.createdDate.compareTo(b.createdDate));
+      _approvedserviceRequests
+          .sort((a, b) => a.createdDate.compareTo(b.createdDate));
 
       _completedRequestsCount = _approvedserviceRequests.length;
       _isLoading = false;
@@ -3399,17 +3409,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> fetchApprovedFacilityServiceRequests(
       String servicetechroute) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchApprovedFacilityServiceRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchApprovedFacilityServiceRequests',
+    );
     try {
       _isLoading = true;
       _error = null;
@@ -3421,7 +3430,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE', isEqualTo: servicetechroute)
           .where('REQUEST_STATUS', isEqualTo: 'COMPLETED')
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _completedfacilityRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -3450,7 +3459,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-            session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+        session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
@@ -3493,17 +3502,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> fetchCustomerApprovalServiceRequests(
       String servicetechoute) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchCustomerApprovalServiceRequests',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomerApprovalServiceRequests',
+    );
     print("ddddddddd");
     try {
       _isLoading = true;
@@ -3516,7 +3524,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('ROUTE', isEqualTo: servicetechoute)
           .where('REQUEST_STATUS', isEqualTo: 'APPROVAL WAITING')
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_REQUEST', 'query', querySnapshot.size);
 
       _approvalwaitingserviceRequests = querySnapshot.docs
           .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
@@ -3543,7 +3551,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
             .collection('CUSTOMERS')
             .where('CUSTOMER_ID', isEqualTo: customerId)
             .get();
-            session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
+        session.trackRead('CUSTOMERS', 'query', customerSnapshot.size);
 
         for (var doc in customerSnapshot.docs) {
           var customerData = doc.data();
@@ -3585,8 +3593,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _error = e.toString();
       _isLoading = false;
       notifyListeners();
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -3606,22 +3613,81 @@ class Servicerequestcontrollers extends ChangeNotifier {
         barrierDismissible: false,
         builder: (context) => const Center(child: CircularProgressIndicator()),
       );
-      await FirebaseFirestore.instance
+      final srDoc = await FirebaseFirestore.instance
           .collection("SERVICE_REQUEST")
           .doc(serviceRequestId)
-          .update({
+          .get();
+      final Map<String, dynamic> existingSrData = srDoc.data() ?? {};
+      final String activeLogId = (existingSrData['ACTIVE_LOG_ID'] != null &&
+              existingSrData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingSrData['ACTIVE_LOG_ID'].toString()
+          : serviceRequestId;
+
+      final Map<String, dynamic> srUpdateData = {
         "REQUEST_STATUS": status,
         "SERVICE_REMARKS": remarks,
         "UPDATED_AT": Timestamp.now(),
         if (status == "SERVICED") "STATUS_DATE": FieldValue.serverTimestamp(),
-      });
+      };
+
+      await FirebaseFirestore.instance
+          .collection("SERVICE_REQUEST")
+          .doc(serviceRequestId)
+          .update(srUpdateData);
+      session.trackUpdate('SERVICE_REQUEST', 'doc');
+
       if (status == "SERVICED") {
+        final Map<String, dynamic> logUpdateData = {
+          ...srUpdateData,
+          "CUSTOMER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "CALL_TYPE_STATUS": "COMPLETED",
+          "COMPLETED_DATE": FieldValue.serverTimestamp(),
+        };
+
+        await FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(serviceRequestId)
+            .set(logUpdateData, SetOptions(merge: true));
+        session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+
+        if (activeLogId != serviceRequestId) {
+          await FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(activeLogId)
+              .set(logUpdateData, SetOptions(merge: true));
+          session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+        }
+
+        await FirebaseFirestore.instance
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(logUpdateData, SetOptions(merge: true));
+        session.trackUpdate('CUSTOMER_LOGS', 'doc');
+
+        try {
+          await FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(serviceRequestId)
+              .update(logUpdateData);
+          session.trackUpdate('CUSTOMER_CARE_PENDING_TASKS', 'doc');
+        } catch (_) {}
+
+        if (activeLogId != serviceRequestId) {
+          try {
+            await FirebaseFirestore.instance
+                .collection("CUSTOMER_CARE_PENDING_TASKS")
+                .doc(activeLogId)
+                .update(logUpdateData);
+            session.trackUpdate('CUSTOMER_CARE_PENDING_TASKS', 'doc');
+          } catch (_) {}
+        }
+
         _pendingserviceRequests
             .removeWhere((r) => r.serviceRequestId == serviceRequestId);
         _pendingServiceRequestsCount = _pendingserviceRequests.length;
         notifyListeners();
       }
-          session.trackUpdate('SERVICE_REQUEST', 'doc');
       Navigator.pop(context); // Close loading dialog
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3640,8 +3706,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           duration: const Duration(seconds: 3),
         ),
       );
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -3903,9 +3968,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchServiceReports(
       String regionId, DateTime startDate, DateTime endDate) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchServiceReports',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchServiceReports',
+    );
     isLoadingServiceReport(true);
     serviceReportList.clear(); // Clear the list at the start
     filterServiceReports.clear(); // Clear the list at the start
@@ -3917,7 +3982,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where("STATUS_DATE", isGreaterThanOrEqualTo: startDate)
         .where("STATUS_DATE", isLessThanOrEqualTo: endDate)
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', 1);
+    session.trackRead('SERVICE_REQUEST', 'query', 1);
 
     if (reportQuery.docs.isNotEmpty) {
       serviceReportList.clear(); // Clear the list at the start
@@ -3957,7 +4022,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .collection('CUSTOMERS')
           .doc(customerId)
           .get();
-          session.trackRead('CUSTOMERS', 'query', 1);
+      session.trackRead('CUSTOMERS', 'query', 1);
 
       if (!snapshot.exists) {
         throw Exception("Customer not found");
@@ -3978,8 +4043,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       saleCount = 0;
       facilityCount = 0;
       notifyListeners(); // ✅ Also notify on error
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -4150,8 +4214,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     } catch (e) {
       print('Error saving to Firestore: $e');
       throw Exception('Failed to save service charges: $e');
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -4200,9 +4263,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<ServiceProductModel?> checkServiceProductIfExists(
       String serialNumber) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'checkServiceProductIfExists',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkServiceProductIfExists',
+    );
     final querySnapshot = await db
         .collection("SERIAL_NUMBER") // 👈 change to your real collection name
         .where("SERIAL_NUMBER", isEqualTo: serialNumber.trim())
@@ -4210,8 +4273,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
             isEqualTo: 'PICKED_UP') // only if STATUS exists for products
         .limit(1)
         .get();
-        session.trackRead('SERIAL_NUMBER', 'query', 1);
-        session.end();
+    session.trackRead('SERIAL_NUMBER', 'query', 1);
+    session.end();
 
     if (querySnapshot.docs.isNotEmpty) {
       final data = querySnapshot.docs.first.data();
@@ -4241,7 +4304,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
               isEqualTo: "PICKED_UP") // only if STATUS exists for products
           .limit(1)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', 1);
+      session.trackRead('SERVICE_REQUEST', 'query', 1);
 
       if (querySnapshot.docs.isEmpty) {
         return null; // no serial found
@@ -4254,8 +4317,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     } catch (e) {
       print("Error fetching service product: $e");
       return null;
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -4280,7 +4342,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('SERVICE_PICK_UP_DATE',
               isLessThanOrEqualTo: Timestamp.fromDate(todayEnd))
           .get();
-          session.trackRead('SERVICE_AGREEMENTS', 'query', querySnapshot.size);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', querySnapshot.size);
 
       if (querySnapshot.docs.isEmpty) {
         print(' No matching agreement found for customerId: $customerId');
@@ -4298,17 +4360,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
     } catch (e) {
       print('Error updating service pickup status: $e');
       return false;
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
   Future<void> updateFinishServiceByDate(
       String requestId, DateTime selectedDate) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'updateFinishServiceByDate',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateFinishServiceByDate',
+    );
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "FINISH_SERVICE_BY": Timestamp.fromDate(selectedDate),
@@ -4317,8 +4378,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       print("Finish service date updated successfully");
     } catch (e) {
       print("Error updating finish service date: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -4363,7 +4423,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .limit(damageReportPageSize)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', reportQuery.size);
+      session.trackRead('SERVICE_REQUEST', 'query', reportQuery.size);
 
       if (reportQuery.docs.isNotEmpty) {
         for (var doc in reportQuery.docs) {
@@ -4407,7 +4467,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .limit(damageReportPageSize)
           .startAfterDocument(damageReportLastDocument!)
           .get();
-          session.trackRead('SERVICE_REQUEST', 'query', reportQuery.size);
+      session.trackRead('SERVICE_REQUEST', 'query', reportQuery.size);
 
       if (reportQuery.docs.isNotEmpty) {
         for (var doc in reportQuery.docs) {
@@ -4527,7 +4587,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where('REGION_ID', isEqualTo: regionId)
         .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Pending')
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
 
     pendingList = snapshot.docs
         .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
@@ -4553,7 +4613,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where('REGION_ID', isEqualTo: regionId)
         .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Approved')
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
 
     approvedList = snapshot.docs
         .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
@@ -4579,7 +4639,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .where('REGION_ID', isEqualTo: regionId)
         .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Rejected')
         .get();
-        session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
+    session.trackRead('SERVICE_REQUEST', 'query', snapshot.size);
 
     rejectedList = snapshot.docs
         .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))

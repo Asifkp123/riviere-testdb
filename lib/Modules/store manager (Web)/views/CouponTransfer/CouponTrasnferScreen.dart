@@ -262,6 +262,7 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                           ),
                           child: Row(
                             children: [
+                              /*
                               // Serialized option: Unlocked
                               Expanded(
                                 child: GestureDetector(
@@ -303,6 +304,7 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
+                              */
                               // Bulk Quantity option: Active by default
                               Expanded(
                                 child: GestureDetector(

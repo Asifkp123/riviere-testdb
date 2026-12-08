@@ -10,6 +10,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/staff_job_role_dropdown.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -42,6 +43,7 @@ class StaffDetailsPage extends StatelessWidget {
     final staffProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       staffProvider.fetchDeactivationStatus(staffId);
+      staffProvider.ensureMasterListsLoaded();
       staffProvider.initializeJobRole(staffJobRole);
       staffProvider.updateSection(staffSection);
       staffProvider.loadStaffForEditing(staffId);
@@ -228,45 +230,7 @@ class StaffDetailsPage extends StatelessWidget {
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: Consumer<AdminProvider>(
-                                          builder: (context1, value, child) {
-                                        return Consumer<AdminProvider>(
-                                          builder: (context, categoryProvider,
-                                              child) {
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton<String>(
-                                                dropdownColor: Colors.white,
-                                                value: value.jobRollModelList
-                                                        .map((e) =>
-                                                            e.jobRollTitle)
-                                                        .contains(
-                                                            categoryProvider
-                                                                .selectedJobRole)
-                                                    ? categoryProvider
-                                                        .selectedJobRole
-                                                    : null,
-                                                hint: Text("Select JobRole",
-                                                    style: TextStyle(
-                                                        color: Colors.black)),
-                                                items: value.jobRollModelList
-                                                    .map((region) {
-                                                  return DropdownMenuItem<
-                                                      String>(
-                                                    value: region.jobRollTitle,
-                                                    child: Text(
-                                                        region.jobRollTitle,
-                                                        style: TextStyle(
-                                                            fontSize: 16,
-                                                            color:
-                                                                Colors.black)),
-                                                  );
-                                                }).toList(),
-                                                onChanged: null,
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      }),
+                                      child: const StaffJobRoleDropdown(),
                                     ),
                                   ],
                                 ),

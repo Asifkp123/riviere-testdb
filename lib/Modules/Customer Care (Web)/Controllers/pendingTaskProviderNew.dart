@@ -1536,6 +1536,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
       // 1. Trigger Data Fetching
       print("1. Calling fetchRegionsForLocation()...");
       await provider.fetchRegionsForLocation();
+      await provider.getRegionsForAddNewCustomer();
 
       // 2. Map existing data to controllers/variables
       print("2. Calling updateShiftLocation()...");

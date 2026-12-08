@@ -5099,7 +5099,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         final isNewCustomerOrConnection =
             normalizedCallType == "NEW CUSTOMER" ||
                 normalizedCallType == "NEW_CONNECTION";
-        if (fromWhere == "EDIT" &&
+        if (addedType != "Save" &&
+            fromWhere == "EDIT" &&
             (normalizedCallType == "EXISTING CUSTOMER" ||
                 isNewCustomerOrConnection) &&
             logId.isNotEmpty &&
@@ -6135,7 +6136,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           cleanRole == "SALES_MANAGER" ||
           cleanRole == "SALESMANAGER";
 
-      if (isFromTask == true && !isSalesManager) {
+      if (isFromTask == true && addedType != "Save" && !isSalesManager) {
         final taskCompletedId = logId.isNotEmpty ? logId : docId;
         print(
             "🔍 [DEBUG] Conditions met! Calling addOtherCallCompletedStatus with: $taskCompletedId");

@@ -34,7 +34,7 @@ import 'credit_settlement_screen.dart';
 import 'profile/cashier_profile_screen.dart';
 import 'notifications.dart';
 
-const String localCashierVersion = "13";
+const String localCashierVersion = "14";
 
 class CashierMainHomeScreen extends StatelessWidget {
   String userName, userId, userPhone, regionId, regionName, routeNumber;

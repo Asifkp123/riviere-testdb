@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/head_cashier_region_selection.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/staff_job_role_dropdown.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -45,6 +46,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminProvider =
           Provider.of<AdminProvider>(context, listen: false);
+      adminProvider.ensureMasterListsLoaded();
       adminProvider.loadStaffForEditing(widget.staffId);
 
       // Initialize region only if empty
@@ -242,42 +244,20 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminProvider>(
-                                        builder: (context1, value, child) {
-                                      return Consumer<AdminProvider>(
-                                        builder:
-                                            (context, categoryProvider, child) {
-                                          return DropdownButtonHideUnderline(
-                                            child: DropdownButton<String>(
-                                              dropdownColor: Colors.white,
-                                              value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole) ? categoryProvider.selectedJobRole : null,
-                                              hint: const Text("Select JobRole",
-                                                  style: TextStyle(
-                                                      color: Colors.black)),
-                                              items: value.jobRollModelList
-                                                  .map((region) {
-                                                return DropdownMenuItem<String>(
-                                                  value: region.jobRollTitle,
-                                                  child: Text(
-                                                      region.jobRollTitle,
-                                                      style: TextStyle(
-                                                          fontSize: 16,
-                                                          color: Colors.black)),
-                                                );
-                                              }).toList(),
-                                              onChanged: (value) {
-                                                categoryProvider
-                                                    .updateJobRole(value!);
-                                              },
-                                              icon: Icon(
-                                                  Icons
-                                                      .keyboard_arrow_down_outlined,
-                                                  color: Colors.black),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    }),
+                                    child: StaffJobRoleDropdown(
+                                      icon: const Icon(
+                                        Icons.keyboard_arrow_down_outlined,
+                                        color: Colors.black,
+                                      ),
+                                      onChanged: (value) {
+                                        if (value != null) {
+                                          Provider.of<AdminProvider>(
+                                            context,
+                                            listen: false,
+                                          ).updateJobRole(value);
+                                        }
+                                      },
+                                    ),
                                   ),
                                 ],
                               ),
