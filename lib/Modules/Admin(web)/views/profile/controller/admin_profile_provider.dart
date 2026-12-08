@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/profile/model/admin_profile_model.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -109,6 +110,17 @@ class AdminProfileProvider with ChangeNotifier {
       );
 
       authProvider.notifyOtpSendValue(false);
+      authProvider.updateMobileNumber('');
+
+      final loginProvider = Provider.of<LoginProvider>(
+        context,
+        listen: false,
+      );
+      loginProvider.loginPhoneController.clear();
+      loginProvider.otpController.clear();
+      loginProvider.showOtpWidForAdmin = false;
+      loginProvider.otpLoader = false;
+      loginProvider.notifyListeners();
 
       final prefs = await SharedPreferences.getInstance();
 

@@ -55931,6 +55931,7 @@ $st
     String? addedByStaff,
     bool isIndividual = false,
     bool exactMatch = false,
+    bool isProductReport = false,
   }) async {
     if (isDownlodeCunsumptionExcel) return;
     isDownlodeCunsumptionExcel = true;
@@ -55947,6 +55948,9 @@ $st
       }
       if (exactMatch) {
         queryParams['exactMatch'] = 'true';
+      }
+      if (isProductReport) {
+        queryParams['isProductReport'] = 'true';
       }
 
       if (fromDate != null && toDate != null) {
@@ -56085,8 +56089,9 @@ $st
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
-        final fileName =
-            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        final fileName = isProductReport
+            ? "product_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx"
+            : "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         if (kIsWeb) {
           final blob = html.Blob(
