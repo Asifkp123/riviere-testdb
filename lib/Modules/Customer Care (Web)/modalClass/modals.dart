@@ -1054,9 +1054,11 @@ class ProductModel {
   String category;
   String imageUrl;
   int price;
+  double unitPrice;
   int quantity;
   String productId;
   int vatAmount;
+  String vatCategory;
 
   ProductModel({
     required this.name,
@@ -1064,21 +1066,28 @@ class ProductModel {
     required this.category,
     required this.imageUrl,
     required this.price,
+    this.unitPrice = 0.0,
     required this.quantity,
     required this.productId,
     required this.vatAmount,
+    this.vatCategory = '',
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
+    final num? rawPrice = map["PRICE"] is num
+        ? map["PRICE"] as num
+        : num.tryParse(map["PRICE"]?.toString() ?? '');
     return ProductModel(
       name: map["NAME"] ?? '',
       foc: map["FOC"] ?? 0,
       category: map["CATEGORY"] ?? '',
       imageUrl: map["IMAGE_URL"] ?? '',
-      price: (map["PRICE"] ?? 0).toInt(),
+      price: (rawPrice ?? 0).toInt(),
+      unitPrice: (rawPrice ?? 0).toDouble(),
       quantity: (map["QUANTITY"] ?? 0).toInt(),
       productId: map["PRODUCT_ID"] ?? '',
       vatAmount: (map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toInt(),
+      vatCategory: map["PRODUCT_VAT_CATEGORY"]?.toString() ?? '',
     );
   }
 }
@@ -1198,6 +1207,7 @@ class CustomerConsumptionReportModel {
   String addedByDesignation;
   String referralByName;
   String referralByStaffType;
+  String taxCategory;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -1234,6 +1244,7 @@ class CustomerConsumptionReportModel {
     this.addedByDesignation = '',
     this.referralByName = '',
     this.referralByStaffType = '',
+    this.taxCategory = '',
   });
 
   String get displayCustomerCategory => customerCategory.trim().isNotEmpty
@@ -1456,6 +1467,7 @@ class CustomerConsumptionReportModel {
           : cleanVal(map['ADDED_ADMIN_TYPE']),
       referralByName: finalReferralByName,
       referralByStaffType: finalReferralByStaffType,
+      taxCategory: map['TAX_CATEGORY']?.toString() ?? '',
     );
   }
 }
