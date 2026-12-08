@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_copy_helper.dart';
 import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
@@ -1050,11 +1051,17 @@ class OrderCard extends StatelessWidget {
                         'assets/icons/call.png',
                         'Phone:',
                         order.customerPhone.isNotEmpty ? order.customerPhone : '-',
+                        showCopy: true,
+                        copyMessage: 'Phone Number copied',
+                        context: context,
                       ),
                       _infoRow(
                         'assets/web/icons/customer id.png',
                         'Customer ID:',
                         order.displayCustomerCodeOrId,
+                        showCopy: true,
+                        copyMessage: 'Customer Code copied',
+                        context: context,
                       ),
                       _infoRow(
                         'assets/web/icons/price.png',
@@ -1337,7 +1344,15 @@ class OrderCard extends StatelessWidget {
     ),
   );
 
-  Widget _infoRow(String icon, String label, String value, {Color? color}) {
+  Widget _infoRow(
+    String icon,
+    String label,
+    String value, {
+    Color? color,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1360,6 +1375,15 @@ class OrderCard extends StatelessWidget {
             color: black1111,
           ),
         ),
+        if (showCopy && canCopyTaskValue(value)) ...[
+          const SizedBox(width: 4),
+          buildTaskCopyIcon(
+            context: context,
+            textToCopy: value,
+            copyMessage: copyMessage,
+            iconSize: 14,
+          ),
+        ],
       ],
     );
   }
@@ -1605,7 +1629,17 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailItem(String label, String value, {Color? valueColor}) {
+  Widget _buildDetailItem(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
+    final displayValue = value.isNotEmpty ? value : '-';
+    final canCopy = showCopy && canCopyTaskValue(displayValue);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1618,16 +1652,43 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          value.isNotEmpty ? value : '-',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: valueColor ?? black1111,
+        if (canCopy)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  displayValue,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: valueColor ?? black1111,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              buildTaskCopyIcon(
+                context: context,
+                textToCopy: displayValue,
+                copyMessage: copyMessage ?? '$label copied',
+                iconSize: 15,
+              ),
+            ],
+          )
+        else
+          Text(
+            displayValue,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: valueColor ?? black1111,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
       ],
     );
   }
@@ -1783,7 +1844,15 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
+            Expanded(
+              child: _buildDetailItem(
+                'Mobile Number',
+                mobileNumber,
+                showCopy: true,
+                copyMessage: 'Phone Number copied',
+                context: context,
+              ),
+            ),
             Expanded(child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
             Expanded(child: _buildDetailItem('Service Day', serviceDay)),
             Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
@@ -1807,7 +1876,15 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem('Customer ID', customerId)),
+            Expanded(
+              child: _buildDetailItem(
+                'Customer ID',
+                customerId,
+                showCopy: true,
+                copyMessage: 'Customer Code copied',
+                context: context,
+              ),
+            ),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

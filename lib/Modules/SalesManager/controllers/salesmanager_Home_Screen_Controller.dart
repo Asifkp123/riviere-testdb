@@ -2767,11 +2767,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       functionName: 'fetchTodayDeliveriesCountProgress',
     );
     try {
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+      final startOfDay = "$startDateStr 00:00:00";
+      final endOfDay = "$endDateStr 23:59:59";
+      final today = DateFormat('EEEE', 'en_US').format(startDate);
+
       final url = Uri.parse(
         "$backendUrl/api/today-delivery-count-progress-bigquery"
         "?regionId=${Uri.encodeComponent(regionId)}"
         "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
         "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&startDateStr=${Uri.encodeComponent(startDateStr)}"
+        "&endDateStr=${Uri.encodeComponent(endDateStr)}"
+        "&startOfDay=${Uri.encodeComponent(startOfDay)}"
+        "&endOfDay=${Uri.encodeComponent(endOfDay)}"
+        "&today=${Uri.encodeComponent(today)}"
         "&forceRefresh=$forceRefresh",
       );
 
@@ -3532,6 +3545,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     try {
       log("fetching today deliveries count SM from BigQuery backend...");
 
+      // RESET
       totalCustomersCount = 0;
       completedCustomersCount = 0;
       cancelledCustomersCount = 0;
@@ -3559,11 +3573,24 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       deliveredProgressItems = [];
       pendingProgressItems = [];
 
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+      final startOfDay = "$startDateStr 00:00:00";
+      final endOfDay = "$endDateStr 23:59:59";
+      final today = DateFormat('EEEE', 'en_US').format(startDate);
+
       final url = Uri.parse(
         "$backendUrl/api/today-delivery-overview-bigquery"
         "?regionId=${Uri.encodeComponent(regionId)}"
         "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
-        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&startDateStr=${Uri.encodeComponent(startDateStr)}"
+        "&endDateStr=${Uri.encodeComponent(endDateStr)}"
+        "&startOfDay=${Uri.encodeComponent(startOfDay)}"
+        "&endOfDay=${Uri.encodeComponent(endOfDay)}"
+        "&today=${Uri.encodeComponent(today)}",
       );
 
       final response = await http.get(url);
@@ -3580,6 +3607,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       final data = body['data'];
 
+      // ASSIGN EXISTING VARIABLES
       totalCustomersCount = (data['totalCustomersCount'] ?? 0);
       completedCustomersCount = (data['completedCustomersCount'] ?? 0);
       cancelledCustomersCount = (data['cancelledCustomersCount'] ?? 0);
@@ -3587,14 +3615,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       unavailableCustomersCount = (data['unavailableCustomersCount'] ?? 0);
 
       totalBottlesCount = (data['totalBottlesCount'] ?? 0).toDouble();
+
       totalCompletedBottlesCount =
           (data['totalCompletedBottlesCount'] ?? 0).toDouble();
+
       totalCancelledBottlesCount =
           (data['totalCancelledBottlesCount'] ?? 0).toDouble();
+
       totalWithdrewBottlesCount =
           (data['totalWithdrewBottlesCount'] ?? 0).toDouble();
+
       totalUnavailableBottlesCount =
           (data['totalUnavailableBottlesCount'] ?? 0).toDouble();
+
       totalPendingBottlesCount =
           (data['totalPendingBottlesCount'] ?? 0).toDouble();
 
@@ -3606,6 +3639,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       totalPetBottles = (data['totalProgressItems']?[3] ?? 0);
 
+      // BUILDING OVERVIEW
       final buildingData = data['buildingOverView'] ?? {};
       buildingOverView = [
         ChartData(
@@ -3627,6 +3661,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       totalCancelledBuildings =
           data['totalCancelledBuildings'] ?? buildingData['cancelled'] ?? 0;
 
+      // PROGRESS ARRAYS
       totalProgressItems = List<int>.from(data['totalProgressItems'] ?? []);
       cancelledProgressItems =
           List<int>.from(data['cancelledProgressItems'] ?? []);
@@ -5407,12 +5442,25 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       functionName: 'fetchAllTabsCountBigQuery',
     );
     try {
+      final startDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+      final startString = "$startDateStr 00:00:00";
+      final endString = "$endDateStr 23:59:59";
+
       final url = Uri.parse(
         "$backendUrl/api/sales-manager/all-tabs-count-bigquery"
         "?loginid=${Uri.encodeComponent(loginid)}"
         "&regionId=${Uri.encodeComponent(regionId)}"
         "&startDate=${Uri.encodeComponent(firstDate.toIso8601String())}"
-        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&startMillis=${firstDate.millisecondsSinceEpoch}"
+        "&endMillis=${endDate.millisecondsSinceEpoch}"
+        "&startDateStr=${Uri.encodeComponent(startDateStr)}"
+        "&endDateStr=${Uri.encodeComponent(endDateStr)}"
+        "&startString=${Uri.encodeComponent(startString)}"
+        "&endString=${Uri.encodeComponent(endString)}",
       );
 
       final response = await http.get(url);

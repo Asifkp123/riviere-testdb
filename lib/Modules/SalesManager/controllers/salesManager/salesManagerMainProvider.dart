@@ -5977,12 +5977,29 @@ class SalesManagerMainProvider with ChangeNotifier {
       functionName: 'fetchProductSalesReportForSmBigQuery',
     );
     try {
+      final startDay =
+          DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endDay =
+          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      final startDateStr =
+          '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+      final endDateStr =
+          '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+      final startString = '$startDateStr 00:00:00';
+      final endString = '$endDateStr 23:59:59';
+
       final url = Uri.parse(
         "$backendUrl/api/sales-manager/product-sales-report-bigquery"
         "?regionId=${Uri.encodeComponent(regionId)}"
         "&regionName=${Uri.encodeComponent(regionName)}"
         "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
         "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&startMillis=${startDay.millisecondsSinceEpoch}"
+        "&endMillis=${endDay.millisecondsSinceEpoch}"
+        "&startDateStr=${Uri.encodeComponent(startDateStr)}"
+        "&endDateStr=${Uri.encodeComponent(endDateStr)}"
+        "&startString=${Uri.encodeComponent(startString)}"
+        "&endString=${Uri.encodeComponent(endString)}"
         "&routeNumber=${Uri.encodeComponent(routeNumber)}"
         "&executiveId=${Uri.encodeComponent(selectedNewEnquiryExecutiveIdForProductWiseSalesReport)}",
       );
@@ -7064,11 +7081,22 @@ class SalesManagerMainProvider with ChangeNotifier {
       functionName: 'fetchTotalProductSalesAmountBigQuery',
     );
     try {
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+      final startString = "$startDateStr 00:00:00";
+      final endString = "$endDateStr 23:59:59";
+
       final url = Uri.parse(
         "$backendUrl/api/sales-manager/total-product-sales-amount-bigquery"
         "?regionId=${Uri.encodeComponent(regionId)}"
         "&startDate=${Uri.encodeComponent(startDate.toIso8601String())}"
-        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}",
+        "&endDate=${Uri.encodeComponent(endDate.toIso8601String())}"
+        "&startDateStr=${Uri.encodeComponent(startDateStr)}"
+        "&endDateStr=${Uri.encodeComponent(endDateStr)}"
+        "&startString=${Uri.encodeComponent(startString)}"
+        "&endString=${Uri.encodeComponent(endString)}",
       );
 
       final response = await http.get(url);

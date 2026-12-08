@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
+import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_copy_helper.dart';
 import 'package:riviere/Modules/Admin(web)/views/task/widgets/task_rescheduled_date_helper.dart';
 
 // =============================================================================
@@ -694,7 +695,14 @@ class LocationShiftedCardItem extends StatelessWidget {
     }
   }
 
-  Widget _buildCardMetaItem(IconData icon, String value, {Color? iconColor}) {
+  Widget _buildCardMetaItem(
+    IconData icon,
+    String value, {
+    Color? iconColor,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -708,6 +716,15 @@ class LocationShiftedCardItem extends StatelessWidget {
             fontSize: 12,
           ),
         ),
+        if (showCopy && canCopyTaskValue(value)) ...[
+          const SizedBox(width: 4),
+          buildTaskCopyIcon(
+            context: context,
+            textToCopy: value,
+            copyMessage: copyMessage,
+            iconSize: 13,
+          ),
+        ],
       ],
     );
   }
@@ -913,6 +930,7 @@ class LocationShiftedCardItem extends StatelessWidget {
             : (task.role.isNotEmpty ? task.role : '-'));
 
     final bookingDateStr = _getCardBookingDateTime(task);
+    final phoneNumber = resolveActivityPhoneNumber(task);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1008,7 +1026,20 @@ class LocationShiftedCardItem extends StatelessWidget {
                 children: [
                   if (customerCode != '-')
                     _buildCardMetaItem(
-                        Icons.receipt_long_outlined, customerCode),
+                      Icons.receipt_long_outlined,
+                      customerCode,
+                      showCopy: true,
+                      copyMessage: 'Customer Code copied',
+                      context: context,
+                    ),
+                  if (phoneNumber != '-')
+                    _buildCardMetaItem(
+                      Icons.phone_outlined,
+                      phoneNumber,
+                      showCopy: true,
+                      copyMessage: 'Phone Number copied',
+                      context: context,
+                    ),
                   if (routeDisplay != '-')
                     _buildCardMetaItem(Icons.alt_route, routeDisplay),
                   if (locationDisplay != '-')
@@ -1509,7 +1540,15 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
+            Expanded(
+              child: _buildDetailItem(
+                'Mobile Number',
+                mobileNumber,
+                showCopy: true,
+                copyMessage: 'Phone Number copied',
+                context: context,
+              ),
+            ),
             Expanded(
                 child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
             Expanded(child: _buildDetailItem('Service Day', serviceDay)),
@@ -1538,7 +1577,15 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem('Customer ID', customerId)),
+            Expanded(
+              child: _buildDetailItem(
+                'Customer ID',
+                customerId,
+                showCopy: true,
+                copyMessage: 'Customer Code copied',
+                context: context,
+              ),
+            ),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1895,8 +1942,16 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────────────────
   // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildDetailItem(String label, dynamic value,
-      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
+  Widget _buildDetailItem(
+    String label,
+    dynamic value, {
+    bool isClickable = false,
+    bool isRed = false,
+    Color? valueColor,
+    bool showCopy = false,
+    String? copyMessage,
+    BuildContext? context,
+  }) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -1921,6 +1976,8 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
       textColor = const Color(0xff3F9DD1);
     }
 
+    final canCopy = showCopy && canCopyTaskValue(displayValue);
+
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Column(
@@ -1935,16 +1992,44 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            displayValue,
-            style: GoogleFonts.poppins(
-              color: textColor,
-              fontWeight: FontWeight.w500,
-              fontSize: 13,
-              decoration:
-                  isClickable ? TextDecoration.underline : TextDecoration.none,
+          if (canCopy)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    displayValue,
+                    style: GoogleFonts.poppins(
+                      color: textColor,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      decoration: isClickable
+                          ? TextDecoration.underline
+                          : TextDecoration.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                buildTaskCopyIcon(
+                  context: context,
+                  textToCopy: displayValue,
+                  copyMessage: copyMessage ?? '$label copied',
+                  iconSize: 15,
+                ),
+              ],
+            )
+          else
+            Text(
+              displayValue,
+              style: GoogleFonts.poppins(
+                color: textColor,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+                decoration:
+                    isClickable ? TextDecoration.underline : TextDecoration.none,
+              ),
             ),
-          ),
         ],
       ),
     );
