@@ -809,7 +809,11 @@ class _ActivityLogTaskDetailsScreenState
         normalizedType == 'EXISTING_CUSTOMER') {
       return _buildOverviewSectionLayout(
         task,
-        items: _buildCommonOverviewItems(task),
+        items: _buildCommonOverviewItems(
+          task,
+          assignedToValue: _firstValid(
+              [task.assignedTo, task.role, task.assignedToDisplay]),
+        ),
       );
     }
 
@@ -1861,20 +1865,10 @@ class _ActivityLogTaskDetailsScreenState
             ),
             _DetailField('DND Status', _safe(task.dndStatus)),
             _DetailField('Current Supplier', _safe(task.currentSupplier)),
-            if (!_isMissing(task.paymentMode))
-              _DetailField('Payment Mode', task.paymentMode),
             if (!_isMissing(task.paymentTerm))
               _DetailField('Payment Term', task.paymentTerm),
             if (!_isMissing(task.creditLimit))
               _DetailField('Credit Limit', task.creditLimit),
-            if (!_isMissing(task.fiveGallon))
-              _DetailField('Five Gallon', task.fiveGallon),
-            if (!_isMissing(task.minidispenser))
-              _DetailField('Mini Dispenser', task.minidispenser),
-            if (!_isMissing(task.bottleRack))
-              _DetailField('Bottle Rack', task.bottleRack),
-            if (!_isMissing(task.hotcoolDispenser))
-              _DetailField('Hot & Cool Dispenser', task.hotcoolDispenser),
           ],
         ),
         if (orderedProducts.isNotEmpty) ...[

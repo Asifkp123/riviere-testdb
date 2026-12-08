@@ -11434,6 +11434,9 @@ pageSize        : $pageSize
 
       if (customerId.isNotEmpty) {
         // Update the existing document with the new message
+        if (customerDetailsForExistingCustomer != null) {
+          customerDetailsForExistingCustomer!["CUSTOMER_MESSAGE"] = message;
+        }
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
@@ -17607,10 +17610,17 @@ pageSize        : $pageSize
   String? phoneOrderImageUrl;
   Uint8List? compressedImage;
 
+  void _restoreSavedCustomerMessage() {
+    final savedMsg = tempCustomerMessageController.text.trim().isNotEmpty
+        ? tempCustomerMessageController.text.trim()
+        : getCustomerValue("CUSTOMER_MESSAGE", "").trim();
+    messageController.text = savedMsg;
+  }
+
   void clearRaisaTicketFormData() {
     // Reset ticket options
     clearForm();
-    messageController.clear();
+    _restoreSavedCustomerMessage();
     briefForTicketsController.clear();
     selectedComplaint = "";
     selectedTicetImage = null;
@@ -17644,7 +17654,7 @@ pageSize        : $pageSize
     otherCallLoaded();
     remarkForCallOtherCT.clear();
     customerMessageForCallOtherCT.clear();
-    messageController.clear();
+    _restoreSavedCustomerMessage();
 
     // Clear compressed image
     compressedImage = null;
@@ -17682,7 +17692,7 @@ pageSize        : $pageSize
   /// stale data never leaks into or out of the Return Product dialog.
   void clearReturnProductFormData() {
     clearReturnControllers();
-    messageController.clear();
+    _restoreSavedCustomerMessage();
     returnProductDateNew = null;
     selectedReturnProductImage = null;
     compressedImage = null;
@@ -17705,7 +17715,7 @@ pageSize        : $pageSize
 
   /// Clears Service Request and shared assignment/message/image state.
   void clearServiceRequestFormData() {
-    messageController.clear();
+    _restoreSavedCustomerMessage();
     briefTheComplaintCT.clear();
     selectedComplaintForComplaintForm = '';
     selectedServiceRequestDate = null;
@@ -17728,7 +17738,7 @@ pageSize        : $pageSize
 
   /// Clears Phone Order and shared assignment/message/image state.
   void clearPhoneOrderFormData() {
-    messageController.clear();
+    _restoreSavedCustomerMessage();
     _selectedDate = null;
     if (isUrgentOrderSelected) {
       isUrgentOrderSelected = false;
@@ -17759,7 +17769,7 @@ pageSize        : $pageSize
   /// Clears shared assignment/message/image state for Shift Location dialog
   /// without wiping region/customer fields pre-populated by caller.
   void clearShiftCustomerSharedFields() {
-    messageController.clear();
+    _restoreSavedCustomerMessage();
     selectedShiftLocationImage = null;
     compressedImage = null;
     for (var role in jobRollsList) {
