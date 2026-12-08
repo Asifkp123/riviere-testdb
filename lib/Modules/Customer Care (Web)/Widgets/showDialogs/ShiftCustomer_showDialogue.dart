@@ -467,33 +467,20 @@ class _ShiftCustomer_showDialogueState
               provider.routeNo.isNotEmpty
                   ? provider.routeNo
                   : "";
-          return Focus(
-            focusNode: _dialogFocusNode,
-            autofocus: true,
-            onKeyEvent: (node, event) {
-              if (event is KeyDownEvent &&
-                  event.logicalKey == LogicalKeyboardKey.keyV) {
-                final keyboard = HardwareKeyboard.instance;
-                final isPasteModifier =
-                    (keyboard.isControlPressed || keyboard.isMetaPressed) &&
-                        !keyboard.isShiftPressed &&
-                        !keyboard.isAltPressed;
-                if (isPasteModifier) {
-                  final primaryContext =
-                      FocusManager.instance.primaryFocus?.context;
-                  final isEditingText = primaryContext
-                          ?.findAncestorStateOfType<EditableTextState>() !=
-                      null;
-                  if (isEditingText) {
-                    return KeyEventResult.ignored;
-                  }
-                  _pasteFormFields(provider, mapPro);
-                  return KeyEventResult.handled;
-                }
-              }
-              return KeyEventResult.ignored;
+          return CallbackShortcuts(
+            bindings: <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.keyV, control: true):
+                  () {
+                _pasteFormFields(provider, mapPro);
+              },
+              const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+                _pasteFormFields(provider, mapPro);
+              },
             },
-            child: AlertDialog(
+            child: Focus(
+              focusNode: _dialogFocusNode,
+              autofocus: true,
+              child: AlertDialog(
             backgroundColor: whiteF7F7,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -3269,7 +3256,8 @@ class _ShiftCustomer_showDialogueState
               ],
             ),
           ),
-        );
+        ),
+      );
         },
       ),
     );
