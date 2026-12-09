@@ -378,7 +378,7 @@ class _FleetManagerFilterWidgetState extends State<FleetManagerFilterWidget> {
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
-                hintText: "Search route no.",
+                hintText: "route or vehicl no",
                 hintStyle: TextStyle(
                   color: grey8080,
                   fontSize: font11,

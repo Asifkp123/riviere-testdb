@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
+import 'package:riviere/Modules/fleet_manager/dashboard/models/daily_route_inspection_model.dart';
 import 'widgets/fleet_manager_header_widget.dart';
 import 'widgets/fleet_manager_metric_card.dart';
 import 'widgets/fleet_manager_filter_widget.dart';
@@ -160,7 +161,26 @@ class _FleetManagerHomeScreenState
         .toList();
 
     // Map fetched DAILY_ROUTE_INSPECTION records to RouteChecklistItem with deduplication
-    final inspections = dashboardProvider.allInspections;
+    // Sort by UPDATED_AT descending so the latest updated records appear first
+    final inspections = List<DailyRouteInspectionModel>.from(
+      dashboardProvider.allInspections,
+    )..sort((a, b) {
+        final aUpdated = a.updatedAt;
+        final bUpdated = b.updatedAt;
+        if (aUpdated != null && bUpdated != null) {
+          return bUpdated.compareTo(aUpdated);
+        }
+        if (aUpdated != null) return -1;
+        if (bUpdated != null) return 1;
+        final aFallback = a.submittedTime ?? a.createdAt;
+        final bFallback = b.submittedTime ?? b.createdAt;
+        if (aFallback != null && bFallback != null) {
+          return bFallback.compareTo(aFallback);
+        }
+        if (aFallback != null) return -1;
+        if (bFallback != null) return 1;
+        return 0;
+      });
     final seenIds = <String>{};
     final allRouteItems = <RouteChecklistItem>[];
     for (int i = 0; i < inspections.length; i++) {
