@@ -587,7 +587,20 @@ class CustomerCardWidget extends StatelessWidget {
                                       ],
                                     ),
                                   ],
+                                  if (fromPhoneOrder &&
+                                      enquiry.addedByName.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      "Added by name - ${enquiry.addedByName}",
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ],
                                 ],
+
                               ),
                             ],
                           ),
