@@ -2273,6 +2273,7 @@ class TaskListItem extends StatelessWidget {
       String label,
       String value, {
         Color? iconColor,
+        bool showCopy = false,
       }) {
     if (value.isEmpty || value == "-") {
       return const SizedBox.shrink();
@@ -2295,6 +2296,39 @@ class TaskListItem extends StatelessWidget {
             fontSize: 12,
           ),
         ),
+        if (showCopy) ...[
+          const SizedBox(width: 4),
+          Builder(
+            builder: (context) {
+              return InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: value));
+                  final screenWidth = MediaQuery.of(context).size.width;
+                  final leftMargin =
+                      (screenWidth - 320).clamp(16.0, double.infinity);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("$label copied: $value"),
+                      behavior: SnackBarBehavior.floating,
+                      margin: EdgeInsets.only(
+                          left: leftMargin, right: 20, bottom: 20),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(4),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Icon(
+                    Icons.copy,
+                    size: 13,
+                    color: Color(0xFF3F9DFF),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ],
     );
   }
@@ -2474,7 +2508,7 @@ class TaskListItem extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   _buildInfoField(Icons.receipt_long_outlined, "Order No",
-                      task.orderNumber),
+                      task.orderNumber, showCopy: true),
                   _buildInfoField(Icons.alt_route, "Route", routeStr),
                   _buildInfoField(
                       Icons.location_on_outlined, "Location", locationStr),

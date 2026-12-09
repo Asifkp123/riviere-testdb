@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -173,6 +174,7 @@ class ActivityLogTaskCard extends StatelessWidget {
     String label,
     String value, {
     Color? iconColor,
+    bool showCopy = false,
   }) {
     if (value.isEmpty || value == "-") {
       return const SizedBox.shrink();
@@ -195,6 +197,39 @@ class ActivityLogTaskCard extends StatelessWidget {
             fontSize: 12,
           ),
         ),
+        if (showCopy) ...[
+          const SizedBox(width: 4),
+          Builder(
+            builder: (context) {
+              return InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: value));
+                  final screenWidth = MediaQuery.of(context).size.width;
+                  final leftMargin =
+                      (screenWidth - 320).clamp(16.0, double.infinity);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("$label copied: $value"),
+                      behavior: SnackBarBehavior.floating,
+                      margin: EdgeInsets.only(
+                          left: leftMargin, right: 20, bottom: 20),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(4),
+                child: const Padding(
+                  padding: EdgeInsets.all(2),
+                  child: Icon(
+                    Icons.copy,
+                    size: 13,
+                    color: Color(0xFF3F9DFF),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ],
     );
   }
@@ -1298,7 +1333,8 @@ class ActivityLogTaskCard extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 4,
                 children: [
-                  _buildInfoField(Icons.receipt_long_outlined, "Order No", task.orderNumber),
+                  _buildInfoField(Icons.receipt_long_outlined, "Order No",
+                      task.orderNumber, showCopy: true),
                   _buildInfoField(Icons.alt_route, "Route", routeStr),
                   _buildInfoField(Icons.location_on_outlined, "Location", locationStr),
                   _buildInfoField(Icons.apartment, "Building", buildingStr),

@@ -13,6 +13,7 @@ import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/jobRoles.dart';
 import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../save_draft_button.dart';
+import '../clear_draft_button.dart';
 
 class ReturnProductShowDialog extends StatefulWidget {
   final String customerId, routeID, routeNo;
@@ -64,6 +65,46 @@ class _ReturnProductShowDialogState extends State<ReturnProductShowDialog> {
       widget.customerId,
       shouldAbort: () => !mounted || _hasUserEdited,
     );
+  }
+
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final result = await provider.clearCustomerCareDraft(
+      page: 'RETURN_PRODUCT',
+      cusId: widget.customerId,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        provider.clearReturnProductFormData();
+        setState(() {
+          _hasUserEdited = false;
+        });
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Draft cleared successfully',
+          backgroundColor: Colors.green,
+        );
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Failed to clear draft',
+          backgroundColor: Colors.red,
+          durationSeconds: 3,
+        );
+        break;
+    }
   }
 
   Future<void> _saveDraft() async {
@@ -157,6 +198,13 @@ class _ReturnProductShowDialogState extends State<ReturnProductShowDialog> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (docId == null && !isReassign) ...[
+                                    ClearDraftButton(
+                                      onTap: _clearDraft,
+                                      isLoading: provider.isClearingCustomerCareDraft,
+                                      height: 28,
+                                      width: 96,
+                                    ),
+                                    const SizedBox(width: 8),
                                     SaveDraftButton(
                                       onTap: _saveDraft,
                                       isLoading: provider.isSavingReturnProductDraft,

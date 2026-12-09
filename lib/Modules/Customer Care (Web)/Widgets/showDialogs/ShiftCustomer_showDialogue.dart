@@ -31,6 +31,7 @@ import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart
 import '../AddotherProduct_DropDown.dart';
 import '../route_dropdown_widget.dart';
 import '../save_draft_button.dart';
+import '../clear_draft_button.dart';
 
 class ShiftCustomer_showDialogue extends StatefulWidget {
   final String cusID;
@@ -383,6 +384,58 @@ class _ShiftCustomer_showDialogueState
     }
   }
 
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final result = await provider.clearCustomerCareDraft(
+      page: 'SHIFT_LOCATION',
+      cusId: widget.cusID,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        provider.clearShiftCustomer();
+        provider.messageController.clear();
+        provider.selectedExecutive.clear();
+        provider.selectedPhoneOrderRouteId = null;
+        for (final role in provider.fetchShiftLocationJobRolesList) {
+          role.isJobRollSelected = false;
+        }
+        Provider.of<MapProvider>(context, listen: false).clearMapControllers();
+        final salesExPro =
+            Provider.of<SalesExecutiveProvider>(context, listen: false);
+        salesExPro.enquiryCustomerLocationCt.clear();
+        salesExPro.selectedDeliveryDays = [];
+        salesExPro.enquiryCustomerDeliveryDayCt.clear();
+        setState(() {
+          _hasUserEdited = false;
+        });
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Draft cleared successfully',
+          backgroundColor: Colors.green,
+        );
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Failed to clear draft',
+          backgroundColor: Colors.red,
+          durationSeconds: 3,
+        );
+        break;
+    }
+  }
+
   void _clearAndClose() {
     try {
       final provider =
@@ -510,6 +563,13 @@ class _ShiftCustomer_showDialogueState
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  ClearDraftButton(
+                                    onTap: _clearDraft,
+                                    isLoading: provider.isClearingCustomerCareDraft,
+                                    height: 28,
+                                    width: 96,
+                                  ),
+                                  const SizedBox(width: 8),
                                   SaveDraftButton(
                                     onTap: _saveDraft,
                                     isLoading: provider.isSavingShiftDraft,

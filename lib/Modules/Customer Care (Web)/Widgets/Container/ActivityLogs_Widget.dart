@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,44 @@ var outputDateTimeFormat = DateFormat('dd MMMM yyyy, hh:mm a');
 
 class ActivityLogs_Widget extends StatelessWidget {
   const ActivityLogs_Widget({super.key});
+
+  Widget _buildOrderNumberCopyButton(BuildContext context, String orderNumber) {
+    if (orderNumber.isEmpty || orderNumber == "-") {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Tooltip(
+        message: "Copy Order No",
+        child: InkWell(
+          onTap: () {
+            Clipboard.setData(ClipboardData(text: orderNumber));
+            final screenWidth = MediaQuery.of(context).size.width;
+            final leftMargin = (screenWidth - 320).clamp(16.0, double.infinity);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Order No copied: $orderNumber"),
+                behavior: SnackBarBehavior.floating,
+                margin: EdgeInsets.only(
+                    left: leftMargin, right: 20, bottom: 20),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: const Padding(
+            padding: EdgeInsets.all(2),
+            child: Icon(
+              Icons.copy,
+              size: 13,
+              color: Color(0xFF3F9DFF),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   String _formatDateStringToWords(dynamic rawVal) {
     if (rawVal == null) return "-";
     String str = rawVal.toString().trim();
@@ -701,6 +740,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
+                        _buildOrderNumberCopyButton(context, log.orderNumber),
                       ],
                     ),
                   ],
@@ -1390,6 +1430,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
+                        _buildOrderNumberCopyButton(context, log.orderNumber),
                       ],
                     ),
                   ],
@@ -1775,6 +1816,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
+                        _buildOrderNumberCopyButton(context, log.orderNumber),
                       ],
                     ),
                   ],
@@ -2172,6 +2214,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                           fontweight: wt500,
                           color: black1111,
                         ),
+                        _buildOrderNumberCopyButton(context, log.orderNumber),
                       ],
                     ),
                   ],

@@ -18,6 +18,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../Widgets/save_draft_button.dart';
+import '../../Widgets/clear_draft_button.dart';
 import '../../modalClass/jobRoles.dart';
 import 'package:riviere/Models/callBackModel.dart';
 
@@ -134,6 +135,47 @@ class _PhoneOrderPageCustomerCareWebState
     }
   }
 
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final result = await provider.clearCustomerCareDraft(
+      page: 'PHONE_ORDER',
+      cusId: widget.cusID,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        provider.clearPhoneOrder();
+        provider.clearPhoneOrderFormData();
+        setState(() {
+          _hasUserEdited = false;
+        });
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Draft cleared successfully',
+          backgroundColor: Colors.green,
+        );
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'Failed to clear draft',
+          backgroundColor: Colors.red,
+          durationSeconds: 3,
+        );
+        break;
+    }
+  }
+
   void _clearAndClose() {
     if (!widget.isEdit && !widget.isReassign) {
       try {
@@ -214,13 +256,21 @@ class _PhoneOrderPageCustomerCareWebState
                               color: Colors.black,
                             ),
                           ),
-                          if (!widget.isEdit && !widget.isReassign)
+                          if (!widget.isEdit && !widget.isReassign) ...[
+                            ClearDraftButton(
+                              onTap: _clearDraft,
+                              isLoading: value.isClearingCustomerCareDraft,
+                              height: 28,
+                              width: 96,
+                            ),
+                            const SizedBox(width: 8),
                             SaveDraftButton(
                               onTap: _saveDraft,
                               isLoading: value.isSavingPhoneOrderDraft,
                               height: 28,
                               width: 82,
                             ),
+                          ],
                         ],
                       ),
                     ),

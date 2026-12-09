@@ -15,6 +15,7 @@ import '../modalClass/jobRoles.dart';
 import '../utils/ComplaintForm.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import 'save_draft_button.dart';
+import 'clear_draft_button.dart';
 
 class RaiseATicketForCustomer extends StatefulWidget {
   final String cusId;
@@ -75,6 +76,38 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
           duration: const Duration(seconds: 3),
         ),
       );
+    }
+  }
+
+  Future<void> _clearDraft() async {
+    final confirmed = await showClearDraftConfirmationDialog(context);
+    if (!confirmed || !mounted) return;
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final result = await provider.clearCustomerCareDraft(
+      page: 'RAISE_TICKET',
+      cusId: widget.cusId,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case ClearDraftResult.deleted:
+        provider.clearRaisaTicketFormData();
+        provider.clearPhoneOrder();
+        setState(() {
+          _hasUserEdited = false;
+        });
+        _showDialogSnackBar('Draft cleared successfully', isError: false);
+        break;
+      case ClearDraftResult.noDraftFound:
+        showDraftFeedbackSnackBar(
+          context,
+          message: 'No saved draft found',
+          backgroundColor: Colors.orange,
+        );
+        break;
+      case ClearDraftResult.error:
+        _showDialogSnackBar('Failed to clear draft', isError: true);
+        break;
     }
   }
 
@@ -202,11 +235,24 @@ class _RaiseATicketForCustomerState extends State<RaiseATicketForCustomer> {
                           builder: (context, provider, _) {
                             return FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: SaveDraftButton(
-                                onTap: _saveDraft,
-                                isLoading: provider.isSavingRaiseTicketDraft,
-                                height: 28,
-                                width: 82,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ClearDraftButton(
+                                    onTap: _clearDraft,
+                                    isLoading:
+                                        provider.isClearingCustomerCareDraft,
+                                    height: 28,
+                                    width: 96,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  SaveDraftButton(
+                                    onTap: _saveDraft,
+                                    isLoading: provider.isSavingRaiseTicketDraft,
+                                    height: 28,
+                                    width: 82,
+                                  ),
+                                ],
                               ),
                             );
                           },

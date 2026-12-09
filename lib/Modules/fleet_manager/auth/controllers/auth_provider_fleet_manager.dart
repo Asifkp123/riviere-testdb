@@ -50,7 +50,17 @@ class AuthProviderFleetManager with ChangeNotifier {
   List<String> fixedOtpList = [];
 
   void updateMobileNumber(String number) {
-    _mobileNumber = number.trim();
+    final trimmed = number.trim();
+    if (trimmed != _mobileNumber && isOtpSent) {
+      isOtpSent = false;
+      _otp = '';
+      _timer?.cancel();
+      _timer = null;
+      _canResendOtp = true;
+      _otpValidity = 30;
+      otpController.clear();
+    }
+    _mobileNumber = trimmed;
     notifyListeners();
   }
 
@@ -164,12 +174,22 @@ class AuthProviderFleetManager with ChangeNotifier {
         return;
       }
 
-      // 3. Clear previous OTP input and start validity countdown
+      // 3. Clear previous OTP input
       otpController.clear();
-      _startTimer();
 
       // 4. Handle fixed OTP numbers vs standard SMS dispatch
-      if (fixedOtpList.contains(_mobileNumber)) {
+      bool isFixedOtp = fixedOtpList.contains(_mobileNumber);
+      if (!isFixedOtp) {
+        final String? fixedOtp =
+            await _authService.getFixedOtpForNumber(_mobileNumber);
+        if (fixedOtp != null && fixedOtp.isNotEmpty) {
+          isFixedOtp = true;
+          fixedOtpList.add(_mobileNumber);
+        }
+      }
+
+      if (isFixedOtp) {
+        _startTimer();
         if (context.mounted) {
           _showSnackBar(context, "OTP sent successfully!", isError: false);
         }
@@ -189,16 +209,19 @@ class AuthProviderFleetManager with ChangeNotifier {
       );
 
       if (success) {
+        _startTimer();
         if (context.mounted) {
           _showSnackBar(context, "OTP sent successfully!", isError: false);
         }
         isOtpSent = true;
       } else {
+        _otp = '';
         if (context.mounted) {
           _showSnackBar(context, "Failed to send OTP", isError: true);
         }
       }
     } catch (e) {
+      _otp = '';
       if (context.mounted) {
         _showSnackBar(context, "Error sending OTP: $e", isError: true);
       }
@@ -210,6 +233,8 @@ class AuthProviderFleetManager with ChangeNotifier {
 
   /// Verifies entered OTP and authenticates the Fleet Manager.
   Future<void> login(BuildContext context) async {
+    if (_isLoading) return;
+
     _mobileNumber = mobileController.text.trim();
 
     if (_mobileNumber.isEmpty) {
@@ -255,6 +280,8 @@ class AuthProviderFleetManager with ChangeNotifier {
         _otp = '';
         _timer?.cancel();
         _timer = null;
+        _canResendOtp = true;
+        _otpValidity = 30;
         isOtpSent = false;
 
         if (context.mounted) {
