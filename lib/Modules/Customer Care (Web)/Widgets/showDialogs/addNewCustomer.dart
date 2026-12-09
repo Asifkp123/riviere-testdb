@@ -1717,10 +1717,18 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       },
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.keyV, control: true): () {
+          const SingleActivator(
+            LogicalKeyboardKey.keyV,
+            control: true,
+            shift: true,
+          ): () {
             _pasteFormFields(context.read<CustomerCareWebMainProvider>());
           },
-          const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+          const SingleActivator(
+            LogicalKeyboardKey.keyV,
+            meta: true,
+            shift: true,
+          ): () {
             _pasteFormFields(context.read<CustomerCareWebMainProvider>());
           },
         },

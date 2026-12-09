@@ -6189,8 +6189,15 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     if (fromWhere == "Sales Executive" || fromWhere == "SALES_EXECUTIVE") {
+      final userData = await getUserData();
+      final String executivePhone =
+          (userData["phoneNumber"] != null && userData["phoneNumber"]!.isNotEmpty)
+              ? userData["phoneNumber"]!
+              : addedByPhone;
+
       phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
       phoneMap["ASSIGNED_STAFF_NAME"] = [addedByName];
+      phoneMap["EXECUTIVE_PHONE"] = executivePhone;
       if (selectedRouteForPhoneOrder.isNotEmpty &&
           selectedRouteForPhoneOrder != 'None' &&
           selectedRouteForPhoneOrder != 'None (Unassigned)') {

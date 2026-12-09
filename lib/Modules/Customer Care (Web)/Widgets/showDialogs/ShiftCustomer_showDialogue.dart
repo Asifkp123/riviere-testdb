@@ -12,6 +12,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/GoogleMapLocation/locationPickerWeb.dart';
+import 'package:riviere/Models/callBackModel.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
 import 'package:riviere/Widgets/showBottomSheerCustom.dart';
@@ -187,6 +188,15 @@ class _ShiftCustomer_showDialogueState
         break;
       }
     }
+    String selectedJobRoleId = '';
+    String selectedJobRoleName = '';
+    for (final role in provider.fetchShiftLocationJobRolesList) {
+      if (role.isJobRollSelected) {
+        selectedJobRoleId = role.jobRollID;
+        selectedJobRoleName = role.jobRollName;
+        break;
+      }
+    }
     return FormClipboardHelper.copyFields(
       context: context,
       formType: _clipboardPayloadType,
@@ -215,6 +225,24 @@ class _ShiftCustomer_showDialogueState
         'bottlesNeeded': provider.bottlesNeededShiftCustomerController.text,
         'deliveryDays': jsonEncode(salesExPro.selectedDeliveryDays),
         'deliveryDayText': salesExPro.enquiryCustomerDeliveryDayCt.text,
+        'selectedJobRoleId': selectedJobRoleId,
+        'selectedJobRoleName': selectedJobRoleName,
+        'selectedAgents': provider.selectedAgents.isNotEmpty
+            ? jsonEncode(provider.selectedAgents.map((a) => a.toJson()).toList())
+            : '',
+        'selectedExecutive': provider.selectedExecutive.isNotEmpty
+            ? jsonEncode(
+                provider.selectedExecutive.map((a) => a.toJson()).toList())
+            : '',
+        'selectedPhoneOrderRouteId': selectedJobRoleName.isNotEmpty
+            ? (provider.selectedPhoneOrderRouteId ?? '')
+            : '',
+        'selectedPhoneOrderRegionId': selectedJobRoleName.isNotEmpty
+            ? (provider.selectedPhoneOrderRegionId ?? '')
+            : '',
+        'selectedPhoneOrderRegionName': selectedJobRoleName.isNotEmpty
+            ? (provider.selectedPhoneOrderRegionName ?? '')
+            : '',
       },
     );
   }
@@ -227,6 +255,7 @@ class _ShiftCustomer_showDialogueState
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     String pastedRegionId = '';
     String pastedRouteId = '';
+    String pastedJobRoleId = '';
     return FormClipboardHelper.pasteFields(
       context: context,
       formType: _clipboardPayloadType,
@@ -328,6 +357,61 @@ class _ShiftCustomer_showDialogueState
             salesExPro.enquiryCustomerDeliveryDayCt.text = v.trim();
             salesExPro.notifyListeners();
           }
+        },
+        'selectedJobRoleId': (v) => pastedJobRoleId = v.trim(),
+        'selectedJobRoleName': (v) {
+          final roleName = v.trim();
+          if (roleName.isEmpty && pastedJobRoleId.isEmpty) return;
+          for (final role in provider.fetchShiftLocationJobRolesList) {
+            role.isJobRollSelected =
+                (pastedJobRoleId.isNotEmpty &&
+                        role.jobRollID == pastedJobRoleId) ||
+                    role.jobRollName.toLowerCase() == roleName.toLowerCase();
+          }
+          provider.selectedAgents.clear();
+          provider.selectedExecutive.clear();
+          provider.selectedPhoneOrderRouteId = null;
+          provider.selectedPhoneOrderRegionId = null;
+          provider.selectedPhoneOrderRegionName = null;
+          provider.notifyListeners();
+        },
+        'selectedAgents': (v) {
+          try {
+            final decoded = jsonDecode(v);
+            if (decoded is List) {
+              provider.selectedAgents = decoded
+                  .whereType<Map>()
+                  .map((m) =>
+                      Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+                  .toList();
+              provider.notifyListeners();
+            }
+          } catch (_) {}
+        },
+        'selectedExecutive': (v) {
+          try {
+            final decoded = jsonDecode(v);
+            if (decoded is List) {
+              provider.selectedExecutive = decoded
+                  .whereType<Map>()
+                  .map((m) =>
+                      Callbackmodel.fromJson(Map<String, dynamic>.from(m)))
+                  .toList();
+              provider.notifyListeners();
+            }
+          } catch (_) {}
+        },
+        'selectedPhoneOrderRouteId': (v) {
+          provider.selectedPhoneOrderRouteId = v.trim();
+          provider.notifyListeners();
+        },
+        'selectedPhoneOrderRegionId': (v) {
+          provider.selectedPhoneOrderRegionId = v.trim();
+          provider.notifyListeners();
+        },
+        'selectedPhoneOrderRegionName': (v) {
+          provider.selectedPhoneOrderRegionName = v.trim();
+          provider.notifyListeners();
         },
       },
     );
@@ -522,11 +606,18 @@ class _ShiftCustomer_showDialogueState
                   : "";
           return CallbackShortcuts(
             bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.keyV, control: true):
-                  () {
+              const SingleActivator(
+                LogicalKeyboardKey.keyV,
+                control: true,
+                shift: true,
+              ): () {
                 _pasteFormFields(provider, mapPro);
               },
-              const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+              const SingleActivator(
+                LogicalKeyboardKey.keyV,
+                meta: true,
+                shift: true,
+              ): () {
                 _pasteFormFields(provider, mapPro);
               },
             },
