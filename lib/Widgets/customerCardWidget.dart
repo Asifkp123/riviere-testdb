@@ -11,6 +11,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../Modules/Sales Executive/models/EnquiryModel.dart';
 import '../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -533,13 +534,57 @@ class CustomerCardWidget extends StatelessWidget {
                                   ),
                                   if (enquiry.addedByDesignation.isNotEmpty) ...[
                                     const SizedBox(height: 3),
-                                    Text(
-                                      "Added by - ${enquiry.addedByDesignation}",
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
-                                      ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          "Added by - ${enquiry.addedByDesignation}",
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        if (enquiry.addedByDesignation
+                                                .toLowerCase()
+                                                .contains('executive') &&
+                                            enquiry.executivePhone.isNotEmpty) ...[
+                                          const SizedBox(width: 12),
+                                          InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            onTap: () async {
+                                              final Uri phoneUri = Uri.parse(
+                                                  "tel:${enquiry.executivePhone}");
+                                              if (await canLaunchUrl(phoneUri)) {
+                                                await launchUrl(
+                                                  phoneUri,
+                                                  mode: LaunchMode
+                                                      .externalApplication,
+                                                );
+                                              }
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.all(6),
+                                              decoration: BoxDecoration(
+                                                color: blueF3FF,
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color:
+                                                      blue3F9D.withOpacity(0.4),
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              child: const Icon(
+                                                Icons.call,
+                                                size: 18,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                   ],
                                 ],

@@ -757,7 +757,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSE(),
             // home: DashboardScreenForBM(),
             // home: SplashScreenForSalesManager(),
-            // home: const SplashScreenForDrixver(),e
+            // home: const SplashScreenForDrixver(),
             // home: const StockCalculationLogsMonitoringScreen(regionId: '1739871736669000'),
             // home: const LoginScreenForSalesManagerWeb(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
@@ -770,8 +770,8 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
-            home: SplashScreenForBranchManager(),
-            // home: const SplashScreenForRiviere(),
+            // home: SplashScreenForBranchManager(),
+            home: const SplashScreenForRiviere(),
             // home: const RejectedPhoneOrderAutoFixPage(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
@@ -805,7 +805,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockSalesReportPage(),
             // home: const DayRouteSalesPage(),
             // home: const ConsumptionAddingPortalView(),
-             home: SplashScreenFleetManager(),
+            //  home: SplashScreenFleetManager(),
           );
         });
   }
