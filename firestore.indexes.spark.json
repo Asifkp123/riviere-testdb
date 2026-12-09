@@ -1,0 +1,4896 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CARD",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CASH",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_DESIGNATION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_DESIGNATION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "RETURN_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "BANK_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PETBOTTLE_TOTAL_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALES_AMOUNT_TOTAL_ONLY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "BANK_AMOUNT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "CARD",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "CASH",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "COUPON",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "PETBOTTLE_TOTAL_AMOUNT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVED_CREDIT_CUSTOMER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVED_CREDIT_CUSTOMER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREDIT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "BANK_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREDIT_CUSTOMER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREDIT_CUSTOMER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREDIT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREDIT_CUSTOMER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_CATEGORY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "GRAND_TOTAL",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_CATEGORY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "M_FOC_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "BUILDING_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TASK_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ORDER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALES_AMOUNT_TOTAL_ONLY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DSR_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOC_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "BILLS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DSR_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CALL_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CALL_TYPE_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREATED_AT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CALL_TYPE_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREATED_AT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "CALL_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CALL_TYPE_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREATED_AT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CALL_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "EFFECTIVE_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CALL_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "EFFECTIVE_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_CARE_PENDING_TASKS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "SPECIFIED_ASSIGNED_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "seen",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMER_LOGS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CREATED_AT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ADMIN_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_NAME",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "BUILDING_NAME",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FLOOR",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "LOCATION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROOM_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_PHONE_NUMBERS",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DELIVERY_DAY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DSR_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "DELIVERY_DAY",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "CUSTOMER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DSR_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "DELIVERY_DAY",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "CUSTOMER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SECTION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "DELIVERY_DAY",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "CUSTOMER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SECTION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DSR_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "BUILDING_NAME_SEARCH",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "BUILDING_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_PHONE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "CUSTOMERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "NAME_SEARCH",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DAILY_CLOSING",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_ROUTE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DAILY_CLOSING",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_EXECUTIVE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DAILY_CLOSING",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ROUTE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DAILY_CLOSING",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DAILY_CLOSING",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "APPROVED_BY_REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVED_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DRIVER_SALES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "BUILDING_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DRIVER_SALES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "DRIVER_SALES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON_PURCHASED",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOLLOW_UP_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOLLOW_UP_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOLLOW_UP_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOLLOWUP_STATUS_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SALE_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COUPON_COUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "ENQUIRIES",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ENQUIRY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ENQUIRY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "FOC_REQUESTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "FOC_REQUESTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REQUEST_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "FOC_REQUESTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVED_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "FOC_REQUESTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REQUEST_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "EMPTY_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "UNLOADED",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "MARK_DAMAGE",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ADMIN_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "FROM_WHERE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CANCELLED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CANCELLED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "FROM_WHERE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COMPLETED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COMPLETED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "FROM_WHERE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_RESCHEDULED_DATE_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_ROUTE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_RESCHEDULED_DATE_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "FROM_WHERE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "FROM_WHERE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CANCELLED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COMPLETED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_DELIVERY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ASSIGNED_STAFF_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_RESCHEDULED_DATE_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ORDER_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CANCELLED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "COMPLETED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_RESCHEDULED_DATE_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PHONE_ORDERS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "VIEWED_BY",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "PHONE_ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "PRODUCT_DISTRIBUTION",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ADMIN_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_ADMIN_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "RETURN_AMOUNT",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TOTAL_PRICE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "RETURN_AMOUNT",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SERVICE_PICK_UP",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SERVICE_PICK_UP_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "AGREEMENT_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_AGREEMENTS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_REQUEST",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REQUEST_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "RETURNED_TIME",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SERVICE_REQUEST",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REQUEST_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "APPROVAL_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVAL_REQUEST_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_ID",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "SHORTAGE_OR_EXCESS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ORDER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "APPROVAL_REQUEST_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STAFF_DETAILS",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "STAFF_JOB_ROLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STAFF_REGION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_TIME",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_DESIGNATION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FILLED_FIVE_GALLON_BOTTLE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "FOC_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "M_FOC_BOTTLES",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REJECTED_USER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ADDED_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "APPROVED_BY",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "CUSTOMER_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "DAILY_CLOSING_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "INVENTORY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "INVENTORY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "INVENTORY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "INVENTORY_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "PARTICIPANTS",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "ADDED_BY_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "REJECTED_BY_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "SECTION",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_BY_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_EXECUTIVE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_EXECUTIVE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "REGION_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "ROUTE_NUMBER",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_EXECUTIVE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_STATUS",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TO_STAFF_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "TRANSFER_TYPE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_TO",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_TO_EXECUTIVE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "TRANSFER_TO_ROUTE_ID",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "ADDED_DATE",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "ASCENDING"
+        }
+      ],
+      "density": "SPARSE_ALL"
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "STOCK_TRANSFER",
+      "fieldPath": "TRANSFER_ID",
+      "ttl": false,
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
+    }
+  ]
+}

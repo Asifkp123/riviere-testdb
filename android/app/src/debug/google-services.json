@@ -1,0 +1,201 @@
+{
+  "project_info": {
+    "project_number": "341214619034",
+    "firebase_url": "https://riviere-test-59dd9-default-rtdb.firebaseio.com",
+    "project_id": "riviere-test-59dd9",
+    "storage_bucket": "riviere-test-59dd9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:5e54ecd9ba2cbbfe9e0623",
+        "android_client_info": {
+          "package_name": "com.spine.CustomerApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:c789e2139167f7049e0623",
+        "android_client_info": {
+          "package_name": "com.spine.Riviere"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:0048581090964a389e0623",
+        "android_client_info": {
+          "package_name": "com.spine.RivieresalesApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:030ce4325558d2479e0623",
+        "android_client_info": {
+          "package_name": "com.spine.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:43b672d00d4acdad9e0623",
+        "android_client_info": {
+          "package_name": "com.spine.salesexecutive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:2204857e7e70d0969e0623",
+        "android_client_info": {
+          "package_name": "com.spine.salesman"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:2170e4cdc3f661aa9e0623",
+        "android_client_info": {
+          "package_name": "com.spine.salesmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:f200852ccc4c0feb9e0623",
+        "android_client_info": {
+          "package_name": "com.spine.servicetechnician"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:501a1ae4e2086d169e0623",
+        "android_client_info": {
+          "package_name": "com.spine.storemanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341214619034:android:e5fcba41f17f31e39e0623",
+        "android_client_info": {
+          "package_name": "com.spine.storeoperator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUiLGP4KhSBQcwzJfid4RBhcP6WRyT1Eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

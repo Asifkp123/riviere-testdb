@@ -3,7 +3,7 @@ Please report a bug at https://github.com/flutter/flutter/issues.
 
 ## command
 
-flutter analyze lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart
+flutter analyze lib/utils/env_config.dart lib/utils/api_urls.dart lib/main.dart lib/Modules/store manager (Web)/Controllers/authProviderForStoreManager.dart lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart lib/Modules/Admin(web)/controllers/authProvider.dart lib/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart lib/Modules/Sales Executive/controller/authProviderForSE.dart lib/Modules/Customer Care Manager(web)/Controllers/authProviderForCashier.dart lib/Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart lib/Modules/Branch Manager (web)/Branch Controller/authProviderForBM.dart lib/Modules/General Manager(Web)/Controllers/authProviderForGM.dart lib/Modules/Finance Manager(Web)/Controllers/authProviderForFM.dart lib/Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.dart
 
 ## exception
 
@@ -36,7 +36,7 @@ _Exception: Exception: analysis server exited with code 64 and output:
 
 ```
 [✓] Flutter (Channel stable, 3.35.1, on macOS 26.7 25G229 darwin-arm64, locale
-    en-US) [1,315ms]
+    en-US) [1,637ms]
     • Flutter version 3.35.1 on channel stable at
       /Users/asifkp/development/flutter
     • Upstream repository https://github.com/flutter/flutter.git
@@ -50,7 +50,7 @@ _Exception: Exception: analysis server exited with code 64 and output:
       enable-lldb-debugging
 
 [!] Android toolchain - develop for Android devices (Android SDK version 36.1.0)
-    [3.2s]
+    [4.1s]
     • Android SDK at /Users/asifkp/Library/Android/sdk
     • Emulator version 36.5.10.0 (build_id 15081367) (CL:N/A)
     • Platform android-36.1, build-tools 36.1.0
@@ -65,15 +65,15 @@ _Exception: Exception: analysis server exited with code 64 and output:
     ! Some Android licenses not accepted. To resolve this, run: flutter doctor
       --android-licenses
 
-[✓] Xcode - develop for iOS and macOS (Xcode 27.2) [2.9s]
+[✓] Xcode - develop for iOS and macOS (Xcode 27.2) [4.1s]
     • Xcode at /Applications/Xcode.app/Contents/Developer
     • Build 27B52
     • CocoaPods version 1.17.0
 
-[✓] Chrome - develop for the web [4ms]
+[✓] Chrome - develop for the web [7ms]
     • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 
-[✓] Android Studio (version 2025.3) [4ms]
+[✓] Android Studio (version 2025.3) [6ms]
     • Android Studio at /Applications/Android Studio.app/Contents
     • Flutter plugin can be installed from:
       🔨 https://plugins.jetbrains.com/plugin/9212-flutter
@@ -82,27 +82,25 @@ _Exception: Exception: analysis server exited with code 64 and output:
     • Java version OpenJDK Runtime Environment (build
       21.0.10+-117844308-b1163.108)
 
-[✓] VS Code (version 1.148.0) [3ms]
+[✓] VS Code (version 1.148.0) [5ms]
     • VS Code at /Applications/Visual Studio Code.app/Contents
     • Flutter extension can be installed from:
       🔨 https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter
 
-[✓] Connected device (4 available) [6.1s]
-    • sdk gphone16k arm64 (mobile)   • emulator-5554             • android-arm64
-      • Android 17 (API 37) (emulator)
+[✓] Connected device (3 available) [12.4s]
     • iPhone (2) (wireless) (mobile) • 00008110-001124CC0C62801E • ios
       • iOS 26.5 23F77
     • macOS (desktop)                • macos                     • darwin-arm64
       • macOS 26.7 25G229 darwin-arm64
     • Chrome (web)                   • chrome                    •
-      web-javascript • Google Chrome 158.0.8127.108
+      web-javascript • Google Chrome 158.0.8127.91
     ! Error: Browsing on the local area network for Falah’s iPhone. Ensure the
       device is unlocked and attached with a cable or associated with the same
       local area network as this Mac.
       The device must be opted into Developer Mode to connect wirelessly. (code
       -27)
 
-[✓] Network resources [419ms]
+[✓] Network resources [810ms]
     • All expected network resources are available.
 
 ! Doctor found issues in 1 category.
