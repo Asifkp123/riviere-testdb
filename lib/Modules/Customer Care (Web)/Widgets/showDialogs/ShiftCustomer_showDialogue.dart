@@ -522,11 +522,18 @@ class _ShiftCustomer_showDialogueState
                   : "";
           return CallbackShortcuts(
             bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.keyV, control: true):
-                  () {
+              const SingleActivator(
+                LogicalKeyboardKey.keyV,
+                control: true,
+                shift: true,
+              ): () {
                 _pasteFormFields(provider, mapPro);
               },
-              const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+              const SingleActivator(
+                LogicalKeyboardKey.keyV,
+                meta: true,
+                shift: true,
+              ): () {
                 _pasteFormFields(provider, mapPro);
               },
             },
