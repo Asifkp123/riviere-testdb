@@ -172,6 +172,7 @@ class FleetManagerRouteTable extends StatelessWidget {
   final int? totalCount;
   final ValueChanged<int> onPageChanged;
   final ValueChanged<RouteChecklistItem>? onRouteTap;
+  final RouteChecklistItem? selectedRoute;
   final bool showPagination;
   final bool showPassColumn;
   final bool showExtraCommentsColumn;
@@ -184,10 +185,25 @@ class FleetManagerRouteTable extends StatelessWidget {
     this.totalCount,
     required this.onPageChanged,
     this.onRouteTap,
+    this.selectedRoute,
     this.showPagination = true,
     this.showPassColumn = true,
     this.showExtraCommentsColumn = false,
   });
+
+  bool _isRouteSelected(RouteChecklistItem item) {
+    final selected = selectedRoute;
+    if (selected == null) return false;
+    final selectedId = selected.id?.trim() ?? '';
+    final itemId = item.id?.trim() ?? '';
+    if (selectedId.isNotEmpty && itemId.isNotEmpty) {
+      return selectedId == itemId;
+    }
+    return selected.routeNo == item.routeNo &&
+        selected.date == item.date &&
+        selected.vehicle == item.vehicle &&
+        selected.staff == item.staff;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -286,16 +302,25 @@ class FleetManagerRouteTable extends StatelessWidget {
                 ),
                 itemBuilder: (context, index) {
                   final item = items[index];
-                  return InkWell(
-                    onTap:
-                        onRouteTap != null ? () => onRouteTap!(item) : null,
-                    hoverColor: const Color(0xFFF9FAFB),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 11,
-                      ),
-                      child: Row(
+                  final bool isSelected = _isRouteSelected(item);
+                  return Material(
+                    color: isSelected
+                        ? const Color(0xFFD6E9FA)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap:
+                          onRouteTap != null ? () => onRouteTap!(item) : null,
+                      hoverColor: isSelected
+                          ? const Color(0xFFC5E0F8)
+                          : const Color(0xFFF9FAFB),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 11,
+                        ),
+                        child: Row(
                         children: [
                           Expanded(
                             flex: slNoFlex,
@@ -429,6 +454,7 @@ class FleetManagerRouteTable extends StatelessWidget {
                           ),
                         ],
                       ),
+                    ),
                     ),
                   );
                 },

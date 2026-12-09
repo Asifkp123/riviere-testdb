@@ -29,6 +29,7 @@ class _FleetManagerHomeScreenState
   int currentPage = 1;
   int rowsPerPage = 50;
   RouteChecklistItem? _selectedRoute;
+  RouteChecklistItem? _highlightedRoute;
 
   // Local filter states
   String _selectedStatusTab = "All";
@@ -113,27 +114,36 @@ class _FleetManagerHomeScreenState
     final horizontalPadding = isDesktop ? 32.0 : (isMobile ? 14.0 : 20.0);
     final verticalPadding = isDesktop ? 24.0 : (isMobile ? 14.0 : 18.0);
 
-    if (_selectedRoute != null) {
-      final statusTab = _selectedStatusTab.trim().toLowerCase();
-      return FleetManagerRouteDetailsView(
-        route: _selectedRoute!,
-        onlyFailedItems: statusTab == "failed inspections",
-        onlyFixedItems: statusTab == "fixed inspections",
-        onlyExtraComments: statusTab == "extra comments",
-        onBack: () {
-          setState(() {
-            _selectedRoute = null;
-          });
-        },
-      );
-    }
+    final statusTab = _selectedStatusTab.trim().toLowerCase();
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: horizontalPadding,
-        vertical: verticalPadding,
-      ),
-      child: _buildDashboardHome(isDesktop, isMobile),
+    return IndexedStack(
+      index: _selectedRoute != null ? 1 : 0,
+      children: [
+        SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: verticalPadding,
+          ),
+          child: _buildDashboardHome(isDesktop, isMobile),
+        ),
+        if (_selectedRoute != null)
+          FleetManagerRouteDetailsView(
+            key: ValueKey(
+              '${_selectedRoute!.id ?? ''}_${_selectedRoute!.routeNo}_${_selectedRoute!.date}',
+            ),
+            route: _selectedRoute!,
+            onlyFailedItems: statusTab == "failed inspections",
+            onlyFixedItems: statusTab == "fixed inspections",
+            onlyExtraComments: statusTab == "extra comments",
+            onBack: () {
+              setState(() {
+                _selectedRoute = null;
+              });
+            },
+          )
+        else
+          const SizedBox.shrink(),
+      ],
     );
   }
 
@@ -490,9 +500,11 @@ class _FleetManagerHomeScreenState
                           currentPage = page;
                         });
                       },
+                      selectedRoute: _highlightedRoute,
                       onRouteTap: (route) {
                         setState(() {
                           _selectedRoute = route;
+                          _highlightedRoute = route;
                         });
                       },
                     ),

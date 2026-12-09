@@ -805,7 +805,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockSalesReportPage(),
             // home: const DayRouteSalesPage(),
             // home: const ConsumptionAddingPortalView(),
-            //  home: SplashScreenFleetManager(),
+             home: SplashScreenFleetManager(),
           );
         });
   }
