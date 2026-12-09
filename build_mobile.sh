@@ -54,13 +54,13 @@ flutter build apk \
 rm -f build/app/outputs/flutter-apk/*x86*
 
 # 5. Build Release App Bundle (AAB for Google Play Store)
-#echo ""
-#echo "5. Building Release App Bundle (.aab) with obfuscation..."
-#flutter build appbundle \
-#    --release \
-#    --obfuscate \
-#    --split-debug-info=build/app/outputs/symbols \
-#    --flavor RiviereSales
+echo ""
+echo "5. Building Release App Bundle (.aab) with obfuscation..."
+flutter build appbundle \
+    --release \
+    --obfuscate \
+    --split-debug-info=build/app/outputs/symbols \
+    --flavor RiviereSales
 
 echo ""
 echo "================================================================="

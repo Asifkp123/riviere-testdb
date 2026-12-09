@@ -37754,12 +37754,6 @@ pageSize        : $pageSize
         .doc(billId)
         .set(cancelMapForCustomerCare, SetOptions(merge: true));
 
-    // Write to CUSTOMER_CARE_PENDING_TASKS (mirrors salesman pattern)
-    await db
-        .collection('CUSTOMER_CARE_PENDING_TASKS')
-        .doc(billId)
-        .set(cancelMapForCustomerCare, SetOptions(merge: true));
-
     // Write to CUSTOMER_CARE_LOGS (mirrors salesman pattern)
     await db
         .collection('CUSTOMER_CARE_LOGS')

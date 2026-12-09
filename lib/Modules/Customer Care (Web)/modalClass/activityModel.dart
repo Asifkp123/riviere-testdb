@@ -1974,15 +1974,46 @@ class ActivityModel {
     return activity;
   }
 
+  bool _isValidAssigneeValue(String v) {
+    final t = v.trim();
+    return t.isNotEmpty && t != '-' && t.toLowerCase() != 'null';
+  }
+
+  String get assignedToTypeDisplay {
+    if (_isValidAssigneeValue(assignedTo)) {
+      return assignedTo.trim();
+    }
+    if (_isValidAssigneeValue(role)) {
+      return role.trim();
+    }
+    if (_isValidAssigneeValue(assignedRoute)) {
+      return 'Route';
+    }
+    if (assignedExecutiveStaffName.any(_isValidAssigneeValue)) {
+      return 'Sales Executive';
+    }
+    if (assignedStaffName.any(_isValidAssigneeValue)) {
+      final adminLower = addedAdminType.trim().toLowerCase();
+      if (adminLower.contains('executive')) {
+        return 'Sales Executive';
+      }
+      if (adminLower.contains('salesman')) {
+        return 'Salesman';
+      }
+      return 'Staff';
+    }
+    return '-';
+  }
+
   String get assignedToDisplay {
     if (assignedTo.trim() == 'Customer Care') {
       return 'Customer Care';
     }
-    if (assignedTo.trim().toLowerCase() == 'route' &&
-        assignedRoute.isNotEmpty &&
-        assignedRoute != '-' &&
-        assignedRoute != 'null') {
-      return assignedRoute;
+    final assignedToLower = assignedTo.trim().toLowerCase();
+    final hasExplicitNonRouteAssignee =
+        _isValidAssigneeValue(assignedTo) && assignedToLower != 'route';
+    if (!hasExplicitNonRouteAssignee && _isValidAssigneeValue(assignedRoute)) {
+      return assignedRoute.trim();
     }
     if (assignedExecutiveStaffName.isNotEmpty) {
       final names = assignedExecutiveStaffName
@@ -1996,19 +2027,17 @@ class ActivityModel {
           .join(', ');
       if (names.isNotEmpty) return names;
     }
-    if (assignedRoute.isNotEmpty &&
-        assignedRoute != '-' &&
-        assignedRoute != 'null') {
-      return assignedRoute;
+    if (_isValidAssigneeValue(assignedRoute)) {
+      return assignedRoute.trim();
     }
-    if (assignedTo.isNotEmpty && assignedTo != '-' && assignedTo != 'null') {
-      return assignedTo;
+    if (_isValidAssigneeValue(assignedTo)) {
+      return assignedTo.trim();
     }
-    if (role.isNotEmpty && role != '-' && role != 'null') {
-      return role;
+    if (_isValidAssigneeValue(role)) {
+      return role.trim();
     }
-    if (attentingBy.isNotEmpty && attentingBy != '-' && attentingBy != 'null') {
-      return attentingBy;
+    if (_isValidAssigneeValue(attentingBy)) {
+      return attentingBy.trim();
     }
     return '-';
   }

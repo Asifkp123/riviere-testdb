@@ -812,7 +812,7 @@ class _ActivityLogTaskDetailsScreenState
         items: _buildCommonOverviewItems(
           task,
           assignedToValue: _firstValid(
-              [task.assignedTo, task.role, task.assignedToDisplay]),
+              [task.assignedToDisplay, task.assignedTo, task.role]),
         ),
       );
     }
@@ -967,7 +967,7 @@ class _ActivityLogTaskDetailsScreenState
         _DetailField('Effective Date', effectiveDate),
         _DetailField(
           'Assigned To Type',
-          _firstValid([task.assignedTo, task.role]),
+          task.assignedToTypeDisplay,
         ),
         _DetailField('Assigned To', _safe(task.assignedToDisplay)),
         _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
@@ -1091,7 +1091,7 @@ class _ActivityLogTaskDetailsScreenState
         _DetailField('Effective Date', effectiveDate),
         _DetailField(
           'Assigned To Type',
-          _firstValid([task.assignedTo, task.role]),
+          task.assignedToTypeDisplay,
         ),
         _DetailField('Assigned To', _safe(task.assignedToDisplay)),
         _DetailField('Rescheduled Date', _formatDateOnly(rescheduledDateRaw)),
