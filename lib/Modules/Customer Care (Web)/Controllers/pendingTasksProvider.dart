@@ -1790,6 +1790,19 @@ class PendingTasksProvider with ChangeNotifier {
           _webMainProviderRef?.selectedComplaintType.value?.id ?? "";
       String statusVal = _webMainProviderRef?.selectedStatusFilter ?? "";
       if (statusVal == "Status") statusVal = "";
+      String agentId = "";
+      if (selectedAgentFilter != null &&
+          selectedAgentFilter!.trim().isNotEmpty &&
+          selectedAgentFilter != "Agent") {
+        final target = selectedAgentFilter!.trim().toLowerCase();
+        final agents = _webMainProviderRef?.agentsList ?? const [];
+        final match = agents.where(
+          (a) => a.agentName.trim().toLowerCase() == target,
+        );
+        if (match.isNotEmpty) {
+          agentId = match.first.agentID.trim();
+        }
+      }
 
       final uri =
           Uri.parse('$backendUrl/api/admin/fetch-pending-tasks-bigquery');
@@ -1806,6 +1819,7 @@ class PendingTasksProvider with ChangeNotifier {
           'region': reg,
           'channel': selectedChannelFilter ?? "",
           'agent': selectedAgentFilter ?? "",
+          'agentId': agentId,
           'route': rt,
           'status': statusVal,
           'userID': userID,

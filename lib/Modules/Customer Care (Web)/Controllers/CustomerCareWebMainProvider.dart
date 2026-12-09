@@ -12708,6 +12708,18 @@ pageSize        : $pageSize
       String reg = selectedActivityRegionn ?? selectedActivityRegion.value ?? "";
       String rt = selectedActivityRoute.value ?? "";
       String comp = selectedActivityComplaint.value ?? "";
+      String addedById = "";
+      if (selectedAddedByFilter != null &&
+          selectedAddedByFilter!.trim().isNotEmpty &&
+          selectedAddedByFilter != "Added By") {
+        final target = selectedAddedByFilter!.trim().toLowerCase();
+        final match = (_cachedAgentsList ?? agentsList).where(
+          (a) => a.agentName.trim().toLowerCase() == target,
+        );
+        if (match.isNotEmpty) {
+          addedById = match.first.agentID.trim();
+        }
+      }
 
       final uri = Uri.parse('$backendUrl/api/admin/fetch-activities-bigquery');
       final response = await http.post(
@@ -12724,6 +12736,7 @@ pageSize        : $pageSize
           'channel': selectedChannelFilter ?? "",
           'agent': selectedAgentFilter ?? "",
           'addedBy': selectedAddedByFilter ?? "",
+          'addedById': addedById,
           'route': rt,
           'complaint': comp,
           'status': selectedStatusFilter ?? "",
