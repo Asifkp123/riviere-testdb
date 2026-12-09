@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -866,25 +867,12 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
                       border: Border.all(color: const Color(0xFFE5E7EB)),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Image.network(
+                    child: _buildChecklistNetworkImage(
                       _resolveChecklistImageUrl(item.photo),
-                      fit: BoxFit.contain,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return Container(
-                          height: 160,
-                          alignment: Alignment.center,
-                          child: const CircularProgressIndicator(
-                            color: Color(0xFF0077D7),
-                            strokeWidth: 2,
-                          ),
-                        );
-                      },
                       errorBuilder: (context, error, stackTrace) {
                         // Fallback to direct URL without proxy if proxy fails
-                        return Image.network(
+                        return _buildChecklistNetworkImage(
                           item.photo,
-                          fit: BoxFit.contain,
                           errorBuilder: (c, e, s) => Container(
                             height: 130,
                             alignment: Alignment.center,
@@ -1018,6 +1006,37 @@ class _FleetManagerChecklistViewState extends State<FleetManagerChecklistView> {
           fontWeight: FontWeight.w600,
           color: Color(0xFF1E293B),
         ),
+      ),
+    );
+  }
+
+  Widget _buildChecklistNetworkImage(
+    String url, {
+    required ImageErrorWidgetBuilder errorBuilder,
+  }) {
+    return Image.network(
+      url,
+      fit: BoxFit.contain,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) return child;
+        return _buildImageShimmer();
+      },
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return _buildImageShimmer();
+      },
+      errorBuilder: errorBuilder,
+    );
+  }
+
+  Widget _buildImageShimmer() {
+    return Shimmer.fromColors(
+      baseColor: const Color(0xFFE5E7EB),
+      highlightColor: const Color(0xFFF3F4F6),
+      child: Container(
+        // height: 200,
+        // width: 200,
+        color: Colors.white,
       ),
     );
   }

@@ -1071,10 +1071,18 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
       },
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.keyV, control: true): () {
+          const SingleActivator(
+            LogicalKeyboardKey.keyV,
+            control: true,
+            shift: true,
+          ): () {
             _pasteFormFields(log);
           },
-          const SingleActivator(LogicalKeyboardKey.keyV, meta: true): () {
+          const SingleActivator(
+            LogicalKeyboardKey.keyV,
+            meta: true,
+            shift: true,
+          ): () {
             _pasteFormFields(log);
           },
         },
