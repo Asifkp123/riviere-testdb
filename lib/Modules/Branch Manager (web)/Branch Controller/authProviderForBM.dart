@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/utils/env_config.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -167,7 +168,7 @@ class AuthProviderForBM with ChangeNotifier {
       }
 
       final response = await dio.post(
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
         data: {
           "mobileNumber": formattedPhone,
           "projectName": "riviere",

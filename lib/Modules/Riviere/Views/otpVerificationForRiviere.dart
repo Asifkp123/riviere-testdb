@@ -222,8 +222,15 @@ class _OtpVerificationScreenRiviereState extends State<OtpVerificationScreenRivi
             onPressed: authProvider.isLoading
                 ? null
                 : () {
-              authProvider.verifyOtp(context,widget.phone);
-
+              if (authProvider.fixedOtpList.contains(widget.phone)) {
+                authProvider.checkValueForKey(
+                  widget.phone,
+                  authProvider.otpController.text,
+                  context,
+                );
+              } else {
+                authProvider.verifyOtp(context, widget.phone);
+              }
             },
             child: authProvider.isLoading
                 ? const SizedBox(

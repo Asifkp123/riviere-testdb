@@ -1,18 +1,8 @@
-const String backendUrl =
-    "https://riviere-clound-functions-286707382981.us-central1.run.app";
+import 'package:riviere/utils/env_config.dart';
 
-// const String backendUrl = "http://192.168.1.56:8080";
-// const String backendUrl = "http://192.168.1.130:8080";
-// const String backendUrl = "http://192.168.1.85:8080";
-// const String backendUrl = "http://192.168.29.79:8080";
-// / don't delete
-//  const String backendUrl = "http://localhost:8080";
+const String backendUrl = EnvConfig.backendUrl;
 
-// import 'package:flutter/foundation.dart';
-// //
-
-// String backendUrl() {
-//   return kDebugMode
-//       ? "http://192.168.0.202:8080"
-//       : "https://riviere-clound-functions-286707382981.us-central1.run.app";
-// }
+// Override at build/run time without editing this file:
+//   flutter run --dart-define-from-file=env.test.json
+// or:
+//   flutter run --dart-define=BACKEND_URL=http://localhost:8080

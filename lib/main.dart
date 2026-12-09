@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:riviere/utils/env_config.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
@@ -162,11 +163,9 @@ import 'package:riviere/Modules/fleet_manager/auth/controllers/auth_provider_fle
 import 'package:riviere/Modules/fleet_manager/dashboard/controllers/fleet_manager_dashboard_provider.dart';
 import 'package:riviere/Modules/fleet_manager/checklist/controllers/fleet_manager_checklist_provider.dart';
 
-
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await FirebasePerformanceMonitor.startTrace('app_initialization');
 
 //   if (kIsWeb) {{
 //       await Firebase.initializeApp(
@@ -201,7 +200,7 @@ void main() async {
 //
 //   }
 
-  const bool useTestDb = bool.fromEnvironment('USE_TEST_DB', defaultValue: false);
+  const bool useTestDb = EnvConfig.useTestDb;
 
   const FirebaseOptions prodWebOptions = FirebaseOptions(
     apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
@@ -211,7 +210,7 @@ void main() async {
     messagingSenderId: "286707382981",
     appId: "1:286707382981:web:7298337c5f310494ffceac",
     measurementId: "G-1QNGDN12YY",
-    databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
+    databaseURL: EnvConfig.prodDatabaseUrl,
   );
 
   const FirebaseOptions testFirebaseOptions = FirebaseOptions(
@@ -222,12 +221,15 @@ void main() async {
     messagingSenderId: "341214619034",
     appId: "1:341214619034:web:2ba1d66f4f3e1c149e0623",
     measurementId: "G-X4G3VPX8FJ",
+    databaseURL: EnvConfig.testDatabaseUrl,
   );
 
   if (kIsWeb) {
-    await Firebase.initializeApp(
-      options: useTestDb ? testFirebaseOptions : prodWebOptions,
-    );
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: useTestDb ? testFirebaseOptions : prodWebOptions,
+      );
+    }
 
     // // ✅ Block browser back button
     // html.window.history.pushState(null, '', html.window.location.href);
@@ -235,13 +237,22 @@ void main() async {
     //   html.window.history.pushState(null, '', html.window.location.href);
     // });
   } else {
-    if (useTestDb) {
-      await Firebase.initializeApp(options: testFirebaseOptions);
-    } else {
-      await Firebase.initializeApp();
-      FirebaseDatabase.instance.databaseURL =
-      "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    if (Firebase.apps.isEmpty) {
+      try {
+        if (useTestDb && defaultTargetPlatform != TargetPlatform.android) {
+          await Firebase.initializeApp(options: testFirebaseOptions);
+        } else {
+          // On Android, debug builds use android/app/src/debug/google-services.json
+          // (riviere-test-59dd9) and release builds use android/app/google-services.json (riviere-a1ff4).
+          await Firebase.initializeApp();
+        }
+      } on FirebaseException catch (e) {
+        if (e.code != 'duplicate-app') rethrow;
+      }
     }
+    FirebaseDatabase.instance.databaseURL = EnvConfig.databaseUrl;
+
+    await FirebasePerformanceMonitor.startTrace('app_initialization');
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -700,7 +711,6 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => FleetManagerChecklistProvider(),
     ),
-
   ], child: const MyApp()));
 }
 

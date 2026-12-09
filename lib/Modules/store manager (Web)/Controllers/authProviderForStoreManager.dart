@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/utils/env_config.dart';
 
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
 import 'store_manager_web_controller.dart';
@@ -18,8 +19,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
   StreamSubscription? _fixedOtpSubscription;
 
   AuthProviderForStoreManager() {
-    FirebaseDatabase.instance.databaseURL =
-        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL = EnvConfig.databaseUrl;
     fixedOtpChecking();
   }
   bool _isOtpSent = false;
@@ -202,7 +202,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
           }
 
           final response = await dio.post(
-            "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
             data: {
               "mobileNumber": formattedPhone,
               "projectName": "riviere",

@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 
 import 'package:flutter/material.dart' as MaterialColors;
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/utils/env_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
@@ -998,7 +999,7 @@ class LoginProvider extends ChangeNotifier {
       /// SEND WHATSAPP OTP (YOUR API)
 
       final response = await dio.post(
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
         data: {
           "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
@@ -1145,7 +1146,7 @@ class LoginProvider extends ChangeNotifier {
       String countryCode = whatsAppCountryCode; // from state
 
       final response = await dio.post(
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
         data: {
           "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
@@ -1282,7 +1283,7 @@ class LoginProvider extends ChangeNotifier {
     final Dio dio = Dio();
 
     const String apiUrl =
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/verify-otp";
+        "${EnvConfig.otpBackendUrl}/verify-otp";
 
     try {
       final response = await dio.post(

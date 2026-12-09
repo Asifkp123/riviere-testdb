@@ -14,6 +14,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/utils/env_config.dart';
 import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/callback_alert_provider.dart';
@@ -1106,7 +1107,7 @@ return true;
 
     print("Mobile Number: $mobileNumber");
 
-    const String smsUrl = 'https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp';
+    const String smsUrl = '${EnvConfig.otpBackendUrl}/whatsapp-otp';
 
     try {
       final response = await dio.post(
@@ -1140,7 +1141,7 @@ return true;
   }) async {
     final Dio dio = Dio();
 
-    const String smsUrl = 'https://otp-backend-riviere-286707382981.us-central1.run.app/verify-otp';
+    const String smsUrl = '${EnvConfig.otpBackendUrl}/verify-otp';
 
     try {
       final response = await dio.post(

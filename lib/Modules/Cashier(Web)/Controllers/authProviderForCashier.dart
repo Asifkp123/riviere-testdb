@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/utils/env_config.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../Views/cashierMainHome_screen.dart';
@@ -186,7 +187,7 @@ class AuthProviderForCashier with ChangeNotifier {
       }
 
       final response = await dio.post(
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
         data: {
           "mobileNumber": formattedPhone,
           "projectName": "riviere",

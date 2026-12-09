@@ -37,6 +37,7 @@ import '../../../Models/newProductModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../add_customer.dart';
 import '../../../utils/api_urls.dart';
+import '../../../utils/env_config.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Customer App/Models/myOrdersModel.dart';
@@ -1626,8 +1627,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         "🔔 Sending FCM notification to Driver & Salesman tokens for route: $workLocation $customerName");
 
     try {
-      const String postUrl =
-          'https://fcm.googleapis.com/v1/projects/riviere-a1ff4/messages:send';
+      final String postUrl =
+          'https://fcm.googleapis.com/v1/projects/${EnvConfig.firebaseProjectId}/messages:send';
 
       // Get FCM OAuth2 Access Token (Implement getAccessToken() or replace with server key)
       final String accessToken = await getAccessToken();

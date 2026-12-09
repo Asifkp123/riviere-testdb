@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/utils/env_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'admin_controllers.dart';
@@ -164,7 +165,7 @@ class AuthProviderForAdmin with ChangeNotifier {
 
       print("Sending OTP via API...");
       final response = await dio.post(
-        "https://otp-backend-riviere-286707382981.us-central1.run.app/whatsapp-otp",
+        "${EnvConfig.otpBackendUrl}/whatsapp-otp",
         data: {
           "mobileNumber": formattedPhone,
           "projectName": "riviere",
